@@ -3,25 +3,30 @@ export interface NavLink {
 	href: string;
 }
 
+/** Gruppe ohne `title` → Links stehen direkt unter dem Bereich. */
 export interface NavGroup {
-	title: string;
+	title?: string;
+	href?: string;
 	links: NavLink[];
 }
 
 export interface NavSection {
 	title: string;
+	href: string;
 	groups: NavGroup[];
 }
 
 const soon = '#';
 
-/** Hauptmenü. Ziele ohne eigene Seite zeigen vorerst auf `#`. */
+/** Hauptmenü. Bereiche, Gruppen und Links sind alle klickbar; ohne eigene Seite vorerst `#`. */
 export const navigation: NavSection[] = [
 	{
 		title: 'Produkt',
+		href: soon,
 		groups: [
 			{
 				title: 'Eigen Platform',
+				href: soon,
 				links: [
 					{ label: 'Console', href: soon },
 					{ label: 'Selbst Hosting', href: soon },
@@ -29,6 +34,7 @@ export const navigation: NavSection[] = [
 			},
 			{
 				title: 'Eigen Workspace',
+				href: soon,
 				links: [
 					{ label: 'Cloud', href: soon },
 					{ label: 'Meetings', href: soon },
@@ -41,9 +47,11 @@ export const navigation: NavSection[] = [
 	},
 	{
 		title: 'Vergleiche',
+		href: soon,
 		groups: [
 			{
 				title: 'Workspace',
+				href: soon,
 				links: [
 					{ label: 'vs. Microsoft 365', href: soon },
 					{ label: 'vs. Google Workspace', href: soon },
@@ -52,6 +60,7 @@ export const navigation: NavSection[] = [
 			},
 			{
 				title: 'Platform',
+				href: soon,
 				links: [
 					{ label: 'vs. Nextcloud', href: soon },
 					{ label: 'vs. openDesk', href: soon },
@@ -61,16 +70,19 @@ export const navigation: NavSection[] = [
 	},
 	{
 		title: 'Preise',
+		href: soon,
 		groups: [
 			{
-				title: 'Privat',
+				title: 'Teams',
+				href: soon,
 				links: [
 					{ label: 'Kostenlos', href: soon },
 					{ label: 'Plus', href: soon },
 				],
 			},
 			{
-				title: 'Teams',
+				title: 'Enterprise',
+				href: soon,
 				links: [
 					{ label: 'Workspace', href: soon },
 					{ label: 'Platform', href: soon },
@@ -81,30 +93,26 @@ export const navigation: NavSection[] = [
 	},
 	{
 		title: 'Über uns',
+		href: soon,
 		groups: [
 			{
-				title: 'Eigen',
 				links: [
-					{ label: 'Mission', href: soon },
+					{ label: 'Vision', href: soon },
 					{ label: 'Team', href: soon },
 					{ label: 'Karriere', href: soon },
-				],
-			},
-			{
-				title: 'Kontakt',
-				links: [
-					{ label: 'Presse', href: soon },
+					{ label: 'Kontakt', href: soon },
 					{ label: 'Partner', href: soon },
-					{ label: 'Support', href: soon },
 				],
 			},
 		],
 	},
 	{
 		title: 'Compliance',
+		href: soon,
 		groups: [
 			{
 				title: 'Datenschutz',
+				href: soon,
 				links: [
 					{ label: 'DSGVO', href: soon },
 					{ label: 'Auftragsverarbeitung', href: soon },
@@ -113,15 +121,17 @@ export const navigation: NavSection[] = [
 			},
 			{
 				title: 'Sicherheit',
+				href: soon,
 				links: [
-					{ label: 'Open Source (EUPL)', href: soon },
-					{ label: 'Sicherheitsmeldungen', href: soon },
+					{ label: 'Open Source', href: soon },
 				],
 			},
 			{
 				title: 'Rechtliches',
+				href: soon,
 				links: [
 					{ label: 'Impressum', href: soon },
+					{ label: 'Datenschutzerklärung', href: soon },
 					{ label: 'AGB', href: soon },
 				],
 			},

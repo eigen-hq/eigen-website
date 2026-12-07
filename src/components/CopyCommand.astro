@@ -1,0 +1,199 @@
+---
+import Button from './Button.astro';
+import copyIcon from '../assets/icons/copy.svg';
+
+interface Props {
+	command: string;
+}
+
+const { command } = Astro.props;
+---
+
+<!-- Install-Befehl unten rechts: Klick kopiert ihn in die Zwischenablage. -->
+<div class="copy" data-copy-root>
+	<Button variant="inverse" size="s" data-copy={command} aria-label={`Befehl kopieren: ${command}`}>
+		<Fragment slot="icon">
+			<img class="icon-copy" src={copyIcon.src} width="16" height="16" alt="" />
+			<svg class="icon-done" width="16" height="16" viewBox="0 0 16 16" fill="none">
+				<path d="M3 8.5 6.5 12 13 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+			</svg>
+		</Fragment>
+		<!-- Befehl und „Kopiert“ liegen übereinander → Button behält seine Breite. -->
+		<span class="label">
+			<!-- Mobil passt der Befehl nicht ganz rein → kurzer Text statt abgeschnittenem Befehl. -->
+			<span class="cmd">
+				<code class="cmd-long">{command}</code>
+				<span class="cmd-short">Install-Befehl kopieren</span>
+			</span>
+			<span class="done-text" aria-hidden="true">Kopiert</span>
+		</span>
+	</Button>
+	<span class="sr-only" role="status" data-copy-status></span>
+</div>
+
+<script>
+	document.querySelectorAll<HTMLElement>('[data-copy-root]').forEach((root) => {
+		const button = root.querySelector<HTMLButtonElement>('[data-copy]');
+		const status = root.querySelector<HTMLElement>('[data-copy-status]');
+		let timer = 0;
+		button?.addEventListener('click', async () => {
+			const text = button.dataset.copy ?? '';
+			try {
+				await navigator.clipboard.writeText(text);
+			} catch {
+				// Fallback ohne Clipboard-API (z. B. http im LAN).
+				const area = document.createElement('textarea');
+				area.value = text;
+				area.style.cssText = 'position:fixed;opacity:0';
+				document.body.append(area);
+				area.select();
+				document.execCommand('copy');
+				area.remove();
+			}
+			root.classList.add('is-done');
+			if (status) status.textContent = 'Kopiert';
+			clearTimeout(timer);
+			timer = window.setTimeout(() => {
+				root.classList.remove('is-done');
+				if (status) status.textContent = '';
+			}, 1800);
+		});
+	});
+</script>
+
+<style>
+	.copy {
+		/* Eigene Ebene im Seitenwechsel, sonst liegt das Hintergrundbild darüber. */
+		view-transition-name: copy-command;
+		position: absolute;
+		right: max(var(--layout-edge), env(safe-area-inset-right));
+		bottom: max(var(--layout-edge), env(safe-area-inset-bottom));
+		z-index: 2;
+		display: flex;
+		max-width: calc(100% - 2 * var(--layout-edge));
+		transition:
+			opacity 400ms ease,
+			filter 400ms ease;
+	}
+
+	.copy > :global(.btn) {
+		max-width: 100%;
+	}
+
+	/* Menü offen: Header fährt nach unten → Button weicht aus. */
+	:global(body.is-menu-open) .copy {
+		opacity: 0;
+		filter: blur(8px);
+		pointer-events: none;
+	}
+
+	/* Wechsel Befehl ↔ „Kopiert“: alter Text gleitet nach oben und wird unscharf,
+	   neuer kommt von unten scharf herein. Icon wechselt im selben Takt. */
+	.label {
+		--swap: 360ms cubic-bezier(0.22, 1, 0.36, 1);
+		display: grid;
+		min-width: 0;
+	}
+
+	.label > * {
+		grid-area: 1 / 1;
+		transition:
+			opacity var(--swap),
+			transform var(--swap),
+			filter var(--swap);
+	}
+
+	.cmd {
+		min-width: 0;
+		overflow: hidden;
+	}
+
+	code {
+		display: block;
+		overflow: hidden;
+		font: inherit;
+		text-overflow: ellipsis;
+	}
+
+	.cmd-short {
+		display: none;
+	}
+
+	.done-text {
+		opacity: 0;
+		transform: translateY(60%);
+		filter: blur(4px);
+	}
+
+	.is-done .cmd {
+		opacity: 0;
+		transform: translateY(-60%);
+		filter: blur(4px);
+	}
+
+	.is-done .done-text {
+		opacity: 1;
+		transform: none;
+		filter: none;
+	}
+
+	.sr-only {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
+		white-space: nowrap;
+	}
+
+	.icon-done {
+		opacity: 0;
+		transform: scale(0.6);
+		filter: blur(2px);
+	}
+
+	.icon-copy,
+	.icon-done {
+		transition:
+			opacity 360ms cubic-bezier(0.22, 1, 0.36, 1),
+			transform 360ms cubic-bezier(0.22, 1, 0.36, 1),
+			filter 360ms cubic-bezier(0.22, 1, 0.36, 1);
+	}
+
+	.is-done .icon-copy {
+		opacity: 0;
+		transform: scale(0.6);
+		filter: blur(2px);
+	}
+
+	.is-done .icon-done {
+		opacity: 1;
+		transform: none;
+		filter: none;
+	}
+
+	/* Mobil: unten mittig, kurzer Text. */
+	@media (max-width: 720px) {
+		.copy {
+			right: 50%;
+			transform: translateX(50%);
+		}
+
+		.cmd-long {
+			display: none;
+		}
+
+		.cmd-short {
+			display: block;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.copy,
+		.icon-copy,
+		.icon-done,
+		.label > * {
+			transition: none;
+		}
+	}
+</style>

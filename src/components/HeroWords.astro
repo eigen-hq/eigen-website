@@ -23,9 +23,11 @@ const initial = items.map((_, i) => {
 });
 ---
 
-<h1 class="slogan">
-	<span class="lead">{lead}</span>
-	<span class="sr-only">{words.join(', ')}</span>
+<div class="slogan" data-slogan>
+	<div class="lead-wrap">
+		<h1 class="lead">{lead}<span class="sr-only">: {words.join(', ')}</span></h1>
+		<slot />
+	</div>
 	<span
 		class="wheel"
 		data-words-wheel
@@ -39,18 +41,35 @@ const initial = items.map((_, i) => {
 			{items.map((word, i) => <span class="word" style={initial[i]}>{word}</span>)}
 		</span>
 	</span>
-</h1>
+</div>
+<script is:inline>
+	// Zeile schon vor dem ersten Bild mittig setzen (gleiche Formel wie unten im Rad-Script),
+	// sonst springt sie sichtbar, sobald das Modul-Script lädt – v. a. beim Seitenwechsel.
+	(() => {
+		const slogan = document.currentScript.previousElementSibling;
+		const wheel = slogan.querySelector('[data-words-wheel]');
+		const word = slogan.querySelectorAll('.word')[Number(wheel.dataset.start)];
+		// Aktives Wort trägt den Übergangsnamen: von SignUp kommend wird „Up“ zu diesem Wort.
+		word.style.viewTransitionName = 'slogan-word';
+		if (!matchMedia('(min-width: 721px)').matches) return;
+		const lead = slogan.querySelector('.lead-wrap');
+		const span = lead.offsetWidth + parseFloat(getComputedStyle(lead).marginRight);
+		slogan.style.translate = ((span - word.offsetWidth) / 2).toFixed(2) + 'px 0';
+	})();
+</script>
 
 <style>
 	.slogan {
-		--size: clamp(40px, 4.45vw, 64px);
+		/* Eigene Ebene im Seitenwechsel, sonst verdeckt das wachsende Hintergrundbild die Wörter. */
+		view-transition-name: hero-words;
+		--size: var(--text-slogan);
 		--step: calc(var(--size) * 1.265);
 		position: relative;
 		display: grid;
 		grid-template-columns: 1fr 1fr;
 		align-items: center;
 		width: 100%;
-		color: var(--color-white);
+		color: var(--color-text-inverse);
 		font-size: var(--size);
 		line-height: var(--step);
 		white-space: nowrap;
@@ -65,10 +84,25 @@ const initial = items.map((_, i) => {
 		filter: blur(12px);
 	}
 
-	.lead {
+	.lead-wrap {
+		position: relative;
 		justify-self: end;
-		margin-right: 16px;
-		font-weight: 700;
+		margin-right: var(--space-4);
+	}
+
+	.lead {
+		font: inherit;
+		font-weight: var(--weight-bold);
+		/* Wird beim Wechsel zu SignUp zu „Sign“ (global.css). */
+		view-transition-name: slogan-lead;
+	}
+
+	/* Button unter „Dein Eigen“, linksbündig; nimmt keinen Platz weg → Zeile bleibt mittig.
+	   Abstand ≈ halbe Schriftgröße, damit er zum Titel gehört statt daran zu kleben. */
+	.lead-wrap > :global(:not(.lead)) {
+		position: absolute;
+		top: calc(100% + var(--space-6));
+		left: 0;
 	}
 
 	/* Fläche für Mausrad/Wischen: sieben Zeilen hoch. */
@@ -91,7 +125,7 @@ const initial = items.map((_, i) => {
 		position: absolute;
 		top: calc(50% - var(--step) / 2);
 		left: 0;
-		font-weight: 400;
+		font-weight: var(--weight-regular);
 		cursor: pointer;
 		will-change: transform, opacity;
 		backface-visibility: hidden;
@@ -100,7 +134,7 @@ const initial = items.map((_, i) => {
 	.wheel:focus-visible {
 		outline: 1px solid rgb(255 255 255 / 0.5);
 		outline-offset: 8px;
-		border-radius: 8px;
+		border-radius: var(--radius-sm);
 	}
 
 	.sr-only {
@@ -114,18 +148,32 @@ const initial = items.map((_, i) => {
 
 	@media (max-width: 720px) {
 		.slogan {
-			--size: clamp(32px, 9vw, 44px);
 			grid-template-columns: 1fr;
 			justify-items: center;
 		}
 
+		/* Gestapelt: Titel, Rad, Button darunter. */
+		.lead-wrap {
+			display: contents;
+		}
+
 		.lead {
 			justify-self: center;
-			margin-right: 0;
+		}
+
+		.wheel {
+			order: 1;
+		}
+
+		.lead-wrap > :global(:not(.lead)) {
+			position: static;
+			order: 2;
+			margin-top: var(--space-4);
 		}
 
 		/* Mobil: Rad unter „Dein Eigen“, fünf Zeilen, Ränder ausgeblendet. */
 		.wheel {
+			order: 1;
 			width: 100%;
 			height: calc(var(--step) * 5);
 			overflow: hidden;
@@ -159,6 +207,8 @@ const initial = items.map((_, i) => {
 		let pos = Number(root.dataset.start ?? 0);
 		let target = pos;
 		let lastInput = -Infinity;
+		// Ruhephase ohne Auto-Schritt (Laden, Rückkehr per Zurück-Button).
+		let quietUntil = performance.now() + AUTO_MS;
 		let snapTimer = 0;
 		let frame = 0;
 
@@ -167,7 +217,36 @@ const initial = items.map((_, i) => {
 		const step = () => lineHeight;
 		let lastOpacity: number[] = words.map(() => -1);
 
+		// Ganze Zeile „Dein Eigen <Wort>“ mittig halten: Slogan wandert um die halbe
+		// Breitendifferenz mit. Breiten nur bei Init/Resize/Font-Load messen.
+		const slogan = root.closest<HTMLElement>('[data-slogan]');
+		const leadWrap = slogan?.querySelector<HTMLElement>('.lead-wrap');
+		const wide = window.matchMedia('(min-width: 721px)');
+		let widths: number[] = [];
+		let leadSpan = 0;
+		let lastShift = NaN;
+		function measure() {
+			lineHeight = words[0].offsetHeight || 1;
+			widths = words.map((w) => w.offsetWidth);
+			// Breite + Abstand zur Mitte (margin-right).
+			leadSpan = leadWrap ? leadWrap.offsetWidth + parseFloat(getComputedStyle(leadWrap).marginRight) : 0;
+			lastShift = NaN;
+		}
+		function shiftFor(p: number) {
+			if (!wide.matches || !widths.length) return 0;
+			const i = Math.floor(p);
+			const t = p - i;
+			const a = widths[((i % total) + total) % total];
+			const b = widths[(((i + 1) % total) + total) % total];
+			return (leadSpan - (a + (b - a) * t)) / 2;
+		}
+
 		function render() {
+			const shift = shiftFor(pos);
+			if (slogan && Math.abs(shift - lastShift) > 0.05) {
+				slogan.style.translate = `${shift.toFixed(2)}px 0`;
+				lastShift = shift;
+			}
 			for (let i = 0; i < total; i++) {
 				// Abstand auf [-total/2, total/2) falten → endloses Rad.
 				let d = (((i - pos) % total) + total) % total;
@@ -279,16 +358,42 @@ const initial = items.map((_, i) => {
 		if (!reduced) {
 			window.setInterval(() => {
 				if (document.hidden || dragY !== null) return;
-				if (performance.now() - lastInput < IDLE_MS) return;
+				const now = performance.now();
+				if (now - lastInput < IDLE_MS || now < quietUntil) return;
 				moveTo(Math.round(target) + 1);
 			}, AUTO_MS);
 		}
 
+		// Seitenwechsel: Rad sauber einrasten, damit Snapshot und Rückkehr ruhig sind.
+		const settle = () => {
+			cancelAnimationFrame(frame);
+			frame = 0;
+			last = 0;
+			pos = target = Math.round(target);
+			render();
+			// Nur das Wort in der Mitte trägt den Übergangsnamen → es rollt zu „Up“ weiter.
+			const active = ((pos % total) + total) % total;
+			words.forEach((w, i) => (w.style.viewTransitionName = i === active ? 'slogan-word' : ''));
+		};
+		window.addEventListener('pageswap', settle);
+		window.addEventListener('pageshow', (event) => {
+			if (!event.persisted) return;
+			// Aus dem Cache zurück: aufgelaufene Timer dürfen das Rad nicht sofort drehen.
+			quietUntil = performance.now() + AUTO_MS;
+			settle();
+		});
+
 		window.addEventListener('resize', () => {
-			lineHeight = words[0].offsetHeight || 1;
+			measure();
 			render();
 		});
+		measure();
 		render();
+		// Nach dem Laden der Schrift stimmen die Breiten erst exakt.
+		document.fonts?.ready.then(() => {
+			measure();
+			render();
+		});
 	}
 
 	document.querySelectorAll<HTMLElement>('[data-words-wheel]').forEach(initWheel);

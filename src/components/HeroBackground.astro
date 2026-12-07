@@ -10,6 +10,7 @@ import heroTexture from '../assets/hero-texture.jpg';
 	einmal per Chrome headless @2x gerendert, Ränder beschnitten.
 	Vorher lief der Filter live als SVG – teuer bei jedem Neuzeichnen darüber.
 -->
+<div class="hero-scene">
 <Image
 	class="hero-bg"
 	src={heroTexture}
@@ -22,8 +23,18 @@ import heroTexture from '../assets/hero-texture.jpg';
 	fetchpriority="high"
 	decoding="async"
 />
+</div>
 
 <style>
+	/* Gleiches Bild auf Home und SignUp: bleibt beim Seitenwechsel stehen (global.css). */
+	.hero-scene {
+		position: absolute;
+		inset: 0;
+		overflow: hidden;
+		pointer-events: none;
+		view-transition-name: scene-home;
+	}
+
 	.hero-bg {
 		position: absolute;
 		inset: -5%;

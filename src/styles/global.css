@@ -1,25 +1,4 @@
-:root {
-	--font-sans: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, sans-serif;
-	--font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
-
-	/* Farben */
-	--color-black: #000; /* background */
-	--color-white: #fff; /* text */
-	--base-a: #555;
-	--base-b: #777;
-	--base-c: #999;
-	--base-d: #bbb;
-	--base-e: #ddd;
-
-	--surface: #f4f4f4;
-	--surface-dark: #1c1c1c;
-
-	/* Header-Rand (16 / 24) */
-	--page-gutter: 24px;
-	/* Inhalts-Rand der Sektionen */
-	--section-gutter: 64px;
-	--section-space: 120px;
-}
+@import './tokens.css';
 
 *,
 *::before,
@@ -36,12 +15,12 @@ body {
 html {
 	scroll-behavior: smooth;
 	/* Dunkel statt Weiß: Safari-Leisten und Überscrollen auf dem iPhone zeigen sonst weiße Ränder. */
-	background: var(--color-black);
+	background: var(--color-bg-page);
 }
 
 body {
 	font-family: var(--font-sans);
-	color: var(--color-black);
+	color: var(--color-text-primary);
 	-webkit-font-smoothing: antialiased;
 }
 
@@ -62,23 +41,217 @@ ul {
 	margin: 0;
 }
 
-@media (max-width: 1100px) {
-	:root {
-		--section-gutter: 40px;
-		--section-space: 96px;
-	}
-}
-
-@media (max-width: 720px) {
-	:root {
-		--page-gutter: 16px;
-		--section-gutter: 20px;
-		--section-space: 72px;
-	}
-}
-
 @media (prefers-reduced-motion: reduce) {
 	html {
 		scroll-behavior: auto;
+	}
+}
+
+/* ---------- Seitenwechsel Home ↔ SignUp (View Transitions zwischen Dokumenten) ----------
+   Gleiches Bild bleibt stehen, das weiße Panel fährt herein bzw. hinaus (Details unten).
+   Browser ohne Support
+   wechseln einfach normal. */
+
+@view-transition {
+	navigation: auto;
+}
+
+:root {
+	--vt-slide: 700ms; /* Panel fährt rein/raus */
+	--vt-ease: cubic-bezier(0.65, 0, 0.35, 1);
+	--vt-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Home und SignUp haben dasselbe Hintergrundbild und dasselbe Logo oben links: beides bleibt
+   stehen. Das Panel fährt von rechts darüber.
+   Slogan: „Dein Eigen“ blendet zu „Sign“, das Rad dreht eine Stufe weiter – das aktive Wort
+   rollt nach oben raus, „Up“ rollt von unten rein. Beides gleitet dabei an die Titelstelle
+   auf SignUp. Zurück läuft es umgekehrt (Richtung kommt als Typ to-signup / to-home aus Base).
+   Ebenen von unten nach oben: Bild → Home-Inhalt → Panel → Slogan → Logo.
+   Nur Deckkraft, Verschieben und kleine Texte – läuft auch in Safari ruhig. */
+::view-transition-group(scene-home) {
+	z-index: 1;
+}
+
+::view-transition-group(site-header),
+::view-transition-group(hero-words),
+::view-transition-group(copy-command) {
+	z-index: 2;
+}
+
+::view-transition-group(signup-panel) {
+	z-index: 3;
+}
+
+::view-transition-group(slogan-lead),
+::view-transition-group(slogan-word) {
+	z-index: 4;
+	animation-duration: var(--vt-slide);
+	animation-timing-function: var(--vt-ease);
+}
+
+::view-transition-group(site-logo) {
+	z-index: 5;
+}
+
+/* Bild und Logo sind auf beiden Seiten deckungsgleich → keine Animation. Das alte Bild liegt
+   deckend darunter, falls das neue im ersten Frame noch nicht dekodiert ist. */
+::view-transition-group(scene-home),
+::view-transition-old(scene-home),
+::view-transition-new(scene-home),
+::view-transition-group(site-logo),
+::view-transition-old(site-logo),
+::view-transition-new(site-logo) {
+	animation: none;
+}
+
+@keyframes fade-in {
+	from {
+		opacity: 0;
+	}
+}
+
+@keyframes fade-out {
+	to {
+		opacity: 0;
+	}
+}
+
+@keyframes panel-in {
+	from {
+		transform: translateX(100%);
+	}
+}
+
+@keyframes panel-out {
+	to {
+		transform: translateX(100%);
+	}
+}
+
+/* Home → SignUp: Panel fährt herein, Home-Inhalt verschwindet darunter. */
+::view-transition-new(signup-panel) {
+	animation: panel-in var(--vt-slide) var(--vt-ease) both;
+}
+
+::view-transition-old(site-header),
+::view-transition-old(hero-words),
+::view-transition-old(copy-command) {
+	animation: fade-out calc(var(--vt-slide) * 0.6) var(--vt-ease) both;
+}
+
+/* SignUp → Home: Panel fährt hinaus und gibt den Home-Inhalt frei. */
+::view-transition-old(signup-panel) {
+	animation: panel-out var(--vt-slide) var(--vt-ease) both;
+}
+
+::view-transition-new(site-header),
+::view-transition-new(hero-words),
+::view-transition-new(copy-command) {
+	animation: fade-in calc(var(--vt-slide) * 0.6) var(--vt-ease-out) calc(var(--vt-slide) * 0.4) both;
+}
+
+/* ---- Slogan ---- */
+
+/* Texte in natürlicher Größe zeigen statt zu strecken. Lead hängt rechts am Rad,
+   das Wort links → beide bleiben an der Fuge zwischen „Sign“ und „Up“ ausgerichtet. */
+::view-transition-old(slogan-lead),
+::view-transition-new(slogan-lead) {
+	inline-size: auto;
+	block-size: 100%;
+	inset-inline-start: auto;
+	inset-inline-end: 0;
+}
+
+::view-transition-old(slogan-word),
+::view-transition-new(slogan-word) {
+	inline-size: auto;
+	block-size: 100%;
+}
+
+/* Rad-Zeile: oben/unten abschneiden, damit die Wörter wie im Rad rein- und rausrollen. */
+::view-transition-image-pair(slogan-word) {
+	overflow-x: visible;
+	overflow-y: clip;
+}
+
+/* „Dein Eigen“ ↔ „Sign“: weich mit leichter Unschärfe überblenden. */
+::view-transition-old(slogan-lead) {
+	animation: text-out calc(var(--vt-slide) * 0.5) var(--vt-ease) both;
+}
+
+::view-transition-new(slogan-lead) {
+	animation: text-in calc(var(--vt-slide) * 0.6) var(--vt-ease-out) calc(var(--vt-slide) * 0.3) both;
+}
+
+@keyframes text-out {
+	to {
+		opacity: 0;
+		filter: blur(6px);
+	}
+}
+
+@keyframes text-in {
+	from {
+		opacity: 0;
+		filter: blur(6px);
+	}
+}
+
+/* Rad dreht weiter (Home → SignUp, auch Standard ohne Richtungs-Typ):
+   altes Wort rollt nach oben raus, neues von unten rein. */
+::view-transition-old(slogan-word) {
+	animation: roll-out-up var(--vt-slide) var(--vt-ease) both;
+}
+
+::view-transition-new(slogan-word) {
+	animation: roll-in-up var(--vt-slide) var(--vt-ease) both;
+}
+
+/* Zurück (SignUp → Home): Rad dreht rückwärts. */
+html:active-view-transition-type(to-home)::view-transition-old(slogan-word) {
+	animation-name: roll-out-down;
+}
+
+html:active-view-transition-type(to-home)::view-transition-new(slogan-word) {
+	animation-name: roll-in-down;
+}
+
+@keyframes roll-out-up {
+	to {
+		transform: translateY(-100%);
+		opacity: 0;
+	}
+}
+
+@keyframes roll-in-up {
+	from {
+		transform: translateY(100%);
+		opacity: 0;
+	}
+}
+
+@keyframes roll-out-down {
+	to {
+		transform: translateY(100%);
+		opacity: 0;
+	}
+}
+
+@keyframes roll-in-down {
+	from {
+		transform: translateY(-100%);
+		opacity: 0;
+	}
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+	animation-duration: 500ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	@view-transition {
+		navigation: none;
 	}
 }

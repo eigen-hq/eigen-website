@@ -1,0 +1,87 @@
+/*
+ * Eigen Design Tokens – einzige Quelle für Farben, Abstände, Radien, Größen und Schrift.
+ * Gleiche Namen im Design-Entwurf (Variablen „Farben“ und „Layout“, Textstile).
+ * Regel: Seiten und Komponenten nutzen nur diese Variablen, keine freien px-Werte.
+ */
+
+:root {
+	/* ---------- Farben ---------- */
+	--color-bg-page: #000;
+	--color-bg-surface: #fff;
+	--color-bg-muted: #f2f2f2;
+	--color-bg-inverse: #000;
+	--color-text-primary: #000;
+	--color-text-secondary: rgb(0 0 0 / 0.7);
+	--color-text-tertiary: rgb(0 0 0 / 0.5);
+	--color-text-inverse: #fff;
+	--color-border-subtle: rgb(0 0 0 / 0.2);
+	--color-glass-fill: rgb(255 255 255 / 0.1);
+	--color-glass-stroke: rgb(255 255 255 / 0.3);
+	--color-overlay: rgb(0 0 0 / 0.3);
+
+	/* Neutrale Grautöne (base/a–e) */
+	--base-a: #555;
+	--base-b: #777;
+	--base-c: #999;
+	--base-d: #bbb;
+	--base-e: #ddd;
+
+	/* ---------- Abstände (4er-Raster) ---------- */
+	--space-1: 4px;
+	--space-2: 8px;
+	--space-3: 12px;
+	--space-4: 16px;
+	--space-6: 24px;
+	--space-8: 32px;
+	--space-10: 40px;
+	--space-12: 48px;
+	--space-16: 64px;
+	--space-24: 96px;
+	--space-32: 128px;
+
+	/* Semantisch – Seiten wählen nur hieraus. */
+	/* Rand zum Fenster, umlaufend gleich für alles am Fensterrand (Header, Logo, schwebende
+	   Buttons). Wächst mit: 16 mobil → 36 bei 1440 → max. 40 auf großen Screens. */
+	--layout-edge: clamp(var(--space-4), 2.5vw, var(--space-10));
+	--layout-section: var(--space-8); /* Abstand zwischen Blöcken */
+	--layout-inner: var(--space-4); /* Abstand innerhalb eines Blocks */
+	--layout-tight: var(--space-2); /* Titel + Untertitel, Listenpunkte */
+
+	/* ---------- Radien ---------- */
+	--radius-sm: 8px;
+	--radius-lg: 32px;
+	--radius-xl: 64px;
+	--radius-full: 9999px;
+
+	/* ---------- Größen ---------- */
+	--size-control-s: 32px;
+	--size-control-m: 40px;
+	--size-control-l: 48px;
+	--size-icon: 16px;
+	--size-logo: 32px; /* Logo-Zeichen (Header, SignUp) */
+
+	/* ---------- Schrift (nur Plus Jakarta Sans) ---------- */
+	--font-sans: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, sans-serif;
+
+	--text-12: 12px; /* Caption */
+	--text-14: 14px; /* Body S */
+	--text-16: 16px; /* Body */
+	--text-20: 20px; /* Title */
+	--text-24: 24px; /* Heading S */
+	--text-32: 32px; /* Heading */
+	--text-48: 48px; /* Display S */
+	--text-64: 64px; /* Display */
+	/* Slogan „Dein Eigen …“ / „SignUp“: wächst mit, mobil kleiner (siehe unten). */
+	--text-slogan: clamp(40px, 4.45vw, var(--text-64));
+
+	--weight-regular: 400;
+	--weight-medium: 500;
+	--weight-semibold: 600;
+	--weight-bold: 700;
+}
+
+@media (max-width: 720px) {
+	:root {
+		--text-slogan: clamp(var(--text-32), 9vw, var(--text-48));
+	}
+}

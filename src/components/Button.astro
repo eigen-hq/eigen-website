@@ -1,0 +1,130 @@
+---
+/**
+ * Button (Komponente „Button“ im Design System).
+ * variant: primary (schwarz) | inverse (weiß) | secondary (grau, 8px-Ecken) | glass (auf Bildern)
+ * size:    s (32) | m (40) | l (48)
+ * Mit href → <a>, sonst <button>. Icon über den Slot „icon“ (16 × 16).
+ * Bewusst ohne Hover-/Klick-Effekte.
+ */
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = Omit<HTMLAttributes<'button'> & HTMLAttributes<'a'>, 'type'> & {
+	variant?: 'primary' | 'inverse' | 'secondary' | 'glass';
+	size?: 's' | 'm' | 'l';
+	href?: string;
+	type?: 'button' | 'submit' | 'reset';
+	block?: boolean;
+};
+
+const { variant = 'primary', size = 'm', href, type = 'button', block = false, class: className, ...rest } = Astro.props;
+const Tag = href ? 'a' : 'button';
+const hasIcon = Astro.slots.has('icon');
+---
+
+<Tag
+	class:list={['btn', `btn-${variant}`, `btn-${size}`, { 'btn-block': block }, className]}
+	href={href}
+	type={href ? undefined : type}
+	{...rest}
+>
+	{hasIcon && <span class="btn-icon" aria-hidden="true"><slot name="icon" /></span>}
+	<slot />
+</Tag>
+
+<style>
+	.btn {
+		position: relative;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: var(--space-2);
+		min-width: 0;
+		padding: 0 var(--space-8);
+		border: 0;
+		border-radius: var(--radius-full);
+		font-family: var(--font-sans);
+		font-weight: var(--weight-regular);
+		line-height: normal;
+		text-decoration: none;
+		white-space: nowrap;
+		cursor: pointer;
+	}
+
+	.btn-block {
+		display: flex;
+		width: 100%;
+	}
+
+	/* ---------- Größen ---------- */
+	.btn-s {
+		height: var(--size-control-s);
+		font-size: var(--text-12);
+	}
+
+	.btn-m {
+		height: var(--size-control-m);
+		padding-inline: var(--space-6);
+		font-size: var(--text-14);
+	}
+
+	.btn-l {
+		height: var(--size-control-l);
+		font-size: var(--text-16);
+	}
+
+	/* ---------- Stile ---------- */
+	.btn-primary {
+		background: var(--color-bg-inverse);
+		color: var(--color-text-inverse);
+	}
+
+	.btn-inverse {
+		background: var(--color-bg-surface);
+		color: var(--color-text-primary);
+	}
+
+	.btn-secondary {
+		border-radius: var(--radius-sm);
+		background: var(--color-bg-muted);
+		color: var(--color-text-primary);
+	}
+
+	/* Glas: leichter Blur, heller Rand – für Buttons auf Bildern. */
+	.btn-glass {
+		background: var(--color-glass-fill);
+		box-shadow: inset 0 0 0 1px var(--color-glass-stroke);
+		backdrop-filter: blur(4px) saturate(1.4);
+		-webkit-backdrop-filter: blur(4px) saturate(1.4);
+		color: var(--color-text-inverse);
+	}
+
+	.btn:focus-visible {
+		outline: 2px solid currentColor;
+		outline-offset: 3px;
+	}
+
+	.btn-primary:focus-visible,
+	.btn-secondary:focus-visible {
+		outline-color: var(--color-text-primary);
+	}
+
+	.btn-icon {
+		display: inline-grid;
+		flex: none;
+		width: var(--size-icon);
+		height: var(--size-icon);
+	}
+
+	.btn-icon > :global(*) {
+		grid-area: 1 / 1;
+		width: 100%;
+		height: 100%;
+	}
+
+	/* Schmale Handys: kleine Buttons enger, damit Header + Buttons in eine Zeile passen. */
+	@media (max-width: 520px) {
+		.btn-s {
+			padding-inline: var(--space-3);
+		}
+	}
+</style>

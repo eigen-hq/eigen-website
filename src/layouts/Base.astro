@@ -1,6 +1,6 @@
 ---
 import '@fontsource-variable/plus-jakarta-sans';
-import '@fontsource/jetbrains-mono/400.css';
+import '@fontsource-variable/plus-jakarta-sans/wght-italic.css';
 import '../styles/global.css';
 // Haupt-Schrift vorladen: kein Umspringen von Slogan/Menü beim ersten Laden.
 import jakartaLatin from '@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2?url';
@@ -24,6 +24,13 @@ const { title = 'Eigen', description = 'Eigen' } = Astro.props;
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<meta name="generator" content={Astro.generator} />
 		<title>{title}</title>
+		<!-- Richtung des Seitenwechsels als Typ setzen (z. B. Rad dreht vor- oder rückwärts, global.css).
+		     Muss vor dem ersten Bild registriert sein → inline im head. -->
+		<script is:inline>
+			addEventListener('pagereveal', (event) => {
+				event.viewTransition?.types?.add(location.pathname.startsWith('/signup') ? 'to-signup' : 'to-home');
+			});
+		</script>
 	</head>
 	<body>
 		<slot />
