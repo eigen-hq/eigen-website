@@ -1,6 +1,5 @@
 ---
-import logoMark from '../assets/logo-mark.svg';
-import logoMarkWhite from '../assets/logo-mark-white.svg';
+import LogoMark from '../assets/logo-mark.svg';
 import caretDown from '../assets/caret-down.svg';
 import { navigation } from '../data/navigation';
 ---
@@ -47,8 +46,8 @@ import { navigation } from '../data/navigation';
 <header class="header" data-header>
 	<a class="logo" href="/" aria-label="Eigen – Startseite">
 		<span class="logo-mark">
-			<img class="logo-dark" src={logoMark.src} width={logoMark.width} height={logoMark.height} alt="" />
-			<img class="logo-light" src={logoMarkWhite.src} width={logoMarkWhite.width} height={logoMarkWhite.height} alt="" />
+			<!-- Inline-SVG in currentColor: Farbe blendet mit dem Schriftzug von Schwarz nach Weiß. -->
+			<LogoMark fill="currentColor" aria-hidden="true" />
 		</span>
 		<span class="logo-word">Eigen</span>
 	</a>
@@ -137,7 +136,8 @@ import { navigation } from '../data/navigation';
 		gap: 16px;
 		color: var(--color-black);
 		text-decoration: none;
-		transition: color 300ms ease;
+		/* Gleiches Timing wie die Header-Fahrt → Farbe läuft mit. */
+		transition: color 600ms var(--ease);
 	}
 
 	.logo-mark {
@@ -147,18 +147,8 @@ import { navigation } from '../data/navigation';
 		height: 45.255px;
 	}
 
-	.logo-mark img {
-		grid-area: 1 / 1;
-		transition: opacity 300ms ease;
-	}
-
-	.logo-light,
-	.is-down .logo-dark {
-		opacity: 0;
-	}
-
-	.is-down .logo-light {
-		opacity: 1;
+	.logo-mark svg {
+		display: block;
 	}
 
 	.is-down .logo {
@@ -300,17 +290,21 @@ import { navigation } from '../data/navigation';
 	.reveal {
 		opacity: 0;
 		transform: translateY(-16px);
+		filter: blur(8px);
 		transition:
 			opacity 200ms ease,
-			transform 200ms ease;
+			transform 200ms ease,
+			filter 200ms ease;
 	}
 
 	.is-open .reveal {
 		opacity: 1;
 		transform: none;
+		filter: none;
 		transition:
 			opacity 500ms ease,
-			transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+			transform 600ms cubic-bezier(0.22, 1, 0.36, 1),
+			filter 600ms cubic-bezier(0.22, 1, 0.36, 1);
 		transition-delay: calc(180ms + var(--s) * 70ms + var(--j) * 28ms);
 	}
 
@@ -438,7 +432,6 @@ import { navigation } from '../data/navigation';
 		.caret,
 		.menu,
 		.logo,
-		.logo-mark img,
 		.caret img,
 		.menu-close,
 		.menu-grid,

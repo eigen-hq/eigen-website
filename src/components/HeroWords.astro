@@ -45,12 +45,15 @@ const items = [...words, ...words];
 		font-size: var(--size);
 		line-height: var(--step);
 		white-space: nowrap;
-		transition: opacity 400ms ease;
+		transition:
+			opacity 400ms ease,
+			filter 400ms ease;
 	}
 
-	/* Bei offenem Menü ausblenden (Figma Desktop - 2 zeigt nur Bild + Menü). */
+	/* Bei offenem Menü in die Unschärfe ausblenden (Figma Desktop - 2 zeigt nur Bild + Menü). */
 	:global(body.is-menu-open) .slogan {
 		opacity: 0;
+		filter: blur(12px);
 	}
 
 	.lead {
