@@ -1,0 +1,54 @@
+---
+/** Figma-Komponente „App-Kachel“. */
+interface Props {
+	category: string;
+	title: string;
+	description: string;
+}
+
+const { category, title, description } = Astro.props;
+---
+
+<article class="tile">
+	<p class="category">{category}</p>
+	<h3 class="title">{title}</h3>
+	<p class="description">{description}</p>
+</article>
+
+<style>
+	.tile {
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+		padding: 32px;
+		border-radius: 20px;
+		background: var(--surface-dark);
+	}
+
+	.category {
+		font-size: 12px;
+		font-weight: 600;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--base-c);
+	}
+
+	.title {
+		font-size: 24px;
+		font-weight: 600;
+		line-height: normal;
+		color: var(--color-white);
+	}
+
+	.description {
+		font-size: 16px;
+		line-height: 1.5;
+		color: var(--base-d);
+	}
+
+	@media (max-width: 720px) {
+		.tile {
+			padding: 24px;
+		}
+	}
+</style>

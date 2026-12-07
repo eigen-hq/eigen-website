@@ -1,0 +1,270 @@
+---
+/**
+ * Hero-Slogan „Dein Eigen …“ mit Wort-Rad (Figma 45:235).
+ * Läuft automatisch durch, lässt sich per Mausrad, Wischen und Pfeiltasten drehen.
+ */
+interface Props {
+	lead?: string;
+	words: string[];
+	start?: number;
+}
+
+const { lead = 'Dein Eigen', words, start = 0 } = Astro.props;
+// Liste verdoppeln: so liegen die Wortsprünge am Ende des Rads im unsichtbaren Bereich.
+const items = [...words, ...words];
+---
+
+<h1 class="slogan">
+	<span class="lead">{lead}</span>
+	<span class="sr-only">{words.join(', ')}</span>
+	<span
+		class="wheel"
+		data-words-wheel
+		data-start={start}
+		data-count={words.length}
+		tabindex="0"
+		role="group"
+		aria-label="Produkte durchblättern"
+	>
+		<span class="track" aria-hidden="true">
+			{items.map((word) => <span class="word">{word}</span>)}
+		</span>
+	</span>
+</h1>
+
+<style>
+	.slogan {
+		--size: clamp(40px, 4.45vw, 64px);
+		--step: calc(var(--size) * 1.265);
+		position: relative;
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		align-items: center;
+		width: 100%;
+		color: var(--color-white);
+		font-size: var(--size);
+		line-height: var(--step);
+		white-space: nowrap;
+		transition: opacity 400ms ease;
+	}
+
+	/* Bei offenem Menü ausblenden (Figma Desktop - 2 zeigt nur Bild + Menü). */
+	:global(body.is-menu-open) .slogan {
+		opacity: 0;
+	}
+
+	.lead {
+		justify-self: end;
+		margin-right: 16px;
+		font-weight: 700;
+	}
+
+	/* Fläche für Mausrad/Wischen: sieben Zeilen hoch. */
+	.wheel {
+		position: relative;
+		display: block;
+		height: calc(var(--step) * 7);
+		outline: none;
+		touch-action: none;
+		user-select: none;
+	}
+
+	.track {
+		position: absolute;
+		inset: 0;
+	}
+
+	.word {
+		position: absolute;
+		top: calc(50% - var(--step) / 2);
+		left: 0;
+		font-weight: 400;
+		cursor: pointer;
+		will-change: transform, opacity;
+	}
+
+	.wheel:focus-visible {
+		outline: 1px solid rgb(255 255 255 / 0.5);
+		outline-offset: 8px;
+		border-radius: 8px;
+	}
+
+	.sr-only {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
+		white-space: nowrap;
+	}
+
+	@media (max-width: 720px) {
+		.slogan {
+			--size: clamp(32px, 9vw, 44px);
+			grid-template-columns: 1fr;
+			justify-items: center;
+		}
+
+		.lead {
+			justify-self: center;
+			margin-right: 0;
+		}
+
+		/* Mobil: Rad unter „Dein Eigen“, fünf Zeilen, Ränder ausgeblendet. */
+		.wheel {
+			width: 100%;
+			height: calc(var(--step) * 5);
+			overflow: hidden;
+			mask-image: linear-gradient(transparent, #000 20%, #000 80%, transparent);
+		}
+
+		.word {
+			left: 50%;
+			translate: -50% 0;
+		}
+	}
+</style>
+
+<script>
+	const AUTO_MS = 2600;
+	const IDLE_MS = 5000;
+	// Deckkraft nach Abstand zur Mitte (Figma: 1 / .7 / .5 / .3, danach aus).
+	const OPACITY = [1, 0.7, 0.5, 0.3, 0];
+
+	function opacityAt(distance: number) {
+		const d = Math.min(Math.abs(distance), OPACITY.length - 1);
+		const i = Math.floor(d);
+		const t = d - i;
+		return OPACITY[i] + ((OPACITY[i + 1] ?? 0) - OPACITY[i]) * t;
+	}
+
+	function initWheel(root: HTMLElement) {
+		const words = Array.from(root.querySelectorAll<HTMLElement>('.word'));
+		const total = words.length;
+		const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		let pos = Number(root.dataset.start ?? 0);
+		let target = pos;
+		let lastInput = -Infinity;
+		let snapTimer = 0;
+		let frame = 0;
+
+		const step = () => words[0].offsetHeight || 1;
+
+		function render() {
+			const h = step();
+			for (let i = 0; i < total; i++) {
+				// Abstand auf [-total/2, total/2) falten → endloses Rad.
+				let d = (((i - pos) % total) + total) % total;
+				if (d >= total / 2) d -= total;
+				words[i].style.transform = `translateY(${d * h}px)`;
+				const opacity = opacityAt(d);
+				words[i].style.opacity = String(opacity);
+				// Unsichtbare Wörter sollen keine Klicks abfangen.
+				words[i].style.visibility = opacity < 0.01 ? 'hidden' : '';
+			}
+		}
+
+		let last = 0;
+		function tick(now: number) {
+			// Zeitbasiert, damit das Tempo nicht von der Bildrate abhängt (τ ≈ 110 ms).
+			const dt = last ? Math.min(now - last, 100) : 16;
+			last = now;
+			const diff = target - pos;
+			const k = reduced ? 1 : 1 - Math.exp(-dt / 110);
+			pos = Math.abs(diff) < 0.001 ? target : pos + diff * k;
+			render();
+			if (pos === target) {
+				frame = 0;
+				last = 0;
+			} else {
+				frame = requestAnimationFrame(tick);
+			}
+		}
+
+		function moveTo(next: number) {
+			target = next;
+			if (!frame) frame = requestAnimationFrame(tick);
+		}
+
+		function snapSoon() {
+			clearTimeout(snapTimer);
+			snapTimer = window.setTimeout(() => moveTo(Math.round(target)), 140);
+		}
+
+		function touch() {
+			lastInput = performance.now();
+		}
+
+		// Mausrad / Trackpad
+		root.addEventListener(
+			'wheel',
+			(event) => {
+				event.preventDefault();
+				touch();
+				const delta = event.deltaMode === 1 ? event.deltaY * 16 : event.deltaY;
+				moveTo(target + delta / step() / 1.5);
+				snapSoon();
+			},
+			{ passive: false },
+		);
+
+		// Ziehen mit Finger oder Maus
+		// Klick auf ein Wort dreht es in die Mitte; Ziehen ab 5 px dreht frei.
+		let dragY: number | null = null;
+		let dragStart = 0;
+		let dragged = false;
+		let pressed = -1;
+		root.addEventListener('pointerdown', (event) => {
+			dragY = event.clientY;
+			dragStart = target;
+			dragged = false;
+			pressed = words.indexOf((event.target as HTMLElement).closest('.word') as HTMLElement);
+			root.setPointerCapture(event.pointerId);
+			touch();
+		});
+		root.addEventListener('pointermove', (event) => {
+			if (dragY === null) return;
+			if (!dragged && Math.abs(dragY - event.clientY) < 5) return;
+			dragged = true;
+			touch();
+			moveTo(dragStart + (dragY - event.clientY) / step());
+		});
+		const endDrag = () => {
+			if (dragY === null) return;
+			dragY = null;
+			if (!dragged && pressed >= 0) {
+				const base = Math.round(target);
+				let d = (((pressed - base) % total) + total) % total;
+				if (d >= total / 2) d -= total;
+				moveTo(base + d);
+			} else {
+				moveTo(Math.round(target));
+			}
+		};
+		root.addEventListener('pointerup', endDrag);
+		root.addEventListener('pointercancel', endDrag);
+
+		// Tastatur
+		root.addEventListener('keydown', (event) => {
+			const dir = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+			if (!dir) return;
+			event.preventDefault();
+			touch();
+			moveTo(Math.round(target) + dir);
+		});
+
+		// Automatisch weiter, solange niemand dreht
+		if (!reduced) {
+			window.setInterval(() => {
+				if (document.hidden || dragY !== null) return;
+				if (performance.now() - lastInput < IDLE_MS) return;
+				moveTo(Math.round(target) + 1);
+			}, AUTO_MS);
+		}
+
+		window.addEventListener('resize', render);
+		render();
+	}
+
+	document.querySelectorAll<HTMLElement>('[data-words-wheel]').forEach(initWheel);
+</script>

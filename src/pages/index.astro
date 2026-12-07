@@ -1,0 +1,27 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import HeroBackground from '../components/HeroBackground.astro';
+import HeroWords from '../components/HeroWords.astro';
+
+const words = ['Code', 'Agent', 'Platform', 'Workspace', 'Cloud', 'Mail', 'Management'];
+---
+
+<Base title="Eigen">
+	<Header />
+	<main class="hero">
+		<HeroBackground />
+		<HeroWords words={words} start={3} />
+	</main>
+</Base>
+
+<style>
+	.hero {
+		position: relative;
+		display: grid;
+		place-items: center;
+		min-height: 100svh;
+		padding: 0 var(--page-gutter);
+		overflow: hidden;
+	}
+</style>

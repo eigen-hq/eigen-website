@@ -1,0 +1,66 @@
+---
+/** Kopf einer Sektion: Eyebrow, Überschrift, Intro (Figma „Kopf“). */
+interface Props {
+	eyebrow: string;
+	title: string;
+	intro?: string;
+	tone?: 'light' | 'dark';
+	width?: 'wide' | 'narrow';
+}
+
+const { eyebrow, title, intro, tone = 'light', width = 'wide' } = Astro.props;
+---
+
+<div class:list={['head', tone, width]}>
+	<p class="eyebrow">{eyebrow}</p>
+	<h2 class="title">{title}</h2>
+	{intro && <p class="intro">{intro}</p>}
+</div>
+
+<style>
+	.head {
+		display: flex;
+		flex-direction: column;
+		gap: 20px;
+	}
+
+	.eyebrow {
+		font-size: 14px;
+		font-weight: 600;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--base-b);
+	}
+
+	.title {
+		max-width: 900px;
+		font-size: clamp(32px, 3.4vw, 48px);
+		font-weight: 700;
+		line-height: 1.2;
+		color: var(--color-black);
+	}
+
+	.intro {
+		max-width: 760px;
+		font-size: clamp(17px, 1.4vw, 20px);
+		line-height: 1.5;
+		color: var(--base-a);
+	}
+
+	.narrow .title,
+	.narrow .intro {
+		max-width: 608px;
+	}
+
+	.dark .eyebrow {
+		color: var(--base-c);
+	}
+
+	.dark .title {
+		color: var(--color-white);
+	}
+
+	.dark .intro {
+		color: var(--base-d);
+	}
+</style>

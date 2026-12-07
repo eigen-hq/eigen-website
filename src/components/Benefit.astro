@@ -1,0 +1,23 @@
+---
+/** Figma-Komponente „Vorteil“: Check + Text. */
+import check from '../assets/icons/check.svg';
+---
+
+<li class="benefit">
+	<img src={check.src} width={check.width} height={check.height} alt="" />
+	<span><slot /></span>
+</li>
+
+<style>
+	.benefit {
+		display: flex;
+		align-items: center;
+		gap: 16px;
+		font-size: 18px;
+		line-height: 1.35;
+	}
+
+	img {
+		flex: none;
+	}
+</style>
