@@ -16,6 +16,7 @@ import { navigation } from '../data/navigation';
 			<img src={caretDown.src} width={caretDown.width} height={caretDown.height} alt="" />
 		</button>
 	</div>
+	<div class="menu-scroll">
 	<nav class="menu-grid" aria-label="Hauptmenü">
 		{
 			navigation.map((section, s) => {
@@ -41,6 +42,7 @@ import { navigation } from '../data/navigation';
 			})
 		}
 	</nav>
+	</div>
 </div>
 
 <header class="header" data-header>
@@ -65,7 +67,7 @@ import { navigation } from '../data/navigation';
 
 	<nav class="auth" aria-label="Konto">
 		<a class="btn btn-dark" href="#">Anmelden</a>
-		<a class="btn btn-light" href="#">Registrieren</a>
+		<a class="btn btn-light" href="/signup">Registrieren</a>
 	</nav>
 </header>
 
@@ -122,12 +124,14 @@ import { navigation } from '../data/navigation';
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		padding: 16px var(--page-gutter);
+		padding: 16px max(var(--page-gutter), env(safe-area-inset-right)) 16px max(var(--page-gutter), env(safe-area-inset-left));
+		padding-top: max(16px, env(safe-area-inset-top));
 		transition: transform 600ms var(--ease);
 	}
 
+	/* Unten über der Home-Leiste des iPhones halten. */
 	.header.is-down {
-		transform: translateY(calc(100svh - 100%));
+		transform: translateY(calc(100svh - 100% - env(safe-area-inset-bottom)));
 	}
 
 	.logo {
@@ -227,13 +231,13 @@ import { navigation } from '../data/navigation';
 		color: var(--color-black);
 	}
 
-	/* ---------- Menü (Figma: Background-Blur 16 → 8px, Schwarz 30 %) ---------- */
+	/* ---------- Menü (Blur 8px, Schwarz 30 %) ---------- */
 
 	.menu {
 		position: fixed;
 		inset: 0;
 		z-index: 19;
-		overflow-y: auto;
+		overflow: hidden;
 		color: var(--color-white);
 		background: rgb(0 0 0 / 0.3);
 		backdrop-filter: blur(8px);
@@ -246,15 +250,25 @@ import { navigation } from '../data/navigation';
 		opacity: 1;
 	}
 
+	/* Scrollt unabhängig vom Blur-Hintergrund; läuft unten vor dem Header aus,
+	   damit Links nicht unter Logo und Buttons durchscheinen. */
+	.menu-scroll {
+		position: absolute;
+		inset: 0;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		-webkit-mask-image: linear-gradient(#000 calc(100% - 150px), transparent calc(100% - 77px));
+		mask-image: linear-gradient(#000 calc(100% - 150px), transparent calc(100% - 77px));
+	}
+
 	/* Hover-Zone oben, so hoch wie der Header; Pfeil sitzt exakt an der Caret-Position. */
 	.menu-top {
-		position: sticky;
-		top: 0;
+		position: absolute;
+		inset: 0 0 auto;
 		z-index: 1;
 		display: grid;
 		place-items: center;
 		height: 77px;
-		margin-bottom: -77px;
 	}
 
 	.menu-close {
@@ -312,7 +326,7 @@ import { navigation } from '../data/navigation';
 		display: grid;
 		grid-template-columns: repeat(5, minmax(0, 1fr));
 		gap: 48px 24px;
-		padding: 64px 32px 140px 64px;
+		padding: 64px 32px 170px 64px;
 	}
 
 	.menu-section {
@@ -366,7 +380,7 @@ import { navigation } from '../data/navigation';
 	@media (max-width: 1100px) {
 		.menu-grid {
 			grid-template-columns: repeat(3, minmax(0, 1fr));
-			padding: 48px var(--section-gutter) 140px;
+			padding: 48px var(--section-gutter) 170px;
 		}
 	}
 
@@ -374,7 +388,7 @@ import { navigation } from '../data/navigation';
 		.menu-grid {
 			grid-template-columns: repeat(2, minmax(0, 1fr));
 			gap: 40px 16px;
-			padding: 32px var(--page-gutter) 120px;
+			padding: 32px var(--page-gutter) 170px;
 		}
 
 		.menu-title {
@@ -421,8 +435,36 @@ import { navigation } from '../data/navigation';
 		}
 	}
 
+	/* Mobil: beide Buttons sichtbar; Pfeil im Fluss statt absolut mittig, damit nichts überlappt. */
 	@media (max-width: 520px) {
-		.btn-dark {
+		.header {
+			gap: 12px;
+		}
+
+		.caret {
+			position: static;
+			flex: none;
+			translate: none;
+			width: 36px;
+		}
+
+		.caret img {
+			width: 36px;
+			height: auto;
+		}
+
+		.auth {
+			gap: 6px;
+		}
+
+		.btn {
+			height: 30px;
+			padding: 0 12px;
+		}
+	}
+
+	@media (max-width: 400px) {
+		.logo-word {
 			display: none;
 		}
 	}

@@ -1,36 +1,27 @@
 ---
-import { getImage } from 'astro:assets';
-import hero from '../assets/hero.jpg';
-
-const heroImage = await getImage({ src: hero, width: 2499, format: 'webp' });
+import { Image } from 'astro:assets';
+import heroTexture from '../assets/hero-texture.jpg';
 ---
 
 <!--
-	Bild-Layer aus Figma (1584 × 1126.4, ragt 5 % über den 1440 × 1024 Frame).
-	Figma-Effekt „Texture“ = Noise-Displacement. Läuft in SVG, weil Chromium
-	feDisplacementMap als CSS-Filter auf HTML-Elementen nicht rendert.
+	Bild-Layer (1584 × 1126.4, ragt 5 % über den 1440 × 1024 Rahmen).
+	Textur-Effekt (Noise-Displacement) ist vorgerendert in hero-texture.jpg:
+	feTurbulence fractalNoise 0.0568 / 3 Oktaven / Seed 335 + feDisplacementMap 35.2,
+	einmal per Chrome headless @2x gerendert, Ränder beschnitten.
+	Vorher lief der Filter live als SVG – teuer bei jedem Neuzeichnen darüber.
 -->
-<svg
+<Image
 	class="hero-bg"
-	viewBox="0 0 1584 1126.4"
-	preserveAspectRatio="xMidYMid slice"
-	aria-hidden="true"
-	focusable="false"
->
-	<defs>
-		<filter id="hero-texture" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
-			<feTurbulence type="fractalNoise" baseFrequency="0.0568" numOctaves="3" seed="335" result="noise" />
-			<feDisplacementMap in="SourceGraphic" in2="noise" scale="35.2" xChannelSelector="R" yChannelSelector="G" />
-		</filter>
-	</defs>
-	<image
-		href={heroImage.src}
-		width="1584"
-		height="1126.4"
-		preserveAspectRatio="xMidYMid slice"
-		filter="url(#hero-texture)"
-	/>
-</svg>
+	src={heroTexture}
+	alt=""
+	widths={[960, 1600, 2400, 3088]}
+	sizes="110vw"
+	format="webp"
+	quality={82}
+	loading="eager"
+	fetchpriority="high"
+	decoding="async"
+/>
 
 <style>
 	.hero-bg {
@@ -38,6 +29,9 @@ const heroImage = await getImage({ src: hero, width: 2499, format: 'webp' });
 		inset: -5%;
 		width: 110%;
 		height: 110%;
+		max-width: none;
+		object-fit: cover;
 		pointer-events: none;
+		user-select: none;
 	}
 </style>

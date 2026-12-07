@@ -2,7 +2,7 @@
 	--font-sans: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, sans-serif;
 	--font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
 
-	/* Figma-Variablen „Farben“ */
+	/* Farben */
 	--color-black: #000; /* background */
 	--color-white: #fff; /* text */
 	--base-a: #555;
@@ -14,7 +14,7 @@
 	--surface: #f4f4f4;
 	--surface-dark: #1c1c1c;
 
-	/* Header-Rand (Figma: 16 / 24) */
+	/* Header-Rand (16 / 24) */
 	--page-gutter: 24px;
 	/* Inhalts-Rand der Sektionen */
 	--section-gutter: 64px;
@@ -35,6 +35,8 @@ body {
 
 html {
 	scroll-behavior: smooth;
+	/* Dunkel statt Weiß: Safari-Leisten und Überscrollen auf dem iPhone zeigen sonst weiße Ränder. */
+	background: var(--color-black);
 }
 
 body {

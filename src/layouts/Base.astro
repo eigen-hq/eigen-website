@@ -2,6 +2,8 @@
 import '@fontsource-variable/plus-jakarta-sans';
 import '@fontsource/jetbrains-mono/400.css';
 import '../styles/global.css';
+// Haupt-Schrift vorladen: kein Umspringen von Slogan/Menü beim ersten Laden.
+import jakartaLatin from '@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2?url';
 
 interface Props {
 	title?: string;
@@ -15,8 +17,10 @@ const { title = 'Eigen', description = 'Eigen' } = Astro.props;
 <html lang="de">
 	<head>
 		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+		<meta name="theme-color" content="#000000" />
 		<meta name="description" content={description} />
+		<link rel="preload" href={jakartaLatin} as="font" type="font/woff2" crossorigin />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<meta name="generator" content={Astro.generator} />
 		<title>{title}</title>

@@ -1,6 +1,6 @@
 ---
 /**
- * Hero-Slogan „Dein Eigen …“ mit Wort-Rad (Figma 45:235).
+ * Hero-Slogan „Dein Eigen …“ mit Wort-Rad.
  * Läuft automatisch durch, lässt sich per Mausrad, Wischen und Pfeiltasten drehen.
  */
 interface Props {
@@ -12,6 +12,15 @@ interface Props {
 const { lead = 'Dein Eigen', words, start = 0 } = Astro.props;
 // Liste verdoppeln: so liegen die Wortsprünge am Ende des Rads im unsichtbaren Bereich.
 const items = [...words, ...words];
+
+// Gleiche Formel wie im Script: Abstand zur Mitte falten, Deckkraft nach Abstand.
+const OPACITY = [1, 0.7, 0.5, 0.3, 0];
+const initial = items.map((_, i) => {
+	let d = (((i - start) % items.length) + items.length) % items.length;
+	if (d >= items.length / 2) d -= items.length;
+	const opacity = OPACITY[Math.min(Math.abs(d), OPACITY.length - 1)];
+	return `transform:translate3d(0,${d * 100}%,0);opacity:${opacity}${opacity ? '' : ';visibility:hidden'}`;
+});
 ---
 
 <h1 class="slogan">
@@ -27,7 +36,7 @@ const items = [...words, ...words];
 		aria-label="Produkte durchblättern"
 	>
 		<span class="track" aria-hidden="true">
-			{items.map((word) => <span class="word">{word}</span>)}
+			{items.map((word, i) => <span class="word" style={initial[i]}>{word}</span>)}
 		</span>
 	</span>
 </h1>
@@ -50,7 +59,7 @@ const items = [...words, ...words];
 			filter 400ms ease;
 	}
 
-	/* Bei offenem Menü in die Unschärfe ausblenden (Figma Desktop - 2 zeigt nur Bild + Menü). */
+	/* Bei offenem Menü in die Unschärfe ausblenden. */
 	:global(body.is-menu-open) .slogan {
 		opacity: 0;
 		filter: blur(12px);
@@ -75,6 +84,7 @@ const items = [...words, ...words];
 	.track {
 		position: absolute;
 		inset: 0;
+		contain: layout style;
 	}
 
 	.word {
@@ -84,6 +94,7 @@ const items = [...words, ...words];
 		font-weight: 400;
 		cursor: pointer;
 		will-change: transform, opacity;
+		backface-visibility: hidden;
 	}
 
 	.wheel:focus-visible {
@@ -131,7 +142,7 @@ const items = [...words, ...words];
 <script>
 	const AUTO_MS = 2600;
 	const IDLE_MS = 5000;
-	// Deckkraft nach Abstand zur Mitte (Figma: 1 / .7 / .5 / .3, danach aus).
+	// Deckkraft nach Abstand zur Mitte: 1 / .7 / .5 / .3, danach aus.
 	const OPACITY = [1, 0.7, 0.5, 0.3, 0];
 
 	function opacityAt(distance: number) {
@@ -151,19 +162,27 @@ const items = [...words, ...words];
 		let snapTimer = 0;
 		let frame = 0;
 
-		const step = () => words[0].offsetHeight || 1;
+		// Zeilenhöhe nur bei Bedarf messen (Eingaben, Resize) – nie im Animations-Frame.
+		let lineHeight = words[0].offsetHeight || 1;
+		const step = () => lineHeight;
+		let lastOpacity: number[] = words.map(() => -1);
 
 		function render() {
-			const h = step();
 			for (let i = 0; i < total; i++) {
 				// Abstand auf [-total/2, total/2) falten → endloses Rad.
 				let d = (((i - pos) % total) + total) % total;
 				if (d >= total / 2) d -= total;
-				words[i].style.transform = `translateY(${d * h}px)`;
 				const opacity = opacityAt(d);
-				words[i].style.opacity = String(opacity);
-				// Unsichtbare Wörter sollen keine Klicks abfangen.
-				words[i].style.visibility = opacity < 0.01 ? 'hidden' : '';
+				const el = words[i];
+				// translate3d in % der eigenen Höhe: GPU-Layer, kein Layout.
+				el.style.transform = `translate3d(0,${(d * 100).toFixed(3)}%,0)`;
+				if (Math.abs(opacity - lastOpacity[i]) > 0.001) {
+					el.style.opacity = opacity.toFixed(3);
+					// Unsichtbare Wörter sollen keine Klicks abfangen.
+					const hidden = opacity < 0.01;
+					if (hidden !== (lastOpacity[i] < 0.01)) el.style.visibility = hidden ? 'hidden' : '';
+					lastOpacity[i] = opacity;
+				}
 			}
 		}
 
@@ -265,7 +284,10 @@ const items = [...words, ...words];
 			}, AUTO_MS);
 		}
 
-		window.addEventListener('resize', render);
+		window.addEventListener('resize', () => {
+			lineHeight = words[0].offsetHeight || 1;
+			render();
+		});
 		render();
 	}
 

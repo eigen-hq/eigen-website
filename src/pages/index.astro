@@ -20,8 +20,11 @@ const words = ['Code', 'Agent', 'Platform', 'Workspace', 'Cloud', 'Mail', 'Manag
 		position: relative;
 		display: grid;
 		place-items: center;
-		min-height: 100svh;
-		padding: 0 var(--page-gutter);
+		/* Volle Höhe inkl. Bereich hinter Safaris Leisten (lvh); Inhalt bleibt im sichtbaren
+		   Bereich (svh) zentriert. */
+		min-height: 100vh;
+		min-height: 100lvh;
+		padding: 0 var(--page-gutter) calc(100lvh - 100svh);
 		overflow: hidden;
 	}
 </style>

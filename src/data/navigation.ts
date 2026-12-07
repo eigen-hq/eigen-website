@@ -15,7 +15,7 @@ export interface NavSection {
 
 const soon = '#';
 
-/** Menü (Figma „Home“ › Desktop - 2 › Menü). Ziele ohne eigene Seite zeigen vorerst auf `#`. */
+/** Hauptmenü. Ziele ohne eigene Seite zeigen vorerst auf `#`. */
 export const navigation: NavSection[] = [
 	{
 		title: 'Produkt',
@@ -23,18 +23,18 @@ export const navigation: NavSection[] = [
 			{
 				title: 'Eigen Platform',
 				links: [
-					{ label: 'Console', href: '/produkt#platform' },
-					{ label: 'Selbst Hosting', href: '/produkt#platform' },
+					{ label: 'Console', href: soon },
+					{ label: 'Selbst Hosting', href: soon },
 				],
 			},
 			{
 				title: 'Eigen Workspace',
 				links: [
-					{ label: 'Cloud', href: '/produkt#workspace' },
-					{ label: 'Meetings', href: '/produkt#workspace' },
-					{ label: 'Office', href: '/produkt#workspace' },
-					{ label: 'Messages', href: '/produkt#workspace' },
-					{ label: 'Mail', href: '/produkt#mail' },
+					{ label: 'Cloud', href: soon },
+					{ label: 'Meetings', href: soon },
+					{ label: 'Office', href: soon },
+					{ label: 'Messages', href: soon },
+					{ label: 'Mail', href: soon },
 				],
 			},
 		],
@@ -125,57 +125,6 @@ export const navigation: NavSection[] = [
 					{ label: 'AGB', href: soon },
 				],
 			},
-		],
-	},
-];
-
-/** Footer (Figma „Produkt“ › Footer). */
-export const footer: { title: string; links: NavLink[] }[] = [
-	{
-		title: 'Produkt',
-		links: [
-			{ label: 'Eigen Workspace', href: '/produkt#workspace' },
-			{ label: 'Eigen Platform', href: '/produkt#platform' },
-			{ label: 'Console', href: '/produkt#platform' },
-			{ label: 'Selbst Hosting', href: '/produkt#platform' },
-		],
-	},
-	{
-		title: 'Vergleiche',
-		links: [
-			{ label: 'vs. Microsoft 365', href: soon },
-			{ label: 'vs. Google Workspace', href: soon },
-			{ label: 'vs. Proton', href: soon },
-			{ label: 'vs. Nextcloud', href: soon },
-			{ label: 'vs. openDesk', href: soon },
-		],
-	},
-	{
-		title: 'Preise',
-		links: [
-			{ label: 'Kostenlos', href: soon },
-			{ label: 'Plus', href: soon },
-			{ label: 'Teams', href: soon },
-			{ label: 'Öffentliche Verwaltung', href: soon },
-		],
-	},
-	{
-		title: 'Über uns',
-		links: [
-			{ label: 'Mission', href: soon },
-			{ label: 'Team', href: soon },
-			{ label: 'Karriere', href: soon },
-			{ label: 'Presse', href: soon },
-			{ label: 'Kontakt', href: soon },
-		],
-	},
-	{
-		title: 'Compliance',
-		links: [
-			{ label: 'DSGVO', href: soon },
-			{ label: 'Auftragsverarbeitung', href: soon },
-			{ label: 'Serverstandorte', href: soon },
-			{ label: 'Open Source (EUPL)', href: soon },
 		],
 	},
 ];
