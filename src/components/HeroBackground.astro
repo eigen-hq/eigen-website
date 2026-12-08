@@ -7,7 +7,9 @@ import heroPhoto from '../assets/hero-photo.jpg';
 	Bild-Layer (ragt 5 % über den Rahmen).
 	Originalfoto aus Figma („Bild (wie Home)“, 2499 × 1562), ohne den Noise-Displacement-Effekt.
 -->
-<div class="hero-scene">
+<!-- Wandert beim Seitenwechsel mit (transition:persist): kein neues Bild, das erst dekodiert
+     werden muss → kein Aufblitzen, wenn ohne Browser-Übergänge getauscht wird (iPhone). -->
+<div class="hero-scene" transition:persist="hero-scene">
 	<Image
 		class="hero-bg"
 		src={heroPhoto}

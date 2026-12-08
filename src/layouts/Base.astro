@@ -26,8 +26,9 @@ const { title = 'Eigen', description = 'Eigen' } = Astro.props;
 		<meta name="generator" content={Astro.generator} />
 		<title>{title}</title>
 		<!-- Seitenwechsel ohne Neuladen: Inhalt wird ausgetauscht, der Browser animiert dazwischen
-		     (Animationen in global.css). Ohne Browser-Support einfach tauschen. -->
-		<ClientRouter fallback="swap" />
+		     (Animationen in global.css). Ohne Browser-Übergänge (iPhone/iPad, siehe unten) laufen
+		     eigene Animationen direkt auf der Seite: erst raus, dann Tausch, dann rein. -->
+		<ClientRouter fallback="animate" />
 		<!-- Slogan gleitet von seiner Stelle auf Home an die Titelstelle auf SignUp/SignIn (und
 		     zurück). Statt die Teile vom Browser paaren zu lassen (Größen-Morph, ruckelt in
 		     Safari) hat jede Seite eigene Ebenen; hier wird nur gemessen, wie weit sie gleiten:
@@ -39,6 +40,12 @@ const { title = 'Eigen', description = 'Eigen' } = Astro.props;
 			(() => {
 				if (window.__vtInit) return;
 				window.__vtInit = true;
+				// iPhone/iPad-Safari zeichnet Browser-Übergänge nur zwischen Statusleiste und
+				// Browserleiste; darüber und darunter steht solange nur eine Farbe statt des Fotos.
+				// Dort darum ohne Browser-Übergänge: Der Router fällt auf eigene Animationen auf der
+				// echten Seite zurück (data-astro-transition-fallback, global.css), das Foto bleibt
+				// überall sichtbar. Muss vor dem Router-Modul laufen, das die Unterstützung prüft.
+				if (CSS.supports('-webkit-touch-callout', 'none')) delete Document.prototype.startViewTransition;
 				const VARS = ['--vt-lead-x', '--vt-lead-y', '--vt-word-x', '--vt-word-y'];
 				const AUTH = ['signup', 'signin'];
 				const pick = (kind) =>
@@ -56,6 +63,8 @@ const { title = 'Eigen', description = 'Eigen' } = Astro.props;
 					const word = pick('word');
 					return word ? getComputedStyle(word).viewTransitionName.replace('slogan-word-', '') : '';
 				};
+				// Seite aus dem Pfad: / → home, /signin → signin.
+				const pageOf = (url) => new URL(url, location.href).pathname.replace(/\/+$/, '').slice(1) || 'home';
 				// Home-Slogan vor dem ersten Bild einrichten: aktives Wort trägt den Übergangsnamen.
 				// Kein Versatz nötig, das Wort dockt an der Fenstermitte an. Beim ersten Laden ruft
 				// HeroWords das direkt auf, bei Seitenwechseln passiert es hier nach dem Tausch.
@@ -77,6 +86,18 @@ const { title = 'Eigen', description = 'Eigen' } = Astro.props;
 				document.addEventListener('astro:before-swap', (event) => {
 					const from = { pos: measure(), page: page() };
 					const vt = event.viewTransition;
+					// Weg des Wechsels (z. B. home-signin) für die eigenen Animationen (global.css).
+					// Der Tausch ersetzt die Attribute am html, darum danach noch einmal setzen.
+					const root = document.documentElement;
+					const route = `${pageOf(event.from)}-${pageOf(event.to)}`;
+					root.dataset.route = route;
+					// War die Seite gescrollt, startet die neue oben: Foto, Panel und Titel stünden
+					// woanders. Die eigenen Animationen (global.css) lassen sie von dort hingleiten.
+					const scrolled = Math.round(scrollY);
+					if (scrolled > 1) {
+						root.dataset.routeScrolled = '';
+						root.style.setProperty('--fb-scroll', `${scrolled}px`);
+					}
 					// Safari-Fehler: WebKit behält die Animationen der Übergangs-Ebenen über den
 					// Wechsel hinaus. Beim nächsten Mal (gleiche Ebene, gleiche Animation) gelten sie
 					// als schon gelaufen und stehen sofort am Ende → Panel/Slogan springen statt zu
@@ -94,10 +115,20 @@ const { title = 'Eigen', description = 'Eigen' } = Astro.props;
 					document.addEventListener(
 						'astro:after-swap',
 						() => {
+							root.dataset.route = route;
+							if (scrolled > 1) {
+								root.dataset.routeScrolled = '';
+								root.style.setProperty('--fb-scroll', `${scrolled}px`);
+							}
+							const clear = () => {
+								delete root.dataset.route;
+								delete root.dataset.routeScrolled;
+								root.style.removeProperty('--fb-scroll');
+							};
+							vt?.finished.then(clear, clear);
 							window.__placeSlogan();
 							const to = measure();
 							if (!from.pos || !to) return;
-							const root = document.documentElement;
 							VARS.forEach((name, i) => root.style.setProperty(name, `${(from.pos[i] - to[i]).toFixed(1)}px`));
 							// SignUp ↔ SignIn: eigene Variante (Panel bleibt, nur Inhalt und Wort wechseln).
 							const here = page();

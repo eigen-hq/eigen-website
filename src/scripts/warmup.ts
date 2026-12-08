@@ -38,6 +38,13 @@ async function warm(path: string) {
 		img.src = abs(i.getAttribute('src'));
 		img.decode().catch(() => {});
 	});
+	// Kursive Schrift (z. B. „@eigen-mail“ auf SignUp) lädt der Browser erst, wenn sie zu sehen
+	// ist – mitten im Wechsel, der Text springt dann einmal um. Darum auch sie vorab laden.
+	const italic = [...doc.querySelectorAll('em, i')].map((el) => el.textContent ?? '').join('');
+	if (italic.trim()) {
+		const family = getComputedStyle(document.body).fontFamily;
+		document.fonts.load(`italic 400 16px ${family}`, italic).catch(() => {});
+	}
 }
 
 function warmLinkedPages() {

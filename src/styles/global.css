@@ -245,7 +245,8 @@ html[data-vt='signin-signup']::view-transition-new(signup-panel) {
 	animation: none;
 }
 
-/* „Sign“ steht zentriert, sitzt also je nach Wort ein Stück anders → nur gleiten, nicht blenden. */
+/* „Sign“ steht auf beiden Seiten an derselben Stelle (an der Mitte angedockt) → nicht blenden.
+   Gleiten nur, falls die alte Seite gescrollt war. */
 html[data-vt='signup-signin']::view-transition-new(slogan-lead-signin),
 html[data-vt='signin-signup']::view-transition-new(slogan-lead-signup) {
 	animation: lead-in var(--vt-slide) var(--vt-ease) both;
@@ -267,11 +268,169 @@ html[data-vt='signin-signup']::view-transition-old(slogan-lead-signin) {
 	animation-duration: 500ms;
 }
 
+/* ---- Mobil: Panel fährt von unten herein und nach unten hinaus (statt von rechts) ---- */
+@keyframes panel-in-up {
+	from {
+		transform: translateY(100%);
+	}
+}
+
+@keyframes panel-out-down {
+	to {
+		transform: translateY(100%);
+	}
+}
+
+@media (max-width: 820px) {
+	::view-transition-new(signup-panel),
+	::view-transition-new(signin-panel) {
+		animation-name: panel-in-up;
+	}
+
+	::view-transition-old(signup-panel),
+	::view-transition-old(signin-panel) {
+		animation-name: panel-out-down;
+	}
+}
+
+/* ---------- Eigene Übergänge ohne Browser-Übergänge (iPhone/iPad, Base.astro) ----------
+   Der Router animiert die echte Seite: erst die alte raus (data-astro-transition-fallback="old"),
+   dann Tausch, dann die neue rein ("new"). Das Foto wandert mit (transition:persist) und steht
+   die ganze Zeit, auch unter Statusleiste und Browserleiste. Logo steht auf allen Seiten gleich.
+   data-route (Base.astro) sagt, woher und wohin: home-signin, signin-signup, signup-home … */
+:root {
+	--fb-out: 260ms;
+	--fb-in: 520ms;
+}
+
+@keyframes fb-rise-out {
+	to {
+		transform: translateY(-0.4em);
+		opacity: 0;
+	}
+}
+
+@keyframes fb-rise-in {
+	from {
+		transform: translateY(0.4em);
+		opacity: 0;
+	}
+}
+
+@keyframes fb-roll-out {
+	to {
+		transform: translateY(-100%);
+		opacity: 0;
+	}
+}
+
+@keyframes fb-roll-in {
+	from {
+		transform: translateY(100%);
+		opacity: 0;
+	}
+}
+
+/* Home-Inhalt (ohne Logo): Kopfzeile, Slogan, Kopieren-Knopf. Wörter rollen nach oben raus
+   und kommen von unten (wie das Rad). */
+html[data-astro-transition-fallback='old'] :is([data-header] > :not(.brand), [data-header] .crumb, [data-copy-root]) {
+	animation: fade-out var(--fb-out) var(--vt-ease) both;
+}
+
+html[data-astro-transition-fallback='old'] [data-slogan] {
+	animation: fb-rise-out var(--fb-out) var(--vt-ease) both;
+}
+
+html[data-astro-transition-fallback='new'] :is([data-header] > :not(.brand), [data-header] .crumb, [data-copy-root]) {
+	animation: fade-in var(--fb-in) var(--vt-ease-out) both;
+}
+
+html[data-astro-transition-fallback='new'] [data-slogan] {
+	animation: fb-rise-in var(--fb-in) var(--vt-ease-out) both;
+}
+
+/* Home → SignIn/SignUp: Panel fährt herein (mobil von unten, sonst von rechts), „Sign“ blendet
+   ein, das Wort rollt von unten herein. */
+html[data-route^='home-'][data-astro-transition-fallback='new'] main.auth .panel {
+	animation: panel-in var(--fb-in) var(--vt-ease) both;
+}
+
+html[data-route^='home-'][data-astro-transition-fallback='new'] main.auth .title-lead {
+	animation: fade-in var(--fb-in) var(--vt-ease-out) both;
+}
+
+html[data-astro-transition-fallback='new'] main.auth .title-word {
+	animation: fb-roll-in var(--fb-in) var(--vt-ease-out) both;
+}
+
+/* SignIn/SignUp → Home: Panel fährt hinaus, Titel geht mit (Wort rollt nach oben raus). */
+html[data-route$='-home'][data-astro-transition-fallback='old'] main.auth .panel {
+	animation: panel-out var(--fb-in) var(--vt-ease) both;
+}
+
+html[data-route$='-home'][data-astro-transition-fallback='old'] main.auth .title-lead {
+	animation: fade-out var(--fb-out) var(--vt-ease) both;
+}
+
+html[data-astro-transition-fallback='old'] main.auth .title-word {
+	animation: fb-roll-out var(--fb-out) var(--vt-ease) both;
+}
+
+/* SignIn ↔ SignUp: Panel und „Sign“ bleiben stehen, nur Inhalt blendet und das Wort dreht. */
+html:is([data-route='signin-signup'], [data-route='signup-signin'])[data-astro-transition-fallback='old'] main.auth .panel > * {
+	animation: fade-out var(--fb-out) var(--vt-ease) both;
+}
+
+html:is([data-route='signin-signup'], [data-route='signup-signin'])[data-astro-transition-fallback='new'] main.auth .panel > * {
+	animation: fade-in var(--fb-in) var(--vt-ease-out) both;
+}
+
+/* War die alte Seite gescrollt, beginnt die neue oben (Panel-Link unten: auf dem iPhone der
+   Normalfall). Statt im Tausch zu springen, gleiten Foto, Logo, Titel (und Panel) zwischen
+   beiden Lagen. Nicht die ganze Seite verschieben: der feste Streifen unter der Statusleiste
+   (HeroBackground) muss stehen bleiben. --fb-scroll setzt Base.astro. */
+@keyframes fb-scroll-in {
+	from {
+		transform: translateY(calc(-1 * var(--fb-scroll, 0px)));
+	}
+}
+
+@keyframes fb-scroll-out {
+	to {
+		transform: translateY(var(--fb-scroll, 0px));
+	}
+}
+
+/* SignIn ↔ SignUp: neue Seite startet in der alten Lage und gleitet hinunter. */
+html[data-route-scrolled]:not([data-route$='-home'])[data-astro-transition-fallback='new'] main.auth :is(.hero-scene, .signup-logo, .visual, .panel) {
+	animation: fb-scroll-in var(--fb-in) var(--vt-ease) both;
+}
+
+/* → Home: Home lässt sich nicht scrollen, darum gleitet schon die alte Seite zurück nach oben
+   (das Panel fährt ohnehin hinaus), dann ist der Tausch deckungsgleich. */
+html[data-route-scrolled][data-route$='-home'][data-astro-transition-fallback='old'] main.auth :is(.hero-scene, .signup-logo, .visual) {
+	animation: fb-scroll-out var(--fb-in) var(--vt-ease) both;
+}
+
+@media (max-width: 820px) {
+	html[data-route^='home-'][data-astro-transition-fallback='new'] main.auth .panel {
+		animation-name: panel-in-up;
+	}
+
+	html[data-route$='-home'][data-astro-transition-fallback='old'] main.auth .panel {
+		animation-name: panel-out-down;
+	}
+}
+
 /* Reduzierte Bewegung: Seitenwechsel ohne Animation, neue Seite steht sofort da. */
 @media (prefers-reduced-motion: reduce) {
 	::view-transition-group(*),
 	::view-transition-old(*),
 	::view-transition-new(*) {
+		animation: none !important;
+	}
+
+	html[data-astro-transition-fallback] * {
 		animation: none !important;
 	}
 }
