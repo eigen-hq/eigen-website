@@ -406,8 +406,9 @@ const catStart = pageCat >= 0 ? pageCat : Math.floor(menu.length / 2);
 		}
 	}
 
+	/* Ist die Seite schon offen (Menüzeile oben über dem Sheet), braucht es kein „Öffnen“-Icon mehr. */
 	@media (hover: none) {
-		.word[data-active] .dl-icon {
+		:global(body:not([data-page])) .word[data-active] .dl-icon {
 			opacity: 1;
 			transform: none;
 			filter: none;
