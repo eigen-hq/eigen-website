@@ -1064,7 +1064,44 @@ const catStart = pageCat >= 0 ? pageCat : Math.floor(menu.length / 2);
 		/** Ganz offen und in Ruhe: Menü zeigt nur die Zeile der Seite und dreht nicht. */
 		const sheetLocked = () => sheetOn() && sheetGoal === 0 && sheetPos < 1 && !sheetDrag;
 
-		let sheetDrag: { id: number; startY: number; startPos: number; lastY: number; lastT: number; v: number; moved: boolean } | null = null;
+		// Ziehen: am Griff (oben) immer; auf dem Inhalt wie bei iOS-Sheets – steht er ganz oben,
+		// zieht Runterziehen (z. B. an der Überschrift) das Sheet mit; liegt das Sheet unten, zieht
+		// jede Geste es. Sonst scrollt der Inhalt normal. Der Strich ist nur Hinweis.
+		let sheetDrag: { id: number; startY: number; startPos: number; lastY: number; lastT: number; v: number; moved: boolean; grab: boolean } | null = null;
+		function sheetStart(id: number, y: number, t: number, grab: boolean) {
+			sheetDrag = { id, startY: y, startPos: sheetPos, lastY: y, lastT: t, v: 0, moved: false, grab };
+			kick();
+		}
+		function sheetMove(y: number, t: number) {
+			const d = sheetDrag;
+			if (!d) return;
+			const dy = y - d.startY;
+			if (Math.abs(dy) > 6) d.moved = true;
+			if (!d.moved) return;
+			const p = d.startPos + dy;
+			// Über ganz offen hinaus nur gedämpft (Gummiband).
+			sheetPos = p < 0 ? p * 0.25 : p;
+			const dt = Math.max(1, t - d.lastT);
+			d.v = d.v * 0.4 + ((y - d.lastY) / dt) * 0.6; // px/ms, + = nach unten
+			d.lastY = y;
+			d.lastT = t;
+			kick();
+		}
+		function sheetRelease(cancel: boolean) {
+			const d = sheetDrag;
+			if (!d) return;
+			sheetDrag = null;
+			if (cancel) return snapSheet(sheetPos > sheetLow / 2 ? sheetLow : 0);
+			// Antippen: am Griff zwischen den Rasten wechseln, auf dem Inhalt nichts (Links klicken).
+			if (!d.moved) return d.grab ? snapSheet(sheetGoal > 0 ? 0 : sheetLow) : snapSheet(sheetGoal);
+			// Loslassen: Schwung zählt mit (wohin es in ~200 ms wäre). Unter der unteren Raste
+			// geht die Seite zu.
+			const end = sheetPos + d.v * 200;
+			if (end > sheetLow + 50 || (sheetPos > sheetLow && d.v > 0.3)) {
+				// Ganz runter: Seite zu, Menü bleibt (Sheet fährt von hier aus hinaus).
+				closePage();
+			} else snapSheet(end > sheetLow / 2 ? sheetLow : 0);
+		}
 		for (const panel of panels) {
 			const grab = panel.querySelector<HTMLElement>('[data-sheet-grab]');
 			if (!grab) continue;
@@ -1073,49 +1110,65 @@ const catStart = pageCat >= 0 ? pageCat : Math.floor(menu.length / 2);
 				(event) => {
 					if (panel !== openPanel || side.matches || event.button !== 0) return;
 					grab.setPointerCapture(event.pointerId);
-					sheetDrag = { id: event.pointerId, startY: event.clientY, startPos: sheetPos, lastY: event.clientY, lastT: event.timeStamp, v: 0, moved: false };
-					kick();
+					sheetStart(event.pointerId, event.clientY, event.timeStamp, true);
 				},
 				{ signal },
 			);
 			grab.addEventListener(
 				'pointermove',
 				(event) => {
-					const d = sheetDrag;
-					if (!d || event.pointerId !== d.id) return;
-					const dy = event.clientY - d.startY;
-					if (Math.abs(dy) > 6) d.moved = true;
-					if (!d.moved) return;
-					const p = d.startPos + dy;
-					// Über ganz offen hinaus nur gedämpft (Gummiband).
-					sheetPos = p < 0 ? p * 0.25 : p;
-					const dt = Math.max(1, event.timeStamp - d.lastT);
-					d.v = d.v * 0.4 + ((event.clientY - d.lastY) / dt) * 0.6; // px/ms, + = nach unten
-					d.lastY = event.clientY;
-					d.lastT = event.timeStamp;
-					kick();
+					if (sheetDrag?.grab && event.pointerId === sheetDrag.id) sheetMove(event.clientY, event.timeStamp);
 				},
 				{ signal },
 			);
 			const release = (event: PointerEvent) => {
-				const d = sheetDrag;
-				if (!d || event.pointerId !== d.id) return;
-				sheetDrag = null;
-				if (event.type === 'pointercancel') return snapSheet(sheetPos > sheetLow / 2 ? sheetLow : 0);
-				// Antippen: zwischen den Rasten wechseln.
-				if (!d.moved) return snapSheet(sheetGoal > 0 ? 0 : sheetLow);
-				// Loslassen: Schwung zählt mit (wohin es in ~200 ms wäre). Unter der unteren Raste
-				// geht die Seite zu.
-				const end = sheetPos + d.v * 200;
-				if (end > sheetLow + 50 || (sheetPos > sheetLow && d.v > 0.3)) {
-					// Ganz runter: Seite zu, Menü bleibt (Sheet fährt von hier aus hinaus).
-					closePage();
-				} else snapSheet(end > sheetLow / 2 ? sheetLow : 0);
+				if (sheetDrag?.grab && event.pointerId === sheetDrag.id) sheetRelease(event.type === 'pointercancel');
 			};
 			grab.addEventListener('pointerup', release, { signal });
 			grab.addEventListener('pointercancel', release, { signal });
 			// Safari: sonst übernimmt er die Geste als Scrollen und bricht den Zeiger ab.
 			grab.addEventListener('touchmove', (event) => event.preventDefault(), { signal, passive: false });
+
+			// Inhalt: Touch-Ereignisse, damit beim ersten Bewegen entschieden werden kann, ob das
+			// Sheet zieht (Scrollen dann per preventDefault aus) oder der Inhalt scrollt.
+			const scroller = scrollerOf(panel);
+			let touch: { id: number; y: number; t: number; decided: boolean } | null = null;
+			scroller.addEventListener(
+				'touchstart',
+				(event) => {
+					if (panel !== openPanel || side.matches || sheetDrag || event.touches.length > 1) return void (touch = null);
+					const f = event.changedTouches[0];
+					touch = { id: f.identifier, y: f.clientY, t: event.timeStamp, decided: false };
+				},
+				{ signal, passive: true },
+			);
+			scroller.addEventListener(
+				'touchmove',
+				(event) => {
+					if (!touch) return;
+					const f = Array.from(event.changedTouches).find((x) => x.identifier === touch!.id);
+					if (!f) return;
+					if (!touch.decided) {
+						const dy = f.clientY - touch.y;
+						if (Math.abs(dy) < 6) return;
+						touch.decided = true;
+						const low = sheetGoal > 0 || sheetPos > 1;
+						if (low || (dy > 0 && scroller.scrollTop <= 0)) sheetStart(touch.id, touch.y, touch.t, false);
+						else return void (touch = null); // normales Scrollen
+					}
+					if (!sheetDrag || sheetDrag.grab) return;
+					if (event.cancelable) event.preventDefault();
+					sheetMove(f.clientY, event.timeStamp);
+				},
+				{ signal, passive: false },
+			);
+			const touchEnd = (event: TouchEvent) => {
+				if (!touch || !Array.from(event.changedTouches).some((x) => x.identifier === touch!.id)) return;
+				touch = null;
+				if (sheetDrag && !sheetDrag.grab) sheetRelease(event.type === 'touchcancel');
+			};
+			scroller.addEventListener('touchend', touchEnd, { signal });
+			scroller.addEventListener('touchcancel', touchEnd, { signal });
 		}
 
 		// Links außerhalb des Menüs: Logo (Home), Schließen-Pfeil, Links auf Panel-Seiten. Vor dem
