@@ -71,7 +71,9 @@ const { command } = Astro.props;
 		view-transition-name: copy-command;
 		position: absolute;
 		right: max(var(--layout-edge), env(safe-area-inset-right));
-		bottom: max(var(--layout-edge), env(safe-area-inset-bottom));
+		/* Über Safaris unterer Leiste (iPhone): Home ist volle Höhe (lvh) plus Überstand (--bleed),
+		   sichtbar ist nur svh. Am Desktop ist beides 0. */
+		bottom: calc(max(var(--layout-edge), env(safe-area-inset-bottom)) + 100lvh - 100svh + var(--bleed, 0px));
 		z-index: 2;
 		display: flex;
 		max-width: calc(100% - 2 * var(--layout-edge));

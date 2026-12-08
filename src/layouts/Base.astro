@@ -77,6 +77,20 @@ const { title = 'Eigen', description = 'Eigen' } = Astro.props;
 				document.addEventListener('astro:before-swap', (event) => {
 					const from = { pos: measure(), page: page() };
 					const vt = event.viewTransition;
+					// Safari-Fehler: WebKit behält die Animationen der Übergangs-Ebenen über den
+					// Wechsel hinaus. Beim nächsten Mal (gleiche Ebene, gleiche Animation) gelten sie
+					// als schon gelaufen und stehen sofort am Ende → Panel/Slogan springen statt zu
+					// fahren. Darum beim Start jedes Übergangs fertige Animationen neu abspielen.
+					// (cancel() nach dem Übergang bringt Safari zum Absturz.) Andere Browser legen
+					// sie jedes Mal neu an, dort ist nichts fertig und es passiert nichts.
+					vt?.ready.then(
+						() => {
+							for (const animation of document.getAnimations()) {
+								if (animation.playState === 'finished' && animation.effect?.pseudoElement?.startsWith('::view-transition')) animation.play();
+							}
+						},
+						() => {},
+					);
 					document.addEventListener(
 						'astro:after-swap',
 						() => {
@@ -103,5 +117,9 @@ const { title = 'Eigen', description = 'Eigen' } = Astro.props;
 	</head>
 	<body>
 		<slot />
+		<script>
+			// Dateien verlinkter Seiten im Leerlauf vorladen → erster Seitenwechsel ruckelt nicht.
+			import '../scripts/warmup';
+		</script>
 	</body>
 </html>

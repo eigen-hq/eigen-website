@@ -239,5 +239,11 @@ const { page, word, title, description, alt } = Astro.props;
 		.close {
 			top: var(--space-4);
 		}
+
+		/* Unten liegt das weiße Panel: iPhone-Safari füllt den Streifen unter seiner Leiste
+		   (und das Überscrollen) mit dem Seitenhintergrund → weiß statt schwarz. */
+		:global(:root:has(.auth)) {
+			background: var(--color-bg-surface);
+		}
 	}
 </style>

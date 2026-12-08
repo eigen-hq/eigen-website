@@ -28,10 +28,25 @@ const words = ['Code', 'Agent', 'Platform', 'Workspace', 'Cloud', 'Mail', 'Manag
 		place-items: center;
 		/* Volle Höhe inkl. Bereich hinter Safaris Leisten (lvh); Inhalt bleibt im sichtbaren
 		   Bereich (svh) zentriert. */
+		--bleed: 0px;
 		min-height: 100vh;
-		min-height: 100lvh;
-		padding: 0 var(--layout-edge) calc(100lvh - 100svh);
+		min-height: calc(100lvh + var(--bleed));
+		padding: 0 var(--layout-edge) calc(100lvh - 100svh + var(--bleed));
 		overflow: hidden;
+	}
+
+	/* iPhone-Safari zeichnet unter seiner unteren Leiste bis zum Bildschirmrand, aber 100lvh
+	   endet ~60pt davor (darunter: schwarzer Seitenhintergrund). Die Seite ragt darum etwas
+	   weiter, damit das Foto bis ganz unten reicht – Scrollen ist gesperrt, sonst ließe sich
+	   der Überstand hochschieben. */
+	@supports (-webkit-touch-callout: none) {
+		.hero {
+			--bleed: 80px;
+		}
+
+		:global(:root:has(.hero)) {
+			overflow: hidden;
+		}
 	}
 
 
@@ -42,7 +57,8 @@ const words = ['Code', 'Agent', 'Platform', 'Workspace', 'Cloud', 'Mail', 'Manag
 		background: none;
 		color: var(--color-text-inverse);
 		font: inherit;
-		font-size: var(--text-20);
+		/* Schrumpft mit dem Slogan, wenn der auf schmalen Screens verkleinert wird (--fit, HeroWords). */
+		font-size: calc(var(--text-20) * var(--fit, 1));
 		font-weight: var(--weight-regular);
 		line-height: normal;
 		cursor: pointer;

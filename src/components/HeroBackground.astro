@@ -21,6 +21,7 @@ import heroPhoto from '../assets/hero-photo.jpg';
 		fetchpriority="high"
 	/>
 </div>
+<div class="edge-top" aria-hidden="true"></div>
 
 <style>
 	/* Gleiches Bild auf Home und SignUp: bleibt beim Seitenwechsel stehen (global.css). */
@@ -41,5 +42,25 @@ import heroPhoto from '../assets/hero-photo.jpg';
 		object-fit: cover;
 		pointer-events: none;
 		user-select: none;
+	}
+
+	/* iPhone-Safari: hinter der Statusleiste zeigt Safari nie Seiteninhalt, sondern eine Farbe –
+	   die eines festen Elements am oberen Rand, sonst den Seitenhintergrund (schwarz). Fotos
+	   liest Safari dafür nicht aus, wohl aber einen CSS-Verlauf (dessen oberste Farbe). Darum
+	   ein schmaler Verlauf in der Himmelfarbe des Fotos (gemessen am Hochformat-Ausschnitt), der
+	   ins Foto ausläuft. Unten braucht es das nicht: dort zeichnet Safari echten Inhalt. */
+	.edge-top {
+		display: none;
+	}
+
+	@supports (-webkit-touch-callout: none) {
+		.edge-top {
+			display: block;
+			position: fixed;
+			inset: 0 0 auto 0;
+			height: var(--space-6);
+			background: linear-gradient(#7a8490, transparent);
+			pointer-events: none;
+		}
 	}
 </style>

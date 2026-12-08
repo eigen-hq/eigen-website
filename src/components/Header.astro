@@ -30,11 +30,18 @@ import Logo from './Logo.astro';
 		data-menu-toggle
 	>
 		<kbd class="keytip key-label">Leertaste</kbd>
-		<!-- Touch-Geräte haben keine Leertaste → Menü-Icon: zwei Linien, offen ein Kreuz. -->
-		<svg class="keytip touch-label menu-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-			<path class="menu-line menu-line-1" d="M4 9h16" />
-			<path class="menu-line menu-line-2" d="M4 15h16" />
-		</svg>
+		<!-- Touch-Geräte haben keine Leertaste → Icon: zu zwei Linien, offen Phosphor „X“.
+		     Beide liegen übereinander und tauschen per Drehen und Überblenden. -->
+		<span class="keytip touch-label menu-icon" aria-hidden="true">
+			<svg class="icon icon-open" width="24" height="24" viewBox="0 0 24 24" fill="none">
+				<path d="M4 9h16M4 15h16" />
+			</svg>
+			<svg class="icon icon-close" width="24" height="24" viewBox="0 0 256 256" fill="currentColor">
+				<path
+					d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"
+				></path>
+			</svg>
+		</span>
 	</button>
 
 	<nav class="auth" aria-label="Konto">
@@ -173,22 +180,50 @@ import Logo from './Logo.astro';
 		display: none;
 	}
 
-	.menu-line {
-		stroke: var(--color-text-primary);
+	.menu-icon {
+		position: relative;
+		width: 24px;
+		height: 24px;
+	}
+
+	.icon {
+		position: absolute;
+		inset: 0;
+		transition:
+			opacity 300ms ease,
+			rotate 500ms var(--ease),
+			scale 500ms var(--ease),
+			filter 300ms ease;
+	}
+
+	.icon-open path {
+		stroke: currentColor;
 		stroke-width: 1.5;
 		stroke-linecap: round;
-		transform-box: view-box;
-		transform-origin: 12px 12px;
-		transition: transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
 	}
 
-	/* Offen: Linien laufen zur Mitte und drehen sich zum Kreuz. */
-	.caret[aria-expanded='true'] .menu-line-1 {
-		transform: translateY(3px) rotate(45deg);
+	/* Zu: Linien sichtbar, X weggedreht. Offen: umgekehrt – die Linien drehen weiter und
+	   verschwinden, das X dreht aus der Gegenrichtung herein. */
+	.icon-close,
+	.caret[aria-expanded='true'] .icon-open {
+		opacity: 0;
+		scale: 0.5;
+		filter: blur(2px);
 	}
 
-	.caret[aria-expanded='true'] .menu-line-2 {
-		transform: translateY(-3px) rotate(-45deg);
+	.icon-close {
+		rotate: -90deg;
+	}
+
+	.caret[aria-expanded='true'] .icon-open {
+		rotate: 90deg;
+	}
+
+	.caret[aria-expanded='true'] .icon-close {
+		opacity: 1;
+		rotate: 0deg;
+		scale: 1;
+		filter: none;
 	}
 
 	@media (hover: none) and (pointer: coarse) {
@@ -229,23 +264,37 @@ import Logo from './Logo.astro';
 		}
 	}
 
-	/* Mobil: beide Buttons sichtbar; Hinweis im Fluss statt absolut mittig, damit nichts überlappt. */
+	/* Mobil: Logo links, Konto-Buttons mittig, Menü-Icon rechts (Daumen). Grid mit gleich
+	   breiten Außenspalten hält die Buttons genau in der Fenstermitte. */
 	@media (max-width: 520px) {
 		.header {
+			display: grid;
+			grid-template-columns: 1fr auto 1fr;
 			gap: var(--space-3);
 		}
 
-		.caret {
-			position: static;
-			flex: none;
-			align-self: flex-start;
-			translate: none;
+		.brand {
+			grid-column: 1;
+			grid-row: 1;
+			justify-self: start;
 		}
 
+		.auth {
+			grid-column: 2;
+			grid-row: 1;
+		}
+
+		.caret {
+			grid-column: 3;
+			grid-row: 1;
+			justify-self: end;
+			position: static;
+			translate: none;
+		}
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.menu-line,
+		.icon,
 		.keytip,
 		.crumb-bar,
 		.crumb-label {

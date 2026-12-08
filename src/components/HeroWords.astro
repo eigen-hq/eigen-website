@@ -62,7 +62,7 @@ const dlStart = Math.max(0, downloads.findIndex((p) => p.id === 'mac'));
 					{downloads.map((p, i) => {
 						const Tag = p.href ? 'a' : 'span';
 						return (
-							<Tag class="word" data-dl-word data-platform={p.id} href={p.href} tabindex={p.href ? -1 : undefined} style={styleAt(i - dlStart)}>
+							<Tag class="word" data-dl-word data-platform={p.id} data-device={p.device} href={p.href} tabindex={p.href ? -1 : undefined} style={styleAt(i - dlStart)}>
 								<span class="label">{p.label}</span>
 								{p.href && (
 									<span class="dl-icon" aria-hidden="true" style={`--dl-glyph: url("${downloadIcon}")`} />
@@ -74,12 +74,12 @@ const dlStart = Math.max(0, downloads.findIndex((p) => p.id === 'mac'));
 					{downloads.map(
 						(p) =>
 							p.variants?.length && (
-								<span class="variants" data-track="variants" data-for={p.id}>
+								<span class="variants" data-track="variants" data-for={p.id} data-device={p.device}>
 									{p.variants.map((v, i) => (
 										<a class="word" data-dl-word href={v.href} tabindex="-1" style={styleAt(i)}>
 											<span class="label">{v.label}</span>
 											<span class="dl-icon" aria-hidden="true" style={`--dl-glyph: url("${downloadIcon}")`} />
-											<span class="sr-only"> für {p.name ?? p.label} herunterladen</span>
+											<span class="sr-only"> für {p.name ?? p.label} {v.label.includes('Store') ? 'öffnen' : 'herunterladen'}</span>
 										</a>
 									))}
 								</span>
@@ -122,7 +122,8 @@ const dlStart = Math.max(0, downloads.findIndex((p) => p.id === 'mac'));
 	.slogan {
 		/* Eigene Ebene im Seitenwechsel, sonst verdeckt das wachsende Hintergrundbild die Wörter. */
 		view-transition-name: hero-words;
-		--size: var(--text-slogan);
+		/* --fit: < 1 auf schmalen Screens, damit „Dein Eigen | Wort“ in einer Zeile bleibt (Script). */
+		--size: calc(var(--text-slogan) * var(--fit, 1));
 		--step: calc(var(--size) * 1.265);
 		--mode-time: 700ms;
 		--mode-ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -382,45 +383,6 @@ const dlStart = Math.max(0, downloads.findIndex((p) => p.id === 'mac'));
 				filter 300ms ease;
 		}
 	}
-
-	@media (max-width: 720px) {
-		.slogan {
-			grid-template-columns: 1fr;
-			justify-items: center;
-		}
-
-		/* Gestapelt: Titel, Rad, Button darunter. */
-		.lead-wrap {
-			display: contents;
-		}
-
-		.lead {
-			justify-self: center;
-		}
-
-		.lead-wrap > :global(:not(.lead)) {
-			position: static;
-			order: 2;
-			margin-top: var(--space-4);
-		}
-
-		/* Mobil: Rad unter „Dein Eigen“, fünf Zeilen, Ränder ausgeblendet. */
-		.wheel {
-			order: 1;
-			width: 100%;
-			height: calc(var(--step) * 5);
-			overflow: hidden;
-			mask-image: linear-gradient(transparent, #000 20%, #000 80%, transparent);
-		}
-
-
-		.track-products .word {
-			left: 50%;
-			translate: -50% 0;
-		}
-
-		/* Download-Reihe bleibt linksbündig; das Script mittet den ganzen Block. */
-	}
 </style>
 
 <script>
@@ -473,14 +435,6 @@ const dlStart = Math.max(0, downloads.findIndex((p) => p.id === 'mac'));
 	const clampTarget = (w: Wheel, t: number) => (w.loop ? t : Math.min(Math.max(t, 0), w.total - 1));
 	const activeIndex = (w: Wheel) => mod(Math.round(w.target), w.total);
 
-	/** Wert zwischen den Nachbarwörtern interpolieren (für Breiten bei halber Drehung). */
-	function interpolate(w: Wheel, values: number[]) {
-		const at = (k: number) => values[w.loop ? mod(k, w.total) : Math.min(Math.max(k, 0), w.total - 1)] ?? 0;
-		const i = Math.floor(w.pos);
-		const t = w.pos - i;
-		return at(i) + (at(i + 1) - at(i)) * t;
-	}
-
 	function renderWheel(w: Wheel) {
 		const active = activeIndex(w);
 		for (let i = 0; i < w.total; i++) {
@@ -503,9 +457,20 @@ const dlStart = Math.max(0, downloads.findIndex((p) => p.id === 'mac'));
 		}
 	}
 
+	/** Handy oder Tablet – am Gerät erkannt, nicht an der Fensterbreite. */
+	function isMobileDevice() {
+		const nav = navigator as Navigator & { userAgentData?: { mobile?: boolean } };
+		if (nav.userAgentData?.mobile) return true;
+		const ua = navigator.userAgent;
+		if (/Android|iPhone|iPad|iPod/i.test(ua)) return true;
+		// iPadOS meldet sich als Mac; der Touchscreen verrät es.
+		return /Macintosh/.test(ua) && navigator.maxTouchPoints > 1;
+	}
+
 	function detectPlatform() {
 		const nav = navigator as Navigator & { userAgentData?: { platform?: string } };
 		const ua = navigator.userAgent.toLowerCase();
+		if (isMobileDevice()) return ua.includes('android') ? 'android' : 'ios';
 		const p = (nav.userAgentData?.platform || navigator.platform || ua).toLowerCase();
 		if (p.includes('win')) return 'windows';
 		if (p.includes('linux') && !ua.includes('android')) return 'linux';
@@ -521,6 +486,9 @@ const dlStart = Math.max(0, downloads.findIndex((p) => p.id === 'mac'));
 		const wide = window.matchMedia('(min-width: 721px)');
 
 		const products = makeWheel(productsTrack, true, Number(root.dataset.start ?? 0));
+		// Nur die Plattformen fürs eigene Gerät: Handy/Tablet → App-Stores, sonst Desktop.
+		const device = isMobileDevice() ? 'mobile' : 'desktop';
+		osTrack?.querySelectorAll<HTMLElement>('[data-device]').forEach((el) => el.dataset.device !== device && el.remove());
 		const os = makeWheel(osTrack, false, 0);
 		// Zweite Wortreihen (Varianten) je Plattform, z. B. Windows x64/ARM64, Linux-Formate.
 		interface Group {
@@ -572,20 +540,31 @@ const dlStart = Math.max(0, downloads.findIndex((p) => p.id === 'mac'));
 
 		// Maße nur bei Bedarf messen (Init, Resize, Font-Load) – nie im Animations-Frame.
 		let lineHeight = 1;
-		let wheelWidth = 0;
 		let gap = 0;
 		let leadGap = 0; // Abstand Bereiche ↔ Mitte (= margin-right von „Dein Eigen“)
 		let menuScale = 1; // < 1, wenn die längste Menüzeile nicht ins Fenster passt
 		// Breiten der Menüzeile links/rechts der Mitte (bereits verkleinert), für das Mittig-Halten.
 		let menuLeft = 0;
 		let menuRight = 0;
+		/** Schmale Screens: ganze Zeile einheitlich verkleinern statt umbrechen – „Dein Eigen“ und
+		 *  das breiteste Wort (Produkte, Plattformen) müssen je in eine Fensterhälfte passen. */
+		function fit() {
+			slogan.style.removeProperty('--fit');
+			const lead = slogan.querySelector<HTMLElement>('.lead');
+			const room = (slogan.offsetWidth * 0.96) / 2;
+			const left = (lead?.offsetWidth ?? 0) + parseFloat(getComputedStyle(lead?.parentElement ?? slogan).marginRight);
+			const right = Math.max(0, ...[...products.els, ...os.els].map((el) => el.offsetWidth));
+			const scale = Math.min(1, room / (Math.max(left, right) || 1));
+			if (scale < 1) slogan.style.setProperty('--fit', scale.toFixed(4));
+		}
+
 		function measure() {
+			fit();
 			lineHeight = products.els[0]?.offsetHeight || 1;
 			for (const w of wheels) {
 				w.widths = w.els.map((el) => el.offsetWidth);
 				w.textWidths = w.els.map((el) => el.querySelector<HTMLElement>('.label')?.offsetWidth ?? el.offsetWidth);
 			}
-			wheelWidth = root.offsetWidth;
 			gap = parseFloat(getComputedStyle(slogan).fontSize) * COLUMN_GAP;
 			if (!menuTrack) return;
 			// Bereichsspalte hat Breite 0 und sitzt um den Abstand links der Mitte (CSS).
@@ -596,7 +575,7 @@ const dlStart = Math.max(0, downloads.findIndex((p) => p.id === 'mac'));
 			const right = Math.max(0, ...sections.flatMap((s) => s.wheel.widths));
 			// Passt eine Seite nicht ins Fenster, wird das ganze Menü einheitlich verkleinert.
 			// Desktop: geteilt an der Fenstermitte → jede Seite hat die halbe Breite.
-			// Mobil: Block mittig im Rad → beide Seiten zusammen.
+			// Mobil: Block mittig im Fenster → beide Seiten zusammen.
 			const room = slogan.offsetWidth * 0.96;
 			menuScale = Math.min(1, wide.matches ? room / 2 / (Math.max(left, right) || 1) : room / (left + right || 1));
 			menuLeft = left * menuScale;
@@ -613,8 +592,8 @@ const dlStart = Math.max(0, downloads.findIndex((p) => p.id === 'mac'));
 				s.box.style.transform = `translate3d(0,${((c - cats.pos) * lineHeight).toFixed(2)}px,0)`;
 				renderWheel(s.wheel);
 			});
-			// Desktop: Mitte bleibt an der Spaltengrenze, der Slogan wandert. Mobil: Block im Rad mitten.
-			const x = wide.matches ? 0 : (wheelWidth - menuLeft - menuRight) / 2 + menuLeft;
+			// Desktop: Mitte bleibt an der Spaltengrenze (= Fenstermitte). Mobil: ganzer Block mittig.
+			const x = wide.matches ? 0 : (menuLeft - menuRight) / 2;
 			menuTrack.style.transform = `translate3d(${x.toFixed(2)}px,0,0) scale(${menuScale.toFixed(4)})`;
 		}
 
@@ -635,19 +614,8 @@ const dlStart = Math.max(0, downloads.findIndex((p) => p.id === 'mac'));
 				const d = g.idx - os.pos;
 				g.box.style.transform = `translate3d(${g.x.toFixed(2)}px,${(d * lineHeight).toFixed(2)}px,0)`;
 			}
-			// Desktop: Zeile steht fest, in jedem Modus an der Fenstermitte geteilt („Dein Eigen“ |
-			// Wort, Bereich | Link, „Dein Eigen“ | Plattform). Mobil: Produktwörter mittet CSS,
-			// den Download-Block (ggf. mit Varianten-Reihe) das Script.
-			if (!osTrack) return;
-			if (wide.matches) {
-				osTrack.style.transform = '';
-				return;
-			}
-			const osWidths = os.widths.map((w, i) => {
-				const g = groupAt(i);
-				return g ? g.x + interpolate(g.wheel, g.wheel.widths) : w;
-			});
-			osTrack.style.transform = `translate3d(${((wheelWidth - interpolate(os, osWidths)) / 2).toFixed(2)}px,0,0)`;
+			// Zeile steht fest, in jedem Modus an der Fenstermitte geteilt („Dein Eigen“ | Wort,
+			// „Dein Eigen“ | Plattform) – auch mobil, dort nur verkleinert (fit).
 		}
 
 		function updateVariants() {
