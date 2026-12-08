@@ -77,17 +77,32 @@ const current = pages.find((p) => p.path === page);
 		}
 	}
 
-	/* Offene Seite: Kopieren-Knopf unten weicht (läge sonst halb unter dem Panel). */
+	/* Offene Seite: Kopieren-Knopf unten gleitet wie die Konto-Buttons (Header) mit dem Panel nach
+	   links und steht daneben über dem Foto – gleiche Dauer und Kurve wie das Panel. Ist daneben
+	   kein Platz (schmalere Fenster, Handy-Sheet), blendet er aus. */
 	.hero :global([data-copy-root]) {
 		transition:
+			translate var(--vt-slide) var(--vt-ease),
 			opacity 400ms ease,
 			filter 400ms ease;
 	}
 
-	:global(body[data-page]) .hero :global([data-copy-root]) {
-		opacity: 0;
-		filter: blur(6px);
-		pointer-events: none;
+	:global(body[data-hero-still]) .hero :global([data-copy-root]) {
+		transition: none;
+	}
+
+	@media (min-width: 1071px) {
+		:global(body[data-page]) .hero :global([data-copy-root]) {
+			translate: calc(-1 * var(--side-panel)) 0;
+		}
+	}
+
+	@media (max-width: 1070px) {
+		:global(body[data-page]) .hero :global([data-copy-root]) {
+			opacity: 0;
+			filter: blur(6px);
+			pointer-events: none;
+		}
 	}
 
 	/* „Herunterladen“ unter dem Slogan: schlichter Text, kein Button-Look, kein Hover-Effekt. */

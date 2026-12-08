@@ -1,0 +1,50 @@
+---
+/**
+ * Griff oben am Panel auf dem Handy: Strich mittig, die ganze Kopfzone lässt sich ziehen.
+ * Ersetzt dort den Schließen-Pfeil (PanelClose); am Desktop unsichtbar. Was Ziehen und Antippen
+ * tun, regelt die Seite (data-Attribut über die Props, z. B. data-sheet-grab).
+ */
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = HTMLAttributes<'button'>;
+
+const { class: className, ...rest } = Astro.props;
+---
+
+<button class:list={['panel-grab', className]} type="button" tabindex="-1" aria-hidden="true" {...rest}>
+	<span class="bar"></span>
+</button>
+
+<style>
+	.panel-grab {
+		display: none;
+	}
+
+	@media (max-width: 820px) {
+		.panel-grab {
+			display: block;
+			position: absolute;
+			inset: 0 0 auto 0;
+			z-index: 1;
+			height: var(--panel-grab-zone);
+			padding: 0;
+			border: 0;
+			background: none;
+			cursor: grab;
+			touch-action: none;
+			-webkit-tap-highlight-color: transparent;
+		}
+
+		.bar {
+			position: absolute;
+			top: var(--space-2);
+			left: 50%;
+			width: 36px;
+			height: 5px;
+			translate: -50% 0;
+			border-radius: var(--radius-full);
+			background: var(--color-text-primary);
+			opacity: 0.18;
+		}
+	}
+</style>

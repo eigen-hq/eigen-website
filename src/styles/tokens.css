@@ -147,7 +147,8 @@
 
 /* ---------- Weißes Panel (SignIn/SignUp: AuthLayout, Seiten im Menü: PagePanel) ----------
    Ein Maß für alle Panels: gleicher Innenrand, Schließen-Pfeil auf Höhe des Logos, Inhalt
-   darunter. Bausteine: PanelClose (Pfeil), PanelTitle (Überschrift + Hinweis), Card. */
+   darunter. Bausteine: PanelClose (Pfeil), PanelGrab (Griff, Handy), PanelTitle (Überschrift +
+   Hinweis), Card. */
 :root {
 	/* Innenrand: 64 → 48 (≤ 1100) → 24 (Handy). */
 	--panel-pad: var(--space-16);
@@ -156,6 +157,8 @@
 	--panel-close-bottom: calc(var(--panel-close-top) + var(--size-control-s));
 	/* Inhalt beginnt eine Block-Lücke unter dem Pfeil, mindestens um den Innenrand. */
 	--panel-content-top: max(var(--panel-pad), calc(var(--panel-close-bottom) + var(--layout-inner)));
+	/* Handy: statt des Pfeils ein Griff (PanelGrab) – Strich oben, darunter Luft bis zum Inhalt. */
+	--panel-grab-zone: calc(var(--space-2) + 5px + var(--space-8));
 }
 
 @media (max-width: 1100px) {

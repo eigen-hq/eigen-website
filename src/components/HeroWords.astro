@@ -672,7 +672,6 @@ const catStart = pageCat >= 0 ? pageCat : Math.floor(menu.length / 2);
 		let lastInput = -Infinity;
 		// Ruhephase ohne Auto-Schritt (Laden, Rückkehr per Zurück-Button).
 		let quietUntil = performance.now() + AUTO_MS;
-		let snapTimer = 0;
 		let frame = 0;
 
 		// Maße nur bei Bedarf messen (Init, Resize, Font-Load) – nie im Animations-Frame.
@@ -902,11 +901,6 @@ const catStart = pageCat >= 0 ? pageCat : Math.floor(menu.length / 2);
 			if (w === os) updateVariants();
 			else if (menuWheels.has(w)) updateMenu();
 			kick();
-		}
-
-		function snapSoon(w: Wheel) {
-			clearTimeout(snapTimer);
-			snapTimer = window.setTimeout(() => moveTo(w, Math.round(w.target)), 140);
 		}
 
 		function touch() {
@@ -1199,7 +1193,14 @@ const catStart = pageCat >= 0 ? pageCat : Math.floor(menu.length / 2);
 			return g ? g.wheel : os;
 		}
 
-		// Mausrad / Trackpad
+		// Mausrad / Trackpad: dreht immer zeilenweise (Ziel steht nie zwischen zwei Zeilen, die
+		// Bewegung dorthin bleibt weich). Das Trackpad schiebt eine gedachte Lage vor sich her;
+		// über die halbe Zeile hinaus → nächste Zeile. Eine Rast am Mausrad = genau eine Zeile.
+		// Nach einer Pause oder auf einer anderen Reihe beginnt die Lage wieder bei der Zeile.
+		const WHEEL_DAMP = 1.8; // Trackpad-Weg pro Zeile, in Zeilenhöhen
+		let wheelOf: Wheel | null = null;
+		let wheelAt = 0;
+		let wheelPos = 0;
 		root.addEventListener(
 			'wheel',
 			(event) => {
@@ -1207,9 +1208,24 @@ const catStart = pageCat >= 0 ? pageCat : Math.floor(menu.length / 2);
 				if (sheetLocked()) return;
 				touch();
 				const w = wheelFor(event);
-				const delta = event.deltaMode === 1 ? event.deltaY * 16 : event.deltaY;
-				moveTo(w, w.target + delta / lineOf(w) / 1.5);
-				snapSoon(w);
+				const now = performance.now();
+				const pause = now - wheelAt;
+				wheelAt = now;
+				if (w !== wheelOf || pause > 220) {
+					wheelOf = w;
+					wheelPos = Math.round(w.target);
+				}
+				const delta = event.deltaMode === 1 ? event.deltaY * 16 : event.deltaMode === 2 ? event.deltaY * window.innerHeight : event.deltaY;
+				if (!delta) return;
+				// Mausrad erkennbar am alten wheelDelta (Vielfache von 120) und Abstand zwischen den Rasten.
+				const legacy = (event as WheelEvent & { wheelDeltaY?: number }).wheelDeltaY;
+				const notch = event.deltaMode === 1 || (pause > 40 && !!legacy && legacy % 120 === 0);
+				if (notch) wheelPos = Math.round(w.target) + Math.sign(delta);
+				else wheelPos += delta / (lineOf(w) * WHEEL_DAMP);
+				// Am Ende einer Reihe nicht weiter „aufladen“: Umkehren wirkt sofort.
+				if (!w.loop) wheelPos = Math.min(Math.max(wheelPos, -0.49), w.total - 0.51);
+				const next = Math.round(wheelPos);
+				if (next !== w.target) moveTo(w, next);
 			},
 			{ passive: false },
 		);
@@ -1223,12 +1239,19 @@ const catStart = pageCat >= 0 ? pageCat : Math.floor(menu.length / 2);
 		let pressed = -1;
 		let pressedActive = false;
 		let dragWheel = products;
+		// Schwung beim Loslassen: Tempo der letzten Bewegung (Zeilen/ms) trägt ein Stück weiter.
+		let dragVel = 0;
+		let dragLastY = 0;
+		let dragLastT = 0;
 		root.addEventListener('pointerdown', (event) => {
 			if (event.button !== 0) return;
 			dragWheel = wheelFor(event);
 			dragY = event.clientY;
 			dragStart = dragWheel.target;
 			dragged = false;
+			dragVel = 0;
+			dragLastY = event.clientY;
+			dragLastT = event.timeStamp;
 			pressed = dragWheel.els.indexOf((event.target as HTMLElement).closest('.word') as HTMLElement);
 			pressedActive = pressed >= 0 && pressed === activeIndex(dragWheel);
 			touch();
@@ -1240,9 +1263,16 @@ const catStart = pageCat >= 0 ? pageCat : Math.floor(menu.length / 2);
 			if (!dragged) root.setPointerCapture(event.pointerId);
 			dragged = true;
 			touch();
+			const dt = event.timeStamp - dragLastT;
+			if (dt > 0) {
+				const v = (dragLastY - event.clientY) / lineOf(dragWheel) / dt;
+				dragVel = dragVel * 0.6 + v * 0.4;
+			}
+			dragLastY = event.clientY;
+			dragLastT = event.timeStamp;
 			moveTo(dragWheel, dragStart + (dragY - event.clientY) / lineOf(dragWheel));
 		});
-		const endDrag = () => {
+		const endDrag = (event: PointerEvent) => {
 			if (dragY === null) return;
 			dragY = null;
 			const w = dragWheel;
@@ -1253,22 +1283,27 @@ const catStart = pageCat >= 0 ? pageCat : Math.floor(menu.length / 2);
 				if (d >= w.total / 2) d -= w.total;
 				moveTo(w, base + d);
 			} else {
-				moveTo(w, Math.round(w.target));
+				// Kurz vor dem Loslassen noch bewegt: Schwung (bis 3 Zeilen), sonst zur nächsten Zeile.
+				const fresh = event.timeStamp - dragLastT < 80;
+				const fling = fresh && !reduced ? Math.max(-3, Math.min(3, dragVel * 120)) : 0;
+				moveTo(w, Math.round(w.target + fling));
 			}
 		};
 		root.addEventListener('pointerup', endDrag);
 		root.addEventListener('pointercancel', endDrag);
 
-		// Download- und Menü-Links: nur das Wort in der Mitte öffnet; Nachbarn drehen sich erst dorthin.
+		// Download-Links: nur das Wort in der Mitte öffnet; Nachbarn drehen sich erst dorthin.
+		// Menü: jedes Wort öffnet gleich – es dreht sich in die Mitte und die Seite fährt herein
+		// (das Menü bleibt daneben sichtbar, ein zweiter Klick wäre nur Umweg).
 		let keyboardClick = false;
 		root.addEventListener('click', (event) => {
 			const link = (event.target as HTMLElement).closest('a.word');
 			if (!link) return;
 			if (keyboardClick) keyboardClick = false;
-			else if (dragged || !pressedActive || mode === 'products') return void event.preventDefault();
+			else if (dragged || mode === 'products' || (!pressedActive && mode !== 'menu')) return void event.preventDefault();
 			if (mode !== 'menu') return;
-			// Menüwort in der Mitte: seine Seite öffnet als Panel (Kapitel: Panel scrollt hin).
-			// Platzhalter („#“) tun nichts, das Menü bleibt offen.
+			// Menüwort: seine Seite öffnet als Panel (Kapitel: Panel scrollt hin).
+			// Platzhalter („#“) drehen nur, das Menü bleibt offen.
 			const path = pathOf(link);
 			if (path && panelFor(path)) {
 				event.preventDefault();
@@ -1279,12 +1314,12 @@ const catStart = pageCat >= 0 ? pageCat : Math.floor(menu.length / 2);
 		// Ziehen zählt nur für den Klick direkt danach; jeder neue Druck woanders setzt es zurück.
 		document.addEventListener('pointerdown', () => (dragged = false), { signal, capture: true });
 
-		// Klick ins Leere (nicht auf ein Download-Wort, nicht auf den Button) → zurück.
+		// Herunterladen: Klick ins Leere (nicht auf ein Download-Wort, nicht auf den Button) → zurück.
+		// Das Menü wechselt nur über seinen Knopf, die Leertaste oder Esc, nie per Klick daneben.
 		document.addEventListener(
 			'click',
 			(event) => {
-				// Offene Seite: Menü bleibt daneben stehen, Klick ins Foto schließt nichts.
-				if (mode === 'products' || dragged || openPanel) return;
+				if (mode !== 'download' || dragged || openPanel) return;
 				const target = event.target as HTMLElement;
 				if (target.closest('[data-dl-word], [data-download-toggle], [data-menu-word], [data-menu-toggle], [data-page-panel]')) return;
 				// Link zu einer anderen Seite (Anmelden …): Ansicht bleibt, das sichtbare Wort rollt
@@ -1326,12 +1361,15 @@ const catStart = pageCat >= 0 ? pageCat : Math.floor(menu.length / 2);
 		document.addEventListener(
 			'keydown',
 			(event) => {
-				// Esc: erst die Seite, dann das Menü.
+				// Esc: erst die Seite, dann das Menü – je Druck ein Schritt (preventDefault: sonst
+				// reagiert niemand sonst mehr darauf).
 				if (event.key === 'Escape' && openPanel) {
+					event.preventDefault();
 					closePage();
 					return;
 				}
 				if (event.key === 'Escape' && mode === 'menu') {
+					event.preventDefault();
 					setMode('products');
 					menuToggle?.focus({ preventScroll: true });
 					return;
@@ -1414,7 +1452,6 @@ const catStart = pageCat >= 0 ? pageCat : Math.floor(menu.length / 2);
 		}
 		signal.addEventListener('abort', () => {
 			cancelAnimationFrame(frame);
-			clearTimeout(snapTimer);
 		});
 
 		// Übergangsebenen für den Wechsel zu SignUp/SignIn (global.css): Das Wort, das gerade in

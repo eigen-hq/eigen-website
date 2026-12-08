@@ -2,7 +2,7 @@
 /**
  * Schließen-Pfeil oben links im weißen Panel (SignIn/SignUp, Seiten im Menü): auf Höhe des
  * Logos, Pfeilspitze bündig mit dem Inhalt (Icon hat ~8px Innenabstand). Zeigt, wohin das
- * Panel beim Schließen fährt, und fährt mit ihm. Maße: --panel-* in tokens.css.
+ * Panel beim Schließen fährt, und fährt mit ihm. Auf dem Handy ersetzt ihn der Griff (PanelGrab). Maße: --panel-* in tokens.css.
  */
 import type { HTMLAttributes } from 'astro/types';
 import arrow from '../../assets/icons/arrow-right.svg';
@@ -35,5 +35,12 @@ const { href = '/', label = 'Schließen', class: className, ...rest } = Astro.pr
 	.panel-close:focus-visible {
 		outline: 2px solid var(--color-text-primary);
 		outline-offset: 2px;
+	}
+
+	/* Handy: Schließen per Griff (PanelGrab, runterziehen) – kein Pfeil. */
+	@media (max-width: 820px) {
+		.panel-close {
+			display: none;
+		}
 	}
 </style>

@@ -9,6 +9,7 @@ import Base from './Base.astro';
 import HeroBackground from '../components/HeroBackground.astro';
 import Logo from '../components/Logo.astro';
 import PanelClose from '../components/panel/PanelClose.astro';
+import PanelGrab from '../components/panel/PanelGrab.astro';
 
 interface Props {
 	page: 'signup' | 'signin';
@@ -46,6 +47,8 @@ const { page, word, title, description, alt } = Astro.props;
 
 		<section class="panel" style={`view-transition-name: ${page}-panel`}>
 			<PanelClose class="close" label="Schließen, zurück zur Startseite" />
+			<!-- Handy: Griff statt Pfeil, Runterziehen schließt (wie das Sheet der Seiten im Menü). -->
+			<PanelGrab data-auth-grab />
 			<div class="content">
 				<slot />
 			</div>
@@ -58,8 +61,14 @@ const { page, word, title, description, alt } = Astro.props;
 	import { navigate } from 'astro:transitions/client';
 	import { onPage } from '../scripts/page';
 
-	// Esc schließt wie der Pfeil (gleicher Seitenwechsel, ohne Neuladen).
+	/** Weit genug gezogen (px) oder schnell genug nach unten (px/ms) → Panel schließt. */
+	const CLOSE_DRAG = 120;
+	const CLOSE_FLICK = 0.4;
+
+	// Esc schließt wie der Pfeil (gleicher Seitenwechsel, ohne Neuladen). onPage läuft nach dem
+	// ersten Besuch bei jedem Seitenaufbau, auch auf Home – dort gehört Esc dem Menü (HeroWords).
 	onPage((signal) => {
+		if (!document.querySelector('main.auth')) return;
 		document.addEventListener(
 			'keydown',
 			(event) => {
@@ -67,6 +76,58 @@ const { page, word, title, description, alt } = Astro.props;
 			},
 			{ signal },
 		);
+
+		// Handy: Panel folgt dem Finger am Griff. Losgelassen fährt es zurück oder – weit bzw.
+		// schnell genug nach unten – schließt es (Seitenwechsel fährt es von dort aus hinaus).
+		const grab = document.querySelector<HTMLElement>('[data-auth-grab]');
+		const panel = grab?.closest<HTMLElement>('.panel');
+		if (!grab || !panel) return;
+		let pointer: number | null = null;
+		let startY = 0;
+		let lastY = 0;
+		let lastT = 0;
+		let offset = 0;
+		let speed = 0;
+		const place = (y: number) => (panel.style.translate = y ? `0 ${y.toFixed(1)}px` : '');
+		grab.addEventListener(
+			'pointerdown',
+			(event) => {
+				pointer = event.pointerId;
+				grab.setPointerCapture(pointer);
+				startY = lastY = event.clientY;
+				lastT = event.timeStamp;
+				offset = speed = 0;
+				panel.dataset.dragging = '';
+			},
+			{ signal },
+		);
+		grab.addEventListener(
+			'pointermove',
+			(event) => {
+				if (event.pointerId !== pointer) return;
+				const raw = event.clientY - startY;
+				// Nach oben nur zäh (es gibt dort nichts mehr), nach unten 1:1.
+				offset = raw > 0 ? raw : raw / 4;
+				place(offset);
+				const dt = event.timeStamp - lastT;
+				if (dt > 0) speed = (event.clientY - lastY) / dt;
+				lastY = event.clientY;
+				lastT = event.timeStamp;
+			},
+			{ signal },
+		);
+		const release = (event: PointerEvent) => {
+			if (event.pointerId !== pointer) return;
+			pointer = null;
+			delete panel.dataset.dragging;
+			if (event.type === 'pointerup' && (offset > CLOSE_DRAG || (offset > 24 && speed > CLOSE_FLICK))) {
+				navigate('/');
+				return;
+			}
+			place(0);
+		};
+		grab.addEventListener('pointerup', release, { signal });
+		grab.addEventListener('pointercancel', release, { signal });
 	});
 </script>
 
@@ -245,14 +306,20 @@ const { page, word, title, description, alt } = Astro.props;
 			min-height: auto;
 			margin-top: calc(-1 * var(--radius-lg));
 			padding: var(--space-8) var(--panel-pad) max(var(--space-6), calc(env(safe-area-inset-bottom) + var(--space-4)));
-			padding-top: calc(var(--space-4) + var(--size-control-s) + var(--space-2));
+			/* Oben nur der Griff (PanelGrab), wie beim Sheet der Seiten im Menü. */
+			padding-top: var(--panel-grab-zone);
 			border-radius: var(--radius-lg) var(--radius-lg) 0 0;
 			gap: var(--space-12);
 		}
 
-		/* Mobil: Pfeil über der Überschrift. */
-		.panel .close {
-			top: var(--space-4);
+		/* Griff zieht das Panel (translate, AuthLayout-Skript): beim Ziehen direkt am Finger,
+		   losgelassen gleitet es zurück. */
+		.panel {
+			transition: translate 360ms var(--vt-ease-out);
+		}
+
+		.panel[data-dragging] {
+			transition: none;
 		}
 
 		/* Dunkel-Modus: Logo auf schwarzem Verlauf weiß (wie im Home-Header). */

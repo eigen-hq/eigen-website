@@ -5,6 +5,7 @@
  * gleitet. Öffnen, Schließen und Kapitel-Scrollen steuert HeroWords.
  */
 import PanelClose from './panel/PanelClose.astro';
+import PanelGrab from './panel/PanelGrab.astro';
 
 interface Props {
 	/** Pfad der Seite, z. B. /produkt – derselbe wie im Menü (navigation.ts). */
@@ -27,9 +28,7 @@ const { path, title, open = false } = Astro.props;
 >
 	<!-- Handy: Griff oben am Sheet. Ziehen wechselt zwischen ganz offen, unten (Menü sichtbar) und
 	     zu; Antippen zwischen ganz offen und unten (HeroWords). -->
-	<button class="grab" type="button" data-sheet-grab tabindex="-1" aria-hidden="true">
-		<span class="grab-bar"></span>
-	</button>
+	<PanelGrab data-sheet-grab />
 	<PanelClose class="close" data-page-close />
 	<div class="scroll" data-page-scroll>
 		<div class="content">
@@ -98,10 +97,6 @@ const { path, title, open = false } = Astro.props;
 		flex-direction: column;
 	}
 
-	.grab {
-		display: none;
-	}
-
 	/* Mobil: Sheet von unten. Ganz offen steht es knapp unter der Kopfzeile (darüber nur die
 	   Menüzeile der Seite). Untere Raste: nur Kopf und erste Überschrift schauen heraus, --sheet-low
 	   setzt HeroWords. Ab --sheet-menu (Fotokopf wie SignUp: 300 − 32 radius-lg − 120) steht das
@@ -120,7 +115,7 @@ const { path, title, open = false } = Astro.props;
 
 		.page-panel {
 			/* Kopfzone: nur der Griff (oben), darunter Luft bis zum Inhalt. */
-			--top: calc(var(--space-2) + 5px + var(--space-8));
+			--top: var(--panel-grab-zone);
 			--content-top: var(--top);
 		}
 
@@ -134,38 +129,6 @@ const { path, title, open = false } = Astro.props;
 		   erreichbar bleibt. */
 		.page-panel[data-sheet='low'] .scroll {
 			padding-bottom: calc(env(safe-area-inset-bottom) + var(--space-24) + var(--sheet-bleed) + var(--sheet-low, 0px));
-		}
-
-		/* Griff: ganze Kopfzone des Sheets (unter dem Pfeil), Strich mittig oben. */
-		.grab {
-			display: block;
-			position: absolute;
-			inset: 0 0 auto 0;
-			z-index: 1;
-			height: var(--top);
-			padding: 0;
-			border: 0;
-			background: none;
-			cursor: grab;
-			touch-action: none;
-			-webkit-tap-highlight-color: transparent;
-		}
-
-		.grab-bar {
-			position: absolute;
-			top: var(--space-2);
-			left: 50%;
-			width: 36px;
-			height: 5px;
-			translate: -50% 0;
-			border-radius: var(--radius-full);
-			background: var(--color-text-primary);
-			opacity: 0.18;
-		}
-
-		/* Schließen per Griff (runterziehen); kein Pfeil nötig. */
-		.page-panel .close {
-			display: none;
 		}
 
 		/* Verlauf nur bis knapp unter den Griff: Text verschwindet erst kurz vor ihm. */
