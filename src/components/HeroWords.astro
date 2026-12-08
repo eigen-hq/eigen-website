@@ -6,7 +6,7 @@
  * Windows / Mac / Linux schieben von unten herein; aktives Wort trägt das Download-Icon.
  * Plattformen mit Varianten (Windows: x64/ARM64, Linux: Formate) → zweite Wortreihe daneben. Klick ins Leere oder Esc → zurück.
  * Menü-Modus (Caret im Header, data-menu-toggle): „Dein Eigen“ und Produkte rollen nach unten weg,
- * von oben kommen drei Wortreihen: Bereiche (an Stelle von „Dein Eigen“), Gruppen, Links.
+ * von oben kommen zwei Wortreihen: Bereiche (an Stelle von „Dein Eigen“) und ihre Links.
  */
 import type { DownloadPlatform } from '../data/downloads';
 import type { NavSection } from '../data/navigation';
@@ -37,13 +37,6 @@ const initial = items.map((_, i) => {
 });
 // Download-Liste ist endlich (kein Rad-Umlauf); Startwort setzt das Script nach Betriebssystem.
 const dlStart = Math.max(0, downloads.findIndex((p) => p.id === 'mac'));
-// Menü: mittlere Reihe = Gruppen; Bereich mit nur einer Gruppe ohne Titel (Über uns) → Links direkt in der Mitte.
-const menuMid = menu.map((section) => {
-	const flat = section.groups.length === 1 && !section.groups[0].title;
-	return flat
-		? { flat, items: section.groups[0].links }
-		: { flat, items: section.groups.map((g) => ({ label: g.title ?? '', href: g.href ?? '#' })) };
-});
 ---
 
 <div class="slogan" data-slogan data-mode="products">
@@ -104,25 +97,13 @@ const menuMid = menu.map((section) => {
 						))}
 					</nav>
 					{menu.map((section, c) => (
-						<>
-							<span class="variants" data-menu-mid={c}>
-								{menuMid[c].items.map((item, i) => (
-									<a class="word" data-menu-word href={item.href} tabindex="-1" style={styleAt(i)}>
-										<span class="label">{item.label}</span>
-									</a>
-								))}
-							</span>
-							{!menuMid[c].flat &&
-								section.groups.map((group, g) => (
-									<span class="variants" data-menu-right={c} data-group={g}>
-										{group.links.map((link, i) => (
-											<a class="word" data-menu-word href={link.href} tabindex="-1" style={styleAt(i)}>
-												<span class="label">{link.label}</span>
-											</a>
-										))}
-									</span>
-								))}
-						</>
+						<span class="variants" data-menu-mid={c}>
+							{section.links.map((link, i) => (
+								<a class="word" data-menu-word href={link.href} tabindex="-1" style={styleAt(i)}>
+									<span class="label">{link.label}</span>
+								</a>
+							))}
+						</span>
 					))}
 				</span>
 			)
@@ -534,31 +515,22 @@ const menuMid = menu.map((section) => {
 			.filter((g) => g.idx >= 0);
 		const groupAt = (i: number) => groups.find((g) => g.idx === i);
 
-		// Menü: Bereiche (links, an Stelle von „Dein Eigen“), je Bereich eine Reihe in der Mitte
-		// (Gruppen bzw. direkt die Links) und je Gruppe eine Linkreihe rechts. Mitte und rechts
-		// wandern wie die Download-Varianten mit der Zeile ihres Elternworts mit.
+		// Menü: Bereiche (links, an Stelle von „Dein Eigen“) und je Bereich eine Linkreihe
+		// daneben, die wie die Download-Varianten mit der Zeile ihres Bereichs mitwandert.
 		interface Col {
 			box: HTMLElement;
 			wheel: Wheel;
 			shown: boolean;
 		}
-		interface Section {
-			mid: Col;
-			right: (Col | undefined)[];
-			colX: number;
-		}
 		const menuTrack = root.querySelector<HTMLElement>('[data-track="menu"]');
 		const catsBox = root.querySelector<HTMLElement>('[data-menu-cats]');
 		const menuToggle = document.querySelector<HTMLElement>('[data-menu-toggle]');
 		const cats = makeWheel(catsBox, false, 0);
-		const makeCol = (box: HTMLElement): Col => ({ box, wheel: makeWheel(box, false, 0), shown: false });
-		const sections: Section[] = cats.els.map((_, c) => {
-			const right: (Col | undefined)[] = [];
-			root.querySelectorAll<HTMLElement>(`[data-menu-right="${c}"]`).forEach((box) => (right[Number(box.dataset.group)] = makeCol(box)));
-			return { mid: makeCol(root.querySelector<HTMLElement>(`[data-menu-mid="${c}"]`)!), right, colX: 0 };
+		const sections: Col[] = cats.els.map((_, c) => {
+			const box = root.querySelector<HTMLElement>(`[data-menu-mid="${c}"]`)!;
+			return { box, wheel: makeWheel(box, false, 0), shown: false };
 		});
-		const rightCols = (s: Section) => s.right.filter((r): r is Col => !!r);
-		const menuWheels = new Set([cats, ...sections.flatMap((s) => [s.mid.wheel, ...rightCols(s).map((r) => r.wheel)])]);
+		const menuWheels = new Set([cats, ...sections.map((s) => s.wheel)]);
 		const wheels = [products, os, ...groups.map((g) => g.wheel), ...menuWheels];
 		const ownIdx = os.els.findIndex((el) => el.dataset.platform === detectPlatform());
 		os.pos = os.target = Math.max(0, ownIdx);
@@ -568,7 +540,7 @@ const menuMid = menu.map((section) => {
 		let mix = 0; // Downloads
 		let menuMix = 0; // Menü
 		let column: 'os' | 'variants' = 'os'; // Tastatur: welche Download-Reihe dreht
-		let menuCol = 0; // Tastatur im Menü: 0 Bereiche, 1 Mitte, 2 rechts
+		let menuCol = 0; // Tastatur im Menü: 0 Bereiche, 1 Links
 		let lastInput = -Infinity;
 		// Ruhephase ohne Auto-Schritt (Laden, Rückkehr per Zurück-Button).
 		let quietUntil = performance.now() + AUTO_MS;
@@ -582,6 +554,9 @@ const menuMid = menu.map((section) => {
 		let gap = 0;
 		let leadGap = 0; // Abstand Bereiche ↔ Mitte (= margin-right von „Dein Eigen“)
 		let menuScale = 1; // < 1, wenn die längste Menüzeile nicht ins Fenster passt
+		// Breiten der Menüzeile links/rechts der Mitte (bereits verkleinert), für das Mittig-Halten.
+		let menuLeft = 0;
+		let menuRight = 0;
 		function measure() {
 			lineHeight = products.els[0]?.offsetHeight || 1;
 			for (const w of wheels) {
@@ -595,42 +570,26 @@ const menuMid = menu.map((section) => {
 			if (!menuTrack) return;
 			// Bereichsspalte hat Breite 0 und sitzt um den Abstand links der Mitte (CSS).
 			leadGap = catsBox ? -catsBox.offsetLeft : 0;
-			let widest = 0;
-			sections.forEach((s, c) => {
-				// Linkreihen beginnen hinter der breitesten Gruppe des Bereichs (wie columnX).
-				s.colX = Math.max(0, ...s.mid.wheel.textWidths) + gap;
-				const rightMax = s.right.length ? s.colX + Math.max(0, ...rightCols(s).flatMap((r) => r.wheel.widths)) : Math.max(0, ...s.mid.wheel.widths);
-				widest = Math.max(widest, (cats.widths[c] ?? 0) + leadGap + rightMax);
-			});
-			// Feste Verkleinerung für alle Bereiche → nichts pumpt beim Durchblättern.
-			menuScale = Math.min(1, (slogan.offsetWidth * 0.96) / (widest || 1));
+			// Feste Breiten (breitester Bereich, breitester Link aller Bereiche): Die Zeile steht
+			// beim Durchblättern still, statt bei jedem Wort seitlich zu wandern.
+			const left = Math.max(0, ...cats.widths) + leadGap;
+			const right = Math.max(0, ...sections.flatMap((s) => s.wheel.widths));
+			// Passt sie nicht ins Fenster, wird das ganze Menü einheitlich verkleinert.
+			menuScale = Math.min(1, (slogan.offsetWidth * 0.96) / (left + right || 1));
+			menuLeft = left * menuScale;
+			menuRight = right * menuScale;
 		}
 
 		/** Zeilenhöhe einer Reihe auf dem Bildschirm (Menü ggf. verkleinert) – für Rad und Ziehen. */
 		const lineOf = (w: Wheel) => (menuWheels.has(w) ? lineHeight * menuScale : lineHeight);
 
-		// Breiten der Menüzeile links/rechts der Mitte (bereits verkleinert), für das Mittig-Halten.
-		let menuLeft = 0;
-		let menuRight = 0;
 		function renderMenu() {
 			if (!menuTrack) return;
 			renderWheel(cats);
-			const catRight = sections.map((s, c) => {
-				const dy = (c - cats.pos) * lineHeight;
-				s.mid.box.style.transform = `translate3d(0,${dy.toFixed(2)}px,0)`;
-				renderWheel(s.mid.wheel);
-				if (!s.right.length) return interpolate(s.mid.wheel, s.mid.wheel.widths);
-				const rows = s.mid.wheel.widths.map((w, g) => {
-					const r = s.right[g];
-					if (!r) return w;
-					r.box.style.transform = `translate3d(${s.colX.toFixed(2)}px,${(dy + (g - s.mid.wheel.pos) * lineHeight).toFixed(2)}px,0)`;
-					renderWheel(r.wheel);
-					return s.colX + interpolate(r.wheel, r.wheel.widths);
-				});
-				return interpolate(s.mid.wheel, rows);
+			sections.forEach((s, c) => {
+				s.box.style.transform = `translate3d(0,${((c - cats.pos) * lineHeight).toFixed(2)}px,0)`;
+				renderWheel(s.wheel);
 			});
-			menuLeft = (interpolate(cats, cats.widths) + leadGap) * menuScale;
-			menuRight = interpolate(cats, catRight) * menuScale;
 			// Desktop: Mitte bleibt an der Spaltengrenze, der Slogan wandert. Mobil: Block im Rad mitten.
 			const x = wide.matches ? 0 : (wheelWidth - menuLeft - menuRight) / 2 + menuLeft;
 			menuTrack.style.transform = `translate3d(${x.toFixed(2)}px,0,0) scale(${menuScale.toFixed(4)})`;
@@ -694,22 +653,11 @@ const menuMid = menu.map((section) => {
 			col.shown = shown;
 			col.box.classList.toggle('is-shown', shown);
 		};
-		/** Wortreihe einer Menüspalte (0 Bereiche, 1 Mitte, 2 rechts) zum aktiven Pfad. */
-		function menuWheelOf(col: number): Wheel | undefined {
-			const s = sections[activeIndex(cats)];
-			if (col === 0) return cats;
-			if (col === 1) return s?.mid.wheel;
-			return s?.right[activeIndex(s.mid.wheel)]?.wheel;
-		}
+		/** Wortreihe einer Menüspalte (0 Bereiche, 1 Links des aktiven Bereichs). */
+		const menuWheelOf = (col: number): Wheel | undefined => (col === 0 ? cats : col === 1 ? sections[activeIndex(cats)]?.wheel : undefined);
 		function updateMenu() {
 			const active = activeIndex(cats);
-			sections.forEach((s, c) => {
-				const shown = mode === 'menu' && c === active;
-				showCol(s.mid, shown);
-				const g = activeIndex(s.mid.wheel);
-				s.right.forEach((r, i) => r && showCol(r, shown && i === g));
-			});
-			while (menuCol > 0 && !menuWheelOf(menuCol)) menuCol--;
+			sections.forEach((s, c) => showCol(s, mode === 'menu' && c === active));
 		}
 
 		let last = 0;
@@ -786,19 +734,10 @@ const menuMid = menu.map((section) => {
 			const { target } = event;
 			if (mode === 'products') return products;
 			if (mode === 'menu') {
-				if (target instanceof Node) {
-					if (catsBox?.contains(target)) return cats;
-					for (const s of sections) {
-						if (s.mid.shown && s.mid.box.contains(target)) return s.mid.wheel;
-						for (const r of rightCols(s)) if (r.shown && r.box.contains(target)) return r.wheel;
-					}
-				}
-				// Zwischen den Wörtern: Spalte nach waagerechter Lage.
-				for (let col = 2; col > 0; col--) {
-					const w = menuWheelOf(col);
-					const box = col === 1 ? sections[activeIndex(cats)]?.mid.box : sections[activeIndex(cats)]?.right.find((r) => r?.wheel === w)?.box;
-					if (w && box && event.clientX >= box.getBoundingClientRect().left) return w;
-				}
+				if (target instanceof Node && catsBox?.contains(target)) return cats;
+				// Links-Reihe des aktiven Bereichs: alles rechts der Mitte.
+				const s = sections[activeIndex(cats)];
+				if (s && event.clientX >= s.box.getBoundingClientRect().left) return s.wheel;
 				return cats;
 			}
 			const g = target instanceof Node ? groups.find((g) => g.shown && g.box.contains(target)) : undefined;
