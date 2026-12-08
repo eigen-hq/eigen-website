@@ -942,6 +942,27 @@ const catStart = pageCat >= 0 ? pageCat : Math.floor(menu.length / 2);
 		}
 		const scrollerOf = (panel: HTMLElement) => panel.querySelector<HTMLElement>('[data-page-scroll]') ?? panel;
 
+		// Sprung zu einem Kapitel (Klick im Menü): Das Menü steht schon auf dem Ziel. Unterwegs
+		// zieht der Scroll-Abgleich (syncChapter) es sonst kurz auf die Kapitel dazwischen zurück –
+		// das Wort ruckelt. Bis das Panel angekommen ist (oder man selbst scrollt), wartet er.
+		let chapterJump: { scroller: HTMLElement; top: number; until: number } | null = null;
+		function scrollToChapter(panel: HTMLElement, hash: string, behavior: ScrollBehavior) {
+			const scroller = scrollerOf(panel);
+			const top = Math.min(chapterTop(panel, hash), scroller.scrollHeight - scroller.clientHeight);
+			chapterJump = behavior === 'smooth' && Math.abs(scroller.scrollTop - top) > 1 ? { scroller, top, until: performance.now() + 2000 } : null;
+			scroller.scrollTo({ top, behavior });
+		}
+		/** true: Kapitel-Sprung läuft noch, Scroll-Abgleich aussetzen. */
+		function jumping(scroller: HTMLElement) {
+			const j = chapterJump;
+			if (!j) return false;
+			if (j.scroller !== scroller || Math.abs(scroller.scrollTop - j.top) <= 1 || performance.now() > j.until) {
+				chapterJump = null;
+				return false;
+			}
+			return true;
+		}
+
 		/** Seite öffnen (Pfad mit Panel) und ggf. zum Kapitel scrollen. false: keine Panel-Seite. */
 		function openPage(url: URL, push = true) {
 			const panel = panelFor(url.pathname);
@@ -965,7 +986,7 @@ const catStart = pageCat >= 0 ? pageCat : Math.floor(menu.length / 2);
 				document.title = `${panel.dataset.title} – Eigen`;
 				measure();
 			} else {
-				scrollerOf(panel).scrollTo({ top: chapterTop(panel, url.hash), behavior: reduced ? 'instant' : 'smooth' });
+				scrollToChapter(panel, url.hash, reduced ? 'instant' : 'smooth');
 				// Kapitel aus dem halb offenen Sheet gewählt: ganz öffnen, damit man es sieht.
 				if (sheetOn()) snapSheet(0, false);
 			}
@@ -1004,6 +1025,7 @@ const catStart = pageCat >= 0 ? pageCat : Math.floor(menu.length / 2);
 			const c = catOf(panel.dataset.pagePanel ?? '');
 			if (c < 0 || activeIndex(cats) !== c) return;
 			const scroller = scrollerOf(panel);
+			if (jumping(scroller)) return;
 			const chapters = Array.from(panel.querySelectorAll<HTMLElement>('[data-chapter]'));
 			const mark = scroller.scrollTop + scroller.clientHeight / 3;
 			const chapter = chapters.filter((el) => el.offsetTop <= mark).pop() ?? chapters[0];
@@ -1012,7 +1034,12 @@ const catStart = pageCat >= 0 ? pageCat : Math.floor(menu.length / 2);
 			if (links && l >= 0 && l !== activeIndex(links)) moveTo(links, l);
 		}
 		for (const panel of panels) {
-			scrollerOf(panel).addEventListener('scroll', () => syncChapter(panel), { signal, passive: true });
+			const scroller = scrollerOf(panel);
+			scroller.addEventListener('scroll', () => syncChapter(panel), { signal, passive: true });
+			// Selbst gescrollt während eines Sprungs: Abgleich gleich wieder an.
+			for (const type of ['wheel', 'touchstart', 'keydown'] as const) {
+				scroller.addEventListener(type, () => (chapterJump = null), { signal, passive: true });
+			}
 		}
 
 		// ---------- Handy: Seite als Sheet ----------
