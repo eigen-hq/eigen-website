@@ -12,6 +12,7 @@ import HeroWords from '../components/HeroWords.astro';
 import CopyCommand from '../components/CopyCommand.astro';
 import PagePanel from '../components/PagePanel.astro';
 import Produkt from '../components/pages/Produkt.astro';
+import Platzhalter from '../components/pages/Platzhalter.astro';
 import { downloads } from '../data/downloads';
 import { navigation } from '../data/navigation';
 
@@ -22,10 +23,14 @@ interface Props {
 
 const { page } = Astro.props;
 const words = ['Code', 'Agent', 'Platform', 'Workspace', 'Cloud', 'Mail', 'Management'];
-// Seiten mit Inhalt; Pfad und Titel wie im Menü (navigation.ts).
-const pages = [{ path: '/produkt', component: Produkt }].map((p) => ({
-	...p,
-	title: navigation.find((s) => s.href === p.path)?.title ?? '',
+// Eine Seite je Bereich im Menü, Pfad und Titel von dort (navigation.ts). Eigener Inhalt steht
+// hier, die übrigen zeigen vorerst Platzhalter.
+const content: Record<string, typeof Produkt> = { '/produkt': Produkt };
+const pages = navigation.map((section) => ({
+	path: section.href,
+	title: section.title,
+	component: content[section.href],
+	section,
 }));
 const current = pages.find((p) => p.path === page);
 ---
@@ -40,9 +45,9 @@ const current = pages.find((p) => p.path === page);
 		<CopyCommand command="curl -fsSL https://get.eigen-platform.com | bash" />
 	</main>
 	{
-		pages.map(({ path, title, component: Content }) => (
+		pages.map(({ path, title, component: Content, section }) => (
 			<PagePanel path={path} title={title} open={path === current?.path}>
-				<Content />
+				{Content ? <Content /> : <Platzhalter section={section} />}
 			</PagePanel>
 		))
 	}
