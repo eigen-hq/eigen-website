@@ -35,9 +35,9 @@ function section(title: string, href: string, labels: string[]): NavSection {
 export const navigation: NavSection[] = [
 	// Lohnt sich das, und was ändert sich beim Wechsel? Vergleich mit allen Alternativen auf
 	// einer Seite (Microsoft 365, Heroku, Google Workspace, Coolify, Proton, Portainer,
-	// Nextcloud, openDesk), Umstieg, Kosten und allgemeine Fragen. Fragen zu Preisen bzw.
-	// DSGVO stehen bei Preise bzw. Compliance.
-	section('Warum Eigen', '/warum-eigen', ['Vergleich', 'Umstieg', 'Kosten', 'FAQ']),
+	// Nextcloud, openDesk; Ersparnis dort bzw. bei Preise), Umstieg und allgemeine Fragen.
+	// Fragen zu Preisen bzw. DSGVO stehen bei Preise bzw. Compliance.
+	section('Ratgeber', '/ratgeber', ['Vergleich', 'Umstieg', 'FAQ']),
 	// Branchenübliche Stufen (wie Notion, Slack, Vercel, Proton): Einstieg, Einzelne, Teams, Großkunden.
 	section('Preise', '/preise', ['Free', 'Pro', 'Business', 'Enterprise']),
 	// Kapitel der Produkt-Seite: das Panel scrollt dorthin.
