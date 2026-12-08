@@ -137,7 +137,7 @@ const catStart = pageCat >= 0 ? pageCat : Math.floor(menu.length / 2);
 		/* --fit: < 1 auf schmalen Screens, damit „Dein Eigen | Wort“ in einer Zeile bleibt (Script). */
 		--size: calc(var(--text-slogan) * var(--fit, 1));
 		--step: calc(var(--size) * 1.265);
-		--mode-time: 700ms;
+		--mode-time: var(--dur-medium);
 		--mode-ease: cubic-bezier(0.22, 1, 0.36, 1);
 		position: relative;
 		display: grid;
@@ -164,8 +164,8 @@ const catStart = pageCat >= 0 ? pageCat : Math.floor(menu.length / 2);
 		/* Menü: rollt wie die Produkte nach unten weg. */
 		transition:
 			translate var(--mode-time) var(--mode-ease),
-			opacity calc(var(--mode-time) * 0.6) ease,
-			filter calc(var(--mode-time) * 0.6) ease;
+			opacity var(--dur-short) ease,
+			filter var(--dur-short) ease;
 	}
 
 	/* „Herunterladen“ unter „Dein Eigen“, linksbündig; nimmt keinen Platz weg → Zeile bleibt mittig.
@@ -193,8 +193,8 @@ const catStart = pageCat >= 0 ? pageCat : Math.floor(menu.length / 2);
 		/* Moduswechsel: alte Wörter rollen nach oben weg, neue schieben von unten nach. */
 		transition:
 			translate var(--mode-time) var(--mode-ease),
-			opacity calc(var(--mode-time) * 0.6) ease,
-			filter calc(var(--mode-time) * 0.6) ease;
+			opacity var(--dur-short) ease,
+			filter var(--dur-short) ease;
 	}
 
 	/* Verborgene Reihe: keine Klicks, Mausrad landet beim Rad darunter. */
@@ -233,8 +233,8 @@ const catStart = pageCat >= 0 ? pageCat : Math.floor(menu.length / 2);
 	   die Menüreihen kommen von oben. Bereiche stehen rechtsbündig dort, wo „Dein Eigen“ endet. */
 	.lead-wrap > :global([data-download-toggle]) {
 		transition:
-			opacity calc(var(--mode-time) * 0.6) ease,
-			filter calc(var(--mode-time) * 0.6) ease;
+			opacity var(--dur-short) ease,
+			filter var(--dur-short) ease;
 	}
 
 	.slogan[data-mode='menu'] .lead,
@@ -301,8 +301,8 @@ const catStart = pageCat >= 0 ? pageCat : Math.floor(menu.length / 2);
 		opacity: 0;
 		filter: blur(6px);
 		transition:
-			opacity 300ms ease,
-			filter 300ms ease;
+			opacity var(--dur-short) ease,
+			filter var(--dur-short) ease;
 	}
 
 	/* Bei jedem ausgewählten Bereich, nur nicht bei der schon offenen Seite. */
@@ -317,9 +317,9 @@ const catStart = pageCat >= 0 ? pageCat : Math.floor(menu.length / 2);
 		.track-menu {
 			transition:
 				translate var(--mode-time) var(--mode-ease),
-				opacity calc(var(--mode-time) * 0.6) ease,
-				filter calc(var(--mode-time) * 0.6) ease,
-				color 400ms ease;
+				opacity var(--dur-short) ease,
+				filter var(--dur-short) ease,
+				color var(--dur-short) ease;
 		}
 	}
 
@@ -387,9 +387,9 @@ const catStart = pageCat >= 0 ? pageCat : Math.floor(menu.length / 2);
 		transform: scale(0.7);
 		filter: blur(6px);
 		transition:
-			opacity 240ms ease,
-			transform 320ms var(--vt-ease-out),
-			filter 240ms ease;
+			opacity var(--dur-short) ease,
+			transform var(--dur-short) var(--vt-ease-out),
+			filter var(--dur-short) ease;
 	}
 
 	a.word[data-active]:focus-visible .dl-icon {
@@ -419,7 +419,7 @@ const catStart = pageCat >= 0 ? pageCat : Math.floor(menu.length / 2);
 		.dl-icon {
 			transform: none;
 			filter: none;
-			transition: opacity 240ms ease;
+			transition: opacity var(--dur-short) ease;
 		}
 	}
 
@@ -431,8 +431,8 @@ const catStart = pageCat >= 0 ? pageCat : Math.floor(menu.length / 2);
 		opacity: 0;
 		filter: blur(6px);
 		transition:
-			opacity 400ms ease,
-			filter 400ms ease;
+			opacity var(--dur-short) ease,
+			filter var(--dur-short) ease;
 	}
 
 	.variants.is-shown {
@@ -457,8 +457,8 @@ const catStart = pageCat >= 0 ? pageCat : Math.floor(menu.length / 2);
 		.track,
 		.lead {
 			transition:
-				opacity 300ms ease,
-				filter 300ms ease;
+				opacity var(--dur-short) ease,
+				filter var(--dur-short) ease;
 		}
 	}
 </style>
@@ -472,6 +472,9 @@ const catStart = pageCat >= 0 ? pageCat : Math.floor(menu.length / 2);
 	const OPACITY = [1, 0.7, 0.5, 0.3, 0];
 	// Abstand zwischen Plattform-Wort und seiner Wortreihe, in em.
 	const COLUMN_GAP = 0.3;
+	/** Zeitkonstanten der Federn (ms), passend zu --dur-short / --dur-medium (fertig nach ~3 τ). */
+	const TAU_SHORT = 100;
+	const TAU_MEDIUM = 165;
 
 	function opacityAt(distance: number, table = OPACITY) {
 		const d = Math.min(Math.abs(distance), table.length - 1);
@@ -587,7 +590,7 @@ const catStart = pageCat >= 0 ? pageCat : Math.floor(menu.length / 2);
 	function panelTiming() {
 		const css = getComputedStyle(document.documentElement);
 		const raw = css.getPropertyValue('--vt-slide').trim();
-		const ms = parseFloat(raw) * (/[^m]s$/.test(raw) ? 1000 : 1) || 700;
+		const ms = parseFloat(raw) * (/[^m]s$/.test(raw) ? 1000 : 1) || 500;
 		const m = css.getPropertyValue('--vt-ease').match(/cubic-bezier\(([^)]+)\)/);
 		const [x1, y1, x2, y2] = m ? m[1].split(',').map(Number) : [0.65, 0, 0.35, 1];
 		return { ms, ease: cubicBezier(x1, y1, x2, y2) };
@@ -844,12 +847,13 @@ const catStart = pageCat >= 0 ? pageCat : Math.floor(menu.length / 2);
 
 		let last = 0;
 		function tick(now: number) {
-			// Zeitbasiert, damit das Tempo nicht von der Bildrate abhängt (τ ≈ 110 ms).
+			// Zeitbasiert, damit das Tempo nicht von der Bildrate abhängt. Federn laufen nach ~3 τ aus:
+			// τ 100 ≈ --dur-short (300 ms), τ 165 ≈ --dur-medium (500 ms).
 			const dt = last ? Math.min(now - last, 100) : 16;
 			last = now;
-			const k = reduced ? 1 : 1 - Math.exp(-dt / 110);
+			const k = reduced ? 1 : 1 - Math.exp(-dt / TAU_SHORT);
 			// Heimdrehung (Logo auf Home) ruhiger, damit man die Wörter vorbeiziehen sieht.
-			const ks = reduced ? 1 : 1 - Math.exp(-dt / 280);
+			const ks = reduced ? 1 : 1 - Math.exp(-dt / TAU_MEDIUM);
 			let moving = false;
 			for (const w of wheels) {
 				const diff = w.target - w.pos;
@@ -859,7 +863,7 @@ const catStart = pageCat >= 0 ? pageCat : Math.floor(menu.length / 2);
 			}
 			if (spinning && products.pos === products.target) spinning = false;
 			// Mitwandern beim Moduswechsel etwas langsamer, passend zum Einschieben (CSS).
-			const km = reduced ? 1 : 1 - Math.exp(-dt / 160);
+			const km = reduced ? 1 : 1 - Math.exp(-dt / TAU_MEDIUM);
 			const goal = mode === 'download' ? 1 : 0;
 			mix = Math.abs(goal - mix) < 0.001 ? goal : mix + (goal - mix) * km;
 			const goalM = mode === 'menu' ? 1 : 0;
@@ -879,7 +883,7 @@ const catStart = pageCat >= 0 ? pageCat : Math.floor(menu.length / 2);
 			// Sheet rastet ein (beim Ziehen folgt es dem Finger, s. Sheet-Griff).
 			if (sheetDrag) moving = true;
 			else if (openPanel && sheetPos !== sheetGoal) {
-				const kh = reduced ? 1 : 1 - Math.exp(-dt / 120);
+				const kh = reduced ? 1 : 1 - Math.exp(-dt / TAU_SHORT);
 				sheetPos = Math.abs(sheetGoal - sheetPos) < 0.5 ? sheetGoal : sheetPos + (sheetGoal - sheetPos) * kh;
 				moving = true;
 			}

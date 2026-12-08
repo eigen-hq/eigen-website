@@ -315,7 +315,7 @@ const { page, word, title, description, alt } = Astro.props;
 		/* Griff zieht das Panel (translate, AuthLayout-Skript): beim Ziehen direkt am Finger,
 		   losgelassen gleitet es zurück. */
 		.panel {
-			transition: translate 360ms var(--vt-ease-out);
+			transition: translate var(--dur-short) var(--vt-ease-out);
 		}
 
 		.panel[data-dragging] {

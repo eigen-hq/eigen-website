@@ -86,7 +86,7 @@ const { command } = Astro.props;
 	/* Wechsel Befehl ↔ „Kopiert“: alter Text gleitet nach oben und wird unscharf,
 	   neuer kommt von unten scharf herein. Icon wechselt im selben Takt. */
 	.label {
-		--swap: 360ms cubic-bezier(0.22, 1, 0.36, 1);
+		--swap: var(--dur-short) cubic-bezier(0.22, 1, 0.36, 1);
 		display: grid;
 		min-width: 0;
 	}
@@ -151,9 +151,9 @@ const { command } = Astro.props;
 	.icon-copy,
 	.icon-done {
 		transition:
-			opacity 360ms cubic-bezier(0.22, 1, 0.36, 1),
-			transform 360ms cubic-bezier(0.22, 1, 0.36, 1),
-			filter 360ms cubic-bezier(0.22, 1, 0.36, 1);
+			opacity var(--dur-short) cubic-bezier(0.22, 1, 0.36, 1),
+			transform var(--dur-short) cubic-bezier(0.22, 1, 0.36, 1),
+			filter var(--dur-short) cubic-bezier(0.22, 1, 0.36, 1);
 	}
 
 	.is-done .icon-copy {

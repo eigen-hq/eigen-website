@@ -112,8 +112,8 @@ const { page = '' } = Astro.props;
 		opacity: 0;
 		scale: 1 0;
 		transition:
-			opacity 400ms ease,
-			scale 500ms var(--ease);
+			opacity var(--dur-short) ease,
+			scale var(--dur-medium) var(--ease);
 	}
 
 	/* Beide Wörter übereinander: das alte gleitet nach oben weg, das neue kommt von unten. */
@@ -127,9 +127,9 @@ const { page = '' } = Astro.props;
 		translate: 0 60%;
 		filter: blur(4px);
 		transition:
-			opacity 360ms ease,
-			translate 500ms var(--ease),
-			filter 360ms ease;
+			opacity var(--dur-short) ease,
+			translate var(--dur-medium) var(--ease),
+			filter var(--dur-short) ease;
 	}
 
 	:global(body[data-hero-mode='menu']) .crumb-bar,
@@ -181,7 +181,7 @@ const { page = '' } = Astro.props;
 		letter-spacing: 0.12em;
 		text-transform: uppercase;
 		/* Loslassen: federt zurück (leichtes Überschwingen). */
-		transition: scale 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
+		transition: scale var(--dur-short) cubic-bezier(0.34, 1.56, 0.64, 1);
 	}
 
 	/* Wie eine Taste: beim Antippen/Klicken kurz kleiner, dann wieder groß. */
@@ -205,10 +205,10 @@ const { page = '' } = Astro.props;
 		position: absolute;
 		inset: 0;
 		transition:
-			opacity 300ms ease,
-			rotate 500ms var(--ease),
-			scale 500ms var(--ease),
-			filter 300ms ease;
+			opacity var(--dur-short) ease,
+			rotate var(--dur-medium) var(--ease),
+			scale var(--dur-medium) var(--ease),
+			filter var(--dur-short) ease;
 	}
 
 	.icon-open path {
@@ -275,11 +275,11 @@ const { page = '' } = Astro.props;
 	}
 
 	.auth :global(.btn-inverse) {
-		transition: background-color 400ms ease;
+		transition: background-color var(--dur-short) ease;
 	}
 
 	.crumb {
-		transition: opacity 300ms ease;
+		transition: opacity var(--dur-short) ease;
 	}
 
 	/* Direkt aufgerufene Seite: nichts gleitet beim Laden an seinen Platz (HeroWords). */
@@ -291,9 +291,9 @@ const { page = '' } = Astro.props;
 	   des Panels, und die Leertaste ist dann ohne Funktion (HeroWords). */
 	.caret {
 		transition:
-			opacity 300ms ease,
-			filter 300ms ease,
-			visibility 0s linear 300ms;
+			opacity var(--dur-short) ease,
+			filter var(--dur-short) ease,
+			visibility 0s linear var(--dur-short);
 	}
 
 	@media (min-width: 821px) and (max-width: 1070px) {
@@ -325,8 +325,8 @@ const { page = '' } = Astro.props;
 
 	:global(body:not([data-page])) .caret {
 		transition:
-			opacity 300ms ease,
-			filter 300ms ease,
+			opacity var(--dur-short) ease,
+			filter var(--dur-short) ease,
 			visibility 0s;
 	}
 

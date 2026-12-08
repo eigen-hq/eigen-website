@@ -88,8 +88,8 @@ const current = pages.find((p) => p.path === page);
 	.hero :global([data-copy-root]) {
 		transition:
 			translate var(--vt-slide) var(--vt-ease),
-			opacity 400ms ease,
-			filter 400ms ease;
+			opacity var(--dur-short) ease,
+			filter var(--dur-short) ease;
 	}
 
 	:global(body[data-hero-still]) .hero :global([data-copy-root]) {

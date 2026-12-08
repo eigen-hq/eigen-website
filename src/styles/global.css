@@ -86,7 +86,11 @@ ul {
    Support tauschen einfach ohne Animation. */
 
 :root {
-	--vt-slide: 700ms; /* Panel fährt rein/raus */
+	/* Zwei Dauern für alles: kurz (Ein-/Ausblenden, kleine Wechsel) und mittel (Bewegung,
+	   Panels, Moduswechsel). Länger gibt es bewusst nicht. */
+	--dur-short: 300ms;
+	--dur-medium: 500ms;
+	--vt-slide: var(--dur-medium); /* Panel fährt rein/raus */
 	--vt-ease: cubic-bezier(0.65, 0, 0.35, 1);
 	--vt-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 	/* Gleitweg des Slogans (alte minus neue Position), von Base.astro während des Wechsels
@@ -176,7 +180,7 @@ ul {
 ::view-transition-old(site-header),
 ::view-transition-old(hero-words),
 ::view-transition-old(copy-command) {
-	animation: fade-out calc(var(--vt-slide) * 0.6) var(--vt-ease) both;
+	animation: fade-out var(--dur-short) var(--vt-ease) both;
 }
 
 /* SignUp/SignIn → Home: Panel fährt hinaus und gibt den Home-Inhalt frei. */
@@ -189,7 +193,7 @@ ul {
 ::view-transition-new(site-header),
 ::view-transition-new(hero-words),
 ::view-transition-new(copy-command) {
-	animation: fade-in calc(var(--vt-slide) * 0.8) var(--fb-soft) calc(var(--vt-slide) * 0.3) both;
+	animation: fade-in var(--dur-short) var(--fb-soft) calc(var(--vt-slide) * 0.3) both;
 }
 
 /* ---- Slogan ----
@@ -202,7 +206,7 @@ ul {
 ::view-transition-old(slogan-lead-signin) {
 	animation:
 		lead-out var(--vt-slide) var(--vt-ease) both,
-		fade-out calc(var(--vt-slide) * 0.5) var(--vt-ease) both;
+		fade-out var(--dur-short) var(--vt-ease) both;
 }
 
 ::view-transition-new(slogan-lead-home),
@@ -210,7 +214,7 @@ ul {
 ::view-transition-new(slogan-lead-signin) {
 	animation:
 		lead-in var(--vt-slide) var(--vt-ease) both,
-		fade-in calc(var(--vt-slide) * 0.6) var(--vt-ease-out) calc(var(--vt-slide) * 0.3) both;
+		fade-in var(--dur-short) var(--vt-ease-out) calc(var(--vt-slide) * 0.3) both;
 }
 
 @keyframes lead-out {
@@ -276,7 +280,7 @@ html[data-vt='signin-signup']::view-transition-new(slogan-lead-signup) {
 
 html[data-vt='signup-signin']::view-transition-old(signup-panel),
 html[data-vt='signin-signup']::view-transition-old(signin-panel) {
-	animation: fade-out calc(var(--vt-slide) * 0.5) var(--vt-ease) both;
+	animation: fade-out var(--dur-short) var(--vt-ease) both;
 }
 
 html[data-vt='signup-signin']::view-transition-old(slogan-lead-signup),
@@ -287,7 +291,7 @@ html[data-vt='signin-signup']::view-transition-old(slogan-lead-signin) {
 
 ::view-transition-old(root),
 ::view-transition-new(root) {
-	animation-duration: 500ms;
+	animation-duration: var(--dur-medium);
 }
 
 /* ---- Offene Seite (Produkt …) ↔ SignUp/SignIn ----
@@ -337,11 +341,12 @@ html[data-vt='signin-signup']::view-transition-old(slogan-lead-signin) {
    die ganze Zeit, auch unter Statusleiste und Browserleiste. Logo steht auf allen Seiten gleich.
    data-route (Base.astro) sagt, woher und wohin: home-signin, signin-signup, signup-home … */
 :root {
-	--fb-out: 260ms;
-	--fb-in: 520ms;
-	/* Home-Inhalt kommt zurück: länger und mit sanfter Kurve, gestaffelt (sonst ploppt er auf). */
-	--fb-home: 760ms;
-	--fb-stagger: 110ms;
+	--fb-out: var(--dur-short);
+	--fb-in: var(--dur-medium);
+	/* Home-Inhalt kommt zurück: sanfte Kurve, gestaffelt (sonst ploppt er auf). Gestaffelte Teile
+	   kurz, damit alles nach --dur-medium steht. */
+	--fb-home: var(--dur-medium);
+	--fb-stagger: 100ms;
 	--fb-soft: cubic-bezier(0.25, 0.1, 0.25, 1);
 	/* Panel hinaus: beschleunigt, damit die Bewegung in den Home-Inhalt übergeht statt erst
 	   abzubremsen und stehen zu bleiben. */
@@ -409,11 +414,11 @@ html[data-astro-transition-fallback='new'] [data-slogan] {
 }
 
 html[data-astro-transition-fallback='new'] :is([data-header] > :not(.brand), [data-header] .crumb) {
-	animation: fb-soft-in var(--fb-home) var(--fb-soft) var(--fb-stagger) both;
+	animation: fb-soft-in var(--dur-short) var(--fb-soft) var(--fb-stagger) both;
 }
 
 html[data-astro-transition-fallback='new'] [data-copy-root] {
-	animation: fb-soft-in var(--fb-home) var(--fb-soft) calc(var(--fb-stagger) * 2) both;
+	animation: fb-soft-in var(--dur-short) var(--fb-soft) calc(var(--fb-stagger) * 2) both;
 }
 
 /* Home → SignIn/SignUp: Panel fährt herein (mobil von unten, sonst von rechts), „Sign“ blendet

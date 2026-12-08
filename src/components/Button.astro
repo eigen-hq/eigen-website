@@ -130,7 +130,7 @@ const hasIcon = Astro.slots.has('icon');
 	}
 
 	.btn-shimmer .btn-label {
-		transition: color 400ms ease;
+		transition: color var(--dur-short) ease;
 	}
 
 	.btn-shimmer .btn-label:not(:has(*)),
@@ -161,7 +161,7 @@ const hasIcon = Astro.slots.has('icon');
 			linear-gradient(#000 0 0);
 		opacity: 0;
 		pointer-events: none;
-		transition: opacity 400ms ease;
+		transition: opacity var(--dur-short) ease;
 		animation: accent-shimmer var(--accent-shimmer-time) linear infinite paused;
 	}
 
