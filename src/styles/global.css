@@ -29,6 +29,14 @@ html:has(.hero, .auth) {
 	overscroll-behavior: none;
 }
 
+/* Fokus-Ring nur, wenn mit Tab navigiert wird (data-keynav, Base.astro). Nach Klick/Tipp plus
+   Taste (z. B. Leertaste fürs Menü) kein Ring – für Tastatur-Navigation bleibt er (WCAG 2.4.7).
+   Auch Ringe an Kindern (Menüknopf zeichnet ihn um die Tasten-Pille). */
+html:not([data-keynav]) :focus-visible,
+html:not([data-keynav]) :focus-visible * {
+	outline: none !important;
+}
+
 /* Handy: Rand ums Foto (Ecken oben, Überscrollen) in der Farbe des Geräte-Modus. iPhone-Safari
    färbt Statusleiste und untere Leiste mit dieser Seitenfarbe (feste Elemente am Rand liest es
    auf scrollbaren Seiten nicht aus). */

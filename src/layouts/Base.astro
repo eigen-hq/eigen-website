@@ -90,6 +90,14 @@ const { title = 'Eigen', description = 'Eigen' } = Astro.props;
 				addEventListener('popstate', (event) => {
 					if (window.__heroPop?.(event)) event.stopImmediatePropagation();
 				});
+				// Fokus-Ring nur bei Tastatur-Navigation (Tab): Chrome zeigt ihn sonst auch, wenn ein
+				// angeklicktes Element danach eine Taste bekommt (z. B. Leertaste fürs Menü). Klick/Tipp
+				// blendet ihn wieder aus (global.css). Der Router tauscht die <html>-Attribute → nachsetzen.
+				let keynav = false;
+				const applyKeynav = () => document.documentElement.toggleAttribute('data-keynav', keynav);
+				addEventListener('keydown', (event) => event.key === 'Tab' && !keynav && ((keynav = true), applyKeynav()), true);
+				addEventListener('pointerdown', () => keynav && ((keynav = false), applyKeynav()), true);
+				document.addEventListener('astro:after-swap', applyKeynav);
 				// Safari: Zoomen mit zwei Fingern auf Home und SignIn/SignUp abfangen (fester Bildschirm,
 				// siehe global.css – touch-action allein greift nicht in jeder Safari-Version).
 				const fixedScreen = () => !!document.querySelector('.hero, .auth');
