@@ -65,10 +65,7 @@ const dlStart = Math.max(0, downloads.findIndex((p) => p.id === 'mac'));
 							<Tag class="word" data-dl-word data-platform={p.id} href={p.href} tabindex={p.href ? -1 : undefined} style={styleAt(i - dlStart)}>
 								<span class="label">{p.label}</span>
 								{p.href && (
-									<span class="dl-icon" aria-hidden="true" style={`--dl-glyph: url(${downloadIcon})`}>
-										<span class="dl-glyph" />
-										<span class="dl-text">Herunterladen</span>
-									</span>
+									<span class="dl-icon" aria-hidden="true" style={`--dl-glyph: url("${downloadIcon}")`} />
 								)}
 								{p.href && <span class="sr-only"> herunterladen</span>}
 							</Tag>
@@ -81,10 +78,7 @@ const dlStart = Math.max(0, downloads.findIndex((p) => p.id === 'mac'));
 									{p.variants.map((v, i) => (
 										<a class="word" data-dl-word href={v.href} tabindex="-1" style={styleAt(i)}>
 											<span class="label">{v.label}</span>
-											<span class="dl-icon" aria-hidden="true" style={`--dl-glyph: url(${downloadIcon})`}>
-												<span class="dl-glyph" />
-												<span class="dl-text">Herunterladen</span>
-											</span>
+											<span class="dl-icon" aria-hidden="true" style={`--dl-glyph: url("${downloadIcon}")`} />
 											<span class="sr-only"> für {p.name ?? p.label} herunterladen</span>
 										</a>
 									))}
@@ -161,11 +155,11 @@ const dlStart = Math.max(0, downloads.findIndex((p) => p.id === 'mac'));
 			filter calc(var(--mode-time) * 0.6) ease;
 	}
 
-	/* Button unter „Dein Eigen“, linksbündig; nimmt keinen Platz weg → Zeile bleibt mittig.
-	   Abstand ≈ halbe Schriftgröße, damit er zum Titel gehört statt daran zu kleben. */
+	/* „Herunterladen“ unter „Dein Eigen“, linksbündig; nimmt keinen Platz weg → Zeile bleibt mittig.
+	   Direkt unter der Zeile (deren Höhe hat schon Luft unter den Buchstaben). */
 	.lead-wrap > :global(:not(.lead)) {
 		position: absolute;
-		top: calc(100% + var(--space-6));
+		top: 100%;
 		left: 0;
 	}
 
@@ -269,6 +263,40 @@ const dlStart = Math.max(0, downloads.findIndex((p) => p.id === 'mac'));
 		font-weight: var(--weight-bold);
 	}
 
+	/* ---------- Gedrückt halten ----------
+	   Beim Drücken ist der neue Modus schon gesetzt (das Alte rollt weg), die neuen Wörter
+	   warten aber an ihrem Startplatz, bis losgelassen wird. */
+	.slogan[data-pending][data-mode='download'] .track-dl {
+		translate: 0 calc(var(--step) * 3);
+		opacity: 0;
+		filter: blur(6px);
+	}
+
+	.slogan[data-pending][data-mode='menu'] .track-menu {
+		translate: 0 calc(var(--step) * -3);
+		opacity: 0;
+		filter: blur(6px);
+	}
+
+	/* Zurück zu den Produkten: warten dort, wohin sie verschwunden sind. */
+	.slogan[data-pending][data-mode='products'][data-from='download'] .track-products {
+		translate: 0 calc(var(--step) * -3);
+		opacity: 0;
+		filter: blur(6px);
+	}
+
+	.slogan[data-pending][data-mode='products'][data-from='menu'] .track-products,
+	.slogan[data-pending][data-mode='products'][data-from='menu'] .lead {
+		translate: 0 calc(var(--step) * 3);
+		opacity: 0;
+		filter: blur(6px);
+	}
+
+	.slogan[data-pending][data-mode='products'][data-from='menu'] .lead-wrap > :global([data-download-toggle]) {
+		opacity: 0;
+		filter: blur(6px);
+	}
+
 	/* Seitenwechsel / Rückkehr aus dem Cache: Modus sofort zurücksetzen. */
 	.slogan.no-anim .track,
 	.slogan.no-anim .variants,
@@ -294,125 +322,26 @@ const dlStart = Math.max(0, downloads.findIndex((p) => p.id === 'mac'));
 		cursor: default;
 	}
 
-	/* Download-Knopf: runder Glas-Button (wie „Herunterladen“), nur am Wort in der Mitte.
-	   Hover: klappt nach rechts zu „⤓ Herunterladen“ auf; Icon, Schrift und Rand blenden in den
-	   Akzent-Schimmer über (wie der Glas-Button mit shimmer). */
+	/* Download-Icon: schlicht in Schriftfarbe neben dem Wort in der Mitte, kein Button, kein
+	   Hover-Effekt. Als Maske, damit es die Farbe des Worts übernimmt. */
 	.dl-icon {
-		--dl-size: var(--size-control-l);
-		display: inline-flex;
-		align-items: center;
-		height: var(--dl-size);
-		margin-left: var(--space-4);
-		/* Rundes Feld: Innenabstand so, dass das Icon mittig sitzt. */
-		padding: 0 calc((var(--dl-size) - var(--size-icon)) / 2);
-		border-radius: var(--radius-full);
-		background: var(--color-glass-fill);
-		box-shadow: inset 0 0 0 1px var(--color-glass-stroke);
-		backdrop-filter: blur(4px) saturate(1.4);
-		-webkit-backdrop-filter: blur(4px) saturate(1.4);
-		font-size: var(--text-16);
-		font-weight: var(--weight-regular);
-		line-height: normal;
+		display: inline-block;
+		width: 0.45em;
+		height: 0.45em;
+		margin-left: 0.3em;
+		background: currentColor;
+		-webkit-mask: var(--dl-glyph) center / contain no-repeat;
+		mask: var(--dl-glyph) center / contain no-repeat;
 		/* middle zielt auf die Mitte der Kleinbuchstaben; etwas höher → mittig zu Groß und klein. */
 		vertical-align: middle;
 		position: relative;
 		top: -0.06em;
 		opacity: 0;
-		transition:
-			opacity 300ms ease,
-			padding 400ms var(--dl-ease, cubic-bezier(0.22, 1, 0.36, 1));
-	}
-
-	/* Icon als Maske: Grundfarbe weiß, darüber der Schimmer (::after), beide in Icon-Form. */
-	.dl-glyph {
-		position: relative;
-		flex: none;
-		width: var(--size-icon);
-		height: var(--size-icon);
-		background: currentColor;
-		-webkit-mask: var(--dl-glyph) center / contain no-repeat;
-		mask: var(--dl-glyph) center / contain no-repeat;
-	}
-
-	.dl-glyph::after,
-	.dl-icon::before {
-		content: '';
-		position: absolute;
-		inset: 0;
-		background: var(--gradient-accent-loop);
-		background-size: 300% 100%;
-		opacity: 0;
-		pointer-events: none;
-		transition: opacity 400ms ease;
-		animation: accent-shimmer var(--accent-shimmer-time) linear infinite paused;
-	}
-
-	/* Schimmernder Rand: 1px-Ring aus dem Verlauf, Innenfläche per Maske ausgeschnitten. */
-	.dl-icon::before {
-		padding: 1px;
-		border-radius: inherit;
-		-webkit-mask:
-			linear-gradient(#000 0 0) content-box,
-			linear-gradient(#000 0 0);
-		-webkit-mask-composite: xor;
-		mask:
-			linear-gradient(#000 0 0) content-box exclude,
-			linear-gradient(#000 0 0);
-	}
-
-	/* Text eingeklappt (Breite 0), klappt beim Hover auf. */
-	.dl-text {
-		max-width: 0;
-		overflow: hidden;
-		white-space: nowrap;
-		color: var(--color-text-inverse);
-		background: var(--gradient-accent-loop);
-		background-size: 300% 100%;
-		-webkit-background-clip: text;
-		background-clip: text;
-		opacity: 0;
-		transition:
-			max-width 400ms var(--dl-ease, cubic-bezier(0.22, 1, 0.36, 1)),
-			margin 400ms var(--dl-ease, cubic-bezier(0.22, 1, 0.36, 1)),
-			opacity 300ms ease,
-			color 400ms ease;
-		animation: accent-shimmer var(--accent-shimmer-time) linear infinite paused;
+		transition: opacity 300ms ease;
 	}
 
 	.word[data-active] .dl-icon {
 		opacity: 1;
-	}
-
-	@media (hover: hover) {
-		.word[data-active]:hover .dl-icon {
-			padding-right: var(--space-6);
-		}
-
-		.word[data-active]:hover .dl-text {
-			max-width: 10em;
-			margin-left: var(--space-2);
-			opacity: 1;
-			color: transparent;
-		}
-
-		.word[data-active]:hover .dl-text,
-		.word[data-active]:hover .dl-glyph::after,
-		.word[data-active]:hover .dl-icon::before {
-			animation-play-state: running;
-		}
-
-		.word[data-active]:hover .dl-glyph::after,
-		.word[data-active]:hover .dl-icon::before {
-			opacity: 1;
-		}
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.dl-text,
-		.dl-glyph::after,
-		.dl-icon::before {
-			animation: none;
-		}
 	}
 
 	/* Zweite Wortreihe neben „Windows“/„Linux“; Lage setzt das Script (wandert mit der Zeile). */
@@ -434,12 +363,6 @@ const dlStart = Math.max(0, downloads.findIndex((p) => p.id === 'mac'));
 
 	.variants.is-shown > .word {
 		pointer-events: auto;
-	}
-
-	.wheel:focus-visible {
-		outline: 1px solid rgb(255 255 255 / 0.5);
-		outline-offset: 8px;
-		border-radius: var(--radius-sm);
 	}
 
 	.sr-only {
@@ -490,10 +413,6 @@ const dlStart = Math.max(0, downloads.findIndex((p) => p.id === 'mac'));
 			mask-image: linear-gradient(transparent, #000 20%, #000 80%, transparent);
 		}
 
-		.dl-icon {
-			--dl-size: var(--size-control-m);
-			margin-left: var(--space-3);
-		}
 
 		.track-products .word {
 			left: 50%;
@@ -598,7 +517,6 @@ const dlStart = Math.max(0, downloads.findIndex((p) => p.id === 'mac'));
 		const productsTrack = root.querySelector<HTMLElement>('[data-track="products"]');
 		const osTrack = root.querySelector<HTMLElement>('[data-track="os"]');
 		const toggle = slogan.querySelector<HTMLElement>('[data-download-toggle]');
-		const leadWrap = slogan.querySelector<HTMLElement>('.lead-wrap');
 		const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 		const wide = window.matchMedia('(min-width: 721px)');
 
@@ -627,7 +545,10 @@ const dlStart = Math.max(0, downloads.findIndex((p) => p.id === 'mac'));
 		const menuTrack = root.querySelector<HTMLElement>('[data-track="menu"]');
 		const catsBox = root.querySelector<HTMLElement>('[data-menu-cats]');
 		const menuToggle = document.querySelector<HTMLElement>('[data-menu-toggle]');
+		// Menü startet beim mittleren Bereich, wie der Slogan in der Mitte steht.
+		const catsStart = () => Math.floor(cats.total / 2);
 		const cats = makeWheel(catsBox, false, 0);
+		cats.pos = cats.target = catsStart();
 		const sections: Col[] = cats.els.map((_, c) => {
 			const box = root.querySelector<HTMLElement>(`[data-menu-mid="${c}"]`)!;
 			return { box, wheel: makeWheel(box, false, 0), shown: false };
@@ -651,7 +572,6 @@ const dlStart = Math.max(0, downloads.findIndex((p) => p.id === 'mac'));
 
 		// Maße nur bei Bedarf messen (Init, Resize, Font-Load) – nie im Animations-Frame.
 		let lineHeight = 1;
-		let leadSpan = 0;
 		let wheelWidth = 0;
 		let gap = 0;
 		let leadGap = 0; // Abstand Bereiche ↔ Mitte (= margin-right von „Dein Eigen“)
@@ -665,8 +585,6 @@ const dlStart = Math.max(0, downloads.findIndex((p) => p.id === 'mac'));
 				w.widths = w.els.map((el) => el.offsetWidth);
 				w.textWidths = w.els.map((el) => el.querySelector<HTMLElement>('.label')?.offsetWidth ?? el.offsetWidth);
 			}
-			// Breite + Abstand zur Mitte (margin-right).
-			leadSpan = leadWrap ? leadWrap.offsetWidth + parseFloat(getComputedStyle(leadWrap).marginRight) : 0;
 			wheelWidth = root.offsetWidth;
 			gap = parseFloat(getComputedStyle(slogan).fontSize) * COLUMN_GAP;
 			if (!menuTrack) return;
@@ -705,7 +623,6 @@ const dlStart = Math.max(0, downloads.findIndex((p) => p.id === 'mac'));
 		 *  sind bewusst etwa gleich lang (downloads.ts), damit die Lücke klein bleibt. */
 		const columnX = () => Math.max(0, ...os.textWidths) + gap;
 
-		let lastShift = NaN;
 		function render(force = false) {
 			if (force || mode === 'menu' || menuMix > 0) renderMenu();
 			renderWheel(products);
@@ -718,26 +635,19 @@ const dlStart = Math.max(0, downloads.findIndex((p) => p.id === 'mac'));
 				const d = g.idx - os.pos;
 				g.box.style.transform = `translate3d(${g.x.toFixed(2)}px,${(d * lineHeight).toFixed(2)}px,0)`;
 			}
+			// Desktop: Zeile steht fest, in jedem Modus an der Fenstermitte geteilt („Dein Eigen“ |
+			// Wort, Bereich | Link, „Dein Eigen“ | Plattform). Mobil: Produktwörter mittet CSS,
+			// den Download-Block (ggf. mit Varianten-Reihe) das Script.
+			if (!osTrack) return;
+			if (wide.matches) {
+				osTrack.style.transform = '';
+				return;
+			}
 			const osWidths = os.widths.map((w, i) => {
 				const g = groupAt(i);
 				return g ? g.x + interpolate(g.wheel, g.wheel.widths) : w;
 			});
-			const dlWidth = interpolate(os, osWidths);
-
-			// Produkte und Menü: Wort dockt genau an der Fenstermitte an („Dein Eigen“ | Wort,
-			// Bereich | Link) → kein Versatz. Downloads: ganze Zeile mittig; beim Wechsel gleitend.
-			let shift = 0;
-			if (wide.matches) {
-				shift = ((leadSpan - dlWidth) / 2) * mix;
-			} else if (osTrack) {
-				// Mobil: Produktwörter mittet CSS, den Download-Block (ggf. mit Varianten-Reihe) das Script.
-				osTrack.style.transform = `translate3d(${((wheelWidth - dlWidth) / 2).toFixed(2)}px,0,0)`;
-			}
-			// NaN (nach Resize) → immer schreiben.
-			if (!(Math.abs(shift - lastShift) <= 0.05)) {
-				slogan.style.translate = `${shift.toFixed(2)}px 0`;
-				lastShift = shift;
-			}
+			osTrack.style.transform = `translate3d(${((wheelWidth - interpolate(os, osWidths)) / 2).toFixed(2)}px,0,0)`;
 		}
 
 		function updateVariants() {
@@ -812,8 +722,12 @@ const dlStart = Math.max(0, downloads.findIndex((p) => p.id === 'mac'));
 
 		function setMode(next: typeof mode) {
 			if (next === mode || (next === 'download' && !osTrack) || (next === 'menu' && !menuTrack)) return;
+			// Woher: bestimmt, aus welcher Richtung die Produkte beim Zurückkommen warten (CSS).
+			slogan.dataset.from = mode;
 			mode = next;
 			slogan.dataset.mode = next;
+			// Header zeigt die aktuelle Ansicht neben dem Logo (Menü / Herunterladen).
+			document.body.dataset.heroMode = next;
 			if (productsTrack) productsTrack.inert = next !== 'products';
 			if (osTrack) osTrack.inert = next !== 'download';
 			if (menuTrack) menuTrack.inert = next !== 'menu';
@@ -821,11 +735,16 @@ const dlStart = Math.max(0, downloads.findIndex((p) => p.id === 'mac'));
 			if (toggle) toggle.inert = next === 'menu';
 			toggle?.setAttribute('aria-expanded', String(next === 'download'));
 			menuToggle?.setAttribute('aria-expanded', String(next === 'menu'));
-			menuToggle?.setAttribute('aria-label', next === 'menu' ? 'Menü schließen' : 'Menü öffnen');
+			menuToggle?.setAttribute('aria-label', next === 'menu' ? 'Menü schließen (Leertaste)' : 'Menü öffnen (Leertaste)');
 			root.setAttribute('aria-label', { products: 'Produkte durchblättern', download: 'Betriebssystem wählen', menu: 'Menü durchblättern' }[next]);
 			// Zurück bei den Produkten: nicht sofort weiterdrehen.
 			if (next === 'products') quietUntil = performance.now() + AUTO_MS;
-			if (next === 'menu') menuCol = 0;
+			if (next === 'menu') {
+				// Jedes Öffnen wieder in der Mitte (Bereich) bzw. oben (Links), Menü ist noch unsichtbar.
+				menuCol = 0;
+				cats.pos = cats.target = catsStart();
+				for (const s of sections) s.wheel.pos = s.wheel.target = 0;
+			}
 			updateVariants();
 			updateMenu();
 			kick();
@@ -906,6 +825,7 @@ const dlStart = Math.max(0, downloads.findIndex((p) => p.id === 'mac'));
 
 		// Download- und Menü-Links: nur das Wort in der Mitte öffnet; Nachbarn drehen sich erst dorthin.
 		let keyboardClick = false;
+		let pointerGesture = false; // Klick nach Druck auf Herunterladen/Menü: Wechsel lief schon
 		root.addEventListener('click', (event) => {
 			const link = (event.target as HTMLElement).closest('a.word');
 			if (!link) return;
@@ -922,6 +842,9 @@ const dlStart = Math.max(0, downloads.findIndex((p) => p.id === 'mac'));
 		document.addEventListener(
 			'click',
 			(event) => {
+				// Klick, der zu einem Druck auf Herunterladen/Menü gehört: Der Knopf ist beim Loslassen
+				// schon ausgeblendet (pointer-events: none) → Klick landet daneben, darf nicht schließen.
+				if (pointerGesture) return void (pointerGesture = false);
 				if (mode === 'products' || dragged) return;
 				const target = event.target as HTMLElement;
 				if (target.closest('[data-dl-word], [data-download-toggle], [data-menu-word], [data-menu-toggle]')) return;
@@ -930,33 +853,85 @@ const dlStart = Math.max(0, downloads.findIndex((p) => p.id === 'mac'));
 			{ signal },
 		);
 
-		toggle?.addEventListener('click', (event) => {
-			event.preventDefault();
-			setMode(mode === 'download' ? 'products' : 'download');
-		});
+		// Wie eine Taste: Drücken (Maus/Finger/Leertaste) schickt das Alte weg, erst Loslassen
+		// holt das Neue herein. Solange gedrückt, hält data-pending die neuen Wörter zurück (CSS).
+		let pressing = false;
+		const nextFor = (button: 'download' | 'menu') => (mode === button ? 'products' : button);
+		function press(next: typeof mode) {
+			pressing = true;
+			slogan.dataset.pending = '';
+			setMode(next);
+			if (mode === 'menu') root.focus({ preventScroll: true });
+		}
+		function releasePress() {
+			if (!pressing) return;
+			pressing = false;
+			delete slogan.dataset.pending;
+			menuToggle?.classList.remove('is-pressed');
+		}
+		const wireToggle = (button: HTMLElement | null, kind: 'download' | 'menu') => {
+			button?.addEventListener(
+				'pointerdown',
+				(event) => {
+					if (event.button !== 0) return;
+					pointerGesture = true;
+					press(nextFor(kind));
+				},
+				{ signal },
+			);
+			// Tastatur (Enter auf dem fokussierten Knopf) löst nur click aus → sofort umschalten.
+			button?.addEventListener(
+				'click',
+				(event) => {
+					event.preventDefault();
+					if (pointerGesture) return void (pointerGesture = false);
+					setMode(nextFor(kind));
+					if (mode === 'menu') root.focus({ preventScroll: true });
+				},
+				{ signal },
+			);
+		};
+		wireToggle(toggle, 'download');
+		wireToggle(menuToggle, 'menu');
+		// Loslassen irgendwo (auch außerhalb des Knopfs) holt die neuen Wörter.
+		document.addEventListener('pointerup', releasePress, { signal });
+		document.addEventListener('pointercancel', releasePress, { signal });
+		document.addEventListener('pointerdown', () => (pointerGesture = false), { signal, capture: true });
 		toggle?.setAttribute('aria-expanded', 'false');
-
-		// Caret im Header: Menü auf/zu. Fokus ins Rad, damit Pfeiltasten sofort greifen.
-		menuToggle?.addEventListener(
-			'click',
-			(event) => {
-				event.preventDefault();
-				setMode(mode === 'menu' ? 'products' : 'menu');
-				if (mode === 'menu') root.focus({ preventScroll: true });
-			},
-			{ signal },
-		);
 		menuToggle?.setAttribute('aria-expanded', 'false');
-		// Esc schließt das Menü auch, wenn der Fokus woanders liegt; Fokus zurück zum Caret.
+		document.body.dataset.heroMode = 'products';
+		// Esc schließt das Menü auch, wenn der Fokus woanders liegt; Fokus zurück zum Knopf.
+		// Leertaste schaltet das Menü – außer in Eingabefeldern und auf anderen Knöpfen/Links, wo
+		// sie schon selbst klickt. Auf dem Menüknopf übernimmt dieser Handler (Drücken/Loslassen).
 		document.addEventListener(
 			'keydown',
 			(event) => {
-				if (event.key !== 'Escape' || mode !== 'menu') return;
-				setMode('products');
-				menuToggle?.focus({ preventScroll: true });
+				if (event.key === 'Escape' && mode === 'menu') {
+					setMode('products');
+					menuToggle?.focus({ preventScroll: true });
+					return;
+				}
+				if (event.key !== ' ' || event.repeat || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || !menuToggle) return;
+				const target = event.target as HTMLElement;
+				if (target !== menuToggle && target.closest('input, textarea, select, button, a, [contenteditable]:not([contenteditable="false"])')) return;
+				event.preventDefault();
+				// Knopf im Header drückt sich mit ein, bis die Taste losgelassen wird.
+				menuToggle.classList.add('is-pressed');
+				press(nextFor('menu'));
 			},
 			{ signal },
 		);
+		document.addEventListener(
+			'keyup',
+			(event) => {
+				if (event.key !== ' ' || !pressing) return;
+				// Verhindert den nativen Klick des fokussierten Menüknopfs beim Loslassen.
+				event.preventDefault();
+				releasePress();
+			},
+			{ signal },
+		);
+		window.addEventListener('blur', releasePress, { signal });
 
 		// Tastatur
 		root.addEventListener('keydown', (event) => {
@@ -1024,6 +999,7 @@ const dlStart = Math.max(0, downloads.findIndex((p) => p.id === 'mac'));
 			cancelAnimationFrame(frame);
 			frame = 0;
 			last = 0;
+			releasePress();
 			// Im Download-Modus (oder mitten im Wechsel) ohne Animation zurück, damit das Produktwort zu „Up“ weiterrollt.
 			if (mode !== 'products' || mix !== 0 || menuMix !== 0) {
 				slogan.classList.add('no-anim');
@@ -1058,7 +1034,6 @@ const dlStart = Math.max(0, downloads.findIndex((p) => p.id === 'mac'));
 			'resize',
 			() => {
 				measure();
-				lastShift = NaN;
 				render(true);
 			},
 			{ signal },
@@ -1069,7 +1044,6 @@ const dlStart = Math.max(0, downloads.findIndex((p) => p.id === 'mac'));
 		document.fonts?.ready.then(() => {
 			if (signal.aborted) return;
 			measure();
-			lastShift = NaN;
 			render(true);
 		});
 	}

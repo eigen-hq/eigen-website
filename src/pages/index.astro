@@ -4,7 +4,6 @@ import Header from '../components/Header.astro';
 import HeroBackground from '../components/HeroBackground.astro';
 import HeroWords from '../components/HeroWords.astro';
 import CopyCommand from '../components/CopyCommand.astro';
-import Button from '../components/Button.astro';
 import { downloads } from '../data/downloads';
 import { navigation } from '../data/navigation';
 
@@ -16,7 +15,7 @@ const words = ['Code', 'Agent', 'Platform', 'Workspace', 'Cloud', 'Mail', 'Manag
 	<main class="hero">
 		<HeroBackground />
 		<HeroWords words={words} start={3} downloads={downloads} menu={navigation}>
-			<Button variant="glass" size="l" shimmer data-download-toggle>Herunterladen</Button>
+			<button type="button" class="dl-toggle" data-download-toggle>Herunterladen</button>
 		</HeroWords>
 		<CopyCommand command="curl -fsSL https://get.eigen-platform.com | bash" />
 	</main>
@@ -35,4 +34,23 @@ const words = ['Code', 'Agent', 'Platform', 'Workspace', 'Cloud', 'Mail', 'Manag
 		overflow: hidden;
 	}
 
+
+	/* „Herunterladen“ unter dem Slogan: schlichter Text, kein Button-Look, kein Hover-Effekt. */
+	.dl-toggle {
+		padding: 0;
+		border: 0;
+		background: none;
+		color: var(--color-text-inverse);
+		font: inherit;
+		font-size: var(--text-20);
+		font-weight: var(--weight-regular);
+		line-height: normal;
+		cursor: pointer;
+	}
+
+	.dl-toggle:focus-visible {
+		outline: 2px solid var(--color-text-inverse);
+		outline-offset: 4px;
+		border-radius: var(--radius-sm);
+	}
 </style>

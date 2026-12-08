@@ -1,24 +1,40 @@
 ---
-import caretDown from '../assets/caret-down.svg';
 import Button from './Button.astro';
 import Logo from './Logo.astro';
 ---
 
 <!--
-	Caret öffnet das Menü als Wortnavigation im Hero (HeroWords, Modus „menu“):
-	HeroWords verdrahtet den Knopf und setzt aria-expanded; der Pfeil dreht sich dabei.
+	Mitte: das Wort „LEERTASTE“. Klick oder die Leertaste selbst öffnet das Menü als
+	Wortnavigation im Hero (HeroWords, Modus „menu“); HeroWords verdrahtet beides und setzt aria-expanded.
+	Links neben dem Logo: Trennstrich + aktuelle Ansicht (Menü / Herunterladen). Auf Home leer.
+	HeroWords setzt dafür body[data-hero-mode].
 -->
 <header class="header" data-header>
-	<Logo />
+	<div class="brand">
+		<Logo />
+		<span class="crumb" aria-hidden="true">
+			<span class="crumb-bar"></span>
+			<span class="crumb-labels">
+				<span class="crumb-label" data-view="menu">Menü</span>
+				<span class="crumb-label" data-view="download">Herunterladen</span>
+			</span>
+		</span>
+	</div>
 
 	<button
 		class="caret"
 		type="button"
-		aria-label="Menü öffnen"
+		aria-label="Menü öffnen (Leertaste)"
 		aria-expanded="false"
+		aria-keyshortcuts="Space"
 		data-menu-toggle
 	>
-		<img src={caretDown.src} width={caretDown.width} height={caretDown.height} alt="" />
+		<kbd class="keytip key-label">Leertaste</kbd>
+		<!-- Touch-Geräte haben keine Leertaste → Menü-Icon: zwei Linien, offen ein Kreuz. -->
+		<svg class="keytip touch-label menu-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+			<path class="menu-line menu-line-1" d="M4 9h16" />
+			<path class="menu-line menu-line-2" d="M4 15h16" />
+		</svg>
 	</button>
 
 	<nav class="auth" aria-label="Konto">
@@ -31,6 +47,7 @@ import Logo from './Logo.astro';
 	.header {
 		/* Eigene Ebene im Seitenwechsel, sonst liegt das Hintergrundbild darüber. */
 		view-transition-name: site-header;
+		--ease: cubic-bezier(0.22, 1, 0.36, 1);
 		position: absolute;
 		inset: 0 0 auto 0;
 		z-index: 20;
@@ -42,35 +59,168 @@ import Logo from './Logo.astro';
 			var(--layout-edge) max(var(--layout-edge), env(safe-area-inset-left));
 	}
 
+	/* ---------- Logo + aktuelle Ansicht ---------- */
+
+	.brand {
+		position: relative;
+		display: flex;
+		align-items: center;
+	}
+
+	/* Liegt neben dem Logo, ohne Platz zu nehmen → nichts im Header verschiebt sich. */
+	.crumb {
+		position: absolute;
+		left: calc(100% + var(--space-4));
+		top: 50%;
+		translate: 0 -50%;
+		display: flex;
+		align-items: center;
+		gap: var(--space-4);
+		color: var(--color-text-primary);
+		font-size: var(--text-24);
+		font-weight: var(--weight-regular);
+		line-height: normal;
+		white-space: nowrap;
+		pointer-events: none;
+	}
+
+	.crumb-bar {
+		width: 1px;
+		height: 1.1em;
+		background: currentColor;
+		opacity: 0;
+		scale: 1 0;
+		transition:
+			opacity 400ms ease,
+			scale 500ms var(--ease);
+	}
+
+	/* Beide Wörter übereinander: das alte gleitet nach oben weg, das neue kommt von unten. */
+	.crumb-labels {
+		display: grid;
+	}
+
+	.crumb-label {
+		grid-area: 1 / 1;
+		opacity: 0;
+		translate: 0 60%;
+		filter: blur(4px);
+		transition:
+			opacity 360ms ease,
+			translate 500ms var(--ease),
+			filter 360ms ease;
+	}
+
+	:global(body[data-hero-mode='menu']) .crumb-bar,
+	:global(body[data-hero-mode='download']) .crumb-bar {
+		opacity: 1;
+		scale: 1 1;
+	}
+
+	:global(body[data-hero-mode='menu']) .crumb-label[data-view='menu'],
+	:global(body[data-hero-mode='download']) .crumb-label[data-view='download'] {
+		opacity: 1;
+		translate: 0 0;
+		filter: none;
+	}
+
+	/* Ausblenden nach oben (Home oder Wechsel zur anderen Ansicht). */
+	:global(body[data-hero-mode='menu']) .crumb-label:not([data-view='menu']),
+	:global(body[data-hero-mode='download']) .crumb-label:not([data-view='download']),
+	:global(body[data-hero-mode='products']) .crumb-label {
+		translate: 0 -60%;
+	}
+
+	/* ---------- Tastenhinweis (KeyTip) ---------- */
+
+	/* Waagerecht mittig, oben bündig mit der Oberkante der Header-Zeile (Logo, Buttons). */
 	.caret {
 		position: absolute;
-		top: 50%;
+		top: max(var(--layout-edge), env(safe-area-inset-top));
 		left: 50%;
-		translate: -50% -50%;
+		translate: -50% 0;
 		padding: 0;
 		border: 0;
 		background: none;
 		cursor: pointer;
-		transition: rotate 700ms cubic-bezier(0.22, 1, 0.36, 1);
+		-webkit-tap-highlight-color: transparent;
 	}
 
-	/* Menü offen: Pfeil zeigt nach oben (Wörter kommen von oben herein). */
-	.caret[aria-expanded='true'] {
-		rotate: 180deg;
-	}
-
-	.caret img {
+	/* Schlichtes Wort in Versalien, schwarz wie Logo und Pfeil zuvor. */
+	.keytip {
 		display: block;
+		color: var(--color-text-primary);
+		font-family: var(--font-sans);
+		font-size: var(--text-12);
+		font-weight: var(--weight-medium);
+		line-height: normal;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		/* Loslassen: federt zurück (leichtes Überschwingen). */
+		transition: scale 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
+	}
+
+	/* Wie eine Taste: beim Drücken (Maus/Finger, Leertaste) kurz kleiner, dann wieder groß.
+	   .is-pressed setzt HeroWords für die echte Leertaste. */
+	.caret:active .keytip,
+	.caret.is-pressed .keytip {
+		scale: 0.86;
+		transition-duration: 90ms;
+		transition-timing-function: ease-out;
+	}
+
+	.touch-label {
+		display: none;
+	}
+
+	.menu-line {
+		stroke: var(--color-text-primary);
+		stroke-width: 1.5;
+		stroke-linecap: round;
+		transform-box: view-box;
+		transform-origin: 12px 12px;
+		transition: transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
+	}
+
+	/* Offen: Linien laufen zur Mitte und drehen sich zum Kreuz. */
+	.caret[aria-expanded='true'] .menu-line-1 {
+		transform: translateY(3px) rotate(45deg);
+	}
+
+	.caret[aria-expanded='true'] .menu-line-2 {
+		transform: translateY(-3px) rotate(-45deg);
+	}
+
+	@media (hover: none) and (pointer: coarse) {
+		.key-label {
+			display: none;
+		}
+
+		.touch-label {
+			display: block;
+		}
 	}
 
 	.caret:focus-visible {
+		outline: none;
+	}
+
+	.caret:focus-visible .keytip {
 		outline: 2px solid var(--color-text-primary);
-		outline-offset: 3px;
+		outline-offset: 4px;
+		border-radius: 2px;
 	}
 
 	.auth {
 		display: flex;
 		gap: var(--space-4);
+	}
+
+	/* Zu schmal für Ansicht + mittigen Hinweis nebeneinander. */
+	@media (max-width: 800px) {
+		.crumb {
+			display: none;
+		}
 	}
 
 	@media (max-width: 720px) {
@@ -79,7 +229,7 @@ import Logo from './Logo.astro';
 		}
 	}
 
-	/* Mobil: beide Buttons sichtbar; Pfeil im Fluss statt absolut mittig, damit nichts überlappt. */
+	/* Mobil: beide Buttons sichtbar; Hinweis im Fluss statt absolut mittig, damit nichts überlappt. */
 	@media (max-width: 520px) {
 		.header {
 			gap: var(--space-3);
@@ -88,18 +238,17 @@ import Logo from './Logo.astro';
 		.caret {
 			position: static;
 			flex: none;
+			align-self: flex-start;
 			translate: none;
-			width: 36px;
 		}
 
-		.caret img {
-			width: 36px;
-			height: auto;
-		}
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.caret {
+		.menu-line,
+		.keytip,
+		.crumb-bar,
+		.crumb-label {
 			transition: none;
 		}
 	}
