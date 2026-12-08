@@ -11,7 +11,7 @@ const { command } = Astro.props;
 
 <!-- Install-Befehl unten rechts: Klick kopiert ihn in die Zwischenablage. -->
 <div class="copy" data-copy-root>
-	<Button variant="inverse" size="s" data-copy={command} aria-label={`Befehl kopieren: ${command}`}>
+	<Button variant="inverse" size="s" shimmer data-copy={command} aria-label={`Befehl kopieren: ${command}`}>
 		<Fragment slot="icon">
 			<img class="icon-copy" src={copyIcon.src} width="16" height="16" alt="" />
 			<svg class="icon-done" width="16" height="16" viewBox="0 0 16 16" fill="none">
@@ -32,31 +32,35 @@ const { command } = Astro.props;
 </div>
 
 <script>
-	document.querySelectorAll<HTMLElement>('[data-copy-root]').forEach((root) => {
-		const button = root.querySelector<HTMLButtonElement>('[data-copy]');
-		const status = root.querySelector<HTMLElement>('[data-copy-status]');
-		let timer = 0;
-		button?.addEventListener('click', async () => {
-			const text = button.dataset.copy ?? '';
-			try {
-				await navigator.clipboard.writeText(text);
-			} catch {
-				// Fallback ohne Clipboard-API (z. B. http im LAN).
-				const area = document.createElement('textarea');
-				area.value = text;
-				area.style.cssText = 'position:fixed;opacity:0';
-				document.body.append(area);
-				area.select();
-				document.execCommand('copy');
-				area.remove();
-			}
-			root.classList.add('is-done');
-			if (status) status.textContent = 'Kopiert';
-			clearTimeout(timer);
-			timer = window.setTimeout(() => {
-				root.classList.remove('is-done');
-				if (status) status.textContent = '';
-			}, 1800);
+	import { onPage } from '../scripts/page';
+
+	onPage(() => {
+		document.querySelectorAll<HTMLElement>('[data-copy-root]').forEach((root) => {
+			const button = root.querySelector<HTMLButtonElement>('[data-copy]');
+			const status = root.querySelector<HTMLElement>('[data-copy-status]');
+			let timer = 0;
+			button?.addEventListener('click', async () => {
+				const text = button.dataset.copy ?? '';
+				try {
+					await navigator.clipboard.writeText(text);
+				} catch {
+					// Fallback ohne Clipboard-API (z. B. http im LAN).
+					const area = document.createElement('textarea');
+					area.value = text;
+					area.style.cssText = 'position:fixed;opacity:0';
+					document.body.append(area);
+					area.select();
+					document.execCommand('copy');
+					area.remove();
+				}
+				root.classList.add('is-done');
+				if (status) status.textContent = 'Kopiert';
+				clearTimeout(timer);
+				timer = window.setTimeout(() => {
+					root.classList.remove('is-done');
+					if (status) status.textContent = '';
+				}, 1800);
+			});
 		});
 	});
 </script>
@@ -71,20 +75,10 @@ const { command } = Astro.props;
 		z-index: 2;
 		display: flex;
 		max-width: calc(100% - 2 * var(--layout-edge));
-		transition:
-			opacity 400ms ease,
-			filter 400ms ease;
 	}
 
 	.copy > :global(.btn) {
 		max-width: 100%;
-	}
-
-	/* Menü offen: Header fährt nach unten → Button weicht aus. */
-	:global(body.is-menu-open) .copy {
-		opacity: 0;
-		filter: blur(8px);
-		pointer-events: none;
 	}
 
 	/* Wechsel Befehl ↔ „Kopiert“: alter Text gleitet nach oben und wird unscharf,
@@ -189,7 +183,6 @@ const { command } = Astro.props;
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.copy,
 		.icon-copy,
 		.icon-done,
 		.label > * {

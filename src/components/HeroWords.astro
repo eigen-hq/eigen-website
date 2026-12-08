@@ -2,30 +2,53 @@
 /**
  * Hero-Slogan „Dein Eigen …“ mit Wort-Rad.
  * Läuft automatisch durch, lässt sich per Mausrad, Wischen und Pfeiltasten drehen.
+ * Download-Modus (Button mit data-download-toggle im Slot): Produkte rollen nach oben weg,
+ * Windows / Mac / Linux schieben von unten herein; aktives Wort trägt das Download-Icon.
+ * Plattformen mit Varianten (Windows: x64/ARM64, Linux: Formate) → zweite Wortreihe daneben. Klick ins Leere oder Esc → zurück.
+ * Menü-Modus (Caret im Header, data-menu-toggle): „Dein Eigen“ und Produkte rollen nach unten weg,
+ * von oben kommen drei Wortreihen: Bereiche (an Stelle von „Dein Eigen“), Gruppen, Links.
  */
+import type { DownloadPlatform } from '../data/downloads';
+import type { NavSection } from '../data/navigation';
+import downloadIcon from '../assets/icons/download.svg?raw';
+
 interface Props {
 	lead?: string;
 	words: string[];
 	start?: number;
+	downloads?: DownloadPlatform[];
+	menu?: NavSection[];
 }
 
-const { lead = 'Dein Eigen', words, start = 0 } = Astro.props;
+const { lead = 'Dein Eigen', words, start = 0, downloads = [], menu = [] } = Astro.props;
 // Liste verdoppeln: so liegen die Wortsprünge am Ende des Rads im unsichtbaren Bereich.
 const items = [...words, ...words];
 
 // Gleiche Formel wie im Script: Abstand zur Mitte falten, Deckkraft nach Abstand.
 const OPACITY = [1, 0.7, 0.5, 0.3, 0];
+const styleAt = (d: number) => {
+	const opacity = OPACITY[Math.min(Math.abs(d), OPACITY.length - 1)];
+	return `transform:translate3d(0,${d * 100}%,0);opacity:${opacity}${opacity ? '' : ';visibility:hidden'}`;
+};
 const initial = items.map((_, i) => {
 	let d = (((i - start) % items.length) + items.length) % items.length;
 	if (d >= items.length / 2) d -= items.length;
-	const opacity = OPACITY[Math.min(Math.abs(d), OPACITY.length - 1)];
-	return `transform:translate3d(0,${d * 100}%,0);opacity:${opacity}${opacity ? '' : ';visibility:hidden'}`;
+	return styleAt(d);
+});
+// Download-Liste ist endlich (kein Rad-Umlauf); Startwort setzt das Script nach Betriebssystem.
+const dlStart = Math.max(0, downloads.findIndex((p) => p.id === 'mac'));
+// Menü: mittlere Reihe = Gruppen; Bereich mit nur einer Gruppe ohne Titel (Über uns) → Links direkt in der Mitte.
+const menuMid = menu.map((section) => {
+	const flat = section.groups.length === 1 && !section.groups[0].title;
+	return flat
+		? { flat, items: section.groups[0].links }
+		: { flat, items: section.groups.map((g) => ({ label: g.title ?? '', href: g.href ?? '#' })) };
 });
 ---
 
-<div class="slogan" data-slogan>
+<div class="slogan" data-slogan data-mode="products">
 	<div class="lead-wrap">
-		<h1 class="lead">{lead}<span class="sr-only">: {words.join(', ')}</span></h1>
+		<h1 class="lead" data-vt="lead">{lead}<span class="sr-only">: {words.join(', ')}</span></h1>
 		<slot />
 	</div>
 	<span
@@ -37,25 +60,79 @@ const initial = items.map((_, i) => {
 		role="group"
 		aria-label="Produkte durchblättern"
 	>
-		<span class="track" aria-hidden="true">
-			{items.map((word, i) => <span class="word" style={initial[i]}>{word}</span>)}
+		<span class="track track-products" data-track="products" aria-hidden="true">
+			{items.map((word, i) => <span class="word" data-vt="word" style={initial[i]}>{word}</span>)}
 		</span>
+		{
+			downloads.length > 0 && (
+				<span class="track track-dl" data-track="os" inert>
+					{downloads.map((p, i) => {
+						const Tag = p.href ? 'a' : 'span';
+						return (
+							<Tag class="word" data-dl-word data-platform={p.id} href={p.href} tabindex={p.href ? -1 : undefined} style={styleAt(i - dlStart)}>
+								<span class="label">{p.label}</span>
+								{p.href && <span class="dl-icon" aria-hidden="true" set:html={downloadIcon} />}
+								{p.href && <span class="sr-only"> herunterladen</span>}
+							</Tag>
+						);
+					})}
+					{downloads.map(
+						(p) =>
+							p.variants?.length && (
+								<span class="variants" data-track="variants" data-for={p.id}>
+									{p.variants.map((v, i) => (
+										<a class="word" data-dl-word href={v.href} tabindex="-1" style={styleAt(i)}>
+											<span class="label">{v.label}</span>
+											<span class="dl-icon" aria-hidden="true" set:html={downloadIcon} />
+											<span class="sr-only"> für {p.name ?? p.label} herunterladen</span>
+										</a>
+									))}
+								</span>
+							),
+					)}
+				</span>
+			)
+		}
+		{
+			menu.length > 0 && (
+				<span class="track track-menu" data-track="menu" inert>
+					<nav class="menu-cats" data-menu-cats aria-label="Hauptmenü">
+						{menu.map((section, i) => (
+							<a class="word" data-menu-word href={section.href} tabindex="-1" style={styleAt(i)}>
+								<span class="label">{section.title}</span>
+							</a>
+						))}
+					</nav>
+					{menu.map((section, c) => (
+						<>
+							<span class="variants" data-menu-mid={c}>
+								{menuMid[c].items.map((item, i) => (
+									<a class="word" data-menu-word href={item.href} tabindex="-1" style={styleAt(i)}>
+										<span class="label">{item.label}</span>
+									</a>
+								))}
+							</span>
+							{!menuMid[c].flat &&
+								section.groups.map((group, g) => (
+									<span class="variants" data-menu-right={c} data-group={g}>
+										{group.links.map((link, i) => (
+											<a class="word" data-menu-word href={link.href} tabindex="-1" style={styleAt(i)}>
+												<span class="label">{link.label}</span>
+											</a>
+										))}
+									</span>
+								))}
+						</>
+					))}
+				</span>
+			)
+		}
 	</span>
 </div>
 <script is:inline>
-	// Zeile schon vor dem ersten Bild mittig setzen (gleiche Formel wie unten im Rad-Script),
-	// sonst springt sie sichtbar, sobald das Modul-Script lädt – v. a. beim Seitenwechsel.
-	(() => {
-		const slogan = document.currentScript.previousElementSibling;
-		const wheel = slogan.querySelector('[data-words-wheel]');
-		const word = slogan.querySelectorAll('.word')[Number(wheel.dataset.start)];
-		// Aktives Wort trägt den Übergangsnamen: von SignUp kommend wird „Up“ zu diesem Wort.
-		word.style.viewTransitionName = 'slogan-word';
-		if (!matchMedia('(min-width: 721px)').matches) return;
-		const lead = slogan.querySelector('.lead-wrap');
-		const span = lead.offsetWidth + parseFloat(getComputedStyle(lead).marginRight);
-		slogan.style.translate = ((span - word.offsetWidth) / 2).toFixed(2) + 'px 0';
-	})();
+	// Zeile schon vor dem ersten Bild mittig setzen und das aktive Wort benennen (Base.astro),
+	// sonst springt sie sichtbar, sobald das Modul-Script lädt.
+	window.__placeSlogan?.(document.currentScript.previousElementSibling);
 </script>
 
 <style>
@@ -64,6 +141,8 @@ const initial = items.map((_, i) => {
 		view-transition-name: hero-words;
 		--size: var(--text-slogan);
 		--step: calc(var(--size) * 1.265);
+		--mode-time: 700ms;
+		--mode-ease: cubic-bezier(0.22, 1, 0.36, 1);
 		position: relative;
 		display: grid;
 		grid-template-columns: 1fr 1fr;
@@ -73,15 +152,6 @@ const initial = items.map((_, i) => {
 		font-size: var(--size);
 		line-height: var(--step);
 		white-space: nowrap;
-		transition:
-			opacity 400ms ease,
-			filter 400ms ease;
-	}
-
-	/* Bei offenem Menü in die Unschärfe ausblenden. */
-	:global(body.is-menu-open) .slogan {
-		opacity: 0;
-		filter: blur(12px);
 	}
 
 	.lead-wrap {
@@ -93,8 +163,13 @@ const initial = items.map((_, i) => {
 	.lead {
 		font: inherit;
 		font-weight: var(--weight-bold);
-		/* Wird beim Wechsel zu SignUp zu „Sign“ (global.css). */
-		view-transition-name: slogan-lead;
+		/* Blendet beim Wechsel zu SignUp in „Sign“ über (global.css). */
+		view-transition-name: slogan-lead-home;
+		/* Menü: rollt wie die Produkte nach unten weg. */
+		transition:
+			translate var(--mode-time) var(--mode-ease),
+			opacity calc(var(--mode-time) * 0.6) ease,
+			filter calc(var(--mode-time) * 0.6) ease;
 	}
 
 	/* Button unter „Dein Eigen“, linksbündig; nimmt keinen Platz weg → Zeile bleibt mittig.
@@ -119,16 +194,162 @@ const initial = items.map((_, i) => {
 		position: absolute;
 		inset: 0;
 		contain: layout style;
+		/* Moduswechsel: alte Wörter rollen nach oben weg, neue schieben von unten nach. */
+		transition:
+			translate var(--mode-time) var(--mode-ease),
+			opacity calc(var(--mode-time) * 0.6) ease,
+			filter calc(var(--mode-time) * 0.6) ease;
+	}
+
+	/* Verborgene Reihe: keine Klicks, Mausrad landet beim Rad darunter. */
+	.track[inert] {
+		pointer-events: none;
+	}
+
+	.track-dl {
+		translate: 0 calc(var(--step) * 3);
+		opacity: 0;
+		filter: blur(6px);
+	}
+
+	.slogan[data-mode='download'] .track-products {
+		translate: 0 calc(var(--step) * -3);
+		opacity: 0;
+		filter: blur(6px);
+	}
+
+	.slogan[data-mode='download'] .track-dl {
+		translate: 0 0;
+		opacity: 1;
+		filter: none;
+		/* Neue Wörter etwas später, damit sie den alten hinterherrollen. */
+		transition-delay: 80ms;
+	}
+
+	/* ---------- Menü ----------
+	   Umgekehrte Richtung: „Dein Eigen“, Produkte und Button rollen nach unten weg,
+	   die Menüreihen kommen von oben. Bereiche stehen rechtsbündig dort, wo „Dein Eigen“ endet. */
+	.lead-wrap > :global([data-download-toggle]) {
+		transition:
+			opacity calc(var(--mode-time) * 0.6) ease,
+			filter calc(var(--mode-time) * 0.6) ease;
+	}
+
+	.slogan[data-mode='menu'] .lead,
+	.slogan[data-mode='menu'] .track-products {
+		translate: 0 calc(var(--step) * 3);
+		opacity: 0;
+		filter: blur(6px);
+	}
+
+	.slogan[data-mode='menu'] .lead-wrap > :global([data-download-toggle]) {
+		opacity: 0;
+		filter: blur(6px);
+	}
+
+	.track-menu {
+		translate: 0 calc(var(--step) * -3);
+		opacity: 0;
+		filter: blur(6px);
+		/* Passt die längste Zeile nicht ins Fenster, verkleinert das Script die Reihen (scale). */
+		transform-origin: 0 50%;
+	}
+
+	.slogan[data-mode='menu'] .track-menu {
+		translate: 0 0;
+		opacity: 1;
+		filter: none;
+		transition-delay: 80ms;
+	}
+
+	/* Nullbreite Spalte, rechte Kante = rechte Kante von „Dein Eigen“ (margin-right der lead-wrap). */
+	.menu-cats {
+		position: absolute;
+		top: 0;
+		bottom: 0;
+		right: calc(100% + var(--space-4));
+	}
+
+	.menu-cats > .word {
+		left: auto;
+		right: 0;
+		font-weight: var(--weight-bold);
+	}
+
+	/* Seitenwechsel / Rückkehr aus dem Cache: Modus sofort zurücksetzen. */
+	.slogan.no-anim .track,
+	.slogan.no-anim .variants,
+	.slogan.no-anim .dl-icon,
+	.slogan.no-anim .lead,
+	.slogan.no-anim .lead-wrap > :global([data-download-toggle]) {
+		transition: none;
 	}
 
 	.word {
 		position: absolute;
 		top: calc(50% - var(--step) / 2);
 		left: 0;
+		color: inherit;
 		font-weight: var(--weight-regular);
+		text-decoration: none;
 		cursor: pointer;
 		will-change: transform, opacity;
 		backface-visibility: hidden;
+	}
+
+	span.word[data-dl-word][data-active] {
+		cursor: default;
+	}
+
+	/* Download-Knopf: runder Glas-Button (wie „Herunterladen“), nur am Wort in der Mitte. */
+	.dl-icon {
+		display: inline-grid;
+		place-items: center;
+		width: var(--size-control-l);
+		height: var(--size-control-l);
+		margin-left: var(--space-4);
+		border-radius: var(--radius-full);
+		background: var(--color-glass-fill);
+		box-shadow: inset 0 0 0 1px var(--color-glass-stroke);
+		backdrop-filter: blur(4px) saturate(1.4);
+		-webkit-backdrop-filter: blur(4px) saturate(1.4);
+		/* middle zielt auf die Mitte der Kleinbuchstaben; etwas höher → mittig zu Groß und klein. */
+		vertical-align: middle;
+		position: relative;
+		top: -0.06em;
+		opacity: 0;
+		transition: opacity 300ms ease;
+	}
+
+	.dl-icon > :global(svg) {
+		display: block;
+		width: var(--size-icon);
+		height: var(--size-icon);
+	}
+
+	.word[data-active] .dl-icon {
+		opacity: 1;
+	}
+
+	/* Zweite Wortreihe neben „Windows“/„Linux“; Lage setzt das Script (wandert mit der Zeile). */
+	.variants {
+		position: absolute;
+		inset: 0 auto 0 0;
+		pointer-events: none;
+		opacity: 0;
+		filter: blur(6px);
+		transition:
+			opacity 400ms ease,
+			filter 400ms ease;
+	}
+
+	.variants.is-shown {
+		opacity: 1;
+		filter: none;
+	}
+
+	.variants.is-shown > .word {
+		pointer-events: auto;
 	}
 
 	.wheel:focus-visible {
@@ -146,6 +367,15 @@ const initial = items.map((_, i) => {
 		white-space: nowrap;
 	}
 
+	@media (prefers-reduced-motion: reduce) {
+		.track,
+		.lead {
+			transition:
+				opacity 300ms ease,
+				filter 300ms ease;
+		}
+	}
+
 	@media (max-width: 720px) {
 		.slogan {
 			grid-template-columns: 1fr;
@@ -159,10 +389,6 @@ const initial = items.map((_, i) => {
 
 		.lead {
 			justify-self: center;
-		}
-
-		.wheel {
-			order: 1;
 		}
 
 		.lead-wrap > :global(:not(.lead)) {
@@ -180,89 +406,310 @@ const initial = items.map((_, i) => {
 			mask-image: linear-gradient(transparent, #000 20%, #000 80%, transparent);
 		}
 
-		.word {
+		.dl-icon {
+			width: var(--size-control-m);
+			height: var(--size-control-m);
+			margin-left: var(--space-3);
+		}
+
+		.track-products .word {
 			left: 50%;
 			translate: -50% 0;
 		}
+
+		/* Download-Reihe bleibt linksbündig; das Script mittet den ganzen Block. */
 	}
 </style>
 
 <script>
+	import { onPage } from '../scripts/page';
+
 	const AUTO_MS = 2600;
 	const IDLE_MS = 5000;
 	// Deckkraft nach Abstand zur Mitte: 1 / .7 / .5 / .3, danach aus.
 	const OPACITY = [1, 0.7, 0.5, 0.3, 0];
+	// Abstand zwischen Plattform-Wort und seiner Wortreihe, in em.
+	const COLUMN_GAP = 0.3;
 
-	function opacityAt(distance: number) {
-		const d = Math.min(Math.abs(distance), OPACITY.length - 1);
+	function opacityAt(distance: number, table = OPACITY) {
+		const d = Math.min(Math.abs(distance), table.length - 1);
 		const i = Math.floor(d);
 		const t = d - i;
-		return OPACITY[i] + ((OPACITY[i + 1] ?? 0) - OPACITY[i]) * t;
+		return table[i] + ((table[i + 1] ?? 0) - table[i]) * t;
 	}
 
-	function initWheel(root: HTMLElement) {
-		const words = Array.from(root.querySelectorAll<HTMLElement>('.word'));
-		const total = words.length;
+	const mod = (n: number, m: number) => ((n % m) + m) % m;
+
+	/** Eine Wortreihe: endlos (Produkte) oder endlich mit Anschlag (Downloads). */
+	interface Wheel {
+		els: HTMLElement[];
+		total: number;
+		loop: boolean;
+		pos: number;
+		target: number;
+		/** Breite inkl. Icon (aktives Wort) bzw. nur Text (Kollision mit Nachbarzeilen). */
+		widths: number[];
+		textWidths: number[];
+		lastOpacity: number[];
+		lastActive: number;
+		opacity: number[];
+	}
+
+	function makeWheel(track: HTMLElement | null, loop: boolean, start: number, opacity = OPACITY): Wheel {
+		const els = track ? Array.from(track.querySelectorAll<HTMLElement>(':scope > .word')) : [];
+		return { els, total: els.length, loop, pos: start, target: start, widths: [], textWidths: [], lastOpacity: els.map(() => -1), lastActive: -1, opacity };
+	}
+
+	function distance(w: Wheel, i: number) {
+		if (!w.loop) return i - w.pos;
+		// Abstand auf [-total/2, total/2) falten → endloses Rad.
+		let d = mod(i - w.pos, w.total);
+		if (d >= w.total / 2) d -= w.total;
+		return d;
+	}
+
+	const clampTarget = (w: Wheel, t: number) => (w.loop ? t : Math.min(Math.max(t, 0), w.total - 1));
+	const activeIndex = (w: Wheel) => mod(Math.round(w.target), w.total);
+
+	/** Wert zwischen den Nachbarwörtern interpolieren (für Breiten bei halber Drehung). */
+	function interpolate(w: Wheel, values: number[]) {
+		const at = (k: number) => values[w.loop ? mod(k, w.total) : Math.min(Math.max(k, 0), w.total - 1)] ?? 0;
+		const i = Math.floor(w.pos);
+		const t = w.pos - i;
+		return at(i) + (at(i + 1) - at(i)) * t;
+	}
+
+	function renderWheel(w: Wheel) {
+		const active = activeIndex(w);
+		for (let i = 0; i < w.total; i++) {
+			const d = distance(w, i);
+			const opacity = opacityAt(d, w.opacity);
+			const el = w.els[i];
+			// translate3d in % der eigenen Höhe: GPU-Layer, kein Layout.
+			el.style.transform = `translate3d(0,${(d * 100).toFixed(3)}%,0)`;
+			if (Math.abs(opacity - w.lastOpacity[i]) > 0.001) {
+				el.style.opacity = opacity.toFixed(3);
+				// Unsichtbare Wörter sollen keine Klicks abfangen.
+				const hidden = opacity < 0.01;
+				if (hidden !== w.lastOpacity[i] < 0.01) el.style.visibility = hidden ? 'hidden' : '';
+				w.lastOpacity[i] = opacity;
+			}
+		}
+		if (active !== w.lastActive) {
+			w.els.forEach((el, i) => el.toggleAttribute('data-active', i === active));
+			w.lastActive = active;
+		}
+	}
+
+	function detectPlatform() {
+		const nav = navigator as Navigator & { userAgentData?: { platform?: string } };
+		const ua = navigator.userAgent.toLowerCase();
+		const p = (nav.userAgentData?.platform || navigator.platform || ua).toLowerCase();
+		if (p.includes('win')) return 'windows';
+		if (p.includes('linux') && !ua.includes('android')) return 'linux';
+		return 'mac';
+	}
+
+	function initSlogan(slogan: HTMLElement, signal: AbortSignal) {
+		const root = slogan.querySelector<HTMLElement>('[data-words-wheel]')!;
+		const productsTrack = root.querySelector<HTMLElement>('[data-track="products"]');
+		const osTrack = root.querySelector<HTMLElement>('[data-track="os"]');
+		const toggle = slogan.querySelector<HTMLElement>('[data-download-toggle]');
+		const leadWrap = slogan.querySelector<HTMLElement>('.lead-wrap');
 		const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-		let pos = Number(root.dataset.start ?? 0);
-		let target = pos;
+		const wide = window.matchMedia('(min-width: 721px)');
+
+		const products = makeWheel(productsTrack, true, Number(root.dataset.start ?? 0));
+		const os = makeWheel(osTrack, false, 0);
+		// Zweite Wortreihen (Varianten) je Plattform, z. B. Windows x64/ARM64, Linux-Formate.
+		interface Group {
+			idx: number;
+			box: HTMLElement;
+			wheel: Wheel;
+			shown: boolean;
+			x: number;
+		}
+		const groups: Group[] = Array.from(root.querySelectorAll<HTMLElement>('[data-track="variants"]'))
+			.map((box) => ({ idx: os.els.findIndex((el) => el.dataset.platform === box.dataset.for), box, wheel: makeWheel(box, false, 0), shown: false, x: 0 }))
+			.filter((g) => g.idx >= 0);
+		const groupAt = (i: number) => groups.find((g) => g.idx === i);
+
+		// Menü: Bereiche (links, an Stelle von „Dein Eigen“), je Bereich eine Reihe in der Mitte
+		// (Gruppen bzw. direkt die Links) und je Gruppe eine Linkreihe rechts. Mitte und rechts
+		// wandern wie die Download-Varianten mit der Zeile ihres Elternworts mit.
+		interface Col {
+			box: HTMLElement;
+			wheel: Wheel;
+			shown: boolean;
+		}
+		interface Section {
+			mid: Col;
+			right: (Col | undefined)[];
+			colX: number;
+		}
+		const menuTrack = root.querySelector<HTMLElement>('[data-track="menu"]');
+		const catsBox = root.querySelector<HTMLElement>('[data-menu-cats]');
+		const menuToggle = document.querySelector<HTMLElement>('[data-menu-toggle]');
+		const cats = makeWheel(catsBox, false, 0);
+		const makeCol = (box: HTMLElement): Col => ({ box, wheel: makeWheel(box, false, 0), shown: false });
+		const sections: Section[] = cats.els.map((_, c) => {
+			const right: (Col | undefined)[] = [];
+			root.querySelectorAll<HTMLElement>(`[data-menu-right="${c}"]`).forEach((box) => (right[Number(box.dataset.group)] = makeCol(box)));
+			return { mid: makeCol(root.querySelector<HTMLElement>(`[data-menu-mid="${c}"]`)!), right, colX: 0 };
+		});
+		const rightCols = (s: Section) => s.right.filter((r): r is Col => !!r);
+		const menuWheels = new Set([cats, ...sections.flatMap((s) => [s.mid.wheel, ...rightCols(s).map((r) => r.wheel)])]);
+		const wheels = [products, os, ...groups.map((g) => g.wheel), ...menuWheels];
+		const ownIdx = os.els.findIndex((el) => el.dataset.platform === detectPlatform());
+		os.pos = os.target = Math.max(0, ownIdx);
+
+		let mode: 'products' | 'download' | 'menu' = 'products';
+		// Anteile für das Mitwandern der Zeile beim Moduswechsel: 0 → 1 je Modus.
+		let mix = 0; // Downloads
+		let menuMix = 0; // Menü
+		let column: 'os' | 'variants' = 'os'; // Tastatur: welche Download-Reihe dreht
+		let menuCol = 0; // Tastatur im Menü: 0 Bereiche, 1 Mitte, 2 rechts
 		let lastInput = -Infinity;
 		// Ruhephase ohne Auto-Schritt (Laden, Rückkehr per Zurück-Button).
 		let quietUntil = performance.now() + AUTO_MS;
 		let snapTimer = 0;
 		let frame = 0;
 
-		// Zeilenhöhe nur bei Bedarf messen (Eingaben, Resize) – nie im Animations-Frame.
-		let lineHeight = words[0].offsetHeight || 1;
-		const step = () => lineHeight;
-		let lastOpacity: number[] = words.map(() => -1);
-
-		// Ganze Zeile „Dein Eigen <Wort>“ mittig halten: Slogan wandert um die halbe
-		// Breitendifferenz mit. Breiten nur bei Init/Resize/Font-Load messen.
-		const slogan = root.closest<HTMLElement>('[data-slogan]');
-		const leadWrap = slogan?.querySelector<HTMLElement>('.lead-wrap');
-		const wide = window.matchMedia('(min-width: 721px)');
-		let widths: number[] = [];
+		// Maße nur bei Bedarf messen (Init, Resize, Font-Load) – nie im Animations-Frame.
+		let lineHeight = 1;
 		let leadSpan = 0;
-		let lastShift = NaN;
+		let wheelWidth = 0;
+		let gap = 0;
+		let leadGap = 0; // Abstand Bereiche ↔ Mitte (= margin-right von „Dein Eigen“)
+		let menuScale = 1; // < 1, wenn die längste Menüzeile nicht ins Fenster passt
 		function measure() {
-			lineHeight = words[0].offsetHeight || 1;
-			widths = words.map((w) => w.offsetWidth);
+			lineHeight = products.els[0]?.offsetHeight || 1;
+			for (const w of wheels) {
+				w.widths = w.els.map((el) => el.offsetWidth);
+				w.textWidths = w.els.map((el) => el.querySelector<HTMLElement>('.label')?.offsetWidth ?? el.offsetWidth);
+			}
 			// Breite + Abstand zur Mitte (margin-right).
 			leadSpan = leadWrap ? leadWrap.offsetWidth + parseFloat(getComputedStyle(leadWrap).marginRight) : 0;
-			lastShift = NaN;
-		}
-		function shiftFor(p: number) {
-			if (!wide.matches || !widths.length) return 0;
-			const i = Math.floor(p);
-			const t = p - i;
-			const a = widths[((i % total) + total) % total];
-			const b = widths[(((i + 1) % total) + total) % total];
-			return (leadSpan - (a + (b - a) * t)) / 2;
+			wheelWidth = root.offsetWidth;
+			gap = parseFloat(getComputedStyle(slogan).fontSize) * COLUMN_GAP;
+			if (!menuTrack) return;
+			// Bereichsspalte hat Breite 0 und sitzt um den Abstand links der Mitte (CSS).
+			leadGap = catsBox ? -catsBox.offsetLeft : 0;
+			let widest = 0;
+			sections.forEach((s, c) => {
+				// Linkreihen beginnen hinter der breitesten Gruppe des Bereichs (wie columnX).
+				s.colX = Math.max(0, ...s.mid.wheel.textWidths) + gap;
+				const rightMax = s.right.length ? s.colX + Math.max(0, ...rightCols(s).flatMap((r) => r.wheel.widths)) : Math.max(0, ...s.mid.wheel.widths);
+				widest = Math.max(widest, (cats.widths[c] ?? 0) + leadGap + rightMax);
+			});
+			// Feste Verkleinerung für alle Bereiche → nichts pumpt beim Durchblättern.
+			menuScale = Math.min(1, (slogan.offsetWidth * 0.96) / (widest || 1));
 		}
 
-		function render() {
-			const shift = shiftFor(pos);
-			if (slogan && Math.abs(shift - lastShift) > 0.05) {
+		/** Zeilenhöhe einer Reihe auf dem Bildschirm (Menü ggf. verkleinert) – für Rad und Ziehen. */
+		const lineOf = (w: Wheel) => (menuWheels.has(w) ? lineHeight * menuScale : lineHeight);
+
+		// Breiten der Menüzeile links/rechts der Mitte (bereits verkleinert), für das Mittig-Halten.
+		let menuLeft = 0;
+		let menuRight = 0;
+		function renderMenu() {
+			if (!menuTrack) return;
+			renderWheel(cats);
+			const catRight = sections.map((s, c) => {
+				const dy = (c - cats.pos) * lineHeight;
+				s.mid.box.style.transform = `translate3d(0,${dy.toFixed(2)}px,0)`;
+				renderWheel(s.mid.wheel);
+				if (!s.right.length) return interpolate(s.mid.wheel, s.mid.wheel.widths);
+				const rows = s.mid.wheel.widths.map((w, g) => {
+					const r = s.right[g];
+					if (!r) return w;
+					r.box.style.transform = `translate3d(${s.colX.toFixed(2)}px,${(dy + (g - s.mid.wheel.pos) * lineHeight).toFixed(2)}px,0)`;
+					renderWheel(r.wheel);
+					return s.colX + interpolate(r.wheel, r.wheel.widths);
+				});
+				return interpolate(s.mid.wheel, rows);
+			});
+			menuLeft = (interpolate(cats, cats.widths) + leadGap) * menuScale;
+			menuRight = interpolate(cats, catRight) * menuScale;
+			// Desktop: Mitte bleibt an der Spaltengrenze, der Slogan wandert. Mobil: Block im Rad mitten.
+			const x = wide.matches ? 0 : (wheelWidth - menuLeft - menuRight) / 2 + menuLeft;
+			menuTrack.style.transform = `translate3d(${x.toFixed(2)}px,0,0) scale(${menuScale.toFixed(4)})`;
+		}
+
+		/** Linker Rand aller Varianten-Reihen: hinter dem breitesten OS-Wort. Gemeinsame, feste
+		 *  Spalte → keine Reihe stößt an ein Nachbarwort, nichts wandert seitlich. Die OS-Namen
+		 *  sind bewusst etwa gleich lang (downloads.ts), damit die Lücke klein bleibt. */
+		const columnX = () => Math.max(0, ...os.textWidths) + gap;
+
+		let lastShift = NaN;
+		function render(force = false) {
+			if (force || mode === 'menu' || menuMix > 0) renderMenu();
+			renderWheel(products);
+			renderWheel(os);
+			for (const g of groups) renderWheel(g.wheel);
+
+			// Breite der Download-Zeile: bei Plattformen mit Varianten inklusive Wortreihe daneben.
+			for (const g of groups) {
+				g.x = columnX();
+				const d = g.idx - os.pos;
+				g.box.style.transform = `translate3d(${g.x.toFixed(2)}px,${(d * lineHeight).toFixed(2)}px,0)`;
+			}
+			const osWidths = os.widths.map((w, i) => {
+				const g = groupAt(i);
+				return g ? g.x + interpolate(g.wheel, g.wheel.widths) : w;
+			});
+			const dlWidth = interpolate(os, osWidths);
+
+			// Ganze Zeile „Dein Eigen <Wort>“ mittig halten: Slogan wandert um die halbe
+			// Breitendifferenz mit, beim Moduswechsel gleitend zwischen beiden Breiten.
+			let shift = 0;
+			if (wide.matches) {
+				const width = interpolate(products, products.widths) * (1 - mix) + dlWidth * mix;
+				const left = leadSpan * (1 - menuMix) + menuLeft * menuMix;
+				const right = width * (1 - menuMix) + menuRight * menuMix;
+				shift = (left - right) / 2;
+			} else if (osTrack) {
+				// Mobil: Produktwörter mittet CSS, den Download-Block (ggf. mit Varianten-Reihe) das Script.
+				osTrack.style.transform = `translate3d(${((wheelWidth - dlWidth) / 2).toFixed(2)}px,0,0)`;
+			}
+			// NaN (nach Resize) → immer schreiben.
+			if (!(Math.abs(shift - lastShift) <= 0.05)) {
 				slogan.style.translate = `${shift.toFixed(2)}px 0`;
 				lastShift = shift;
 			}
-			for (let i = 0; i < total; i++) {
-				// Abstand auf [-total/2, total/2) falten → endloses Rad.
-				let d = (((i - pos) % total) + total) % total;
-				if (d >= total / 2) d -= total;
-				const opacity = opacityAt(d);
-				const el = words[i];
-				// translate3d in % der eigenen Höhe: GPU-Layer, kein Layout.
-				el.style.transform = `translate3d(0,${(d * 100).toFixed(3)}%,0)`;
-				if (Math.abs(opacity - lastOpacity[i]) > 0.001) {
-					el.style.opacity = opacity.toFixed(3);
-					// Unsichtbare Wörter sollen keine Klicks abfangen.
-					const hidden = opacity < 0.01;
-					if (hidden !== (lastOpacity[i] < 0.01)) el.style.visibility = hidden ? 'hidden' : '';
-					lastOpacity[i] = opacity;
-				}
+		}
+
+		function updateVariants() {
+			for (const g of groups) {
+				const shown = mode === 'download' && activeIndex(os) === g.idx;
+				if (shown === g.shown) continue;
+				g.shown = shown;
+				g.box.classList.toggle('is-shown', shown);
 			}
+			if (!groups.some((g) => g.shown)) column = 'os';
+		}
+
+		const showCol = (col: Col, shown: boolean) => {
+			if (shown === col.shown) return;
+			col.shown = shown;
+			col.box.classList.toggle('is-shown', shown);
+		};
+		/** Wortreihe einer Menüspalte (0 Bereiche, 1 Mitte, 2 rechts) zum aktiven Pfad. */
+		function menuWheelOf(col: number): Wheel | undefined {
+			const s = sections[activeIndex(cats)];
+			if (col === 0) return cats;
+			if (col === 1) return s?.mid.wheel;
+			return s?.right[activeIndex(s.mid.wheel)]?.wheel;
+		}
+		function updateMenu() {
+			const active = activeIndex(cats);
+			sections.forEach((s, c) => {
+				const shown = mode === 'menu' && c === active;
+				showCol(s.mid, shown);
+				const g = activeIndex(s.mid.wheel);
+				s.right.forEach((r, i) => r && showCol(r, shown && i === g));
+			});
+			while (menuCol > 0 && !menuWheelOf(menuCol)) menuCol--;
 		}
 
 		let last = 0;
@@ -270,30 +717,92 @@ const initial = items.map((_, i) => {
 			// Zeitbasiert, damit das Tempo nicht von der Bildrate abhängt (τ ≈ 110 ms).
 			const dt = last ? Math.min(now - last, 100) : 16;
 			last = now;
-			const diff = target - pos;
 			const k = reduced ? 1 : 1 - Math.exp(-dt / 110);
-			pos = Math.abs(diff) < 0.001 ? target : pos + diff * k;
+			let moving = false;
+			for (const w of wheels) {
+				const diff = w.target - w.pos;
+				w.pos = Math.abs(diff) < 0.001 ? w.target : w.pos + diff * k;
+				if (w.pos !== w.target) moving = true;
+			}
+			// Mitwandern beim Moduswechsel etwas langsamer, passend zum Einschieben (CSS).
+			const km = reduced ? 1 : 1 - Math.exp(-dt / 160);
+			const goal = mode === 'download' ? 1 : 0;
+			mix = Math.abs(goal - mix) < 0.001 ? goal : mix + (goal - mix) * km;
+			const goalM = mode === 'menu' ? 1 : 0;
+			menuMix = Math.abs(goalM - menuMix) < 0.001 ? goalM : menuMix + (goalM - menuMix) * km;
+			if (mix !== goal || menuMix !== goalM) moving = true;
 			render();
-			if (pos === target) {
+			if (moving) {
+				frame = requestAnimationFrame(tick);
+			} else {
 				frame = 0;
 				last = 0;
-			} else {
-				frame = requestAnimationFrame(tick);
 			}
 		}
 
-		function moveTo(next: number) {
-			target = next;
+		function kick() {
 			if (!frame) frame = requestAnimationFrame(tick);
 		}
 
-		function snapSoon() {
+		function moveTo(w: Wheel, next: number) {
+			w.target = clampTarget(w, next);
+			if (w === os) updateVariants();
+			else if (menuWheels.has(w)) updateMenu();
+			kick();
+		}
+
+		function snapSoon(w: Wheel) {
 			clearTimeout(snapTimer);
-			snapTimer = window.setTimeout(() => moveTo(Math.round(target)), 140);
+			snapTimer = window.setTimeout(() => moveTo(w, Math.round(w.target)), 140);
 		}
 
 		function touch() {
 			lastInput = performance.now();
+		}
+
+		function setMode(next: typeof mode) {
+			if (next === mode || (next === 'download' && !osTrack) || (next === 'menu' && !menuTrack)) return;
+			mode = next;
+			slogan.dataset.mode = next;
+			if (productsTrack) productsTrack.inert = next !== 'products';
+			if (osTrack) osTrack.inert = next !== 'download';
+			if (menuTrack) menuTrack.inert = next !== 'menu';
+			// Button liegt im Menü unsichtbar unter den Bereichen → nicht anklickbar.
+			if (toggle) toggle.inert = next === 'menu';
+			toggle?.setAttribute('aria-expanded', String(next === 'download'));
+			menuToggle?.setAttribute('aria-expanded', String(next === 'menu'));
+			menuToggle?.setAttribute('aria-label', next === 'menu' ? 'Menü schließen' : 'Menü öffnen');
+			root.setAttribute('aria-label', { products: 'Produkte durchblättern', download: 'Betriebssystem wählen', menu: 'Menü durchblättern' }[next]);
+			// Zurück bei den Produkten: nicht sofort weiterdrehen.
+			if (next === 'products') quietUntil = performance.now() + AUTO_MS;
+			if (next === 'menu') menuCol = 0;
+			updateVariants();
+			updateMenu();
+			kick();
+		}
+
+		/** Welche Reihe ein Ereignis an dieser Stelle dreht. */
+		function wheelFor(event: { target: EventTarget | null; clientX: number }): Wheel {
+			const { target } = event;
+			if (mode === 'products') return products;
+			if (mode === 'menu') {
+				if (target instanceof Node) {
+					if (catsBox?.contains(target)) return cats;
+					for (const s of sections) {
+						if (s.mid.shown && s.mid.box.contains(target)) return s.mid.wheel;
+						for (const r of rightCols(s)) if (r.shown && r.box.contains(target)) return r.wheel;
+					}
+				}
+				// Zwischen den Wörtern: Spalte nach waagerechter Lage.
+				for (let col = 2; col > 0; col--) {
+					const w = menuWheelOf(col);
+					const box = col === 1 ? sections[activeIndex(cats)]?.mid.box : sections[activeIndex(cats)]?.right.find((r) => r?.wheel === w)?.box;
+					if (w && box && event.clientX >= box.getBoundingClientRect().left) return w;
+				}
+				return cats;
+			}
+			const g = target instanceof Node ? groups.find((g) => g.shown && g.box.contains(target)) : undefined;
+			return g ? g.wheel : os;
 		}
 
 		// Mausrad / Trackpad
@@ -302,99 +811,227 @@ const initial = items.map((_, i) => {
 			(event) => {
 				event.preventDefault();
 				touch();
+				const w = wheelFor(event);
 				const delta = event.deltaMode === 1 ? event.deltaY * 16 : event.deltaY;
-				moveTo(target + delta / step() / 1.5);
-				snapSoon();
+				moveTo(w, w.target + delta / lineOf(w) / 1.5);
+				snapSoon(w);
 			},
 			{ passive: false },
 		);
 
 		// Ziehen mit Finger oder Maus
-		// Klick auf ein Wort dreht es in die Mitte; Ziehen ab 5 px dreht frei.
+		// Klick auf ein Wort dreht es in die Mitte; Ziehen ab 5 px dreht frei. Der Zeiger wird
+		// erst beim Ziehen festgehalten, sonst landet der Klick nicht mehr beim Download-Link.
 		let dragY: number | null = null;
 		let dragStart = 0;
 		let dragged = false;
 		let pressed = -1;
+		let pressedActive = false;
+		let dragWheel = products;
 		root.addEventListener('pointerdown', (event) => {
+			if (event.button !== 0) return;
+			dragWheel = wheelFor(event);
 			dragY = event.clientY;
-			dragStart = target;
+			dragStart = dragWheel.target;
 			dragged = false;
-			pressed = words.indexOf((event.target as HTMLElement).closest('.word') as HTMLElement);
-			root.setPointerCapture(event.pointerId);
+			pressed = dragWheel.els.indexOf((event.target as HTMLElement).closest('.word') as HTMLElement);
+			pressedActive = pressed >= 0 && pressed === activeIndex(dragWheel);
 			touch();
 		});
 		root.addEventListener('pointermove', (event) => {
 			if (dragY === null) return;
 			if (!dragged && Math.abs(dragY - event.clientY) < 5) return;
+			if (!dragged) root.setPointerCapture(event.pointerId);
 			dragged = true;
 			touch();
-			moveTo(dragStart + (dragY - event.clientY) / step());
+			moveTo(dragWheel, dragStart + (dragY - event.clientY) / lineOf(dragWheel));
 		});
 		const endDrag = () => {
 			if (dragY === null) return;
 			dragY = null;
+			const w = dragWheel;
 			if (!dragged && pressed >= 0) {
-				const base = Math.round(target);
-				let d = (((pressed - base) % total) + total) % total;
-				if (d >= total / 2) d -= total;
-				moveTo(base + d);
+				if (!w.loop) return moveTo(w, pressed);
+				const base = Math.round(w.target);
+				let d = mod(pressed - base, w.total);
+				if (d >= w.total / 2) d -= w.total;
+				moveTo(w, base + d);
 			} else {
-				moveTo(Math.round(target));
+				moveTo(w, Math.round(w.target));
 			}
 		};
 		root.addEventListener('pointerup', endDrag);
 		root.addEventListener('pointercancel', endDrag);
 
+		// Download- und Menü-Links: nur das Wort in der Mitte öffnet; Nachbarn drehen sich erst dorthin.
+		let keyboardClick = false;
+		root.addEventListener('click', (event) => {
+			const link = (event.target as HTMLElement).closest('a.word');
+			if (!link) return;
+			if (keyboardClick) keyboardClick = false;
+			else if (dragged || !pressedActive || mode === 'products') return void event.preventDefault();
+			// Menüpunkt gewählt → Menü schließt.
+			if (mode === 'menu') setMode('products');
+		});
+
+		// Ziehen zählt nur für den Klick direkt danach; jeder neue Druck woanders setzt es zurück.
+		document.addEventListener('pointerdown', () => (dragged = false), { signal, capture: true });
+
+		// Klick ins Leere (nicht auf ein Download-Wort, nicht auf den Button) → zurück.
+		document.addEventListener(
+			'click',
+			(event) => {
+				if (mode === 'products' || dragged) return;
+				const target = event.target as HTMLElement;
+				if (target.closest('[data-dl-word], [data-download-toggle], [data-menu-word], [data-menu-toggle]')) return;
+				setMode('products');
+			},
+			{ signal },
+		);
+
+		toggle?.addEventListener('click', (event) => {
+			event.preventDefault();
+			setMode(mode === 'download' ? 'products' : 'download');
+		});
+		toggle?.setAttribute('aria-expanded', 'false');
+
+		// Caret im Header: Menü auf/zu. Fokus ins Rad, damit Pfeiltasten sofort greifen.
+		menuToggle?.addEventListener(
+			'click',
+			(event) => {
+				event.preventDefault();
+				setMode(mode === 'menu' ? 'products' : 'menu');
+				if (mode === 'menu') root.focus({ preventScroll: true });
+			},
+			{ signal },
+		);
+		menuToggle?.setAttribute('aria-expanded', 'false');
+		// Esc schließt das Menü auch, wenn der Fokus woanders liegt; Fokus zurück zum Caret.
+		document.addEventListener(
+			'keydown',
+			(event) => {
+				if (event.key !== 'Escape' || mode !== 'menu') return;
+				setMode('products');
+				menuToggle?.focus({ preventScroll: true });
+			},
+			{ signal },
+		);
+
 		// Tastatur
 		root.addEventListener('keydown', (event) => {
+			if (event.key === 'Escape' && mode === 'download') return setMode('products');
+			if (mode === 'menu') {
+				if (event.key === 'ArrowRight') menuCol = menuWheelOf(menuCol + 1) ? menuCol + 1 : menuCol;
+				else if (event.key === 'ArrowLeft') menuCol = Math.max(0, menuCol - 1);
+				else if (event.key === 'Enter') {
+					const w = menuWheelOf(menuCol) ?? cats;
+					const link = w.els[activeIndex(w)];
+					if (link instanceof HTMLAnchorElement) {
+						event.preventDefault();
+						keyboardClick = true;
+						link.click();
+					}
+					return;
+				}
+			}
+			if (mode === 'download') {
+				if (event.key === 'ArrowRight' && groupAt(activeIndex(os))?.shown) column = 'variants';
+				else if (event.key === 'ArrowLeft') column = 'os';
+				else if (event.key === 'Enter') {
+					const w = groupAt(activeIndex(os))?.wheel ?? os;
+					const link = w.els[activeIndex(w)];
+					if (link instanceof HTMLAnchorElement) {
+						event.preventDefault();
+						keyboardClick = true;
+						link.click();
+					}
+					return;
+				}
+			}
 			const dir = { ArrowDown: 1, ArrowUp: -1 }[event.key];
 			if (!dir) return;
 			event.preventDefault();
 			touch();
-			moveTo(Math.round(target) + dir);
+			const w =
+				mode === 'menu'
+					? (menuWheelOf(menuCol) ?? cats)
+					: mode === 'products'
+						? products
+						: column === 'variants'
+							? (groupAt(activeIndex(os))?.wheel ?? os)
+							: os;
+			moveTo(w, Math.round(w.target) + dir);
 		});
 
-		// Automatisch weiter, solange niemand dreht
+		// Automatisch weiter, solange niemand dreht (nur bei den Produkten)
 		if (!reduced) {
-			window.setInterval(() => {
-				if (document.hidden || dragY !== null) return;
+			const auto = window.setInterval(() => {
+				if (document.hidden || dragY !== null || mode !== 'products') return;
 				const now = performance.now();
 				if (now - lastInput < IDLE_MS || now < quietUntil) return;
-				moveTo(Math.round(target) + 1);
+				moveTo(products, Math.round(products.target) + 1);
 			}, AUTO_MS);
+			signal.addEventListener('abort', () => clearInterval(auto));
 		}
+		signal.addEventListener('abort', () => {
+			cancelAnimationFrame(frame);
+			clearTimeout(snapTimer);
+		});
 
 		// Seitenwechsel: Rad sauber einrasten, damit Snapshot und Rückkehr ruhig sind.
 		const settle = () => {
 			cancelAnimationFrame(frame);
 			frame = 0;
 			last = 0;
-			pos = target = Math.round(target);
-			render();
+			// Im Download-Modus (oder mitten im Wechsel) ohne Animation zurück, damit das Produktwort zu „Up“ weiterrollt.
+			if (mode !== 'products' || mix !== 0 || menuMix !== 0) {
+				slogan.classList.add('no-anim');
+				setMode('products');
+				cancelAnimationFrame(frame);
+				frame = 0;
+				void slogan.offsetWidth;
+				requestAnimationFrame(() => slogan.classList.remove('no-anim'));
+			}
+			mix = 0;
+			menuMix = 0;
+			for (const w of wheels) w.pos = w.target = Math.round(w.target);
+			render(true);
 			// Nur das Wort in der Mitte trägt den Übergangsnamen → es rollt zu „Up“ weiter.
-			const active = ((pos % total) + total) % total;
-			words.forEach((w, i) => (w.style.viewTransitionName = i === active ? 'slogan-word' : ''));
+			const active = activeIndex(products);
+			products.els.forEach((el, i) => (el.style.viewTransitionName = i === active ? 'slogan-word-home' : ''));
 		};
-		window.addEventListener('pageswap', settle);
-		window.addEventListener('pageshow', (event) => {
-			if (!event.persisted) return;
-			// Aus dem Cache zurück: aufgelaufene Timer dürfen das Rad nicht sofort drehen.
-			quietUntil = performance.now() + AUTO_MS;
-			settle();
-		});
+		// Kurz bevor der Browser die alte Seite fürs Überblenden festhält.
+		document.addEventListener('astro:after-preparation', settle, { signal });
+		window.addEventListener(
+			'pageshow',
+			(event) => {
+				if (!event.persisted) return;
+				// Aus dem Cache zurück: aufgelaufene Timer dürfen das Rad nicht sofort drehen.
+				quietUntil = performance.now() + AUTO_MS;
+				settle();
+			},
+			{ signal },
+		);
 
-		window.addEventListener('resize', () => {
-			measure();
-			render();
-		});
+		window.addEventListener(
+			'resize',
+			() => {
+				measure();
+				lastShift = NaN;
+				render(true);
+			},
+			{ signal },
+		);
 		measure();
-		render();
+		render(true);
 		// Nach dem Laden der Schrift stimmen die Breiten erst exakt.
 		document.fonts?.ready.then(() => {
+			if (signal.aborted) return;
 			measure();
-			render();
+			lastShift = NaN;
+			render(true);
 		});
 	}
 
-	document.querySelectorAll<HTMLElement>('[data-words-wheel]').forEach(initWheel);
+	onPage((signal) => document.querySelectorAll<HTMLElement>('[data-slogan]').forEach((slogan) => initSlogan(slogan, signal)));
 </script>

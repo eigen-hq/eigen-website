@@ -4,7 +4,8 @@
  * variant: primary (schwarz) | inverse (weiß) | secondary (grau, 8px-Ecken) | glass (auf Bildern)
  * size:    s (32) | m (40) | l (48)
  * Mit href → <a>, sonst <button>. Icon über den Slot „icon“ (16 × 16).
- * Bewusst ohne Hover-/Klick-Effekte.
+ * shimmer: beim Hover blendet die Schrift in den Akzent-Schimmer über (wie „Kostenlos“).
+ * Sonst bewusst ohne Hover-/Klick-Effekte.
  */
 import type { HTMLAttributes } from 'astro/types';
 
@@ -14,21 +15,22 @@ type Props = Omit<HTMLAttributes<'button'> & HTMLAttributes<'a'>, 'type'> & {
 	href?: string;
 	type?: 'button' | 'submit' | 'reset';
 	block?: boolean;
+	shimmer?: boolean;
 };
 
-const { variant = 'primary', size = 'm', href, type = 'button', block = false, class: className, ...rest } = Astro.props;
+const { variant = 'primary', size = 'm', href, type = 'button', block = false, shimmer = false, class: className, ...rest } = Astro.props;
 const Tag = href ? 'a' : 'button';
 const hasIcon = Astro.slots.has('icon');
 ---
 
 <Tag
-	class:list={['btn', `btn-${variant}`, `btn-${size}`, { 'btn-block': block }, className]}
+	class:list={['btn', `btn-${variant}`, `btn-${size}`, { 'btn-block': block, 'btn-shimmer': shimmer }, className]}
 	href={href}
 	type={href ? undefined : type}
 	{...rest}
 >
 	{hasIcon && <span class="btn-icon" aria-hidden="true"><slot name="icon" /></span>}
-	<slot />
+	<span class="btn-label"><slot /></span>
 </Tag>
 
 <style>
@@ -106,6 +108,75 @@ const hasIcon = Astro.slots.has('icon');
 	.btn-primary:focus-visible,
 	.btn-secondary:focus-visible {
 		outline-color: var(--color-text-primary);
+	}
+
+	/* Akzent-Schimmer beim Hover: Der Verlauf liegt schon hinter der Schrift; die Schriftfarbe
+	   blendet am Label nach transparent aus (Kinder erben den Übergang) und gibt ihn frei.
+	   Verlauf nur an den innersten Textelementen: Hängt er am Label, scheinen auch
+	   ausgeblendete Kinder durch (z. B. „Kopiert“ im Copy-Button). :global, weil Slot-Inhalt
+	   nicht zum Scope dieser Komponente gehört. */
+	.btn-label {
+		min-width: 0;
+	}
+
+	.btn-shimmer .btn-label {
+		transition: color 400ms ease;
+	}
+
+	.btn-shimmer .btn-label:not(:has(*)),
+	.btn-shimmer .btn-label :global(:not(:has(*))) {
+		background: var(--gradient-accent-loop);
+		background-size: 300% 100%;
+		-webkit-background-clip: text;
+		background-clip: text;
+		animation: accent-shimmer var(--accent-shimmer-time) linear infinite paused;
+	}
+
+	/* Glas-Button: auch der Rand schimmert. 1px-Ring aus dem Verlauf (Maske schneidet die
+	   Innenfläche aus), liegt über dem hellen Glasrand und blendet beim Hover ein. */
+	.btn-shimmer.btn-glass::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		padding: 1px;
+		border-radius: inherit;
+		background: var(--gradient-accent-loop);
+		background-size: 300% 100%;
+		-webkit-mask:
+			linear-gradient(#000 0 0) content-box,
+			linear-gradient(#000 0 0);
+		-webkit-mask-composite: xor;
+		mask:
+			linear-gradient(#000 0 0) content-box exclude,
+			linear-gradient(#000 0 0);
+		opacity: 0;
+		pointer-events: none;
+		transition: opacity 400ms ease;
+		animation: accent-shimmer var(--accent-shimmer-time) linear infinite paused;
+	}
+
+	@media (hover: hover) {
+		.btn-shimmer:hover .btn-label {
+			color: transparent;
+		}
+
+		.btn-shimmer:hover .btn-label:not(:has(*)),
+		.btn-shimmer:hover .btn-label :global(:not(:has(*))),
+		.btn-shimmer.btn-glass:hover::before {
+			animation-play-state: running;
+		}
+
+		.btn-shimmer.btn-glass:hover::before {
+			opacity: 1;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.btn-shimmer .btn-label:not(:has(*)),
+		.btn-shimmer .btn-label :global(:not(:has(*))),
+		.btn-shimmer.btn-glass::before {
+			animation: none;
+		}
 	}
 
 	.btn-icon {

@@ -4,6 +4,7 @@ import '@fontsource-variable/plus-jakarta-sans/wght-italic.css';
 import '../styles/global.css';
 // Haupt-Schrift vorladen: kein Umspringen von Slogan/Menü beim ersten Laden.
 import jakartaLatin from '@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2?url';
+import { ClientRouter } from 'astro:transitions';
 
 interface Props {
 	title?: string;
@@ -24,12 +25,84 @@ const { title = 'Eigen', description = 'Eigen' } = Astro.props;
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<meta name="generator" content={Astro.generator} />
 		<title>{title}</title>
-		<!-- Richtung des Seitenwechsels als Typ setzen (z. B. Rad dreht vor- oder rückwärts, global.css).
-		     Muss vor dem ersten Bild registriert sein → inline im head. -->
+		<!-- Seitenwechsel ohne Neuladen: Inhalt wird ausgetauscht, der Browser animiert dazwischen
+		     (Animationen in global.css). Ohne Browser-Support einfach tauschen. -->
+		<ClientRouter fallback="swap" />
+		<!-- Slogan gleitet von seiner Stelle auf Home an die Titelstelle auf SignUp/SignIn (und
+		     zurück). Statt die Teile vom Browser paaren zu lassen (Größen-Morph, ruckelt in
+		     Safari) hat jede Seite eigene Ebenen; hier wird nur gemessen, wie weit sie gleiten:
+		     Fuge zwischen „Dein Eigen“/„Sign“ und Wort (rechte Kante des Leads, linke des Worts).
+		     Vor dem Tausch alte Position messen, danach neue, Abstand als CSS-Variablen an die
+		     Animationen. Zwischen SignUp und SignIn zusätzlich data-vt am html (Richtung).
+		     Inline im head: läuft einmal und bleibt über alle Seitenwechsel bestehen. -->
 		<script is:inline>
-			addEventListener('pagereveal', (event) => {
-				event.viewTransition?.types?.add(location.pathname.startsWith('/signup') ? 'to-signup' : 'to-home');
-			});
+			(() => {
+				if (window.__vtInit) return;
+				window.__vtInit = true;
+				const VARS = ['--vt-lead-x', '--vt-lead-y', '--vt-word-x', '--vt-word-y'];
+				const AUTH = ['signup', 'signin'];
+				const pick = (kind) =>
+					[...document.querySelectorAll(`[data-vt="${kind}"]`)].find((el) => getComputedStyle(el).viewTransitionName !== 'none');
+				const measure = () => {
+					const lead = pick('lead');
+					const word = pick('word');
+					if (!lead || !word) return null;
+					const l = lead.getBoundingClientRect();
+					const w = word.getBoundingClientRect();
+					return [l.right, l.top + l.height / 2, w.left, w.top + w.height / 2];
+				};
+				// Seiten-Kennung aus dem Übergangsnamen des Worts: slogan-word-home → home.
+				const page = () => {
+					const word = pick('word');
+					return word ? getComputedStyle(word).viewTransitionName.replace('slogan-word-', '') : '';
+				};
+				// Home-Slogan vor dem ersten Bild einrichten: aktives Wort trägt den Übergangsnamen,
+				// ganze Zeile mittig (gleiche Formel wie im Rad, HeroWords). Beim ersten Laden ruft
+				// HeroWords das direkt auf, bei Seitenwechseln passiert es hier nach dem Tausch.
+				window.__placeSlogan = (slogan = document.querySelector('[data-slogan]')) => {
+					const wheel = slogan?.querySelector('[data-words-wheel]');
+					if (!wheel) return;
+					const word = slogan.querySelectorAll('.word')[Number(wheel.dataset.start)];
+					word.style.viewTransitionName = 'slogan-word-home';
+					if (!matchMedia('(min-width: 721px)').matches) return;
+					const lead = slogan.querySelector('.lead-wrap');
+					const span = lead.offsetWidth + parseFloat(getComputedStyle(lead).marginRight);
+					slogan.style.translate = ((span - word.offsetWidth) / 2).toFixed(2) + 'px 0';
+				};
+				// Platzhalter-Links (href="#") sollen nichts tun – sonst baut der Router die
+				// Seite per Übergang neu auf (Rad springt zurück). Läuft vor dem Router.
+				document.addEventListener(
+					'click',
+					(event) => {
+						if (event.target instanceof Element && event.target.closest('a')?.getAttribute('href') === '#') event.preventDefault();
+					},
+					{ capture: true },
+				);
+				document.addEventListener('astro:before-swap', (event) => {
+					const from = { pos: measure(), page: page() };
+					const vt = event.viewTransition;
+					document.addEventListener(
+						'astro:after-swap',
+						() => {
+							window.__placeSlogan();
+							const to = measure();
+							if (!from.pos || !to) return;
+							const root = document.documentElement;
+							VARS.forEach((name, i) => root.style.setProperty(name, `${(from.pos[i] - to[i]).toFixed(1)}px`));
+							// SignUp ↔ SignIn: eigene Variante (Panel bleibt, nur Inhalt und Wort wechseln).
+							const here = page();
+							if (AUTH.includes(from.page) && AUTH.includes(here) && from.page !== here) root.dataset.vt = `${from.page}-${here}`;
+							const reset = () => {
+								VARS.forEach((name) => root.style.removeProperty(name));
+								delete root.dataset.vt;
+							};
+							// Auch bei abgebrochenem Übergang aufräumen, ohne Fehler in der Konsole.
+							vt?.finished.then(reset, reset);
+						},
+						{ once: true },
+					);
+				});
+			})();
 		</script>
 	</head>
 	<body>

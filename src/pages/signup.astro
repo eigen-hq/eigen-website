@@ -1,217 +1,53 @@
 ---
-import Base from '../layouts/Base.astro';
+import AuthLayout from '../layouts/AuthLayout.astro';
+import AuthOptions from '../components/AuthOptions.astro';
 import Button from '../components/Button.astro';
-import Input from '../components/Input.astro';
-import HeroBackground from '../components/HeroBackground.astro';
-import Logo from '../components/Logo.astro';
 import mailbox from '../assets/signup/mailbox.svg';
 import folderOpen from '../assets/signup/folder-open.svg';
 import appWindow from '../assets/signup/app-window.svg';
 import buildingOffice from '../assets/signup/building-office.svg';
-import google from '../assets/signup/google.svg';
-import microsoft from '../assets/signup/microsoft.svg';
-import apple from '../assets/signup/apple.svg';
-
-const providers = [
-	{ label: 'Google', icon: google },
-	{ label: 'Microsoft', icon: microsoft },
-	{ label: 'Apple', icon: apple },
-];
 ---
 
-<Base title="Registrieren – Eigen" description="Eigen Mail-Adresse kostenlos erstellen.">
-	<main class="signup">
-		<!-- Gleiches Bild wie Home: bleibt beim Seitenwechsel stehen, nur das Panel fährt. -->
-		<div class="scene" aria-hidden="true">
-			<HeroBackground />
+<AuthLayout
+	page="signup"
+	word="Up"
+	title="Registrieren – Eigen"
+	description="Eigen Mail-Adresse kostenlos erstellen."
+	alt={{ text: 'Schon ein Konto?', label: 'Anmelden', href: '/signin' }}
+>
+	<div class="intro">
+		<div class="offer-head">
+			<div class="offer-title">
+				<h1>Eigen Mail-Adresse</h1>
+				<p class="free">Kostenlos</p>
+			</div>
+			<Button variant="primary" size="l" href="#mail">Mit Eigen starten</Button>
 		</div>
 
-		<Logo class="signup-logo" />
+		<ul class="benefits">
+			<li>
+				<img src={mailbox.src} width="24" height="24" alt="" />
+				<span><em>@eigen-mail</em> Adresse</span>
+			</li>
+			<li>
+				<img src={folderOpen.src} width="24" height="24" alt="" />
+				<span>20 GB für Dateien, Apps, Mail, …</span>
+			</li>
+			<li>
+				<img src={appWindow.src} width="24" height="24" alt="" />
+				<span>Ergänze deine eigenen Programme</span>
+			</li>
+			<li>
+				<img src={buildingOffice.src} width="24" height="24" alt="" />
+				<span>Inklusive Eigen Workspace <span class="sep">|</span> <span class="muted">Cloud, Meetings, Office, Messages</span></span>
+			</li>
+		</ul>
+	</div>
 
-		<section class="visual" aria-hidden="true">
-			<!-- Gleiche Machart wie der Home-Slogan: „Dein Eigen“ wird zu „Sign“, das Rad dreht
-			     beim Seitenwechsel eine Stufe weiter zu „Up“ (global.css). -->
-			<p class="visual-title"><strong class="title-lead">Sign</strong><span class="title-word">Up</span></p>
-		</section>
-
-		<section class="panel">
-			<div class="offer">
-				<div class="intro">
-					<div class="offer-head">
-						<div class="offer-title">
-							<h1>Eigen Mail-Adresse</h1>
-							<p class="free">Kostenlos</p>
-						</div>
-						<Button variant="primary" size="l" href="#mail">Mit Eigen starten</Button>
-					</div>
-
-					<ul class="benefits">
-						<li>
-							<img src={mailbox.src} width="24" height="24" alt="" />
-							<span><em>@eigen-mail</em> Adresse</span>
-						</li>
-						<li>
-							<img src={folderOpen.src} width="24" height="24" alt="" />
-							<span>20 GB für Dateien, Apps, Mail, …</span>
-						</li>
-						<li>
-							<img src={appWindow.src} width="24" height="24" alt="" />
-							<span>Ergänze deine eigenen Programme</span>
-						</li>
-						<li>
-							<img src={buildingOffice.src} width="24" height="24" alt="" />
-							<span>Inklusive Eigen Workspace <span class="sep">|</span> <span class="muted">Cloud, Meetings, Office, Messages</span></span>
-						</li>
-					</ul>
-				</div>
-
-				<p class="divider"><span>Alternativ fortfahren mit</span></p>
-
-				<div class="providers">
-					{
-						providers.map((p) => (
-							<Button variant="secondary" size="m" block>
-								<img slot="icon" src={p.icon.src} width="16" height="16" alt="" />
-								{p.label}
-							</Button>
-						))
-					}
-				</div>
-
-				<p class="divider"><span>oder per Magic-Link</span></p>
-
-				<div class="magic-wrap">
-					<form class="magic" id="mail" data-magic-form novalidate>
-						<label class="sr-only" for="signup-email">E-Mail-Adresse</label>
-						<Input
-							id="signup-email"
-							type="email"
-							name="email"
-							placeholder="name@company.com"
-							autocomplete="email"
-							required
-						/>
-						<Button variant="primary" size="m" type="submit">weiter</Button>
-					</form>
-					<p class="magic-status" role="status" data-magic-status></p>
-				</div>
-			</div>
-
-		</section>
-	</main>
-</Base>
-
-<script>
-	// Noch kein Backend: nur Eingabe prüfen und Rückmeldung geben.
-	const form = document.querySelector<HTMLFormElement>('[data-magic-form]');
-	const status = document.querySelector<HTMLElement>('[data-magic-status]');
-	form?.addEventListener('submit', (event) => {
-		event.preventDefault();
-		const input = form.querySelector('input');
-		if (!input || !status) return;
-		status.textContent = input.checkValidity()
-			? 'Danke! Der Magic-Link folgt, sobald die Anmeldung live ist.'
-			: 'Bitte gib eine gültige E-Mail-Adresse ein.';
-		status.classList.toggle('is-error', !input.checkValidity());
-	});
-</script>
+	<AuthOptions />
+</AuthLayout>
 
 <style>
-	.signup {
-		/* Panel-Breite: 720 von 1440 im Entwurf. */
-		--panel: clamp(640px, 50%, 800px);
-		/* Luft um den Inhalt im Panel. */
-		--panel-pad: var(--space-16);
-		position: relative;
-		min-height: 100vh;
-		min-height: 100lvh;
-		background: var(--color-bg-page);
-		overflow: hidden;
-	}
-
-	/* ---------- Bild links ---------- */
-
-	.visual {
-		position: absolute;
-		inset: 0 auto 0 0;
-		/* Bild läuft um den Panel-Radius unter das weiße Panel. */
-		width: calc(100% - var(--panel) + var(--radius-xl));
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		/* Titel mittig über dem sichtbaren Bild und auf derselben Höhe wie der Home-Slogan
-		   (gleicher Safari-Ausgleich wie .hero) → beim Wechsel nur seitliches Gleiten. */
-		padding: 0 var(--radius-xl) calc(100lvh - 100svh) 0;
-	}
-
-	/* Logo an derselben Stelle wie im Home-Header → bleibt beim Wechsel stehen. */
-	.signup :global(.signup-logo) {
-		position: absolute;
-		top: max(var(--layout-edge), env(safe-area-inset-top));
-		left: max(var(--layout-edge), env(safe-area-inset-left));
-		z-index: 2;
-	}
-
-	/* Fenstergroßer Rahmen fürs Home-Bild: gleiche Fläche wie auf Home → beim Wechsel
-	   deckungsgleich, das Panel liegt rechts darüber. */
-	.scene {
-		position: absolute;
-		inset: 0 0 auto 0;
-		height: 100vh;
-		height: 100lvh;
-		overflow: hidden;
-		pointer-events: none;
-	}
-
-	.visual-title {
-		position: relative;
-		display: flex;
-		color: var(--color-text-inverse);
-		font-size: var(--text-slogan);
-		line-height: 1.265;
-		white-space: nowrap;
-		/* Lesbar auch auf hellem Himmel (mobil); wird mit dem Text gezeichnet → wandert mit. */
-		text-shadow: 0 2px 24px rgb(0 0 0 / 0.35);
-	}
-
-	/* Übergangsnamen wie im Home-Slogan: „Dein Eigen“ ↔ „Sign“, aktives Wort ↔ „Up“. */
-	.title-lead {
-		font-weight: var(--weight-bold);
-		view-transition-name: slogan-lead;
-	}
-
-	.title-word {
-		font-weight: var(--weight-regular);
-		view-transition-name: slogan-word;
-	}
-
-	/* ---------- Panel rechts ---------- */
-
-	.panel {
-		position: relative;
-		margin-left: auto;
-		width: var(--panel);
-		min-height: 100vh;
-		min-height: 100lvh;
-		display: flex;
-		flex-direction: column;
-		justify-content: space-between;
-		gap: var(--space-16);
-		padding: var(--panel-pad);
-		border-radius: var(--radius-xl) 0 0 var(--radius-xl);
-		background: var(--color-bg-surface);
-		color: var(--color-text-primary);
-		/* Fährt beim Seitenwechsel von rechts herein (global.css). */
-		view-transition-name: signup-panel;
-	}
-
-	.offer {
-		display: flex;
-		flex-direction: column;
-		gap: var(--layout-section);
-		width: 100%;
-	}
-
 	.intro {
 		display: flex;
 		flex-direction: column;
@@ -231,21 +67,23 @@ const providers = [
 		gap: var(--layout-tight);
 	}
 
-	h1 {
-		font-size: var(--text-24);
-		font-weight: var(--weight-regular);
-		line-height: normal;
-	}
-
-	/* Verlauf in Google-Farben über das Wort. */
+	/* Akzent-Verlauf über das Wort, schimmert dauerhaft (wie das Menü beim Hover). */
 	.free {
 		width: max-content;
 		font-size: var(--text-16);
 		line-height: normal;
 		color: transparent;
-		background: linear-gradient(-79.36deg, #34a853 0%, #ea4335 33%, #4285f4 67%, #fbbc04 100%);
+		background: var(--gradient-accent-loop);
+		background-size: 300% 100%;
 		background-clip: text;
 		-webkit-background-clip: text;
+		animation: accent-shimmer var(--accent-shimmer-time) linear infinite;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.free {
+			animation: none;
+		}
 	}
 
 	.benefits {
@@ -272,96 +110,7 @@ const providers = [
 		color: var(--color-text-secondary);
 	}
 
-	.divider {
-		display: flex;
-		align-items: center;
-		gap: var(--layout-tight);
-		font-size: var(--text-12);
-		line-height: normal;
-		color: var(--color-text-tertiary);
-		white-space: nowrap;
-	}
-
-	.divider::before,
-	.divider::after {
-		content: '';
-		flex: 1;
-		height: 1px;
-		background: var(--color-border-subtle);
-	}
-
-	.providers {
-		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: var(--layout-section);
-	}
-
-	.magic-wrap {
-		display: flex;
-		flex-direction: column;
-		gap: var(--layout-tight);
-	}
-
-	.magic {
-		display: flex;
-		gap: var(--layout-inner);
-	}
-
-	.magic-status {
-		font-size: var(--text-12);
-		color: var(--color-text-secondary);
-	}
-
-	.magic-status:empty {
-		display: none;
-	}
-
-	.magic-status.is-error {
-		color: #c62828;
-	}
-
-
-
-
-	.sr-only {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		overflow: hidden;
-		clip: rect(0 0 0 0);
-		white-space: nowrap;
-	}
-
-	/* ---------- Kleinere Screens ---------- */
-
-	@media (max-width: 1100px) {
-		.signup {
-			--panel: max(55%, 600px);
-			--panel-pad: var(--space-12);
-		}
-	}
-
-	/* Mobil: Bild als Kopf, Panel darunter mit runden Ecken oben. */
 	@media (max-width: 820px) {
-		.visual {
-			position: relative;
-			width: 100%;
-			height: 300px;
-			align-items: flex-end;
-			/* Titel sitzt über der Panel-Rundung. */
-			padding: 0 var(--layout-edge) calc(var(--radius-lg) + var(--space-8));
-		}
-
-		.panel {
-			width: 100%;
-			min-height: auto;
-			margin-top: calc(-1 * var(--radius-lg));
-			--panel-pad: var(--space-6);
-			padding: var(--space-8) var(--panel-pad) max(var(--space-6), calc(env(safe-area-inset-bottom) + var(--space-4)));
-			border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-			gap: var(--space-12);
-		}
-
 		.offer-head {
 			flex-direction: column;
 		}
@@ -372,11 +121,6 @@ const providers = [
 
 		.benefits li {
 			align-items: flex-start;
-		}
-
-		.providers {
-			grid-template-columns: 1fr;
-			gap: var(--layout-tight);
 		}
 	}
 </style>

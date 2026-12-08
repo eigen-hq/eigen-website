@@ -1,28 +1,25 @@
 ---
 import { Image } from 'astro:assets';
-import heroTexture from '../assets/hero-texture.jpg';
+import heroPhoto from '../assets/hero-photo.jpg';
 ---
 
 <!--
-	Bild-Layer (1584 × 1126.4, ragt 5 % über den 1440 × 1024 Rahmen).
-	Textur-Effekt (Noise-Displacement) ist vorgerendert in hero-texture.jpg:
-	feTurbulence fractalNoise 0.0568 / 3 Oktaven / Seed 335 + feDisplacementMap 35.2,
-	einmal per Chrome headless @2x gerendert, Ränder beschnitten.
-	Vorher lief der Filter live als SVG – teuer bei jedem Neuzeichnen darüber.
+	Bild-Layer (ragt 5 % über den Rahmen).
+	Originalfoto aus Figma („Bild (wie Home)“, 2499 × 1562), ohne den Noise-Displacement-Effekt.
 -->
 <div class="hero-scene">
-<Image
-	class="hero-bg"
-	src={heroTexture}
-	alt=""
-	widths={[960, 1600, 2400, 3088]}
-	sizes="110vw"
-	format="webp"
-	quality={82}
-	loading="eager"
-	fetchpriority="high"
-	decoding="async"
-/>
+	<Image
+		class="hero-bg"
+		src={heroPhoto}
+		alt=""
+		widths={[960, 1600, 2499]}
+		sizes="110vw"
+		format="webp"
+		quality={82}
+		decoding="async"
+		loading="eager"
+		fetchpriority="high"
+	/>
 </div>
 
 <style>

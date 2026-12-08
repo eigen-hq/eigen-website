@@ -1,0 +1,243 @@
+---
+/**
+ * Gerüst für SignUp und SignIn: Home-Bild links mit Slogan „Sign…“, weißes Panel rechts
+ * (mobil darunter) mit Schließen-Pfeil. Inhalt des Panels kommt über den Slot.
+ * Übergangsnamen hängen an der Seite (…-signup / …-signin), damit nichts gepaart wird –
+ * die Animationen stehen in global.css.
+ */
+import Base from './Base.astro';
+import HeroBackground from '../components/HeroBackground.astro';
+import Logo from '../components/Logo.astro';
+import close from '../assets/icons/arrow-right.svg';
+
+interface Props {
+	page: 'signup' | 'signin';
+	/** Wort nach „Sign“, z. B. „Up“ oder „In“. */
+	word: string;
+	title: string;
+	description: string;
+	/** Wechsel zur anderen Seite unten im Panel, z. B. „Schon ein Konto?“ → „Anmelden“. */
+	alt: { text: string; label: string; href: string };
+}
+
+const { page, word, title, description, alt } = Astro.props;
+---
+
+<Base title={title} description={description}>
+	<main class="auth">
+		<!-- Gleiches Bild wie Home: bleibt beim Seitenwechsel stehen, nur das Panel fährt. -->
+		<div class="scene" aria-hidden="true">
+			<HeroBackground />
+		</div>
+
+		<Logo class="signup-logo" />
+
+		<section class="visual" aria-hidden="true">
+			<!-- Gleiche Machart wie der Home-Slogan: „Dein Eigen“ wird zu „Sign“, das Rad dreht
+			     beim Seitenwechsel eine Stufe weiter (global.css). -->
+			<p class="visual-title">
+				<strong class="title-lead" data-vt="lead" style={`view-transition-name: slogan-lead-${page}`}>Sign</strong><span
+					class="title-word"
+					data-vt="word"
+					style={`view-transition-name: slogan-word-${page}`}>{word}</span
+				>
+			</p>
+		</section>
+
+		<section class="panel" style={`view-transition-name: ${page}-panel`}>
+			<a class="close" href="/" aria-label="Schließen, zurück zur Startseite">
+				<img src={close.src} width="24" height="24" alt="" />
+			</a>
+			<div class="content">
+				<slot />
+			</div>
+			<p class="alt">{alt.text} <a href={alt.href}>{alt.label}</a></p>
+		</section>
+	</main>
+</Base>
+
+<script>
+	import { navigate } from 'astro:transitions/client';
+	import { onPage } from '../scripts/page';
+
+	// Esc schließt wie der Pfeil (gleicher Seitenwechsel, ohne Neuladen).
+	onPage((signal) => {
+		document.addEventListener(
+			'keydown',
+			(event) => {
+				if (event.key === 'Escape' && !event.defaultPrevented) navigate('/');
+			},
+			{ signal },
+		);
+	});
+</script>
+
+<style>
+	.auth {
+		/* Panel-Breite: halbe Fensterbreite, begrenzt. */
+		--panel: clamp(640px, 50%, 800px);
+		/* Luft um den Inhalt im Panel. */
+		--panel-pad: var(--space-16);
+		position: relative;
+		min-height: 100vh;
+		min-height: 100lvh;
+		background: var(--color-bg-page);
+		overflow: hidden;
+	}
+
+	/* ---------- Bild links ---------- */
+
+	.visual {
+		position: absolute;
+		inset: 0 auto 0 0;
+		/* Bild läuft um den Panel-Radius unter das weiße Panel. */
+		width: calc(100% - var(--panel) + var(--radius-xl));
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		/* Titel mittig über dem sichtbaren Bild und auf derselben Höhe wie der Home-Slogan
+		   (gleicher Safari-Ausgleich wie .hero) → beim Wechsel nur seitliches Gleiten. */
+		padding: 0 var(--radius-xl) calc(100lvh - 100svh) 0;
+	}
+
+	/* Logo an derselben Stelle wie im Home-Header → bleibt beim Wechsel stehen. */
+	.auth :global(.signup-logo) {
+		position: absolute;
+		top: max(var(--layout-edge), env(safe-area-inset-top));
+		left: max(var(--layout-edge), env(safe-area-inset-left));
+		z-index: 2;
+	}
+
+	/* Fenstergroßer Rahmen fürs Home-Bild: gleiche Fläche wie auf Home → beim Wechsel
+	   deckungsgleich, das Panel liegt rechts darüber. */
+	.scene {
+		position: absolute;
+		inset: 0 0 auto 0;
+		height: 100vh;
+		height: 100lvh;
+		overflow: hidden;
+		pointer-events: none;
+	}
+
+	.visual-title {
+		position: relative;
+		display: flex;
+		color: var(--color-text-inverse);
+		font-size: var(--text-slogan);
+		line-height: 1.265;
+		white-space: nowrap;
+		/* Kein text-shadow: Safari setzt Übergangs-Snapshots mit Schatten-Überstand versetzt
+		   ab → „Sign“/Wort springen am Ende. Wie der Home-Slogan ohne Schatten. */
+	}
+
+	.title-lead {
+		font-weight: var(--weight-bold);
+	}
+
+	.title-word {
+		font-weight: var(--weight-regular);
+	}
+
+	/* ---------- Panel rechts ---------- */
+
+	.panel {
+		position: relative;
+		margin-left: auto;
+		width: var(--panel);
+		min-height: 100vh;
+		min-height: 100lvh;
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+		gap: var(--space-16);
+		padding: var(--panel-pad);
+		/* Oben Platz für den Schließen-Pfeil. */
+		padding-top: max(var(--panel-pad), calc(var(--layout-edge) + var(--size-control-s) + var(--layout-inner)));
+		border-radius: var(--radius-xl) 0 0 var(--radius-xl);
+		background: var(--color-bg-surface);
+		color: var(--color-text-primary);
+	}
+
+	/* Schließen-Pfeil (zeigt, wohin das Panel fährt): oben links im Panel, auf Höhe des Logos,
+	   Pfeilspitze bündig mit dem Inhalt (Icon hat ~8px Innenabstand) → fährt mit dem Panel. */
+	.close {
+		--close-size: var(--size-control-s);
+		position: absolute;
+		top: max(var(--layout-edge), env(safe-area-inset-top));
+		left: calc(var(--panel-pad) - var(--space-2));
+		display: grid;
+		place-items: center;
+		width: var(--close-size);
+		height: var(--close-size);
+		border-radius: var(--radius-full);
+	}
+
+	.close:focus-visible {
+		outline: 2px solid var(--color-text-primary);
+		outline-offset: 2px;
+	}
+
+	.content {
+		display: flex;
+		flex-direction: column;
+		gap: var(--layout-section);
+		width: 100%;
+	}
+
+	/* Wechsel SignUp ↔ SignIn, unten im Panel. */
+	.alt {
+		font-size: var(--text-14);
+		line-height: normal;
+		color: var(--color-text-secondary);
+	}
+
+	.alt a {
+		color: var(--color-text-primary);
+		font-weight: var(--weight-medium);
+		text-underline-offset: 3px;
+	}
+
+	/* Überschrift im Panel (beide Seiten gleich). */
+	.panel :global(h1) {
+		font-size: var(--text-24);
+		font-weight: var(--weight-regular);
+		line-height: normal;
+	}
+
+	/* ---------- Kleinere Screens ---------- */
+
+	@media (max-width: 1100px) {
+		.auth {
+			--panel: max(55%, 600px);
+			--panel-pad: var(--space-12);
+		}
+	}
+
+	/* Mobil: Bild als Kopf, Panel darunter mit runden Ecken oben. */
+	@media (max-width: 820px) {
+		.visual {
+			position: relative;
+			width: 100%;
+			height: 300px;
+			align-items: flex-end;
+			/* Titel sitzt über der Panel-Rundung. */
+			padding: 0 var(--layout-edge) calc(var(--radius-lg) + var(--space-8));
+		}
+
+		.panel {
+			width: 100%;
+			min-height: auto;
+			margin-top: calc(-1 * var(--radius-lg));
+			--panel-pad: var(--space-6);
+			padding: var(--space-8) var(--panel-pad) max(var(--space-6), calc(env(safe-area-inset-bottom) + var(--space-4)));
+			padding-top: calc(var(--space-4) + var(--size-control-s) + var(--space-2));
+			border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+			gap: var(--space-12);
+		}
+
+		/* Mobil: Pfeil über der Überschrift. */
+		.close {
+			top: var(--space-4);
+		}
+	}
+</style>

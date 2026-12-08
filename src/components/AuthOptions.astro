@@ -1,0 +1,135 @@
+---
+/**
+ * Anmeldewege für SignUp und SignIn: Google / Microsoft / Apple und Magic-Link per Mail.
+ * Noch ohne Backend – das Formular prüft nur die Eingabe.
+ */
+import Button from './Button.astro';
+import Input from './Input.astro';
+import google from '../assets/signup/google.svg';
+import microsoft from '../assets/signup/microsoft.svg';
+import apple from '../assets/signup/apple.svg';
+
+interface Props {
+	/** Text über den Anbieter-Buttons. */
+	label?: string;
+	/** Beschriftung des Absenden-Buttons. */
+	submit?: string;
+}
+
+const { label = 'Alternativ fortfahren mit', submit = 'weiter' } = Astro.props;
+
+const providers = [
+	{ label: 'Google', icon: google },
+	{ label: 'Microsoft', icon: microsoft },
+	{ label: 'Apple', icon: apple },
+];
+---
+
+<p class="divider"><span>{label}</span></p>
+
+<div class="providers">
+	{
+		providers.map((p) => (
+			<Button variant="secondary" size="m" block>
+				<img slot="icon" src={p.icon.src} width="16" height="16" alt="" />
+				{p.label}
+			</Button>
+		))
+	}
+</div>
+
+<p class="divider"><span>oder per Magic-Link</span></p>
+
+<div class="magic-wrap">
+	<form class="magic" id="mail" data-magic-form novalidate>
+		<label class="sr-only" for="auth-email">E-Mail-Adresse</label>
+		<Input id="auth-email" type="email" name="email" placeholder="name@company.com" autocomplete="email" required />
+		<Button variant="primary" size="m" type="submit">{submit}</Button>
+	</form>
+	<p class="magic-status" role="status" data-magic-status></p>
+</div>
+
+<script>
+	import { onPage } from '../scripts/page';
+
+	onPage(() => {
+		// Noch kein Backend: nur Eingabe prüfen und Rückmeldung geben.
+		const form = document.querySelector<HTMLFormElement>('[data-magic-form]');
+		const status = document.querySelector<HTMLElement>('[data-magic-status]');
+		form?.addEventListener('submit', (event) => {
+			event.preventDefault();
+			const input = form.querySelector('input');
+			if (!input || !status) return;
+			status.textContent = input.checkValidity()
+				? 'Danke! Der Magic-Link folgt, sobald die Anmeldung live ist.'
+				: 'Bitte gib eine gültige E-Mail-Adresse ein.';
+			status.classList.toggle('is-error', !input.checkValidity());
+		});
+	});
+</script>
+
+<style>
+	.divider {
+		display: flex;
+		align-items: center;
+		gap: var(--layout-tight);
+		font-size: var(--text-12);
+		line-height: normal;
+		color: var(--color-text-tertiary);
+		white-space: nowrap;
+	}
+
+	.divider::before,
+	.divider::after {
+		content: '';
+		flex: 1;
+		height: 1px;
+		background: var(--color-border-subtle);
+	}
+
+	.providers {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: var(--layout-section);
+	}
+
+	.magic-wrap {
+		display: flex;
+		flex-direction: column;
+		gap: var(--layout-tight);
+	}
+
+	.magic {
+		display: flex;
+		gap: var(--layout-inner);
+	}
+
+	.magic-status {
+		font-size: var(--text-12);
+		color: var(--color-text-secondary);
+	}
+
+	.magic-status:empty {
+		display: none;
+	}
+
+	.magic-status.is-error {
+		color: #c62828;
+	}
+
+	.sr-only {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
+		white-space: nowrap;
+	}
+
+	@media (max-width: 820px) {
+		.providers {
+			grid-template-columns: 1fr;
+			gap: var(--layout-tight);
+		}
+	}
+</style>

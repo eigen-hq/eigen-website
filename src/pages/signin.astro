@@ -1,0 +1,76 @@
+---
+import AuthLayout from '../layouts/AuthLayout.astro';
+import AuthOptions from '../components/AuthOptions.astro';
+import Button from '../components/Button.astro';
+import Fingerprint from '../assets/icons/fingerprint.svg';
+---
+
+<AuthLayout
+	page="signin"
+	word="In"
+	title="Anmelden – Eigen"
+	description="Bei deinem Eigen Konto anmelden."
+	alt={{ text: 'Noch kein Konto?', label: 'Registrieren', href: '/signup' }}
+>
+	<div class="intro">
+		<h1>Anmelden</h1>
+		<p class="lede">Willkommen zurück bei Eigen.</p>
+	</div>
+
+	<!-- Passkey zuerst: schnellster und sicherster Weg, ohne Passwort. -->
+	<div class="passkey">
+		<Button variant="primary" size="l" block data-passkey>
+			<Fingerprint slot="icon" aria-hidden="true" />
+			Mit Passkey anmelden
+		</Button>
+		<p class="passkey-status" role="status" data-passkey-status></p>
+	</div>
+
+	<AuthOptions />
+</AuthLayout>
+
+<script>
+	import { onPage } from '../scripts/page';
+
+	onPage(() => {
+		// Noch kein Backend: nur prüfen, ob der Browser Passkeys kann, und Rückmeldung geben.
+		const button = document.querySelector<HTMLButtonElement>('[data-passkey]');
+		const status = document.querySelector<HTMLElement>('[data-passkey-status]');
+		button?.addEventListener('click', () => {
+			if (!status) return;
+			status.textContent =
+				'PublicKeyCredential' in window
+					? 'Danke! Die Anmeldung mit Passkey folgt, sobald die Anmeldung live ist.'
+					: 'Dieser Browser unterstützt keine Passkeys – nutze einen der Wege unten.';
+		});
+	});
+</script>
+
+<style>
+	.intro {
+		display: flex;
+		flex-direction: column;
+		gap: var(--layout-tight);
+	}
+
+	.lede {
+		font-size: var(--text-16);
+		line-height: normal;
+		color: var(--color-text-secondary);
+	}
+
+	.passkey {
+		display: flex;
+		flex-direction: column;
+		gap: var(--layout-tight);
+	}
+
+	.passkey-status {
+		font-size: var(--text-12);
+		color: var(--color-text-secondary);
+	}
+
+	.passkey-status:empty {
+		display: none;
+	}
+</style>

@@ -1,57 +1,13 @@
 ---
 import caretDown from '../assets/caret-down.svg';
-import { navigation } from '../data/navigation';
 import Button from './Button.astro';
 import Logo from './Logo.astro';
 ---
 
 <!--
-	Desktop - 1: Header oben, Menü zu.
-	Desktop - 2: Caret geklickt → Header gleitet an den unteren Rand, Menü legt sich mit
-	Blur und Abdunklung über die Seite, Logo wird weiß, Caret zeigt nach oben.
+	Caret öffnet das Menü als Wortnavigation im Hero (HeroWords, Modus „menu“):
+	HeroWords verdrahtet den Knopf und setzt aria-expanded; der Pfeil dreht sich dabei.
 -->
-<div class="menu" id="site-menu" data-menu hidden>
-	<!-- Hover-Zone oben: Pfeil erscheint an der Stelle, an der das Menü geöffnet wurde. -->
-	<div class="menu-top">
-		<button class="menu-close" type="button" tabindex="-1" aria-label="Menü schließen" data-menu-close>
-			<img src={caretDown.src} width={caretDown.width} height={caretDown.height} alt="" />
-		</button>
-	</div>
-	<div class="menu-scroll">
-	<nav class="menu-grid" aria-label="Hauptmenü">
-		{
-			navigation.map((section, s) => {
-				// Reihenfolge innerhalb der Spalte für die gestaffelte Einblendung.
-				let j = 0;
-				return (
-					<div class="menu-section" style={`--s:${s}`}>
-						<h2 class="menu-title reveal" style={`--j:${j++}`}>
-							<a class="ai-link" href={section.href} data-label={section.title}>{section.title}</a>
-						</h2>
-						{section.groups.map((group) => (
-							<div class="menu-group">
-								{group.title && (
-									<h3 class="menu-group-title reveal" style={`--j:${j++}`}>
-										<a class="ai-link" href={group.href ?? '#'} data-label={group.title}>{group.title}</a>
-									</h3>
-								)}
-								<ul class="menu-links">
-									{group.links.map((link) => (
-										<li class="reveal" style={`--j:${j++}`}>
-											<a class="ai-link" href={link.href} data-label={link.label}>{link.label}</a>
-										</li>
-									))}
-								</ul>
-							</div>
-						))}
-					</div>
-				);
-			})
-		}
-	</nav>
-	</div>
-</div>
-
 <header class="header" data-header>
 	<Logo />
 
@@ -60,67 +16,21 @@ import Logo from './Logo.astro';
 		type="button"
 		aria-label="Menü öffnen"
 		aria-expanded="false"
-		aria-controls="site-menu"
 		data-menu-toggle
 	>
 		<img src={caretDown.src} width={caretDown.width} height={caretDown.height} alt="" />
 	</button>
 
 	<nav class="auth" aria-label="Konto">
-		<Button variant="primary" size="s" href="#">Anmelden</Button>
-		<Button variant="inverse" size="s" href="/signup">Registrieren</Button>
+		<Button variant="primary" size="s" href="/signin" shimmer>Anmelden</Button>
+		<Button variant="inverse" size="s" href="/signup" shimmer>Registrieren</Button>
 	</nav>
 </header>
 
-<script>
-	const header = document.querySelector<HTMLElement>('[data-header]');
-	const menu = document.querySelector<HTMLElement>('[data-menu]');
-	const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
-
-	function setOpen(open: boolean) {
-		if (!header || !menu || !toggle) return;
-		if (open) {
-			window.scrollTo({ top: 0, behavior: 'instant' });
-			menu.hidden = false;
-			// Reflow erzwingen: Startzustand muss berechnet sein, sonst springen die Transitions.
-			void menu.offsetHeight;
-			menu.classList.add('is-open');
-		} else {
-			menu.classList.remove('is-open');
-			// Ohne Animation feuert kein transitionend → direkt ausblenden.
-			if (matchMedia('(prefers-reduced-motion: reduce)').matches) menu.hidden = true;
-		}
-		header.classList.toggle('is-down', open);
-		document.body.classList.toggle('is-menu-open', open);
-		toggle.setAttribute('aria-expanded', String(open));
-		toggle.setAttribute('aria-label', open ? 'Menü schließen' : 'Menü öffnen');
-	}
-
-	toggle?.addEventListener('click', () => setOpen(!header?.classList.contains('is-down')));
-
-	menu?.addEventListener('transitionend', (event) => {
-		if (event.target === menu && !menu.classList.contains('is-open')) menu.hidden = true;
-	});
-
-	menu?.addEventListener('click', (event) => {
-		if ((event.target as HTMLElement).closest('a, [data-menu-close]')) setOpen(false);
-	});
-
-	document.addEventListener('keydown', (event) => {
-		if (event.key === 'Escape' && header?.classList.contains('is-down')) {
-			setOpen(false);
-			toggle?.focus();
-		}
-	});
-</script>
-
 <style>
-	/* ---------- Header ---------- */
-
 	.header {
 		/* Eigene Ebene im Seitenwechsel, sonst liegt das Hintergrundbild darüber. */
 		view-transition-name: site-header;
-		--ease: cubic-bezier(0.65, 0, 0.35, 1);
 		position: absolute;
 		inset: 0 0 auto 0;
 		z-index: 20;
@@ -130,17 +40,6 @@ import Logo from './Logo.astro';
 		/* Umlaufend gleicher Fensterrand wie Copy-Button und SignUp-Logo. */
 		padding: max(var(--layout-edge), env(safe-area-inset-top)) max(var(--layout-edge), env(safe-area-inset-right))
 			var(--layout-edge) max(var(--layout-edge), env(safe-area-inset-left));
-		transition: transform 600ms var(--ease);
-	}
-
-	/* Unten über der Home-Leiste des iPhones halten. */
-	.header.is-down {
-		transform: translateY(calc(100svh - 100% - env(safe-area-inset-bottom)));
-	}
-
-	/* Menü offen: Logo wird weiß. */
-	.is-down :global(.logo) {
-		color: var(--color-text-inverse);
 	}
 
 	.caret {
@@ -152,24 +51,20 @@ import Logo from './Logo.astro';
 		border: 0;
 		background: none;
 		cursor: pointer;
-		transition: rotate 600ms var(--ease);
+		transition: rotate 700ms cubic-bezier(0.22, 1, 0.36, 1);
 	}
 
-	.caret img {
-		transition: filter 300ms ease;
-	}
-
-	.is-down .caret {
+	/* Menü offen: Pfeil zeigt nach oben (Wörter kommen von oben herein). */
+	.caret[aria-expanded='true'] {
 		rotate: 180deg;
 	}
 
-	/* Pfeil wird bei offenem Menü weiß. */
-	.is-down .caret img {
-		filter: brightness(0) invert(1);
+	.caret img {
+		display: block;
 	}
 
 	.caret:focus-visible {
-		outline: 2px solid var(--color-text-inverse);
+		outline: 2px solid var(--color-text-primary);
 		outline-offset: 3px;
 	}
 
@@ -178,250 +73,9 @@ import Logo from './Logo.astro';
 		gap: var(--space-4);
 	}
 
-	/* ---------- Menü (Blur 8px, Schwarz 30 %) ---------- */
-
-	.menu {
-		/* Platz unter dem letzten Link: Header-Höhe + Auslauf der Maske. */
-		/* Header-Höhe: Logo + Rand oben und unten. */
-		--header-h: calc(var(--size-logo) + 2 * var(--layout-edge));
-		--menu-end: calc(var(--header-h) + var(--space-24));
-		position: fixed;
-		inset: 0;
-		z-index: 19;
-		overflow: hidden;
-		color: var(--color-text-inverse);
-		background: var(--color-overlay);
-		backdrop-filter: blur(8px);
-		-webkit-backdrop-filter: blur(8px);
-		opacity: 0;
-		transition: opacity 500ms ease;
-	}
-
-	.menu.is-open {
-		opacity: 1;
-	}
-
-	/* Scrollt unabhängig vom Blur-Hintergrund; läuft unten vor dem Header aus,
-	   damit Links nicht unter Logo und Buttons durchscheinen. */
-	.menu-scroll {
-		position: absolute;
-		inset: 0;
-		overflow-y: auto;
-		overscroll-behavior: contain;
-		-webkit-mask-image: linear-gradient(#000 calc(100% - var(--header-h) - 73px), transparent calc(100% - var(--header-h)));
-		mask-image: linear-gradient(#000 calc(100% - var(--header-h) - 73px), transparent calc(100% - var(--header-h)));
-	}
-
-	/* Hover-Zone oben, so hoch wie der Header; Pfeil sitzt exakt an der Caret-Position. */
-	.menu-top {
-		position: absolute;
-		inset: 0 0 auto;
-		z-index: 1;
-		display: grid;
-		place-items: center;
-		height: var(--header-h);
-	}
-
-	.menu-close {
-		padding: 0;
-		border: 0;
-		background: none;
-		cursor: pointer;
-		opacity: 0;
-		rotate: 180deg;
-		transition: opacity 200ms ease;
-	}
-
-	.menu-close img {
-		display: block;
-		filter: brightness(0) invert(1);
-	}
-
-	.menu-top:hover .menu-close,
-	.menu-close:focus-visible {
-		opacity: 1;
-	}
-
-	/* Elemente werden mit heruntergezogen und blenden einzeln ein. */
-	.menu-grid {
-		transform: translateY(-48px);
-		transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
-	}
-
-	.is-open .menu-grid {
-		transform: none;
-	}
-
-	.reveal {
-		opacity: 0;
-		transform: translateY(-16px);
-		filter: blur(8px);
-		transition:
-			opacity 200ms ease,
-			transform 200ms ease,
-			filter 200ms ease;
-	}
-
-	.is-open .reveal {
-		opacity: 1;
-		transform: none;
-		filter: none;
-		transition:
-			opacity 500ms ease,
-			transform 600ms cubic-bezier(0.22, 1, 0.36, 1),
-			filter 600ms cubic-bezier(0.22, 1, 0.36, 1);
-		transition-delay: calc(180ms + var(--s) * 70ms + var(--j) * 28ms);
-	}
-
-	.menu-grid {
-		display: grid;
-		grid-template-columns: repeat(5, minmax(0, 1fr));
-		gap: var(--space-12) var(--space-6);
-		padding: var(--space-16) var(--space-8) var(--menu-end) var(--space-16);
-	}
-
-	.menu-section {
-		display: flex;
-		flex-direction: column;
-		gap: var(--space-6);
-	}
-
-	.menu-title {
-		font-size: var(--text-32);
-		font-weight: var(--weight-semibold);
-		line-height: normal;
-	}
-
-	.menu-group {
-		display: flex;
-		flex-direction: column;
-		gap: var(--space-4);
-	}
-
-	.menu-group-title {
-		font-size: var(--text-20);
-		font-weight: var(--weight-medium);
-		line-height: normal;
-	}
-
-	.menu-links {
-		display: flex;
-		flex-direction: column;
-		gap: var(--space-3);
-		padding: 0;
-		list-style: none;
-		font-size: var(--text-16);
-		line-height: normal;
-	}
-
-	/* ---------- KI-Schimmer als Hover (alle Menüpunkte) ----------
-	   Gleicher Text liegt als Farbverlauf darüber (::after) und blendet weich ein; der
-	   Verlauf wandert und glüht leicht. Das Weiß blendet gleichzeitig aus → sauberer Wechsel. */
-	.ai-link {
-		--ai: linear-gradient(90deg, #5aa9ff, #8b5cf6, #ec4899, #fb923c, #8b5cf6, #5aa9ff);
-		position: relative;
-		display: inline-block;
-		color: inherit;
-		text-decoration: none;
-		transition: color 400ms ease;
-	}
-
-	.ai-link::after {
-		content: attr(data-label);
-		position: absolute;
-		inset: 0;
-		color: transparent;
-		background: var(--ai);
-		background-size: 300% 100%;
-		-webkit-background-clip: text;
-		background-clip: text;
-		filter: drop-shadow(0 0 6px rgb(139 92 246 / 0.5));
-		opacity: 0;
-		pointer-events: none;
-		white-space: nowrap;
-		transition: opacity 400ms ease;
-		animation: ai-shimmer 3s linear infinite paused;
-	}
-
-	.ai-link:focus-visible {
-		outline: none;
-		color: transparent;
-	}
-
-	.ai-link:focus-visible::after {
-		opacity: 1;
-		animation-play-state: running;
-	}
-
-	/* Nur mit Maus: auf Touch würde der Effekt nach dem Tippen hängen bleiben. */
-	@media (hover: hover) {
-		.ai-link:hover {
-			color: transparent;
-		}
-
-		.ai-link:hover::after {
-			opacity: 1;
-			animation-play-state: running;
-		}
-	}
-
-	@keyframes ai-shimmer {
-		to {
-			background-position: 300% 0;
-		}
-	}
-
-	@media (max-width: 1100px) {
-		.menu-grid {
-			grid-template-columns: repeat(3, minmax(0, 1fr));
-			padding: var(--space-12) var(--space-12) var(--menu-end);
-		}
-	}
-
 	@media (max-width: 720px) {
-		.menu-grid {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-			gap: var(--space-12) var(--space-4);
-			padding: var(--space-8) var(--layout-edge) var(--menu-end);
-		}
-
-		.menu-title {
-			font-size: var(--text-24);
-		}
-
-		.menu-section {
-			gap: var(--space-4);
-		}
-
-		.menu-group-title {
-			font-size: var(--text-16);
-		}
-
-		.menu-group {
-			gap: var(--space-3);
-		}
-
-		.menu-links {
-			font-size: var(--text-14);
-			gap: var(--space-3);
-		}
-
 		.auth {
 			gap: var(--space-2);
-		}
-	}
-
-	/* Schmale Fenster mit Maus: Platz für den Hover-Pfeil über den Titeln. */
-	@media (hover: hover) and (max-width: 1100px) {
-		.menu-grid {
-			padding-top: var(--space-24);
-		}
-	}
-
-	/* Touch hat kein Hover → Zone weg. */
-	@media (hover: none) {
-		.menu-top {
-			display: none;
 		}
 	}
 
@@ -442,25 +96,11 @@ import Logo from './Logo.astro';
 			width: 36px;
 			height: auto;
 		}
-
-		.auth {
-			gap: var(--space-2);
-		}
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.header,
-		.caret,
-		.menu,
-		.caret img,
-		.menu-close,
-		.menu-grid,
-		.reveal {
-			transition: none !important;
-		}
-
-		.ai-link::after {
-			animation: none;
+		.caret {
+			transition: none;
 		}
 	}
 </style>

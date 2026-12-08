@@ -24,10 +24,6 @@ body {
 	-webkit-font-smoothing: antialiased;
 }
 
-body.is-menu-open {
-	overflow: hidden;
-}
-
 img {
 	display: block;
 	max-width: 100%;
@@ -47,28 +43,46 @@ ul {
 	}
 }
 
-/* ---------- Seitenwechsel Home ↔ SignUp (View Transitions zwischen Dokumenten) ----------
-   Gleiches Bild bleibt stehen, das weiße Panel fährt herein bzw. hinaus (Details unten).
-   Browser ohne Support
-   wechseln einfach normal. */
-
-@view-transition {
-	navigation: auto;
+:root {
+	--accent-shimmer-time: 5s; /* ein Durchlauf */
 }
+
+/* Akzent-Schimmer (Kostenlos, Menü): Verlauf wandert von links nach rechts.
+   Nutzung: background: var(--gradient-accent-loop); background-size: 300% 100%;
+   Der Weg ist genau zwei Verlaufslängen → Schleife ohne Sprung. */
+@keyframes accent-shimmer {
+	from {
+		background-position: 300% 0;
+	}
+	to {
+		background-position: 0 0;
+	}
+}
+
+/* ---------- Seitenwechsel Home ↔ SignUp ↔ SignIn (View Transitions zwischen Dokumenten) ----------
+   Gleiches Bild bleibt stehen, das weiße Panel fährt herein bzw. hinaus (Details unten).
+   Der Seitenwechsel selbst läuft über Astros ClientRouter (Base.astro); Browser ohne
+   Support tauschen einfach ohne Animation. */
 
 :root {
 	--vt-slide: 700ms; /* Panel fährt rein/raus */
 	--vt-ease: cubic-bezier(0.65, 0, 0.35, 1);
 	--vt-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+	/* Gleitweg des Slogans (alte minus neue Position), von Base.astro während des Wechsels
+	   gesetzt. Ohne Messwert 0 → Texte blenden bzw. rollen nur an Ort und Stelle. */
+	--vt-lead-x: 0px;
+	--vt-lead-y: 0px;
+	--vt-word-x: 0px;
+	--vt-word-y: 0px;
 }
 
 /* Home und SignUp haben dasselbe Hintergrundbild und dasselbe Logo oben links: beides bleibt
    stehen. Das Panel fährt von rechts darüber.
    Slogan: „Dein Eigen“ blendet zu „Sign“, das Rad dreht eine Stufe weiter – das aktive Wort
    rollt nach oben raus, „Up“ rollt von unten rein. Beides gleitet dabei an die Titelstelle
-   auf SignUp. Zurück läuft es umgekehrt (Richtung kommt als Typ to-signup / to-home aus Base).
+   auf SignUp. Zurück läuft es umgekehrt.
    Ebenen von unten nach oben: Bild → Home-Inhalt → Panel → Slogan → Logo.
-   Nur Deckkraft, Verschieben und kleine Texte – läuft auch in Safari ruhig. */
+   Überall nur transform und opacity, keine Größen-Morphs → läuft in allen Engines gleich. */
 ::view-transition-group(scene-home) {
 	z-index: 1;
 }
@@ -79,15 +93,18 @@ ul {
 	z-index: 2;
 }
 
-::view-transition-group(signup-panel) {
+::view-transition-group(signup-panel),
+::view-transition-group(signin-panel) {
 	z-index: 3;
 }
 
-::view-transition-group(slogan-lead),
-::view-transition-group(slogan-word) {
+::view-transition-group(slogan-lead-home),
+::view-transition-group(slogan-lead-signup),
+::view-transition-group(slogan-lead-signin),
+::view-transition-group(slogan-word-home),
+::view-transition-group(slogan-word-signup),
+::view-transition-group(slogan-word-signin) {
 	z-index: 4;
-	animation-duration: var(--vt-slide);
-	animation-timing-function: var(--vt-ease);
 }
 
 ::view-transition-group(site-logo) {
@@ -129,8 +146,9 @@ ul {
 	}
 }
 
-/* Home → SignUp: Panel fährt herein, Home-Inhalt verschwindet darunter. */
-::view-transition-new(signup-panel) {
+/* Home → SignUp/SignIn: Panel fährt herein, Home-Inhalt verschwindet darunter. */
+::view-transition-new(signup-panel),
+::view-transition-new(signin-panel) {
 	animation: panel-in var(--vt-slide) var(--vt-ease) both;
 }
 
@@ -140,8 +158,9 @@ ul {
 	animation: fade-out calc(var(--vt-slide) * 0.6) var(--vt-ease) both;
 }
 
-/* SignUp → Home: Panel fährt hinaus und gibt den Home-Inhalt frei. */
-::view-transition-old(signup-panel) {
+/* SignUp/SignIn → Home: Panel fährt hinaus und gibt den Home-Inhalt frei. */
+::view-transition-old(signup-panel),
+::view-transition-old(signin-panel) {
 	animation: panel-out var(--vt-slide) var(--vt-ease) both;
 }
 
@@ -151,98 +170,124 @@ ul {
 	animation: fade-in calc(var(--vt-slide) * 0.6) var(--vt-ease-out) calc(var(--vt-slide) * 0.4) both;
 }
 
-/* ---- Slogan ---- */
+/* ---- Slogan ----
+   Jede Seite hat eigene Ebenen (…-home / …-signup / …-signin), die nicht gepaart werden: die alten
+   gleiten zur neuen Stelle und verschwinden, die neuen kommen von der alten Stelle. */
 
-/* Texte in natürlicher Größe zeigen statt zu strecken. Lead hängt rechts am Rad,
-   das Wort links → beide bleiben an der Fuge zwischen „Sign“ und „Up“ ausgerichtet. */
-::view-transition-old(slogan-lead),
-::view-transition-new(slogan-lead) {
-	inline-size: auto;
-	block-size: 100%;
-	inset-inline-start: auto;
-	inset-inline-end: 0;
+/* „Dein Eigen“ ↔ „Sign“: gleiten und weich überblenden. */
+::view-transition-old(slogan-lead-home),
+::view-transition-old(slogan-lead-signup),
+::view-transition-old(slogan-lead-signin) {
+	animation:
+		lead-out var(--vt-slide) var(--vt-ease) both,
+		fade-out calc(var(--vt-slide) * 0.5) var(--vt-ease) both;
 }
 
-::view-transition-old(slogan-word),
-::view-transition-new(slogan-word) {
-	inline-size: auto;
-	block-size: 100%;
+::view-transition-new(slogan-lead-home),
+::view-transition-new(slogan-lead-signup),
+::view-transition-new(slogan-lead-signin) {
+	animation:
+		lead-in var(--vt-slide) var(--vt-ease) both,
+		fade-in calc(var(--vt-slide) * 0.6) var(--vt-ease-out) calc(var(--vt-slide) * 0.3) both;
 }
 
-/* Rad-Zeile: oben/unten abschneiden, damit die Wörter wie im Rad rein- und rausrollen. */
-::view-transition-image-pair(slogan-word) {
-	overflow-x: visible;
-	overflow-y: clip;
-}
-
-/* „Dein Eigen“ ↔ „Sign“: weich mit leichter Unschärfe überblenden. */
-::view-transition-old(slogan-lead) {
-	animation: text-out calc(var(--vt-slide) * 0.5) var(--vt-ease) both;
-}
-
-::view-transition-new(slogan-lead) {
-	animation: text-in calc(var(--vt-slide) * 0.6) var(--vt-ease-out) calc(var(--vt-slide) * 0.3) both;
-}
-
-@keyframes text-out {
+@keyframes lead-out {
 	to {
-		opacity: 0;
-		filter: blur(6px);
+		transform: translate(calc(-1 * var(--vt-lead-x)), calc(-1 * var(--vt-lead-y)));
 	}
 }
 
-@keyframes text-in {
+@keyframes lead-in {
 	from {
-		opacity: 0;
-		filter: blur(6px);
+		transform: translate(var(--vt-lead-x), var(--vt-lead-y));
 	}
 }
 
-/* Rad dreht weiter (Home → SignUp, auch Standard ohne Richtungs-Typ):
-   altes Wort rollt nach oben raus, neues von unten rein. */
-::view-transition-old(slogan-word) {
-	animation: roll-out-up var(--vt-slide) var(--vt-ease) both;
+/* Rad: zu SignUp dreht es weiter (Wort rollt nach oben raus, „Up“ von unten rein),
+   zurück dreht es rückwärts. */
+::view-transition-old(slogan-word-home) {
+	animation: word-out-up var(--vt-slide) var(--vt-ease) both;
 }
 
-::view-transition-new(slogan-word) {
-	animation: roll-in-up var(--vt-slide) var(--vt-ease) both;
+::view-transition-new(slogan-word-signup),
+::view-transition-new(slogan-word-signin) {
+	animation: word-in-up var(--vt-slide) var(--vt-ease) both;
 }
 
-/* Zurück (SignUp → Home): Rad dreht rückwärts. */
-html:active-view-transition-type(to-home)::view-transition-old(slogan-word) {
-	animation-name: roll-out-down;
+::view-transition-old(slogan-word-signup),
+::view-transition-old(slogan-word-signin) {
+	animation: word-out-down var(--vt-slide) var(--vt-ease) both;
 }
 
-html:active-view-transition-type(to-home)::view-transition-new(slogan-word) {
-	animation-name: roll-in-down;
+::view-transition-new(slogan-word-home) {
+	animation: word-in-down var(--vt-slide) var(--vt-ease) both;
 }
 
-@keyframes roll-out-up {
+@keyframes word-out-up {
 	to {
-		transform: translateY(-100%);
+		transform: translate(calc(-1 * var(--vt-word-x)), calc(-1 * var(--vt-word-y))) translateY(-100%);
 		opacity: 0;
 	}
 }
 
-@keyframes roll-in-up {
+@keyframes word-in-up {
 	from {
-		transform: translateY(100%);
+		transform: translate(var(--vt-word-x), var(--vt-word-y)) translateY(100%);
 		opacity: 0;
 	}
 }
 
-@keyframes roll-out-down {
+@keyframes word-out-down {
 	to {
-		transform: translateY(100%);
+		transform: translate(calc(-1 * var(--vt-word-x)), calc(-1 * var(--vt-word-y))) translateY(100%);
 		opacity: 0;
 	}
 }
 
-@keyframes roll-in-down {
+@keyframes word-in-down {
 	from {
-		transform: translateY(-100%);
+		transform: translate(var(--vt-word-x), var(--vt-word-y)) translateY(-100%);
 		opacity: 0;
 	}
+}
+
+/* ---- SignUp ↔ SignIn (data-vt von Base.astro) ----
+   Panel bleibt stehen: das neue liegt sofort darunter, das alte blendet darüber aus (kein
+   Durchscheinen des Bilds). „Sign“ ist auf beiden Seiten gleich und gleitet nur ein Stück.
+   Das Rad dreht weiter: zu SignIn nach oben, zurück zu SignUp nach unten. */
+html[data-vt='signup-signin']::view-transition-group(signin-panel),
+html[data-vt='signin-signup']::view-transition-group(signup-panel) {
+	z-index: 2;
+}
+
+html[data-vt='signup-signin']::view-transition-new(signin-panel),
+html[data-vt='signin-signup']::view-transition-new(signup-panel) {
+	animation: none;
+}
+
+/* „Sign“ steht zentriert, sitzt also je nach Wort ein Stück anders → nur gleiten, nicht blenden. */
+html[data-vt='signup-signin']::view-transition-new(slogan-lead-signin),
+html[data-vt='signin-signup']::view-transition-new(slogan-lead-signup) {
+	animation: lead-in var(--vt-slide) var(--vt-ease) both;
+}
+
+html[data-vt='signup-signin']::view-transition-old(signup-panel),
+html[data-vt='signin-signup']::view-transition-old(signin-panel) {
+	animation: fade-out calc(var(--vt-slide) * 0.5) var(--vt-ease) both;
+}
+
+html[data-vt='signup-signin']::view-transition-old(slogan-lead-signup),
+html[data-vt='signin-signup']::view-transition-old(slogan-lead-signin) {
+	animation: none;
+	opacity: 0;
+}
+
+html[data-vt='signup-signin']::view-transition-old(slogan-word-signup) {
+	animation: word-out-up var(--vt-slide) var(--vt-ease) both;
+}
+
+html[data-vt='signin-signup']::view-transition-new(slogan-word-signup) {
+	animation: word-in-down var(--vt-slide) var(--vt-ease) both;
 }
 
 ::view-transition-old(root),
@@ -250,8 +295,11 @@ html:active-view-transition-type(to-home)::view-transition-new(slogan-word) {
 	animation-duration: 500ms;
 }
 
+/* Reduzierte Bewegung: Seitenwechsel ohne Animation, neue Seite steht sofort da. */
 @media (prefers-reduced-motion: reduce) {
-	@view-transition {
-		navigation: none;
+	::view-transition-group(*),
+	::view-transition-old(*),
+	::view-transition-new(*) {
+		animation: none !important;
 	}
 }

@@ -19,6 +19,22 @@
 	--color-glass-stroke: rgb(255 255 255 / 0.3);
 	--color-overlay: rgb(0 0 0 / 0.3);
 
+	/* Akzent: die vier Farben klassischer Schulhefte, immer in dieser Reihenfolge
+	   (Kostenlos, KI-Schimmer). */
+	--color-accent-green: #136a4a;
+	--color-accent-blue: #025f99;
+	--color-accent-yellow: #fab30c;
+	--color-accent-red: #cb2428;
+	/* Verlauf endet wieder bei Grün → nahtlos wiederholbar (Schimmer, global.css). */
+	--gradient-accent-loop: linear-gradient(
+		90deg,
+		var(--color-accent-green),
+		var(--color-accent-blue),
+		var(--color-accent-yellow),
+		var(--color-accent-red),
+		var(--color-accent-green)
+	);
+
 	/* Neutrale Grautöne (base/a–e) */
 	--base-a: #555;
 	--base-b: #777;

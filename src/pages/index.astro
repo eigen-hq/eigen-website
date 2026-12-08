@@ -5,6 +5,8 @@ import HeroBackground from '../components/HeroBackground.astro';
 import HeroWords from '../components/HeroWords.astro';
 import CopyCommand from '../components/CopyCommand.astro';
 import Button from '../components/Button.astro';
+import { downloads } from '../data/downloads';
+import { navigation } from '../data/navigation';
 
 const words = ['Code', 'Agent', 'Platform', 'Workspace', 'Cloud', 'Mail', 'Management'];
 ---
@@ -13,8 +15,8 @@ const words = ['Code', 'Agent', 'Platform', 'Workspace', 'Cloud', 'Mail', 'Manag
 	<Header />
 	<main class="hero">
 		<HeroBackground />
-		<HeroWords words={words} start={3}>
-			<Button variant="glass" size="l" href="#">Herunterladen</Button>
+		<HeroWords words={words} start={3} downloads={downloads} menu={navigation}>
+			<Button variant="glass" size="l" shimmer data-download-toggle>Herunterladen</Button>
 		</HeroWords>
 		<CopyCommand command="curl -fsSL https://get.eigen-platform.com | bash" />
 	</main>
