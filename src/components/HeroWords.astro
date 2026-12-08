@@ -910,14 +910,15 @@ const catStart = pageCat >= 0 ? pageCat : Math.floor(menu.length / 2);
 		}
 
 		/** Logo auf Home: Seite nicht neu aufbauen (sähe nach Wortwechsel aus), stattdessen
-		 *  die Produktwörter vorwärts bis zum Startwort drehen – mindestens eine Runde. */
+		 *  die Produktwörter vorwärts zu einem zufälligen anderen Wort drehen. */
 		let spinning = false;
 		function spinHome() {
 			setMode('products');
 			const count = Number(root.dataset.count ?? products.total);
-			const startWord = Number(root.dataset.start ?? 0);
 			const base = Math.round(products.target);
-			const d = mod(startWord - base, count) || count;
+			// Mindestens zwei Wörter weiter (sonst sähe es wie der normale Wechsel aus), nie dasselbe Wort.
+			const min = count > 3 ? 2 : 1;
+			const d = count > 1 ? min + Math.floor(Math.random() * (count - min)) : 0;
 			spinning = true;
 			moveTo(products, base + d);
 			// Nach der Drehung erst in Ruhe stehen lassen.
@@ -1187,7 +1188,7 @@ const catStart = pageCat >= 0 ? pageCat : Math.floor(menu.length / 2);
 					event.preventDefault();
 					closePage();
 				} else if (url.pathname === '/' && !url.hash) {
-					// Logo: Seite und Menü zu, die Produktwörter drehen zum Startwort (kein Neuladen,
+					// Logo: Seite und Menü zu, die Produktwörter drehen zu einem Zufallswort (kein Neuladen,
 					// sähe nach Wortwechsel aus).
 					event.preventDefault();
 					closePage();
