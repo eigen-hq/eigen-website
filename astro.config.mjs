@@ -6,4 +6,6 @@ export default defineConfig({
 	devToolbar: { enabled: false },
 	// Seiten beim Überfahren eines Links vorladen → Seitenwechsel startet sofort.
 	prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
+	// Alte Adresse: Vergleiche ist jetzt ein Kapitel von „Warum Eigen“.
+	redirects: { '/vergleiche': '/warum-eigen' },
 });

@@ -1034,7 +1034,15 @@ const catStart = pageCat >= 0 ? pageCat : Math.floor(menu.length / 2);
 			if (jumping(scroller)) return;
 			const chapters = Array.from(panel.querySelectorAll<HTMLElement>('[data-chapter]'));
 			const mark = scroller.scrollTop + scroller.clientHeight / 3;
-			const chapter = chapters.filter((el) => el.offsetTop <= mark).pop() ?? chapters[0];
+			let chapter = chapters.filter((el) => el.offsetTop <= mark).pop() ?? chapters[0];
+			// Ganz unten: die letzten Kapitel erreichen die Marke nie (Seite endet vorher). Dann gilt
+			// das angesteuerte Kapitel (Adresse), sonst das letzte – sofern es im Blick ist.
+			const bottom = scroller.scrollTop + scroller.clientHeight;
+			if (bottom >= scroller.scrollHeight - 2) {
+				const seen = chapters.filter((el) => el.offsetTop >= (chapter?.offsetTop ?? 0) && el.offsetTop < bottom);
+				const wanted = seen.find((el) => `#${el.id}` === location.hash);
+				chapter = wanted ?? seen.pop() ?? chapter;
+			}
 			const links = sections[c]?.wheel;
 			const l = links && chapter ? links.els.findIndex((el) => el.getAttribute('href')?.endsWith(`#${chapter.id}`)) : -1;
 			if (links && l >= 0 && l !== activeIndex(links)) moveTo(links, l);

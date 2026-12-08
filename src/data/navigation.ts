@@ -33,8 +33,11 @@ function section(title: string, href: string, labels: string[]): NavSection {
  *  Bewusst kurz gehalten, damit die Zeile im Hero-Menü kompakt bleibt.
  *  Das Menü öffnet beim mittleren Bereich (Produkt), darum steht er in der Mitte der Liste. */
 export const navigation: NavSection[] = [
-	// Abwechselnd Workspace- und Platform-Alternative (Workspace hat zwei mehr → Ende).
-	section('Vergleiche', '/vergleiche', ['Microsoft 365', 'Heroku', 'Google Workspace', 'Coolify', 'Proton', 'Portainer', 'Nextcloud', 'openDesk']),
+	// Lohnt sich das, und was ändert sich beim Wechsel? Vergleich mit allen Alternativen auf
+	// einer Seite (Microsoft 365, Heroku, Google Workspace, Coolify, Proton, Portainer,
+	// Nextcloud, openDesk), Umstieg, Kosten und allgemeine Fragen. Fragen zu Preisen bzw.
+	// DSGVO stehen bei Preise bzw. Compliance.
+	section('Warum Eigen', '/warum-eigen', ['Vergleich', 'Umstieg', 'Kosten', 'FAQ']),
 	// Branchenübliche Stufen (wie Notion, Slack, Vercel, Proton): Einstieg, Einzelne, Teams, Großkunden.
 	section('Preise', '/preise', ['Free', 'Pro', 'Business', 'Enterprise']),
 	// Kapitel der Produkt-Seite: das Panel scrollt dorthin.
