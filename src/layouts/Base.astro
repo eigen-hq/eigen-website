@@ -56,18 +56,14 @@ const { title = 'Eigen', description = 'Eigen' } = Astro.props;
 					const word = pick('word');
 					return word ? getComputedStyle(word).viewTransitionName.replace('slogan-word-', '') : '';
 				};
-				// Home-Slogan vor dem ersten Bild einrichten: aktives Wort trägt den Übergangsnamen,
-				// ganze Zeile mittig (gleiche Formel wie im Rad, HeroWords). Beim ersten Laden ruft
+				// Home-Slogan vor dem ersten Bild einrichten: aktives Wort trägt den Übergangsnamen.
+				// Kein Versatz nötig, das Wort dockt an der Fenstermitte an. Beim ersten Laden ruft
 				// HeroWords das direkt auf, bei Seitenwechseln passiert es hier nach dem Tausch.
 				window.__placeSlogan = (slogan = document.querySelector('[data-slogan]')) => {
 					const wheel = slogan?.querySelector('[data-words-wheel]');
 					if (!wheel) return;
 					const word = slogan.querySelectorAll('.word')[Number(wheel.dataset.start)];
 					word.style.viewTransitionName = 'slogan-word-home';
-					if (!matchMedia('(min-width: 721px)').matches) return;
-					const lead = slogan.querySelector('.lead-wrap');
-					const span = lead.offsetWidth + parseFloat(getComputedStyle(lead).marginRight);
-					slogan.style.translate = ((span - word.offsetWidth) / 2).toFixed(2) + 'px 0';
 				};
 				// Platzhalter-Links (href="#") sollen nichts tun – sonst baut der Router die
 				// Seite per Übergang neu auf (Rad springt zurück). Läuft vor dem Router.

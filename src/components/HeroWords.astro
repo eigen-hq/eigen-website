@@ -10,7 +10,7 @@
  */
 import type { DownloadPlatform } from '../data/downloads';
 import type { NavSection } from '../data/navigation';
-import downloadIcon from '../assets/icons/download.svg?raw';
+import downloadIcon from '../assets/icons/download.svg?url';
 
 interface Props {
 	lead?: string;
@@ -64,7 +64,12 @@ const dlStart = Math.max(0, downloads.findIndex((p) => p.id === 'mac'));
 						return (
 							<Tag class="word" data-dl-word data-platform={p.id} href={p.href} tabindex={p.href ? -1 : undefined} style={styleAt(i - dlStart)}>
 								<span class="label">{p.label}</span>
-								{p.href && <span class="dl-icon" aria-hidden="true" set:html={downloadIcon} />}
+								{p.href && (
+									<span class="dl-icon" aria-hidden="true" style={`--dl-glyph: url(${downloadIcon})`}>
+										<span class="dl-glyph" />
+										<span class="dl-text">Herunterladen</span>
+									</span>
+								)}
 								{p.href && <span class="sr-only"> herunterladen</span>}
 							</Tag>
 						);
@@ -76,7 +81,10 @@ const dlStart = Math.max(0, downloads.findIndex((p) => p.id === 'mac'));
 									{p.variants.map((v, i) => (
 										<a class="word" data-dl-word href={v.href} tabindex="-1" style={styleAt(i)}>
 											<span class="label">{v.label}</span>
-											<span class="dl-icon" aria-hidden="true" set:html={downloadIcon} />
+											<span class="dl-icon" aria-hidden="true" style={`--dl-glyph: url(${downloadIcon})`}>
+												<span class="dl-glyph" />
+												<span class="dl-text">Herunterladen</span>
+											</span>
 											<span class="sr-only"> für {p.name ?? p.label} herunterladen</span>
 										</a>
 									))}
@@ -223,9 +231,13 @@ const dlStart = Math.max(0, downloads.findIndex((p) => p.id === 'mac'));
 		filter: blur(6px);
 	}
 
-	.slogan[data-mode='menu'] .lead-wrap > :global([data-download-toggle]) {
+	/* Im Menü und in der Download-Auswahl braucht es den Button nicht: dort trägt das Wort in
+	   der Mitte den Download-Knopf. */
+	.slogan[data-mode='menu'] .lead-wrap > :global([data-download-toggle]),
+	.slogan[data-mode='download'] .lead-wrap > :global([data-download-toggle]) {
 		opacity: 0;
 		filter: blur(6px);
+		pointer-events: none;
 	}
 
 	.track-menu {
@@ -282,34 +294,125 @@ const dlStart = Math.max(0, downloads.findIndex((p) => p.id === 'mac'));
 		cursor: default;
 	}
 
-	/* Download-Knopf: runder Glas-Button (wie „Herunterladen“), nur am Wort in der Mitte. */
+	/* Download-Knopf: runder Glas-Button (wie „Herunterladen“), nur am Wort in der Mitte.
+	   Hover: klappt nach rechts zu „⤓ Herunterladen“ auf; Icon, Schrift und Rand blenden in den
+	   Akzent-Schimmer über (wie der Glas-Button mit shimmer). */
 	.dl-icon {
-		display: inline-grid;
-		place-items: center;
-		width: var(--size-control-l);
-		height: var(--size-control-l);
+		--dl-size: var(--size-control-l);
+		display: inline-flex;
+		align-items: center;
+		height: var(--dl-size);
 		margin-left: var(--space-4);
+		/* Rundes Feld: Innenabstand so, dass das Icon mittig sitzt. */
+		padding: 0 calc((var(--dl-size) - var(--size-icon)) / 2);
 		border-radius: var(--radius-full);
 		background: var(--color-glass-fill);
 		box-shadow: inset 0 0 0 1px var(--color-glass-stroke);
 		backdrop-filter: blur(4px) saturate(1.4);
 		-webkit-backdrop-filter: blur(4px) saturate(1.4);
+		font-size: var(--text-16);
+		font-weight: var(--weight-regular);
+		line-height: normal;
 		/* middle zielt auf die Mitte der Kleinbuchstaben; etwas höher → mittig zu Groß und klein. */
 		vertical-align: middle;
 		position: relative;
 		top: -0.06em;
 		opacity: 0;
-		transition: opacity 300ms ease;
+		transition:
+			opacity 300ms ease,
+			padding 400ms var(--dl-ease, cubic-bezier(0.22, 1, 0.36, 1));
 	}
 
-	.dl-icon > :global(svg) {
-		display: block;
+	/* Icon als Maske: Grundfarbe weiß, darüber der Schimmer (::after), beide in Icon-Form. */
+	.dl-glyph {
+		position: relative;
+		flex: none;
 		width: var(--size-icon);
 		height: var(--size-icon);
+		background: currentColor;
+		-webkit-mask: var(--dl-glyph) center / contain no-repeat;
+		mask: var(--dl-glyph) center / contain no-repeat;
+	}
+
+	.dl-glyph::after,
+	.dl-icon::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background: var(--gradient-accent-loop);
+		background-size: 300% 100%;
+		opacity: 0;
+		pointer-events: none;
+		transition: opacity 400ms ease;
+		animation: accent-shimmer var(--accent-shimmer-time) linear infinite paused;
+	}
+
+	/* Schimmernder Rand: 1px-Ring aus dem Verlauf, Innenfläche per Maske ausgeschnitten. */
+	.dl-icon::before {
+		padding: 1px;
+		border-radius: inherit;
+		-webkit-mask:
+			linear-gradient(#000 0 0) content-box,
+			linear-gradient(#000 0 0);
+		-webkit-mask-composite: xor;
+		mask:
+			linear-gradient(#000 0 0) content-box exclude,
+			linear-gradient(#000 0 0);
+	}
+
+	/* Text eingeklappt (Breite 0), klappt beim Hover auf. */
+	.dl-text {
+		max-width: 0;
+		overflow: hidden;
+		white-space: nowrap;
+		color: var(--color-text-inverse);
+		background: var(--gradient-accent-loop);
+		background-size: 300% 100%;
+		-webkit-background-clip: text;
+		background-clip: text;
+		opacity: 0;
+		transition:
+			max-width 400ms var(--dl-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+			margin 400ms var(--dl-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+			opacity 300ms ease,
+			color 400ms ease;
+		animation: accent-shimmer var(--accent-shimmer-time) linear infinite paused;
 	}
 
 	.word[data-active] .dl-icon {
 		opacity: 1;
+	}
+
+	@media (hover: hover) {
+		.word[data-active]:hover .dl-icon {
+			padding-right: var(--space-6);
+		}
+
+		.word[data-active]:hover .dl-text {
+			max-width: 10em;
+			margin-left: var(--space-2);
+			opacity: 1;
+			color: transparent;
+		}
+
+		.word[data-active]:hover .dl-text,
+		.word[data-active]:hover .dl-glyph::after,
+		.word[data-active]:hover .dl-icon::before {
+			animation-play-state: running;
+		}
+
+		.word[data-active]:hover .dl-glyph::after,
+		.word[data-active]:hover .dl-icon::before {
+			opacity: 1;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.dl-text,
+		.dl-glyph::after,
+		.dl-icon::before {
+			animation: none;
+		}
 	}
 
 	/* Zweite Wortreihe neben „Windows“/„Linux“; Lage setzt das Script (wandert mit der Zeile). */
@@ -388,8 +491,7 @@ const dlStart = Math.max(0, downloads.findIndex((p) => p.id === 'mac'));
 		}
 
 		.dl-icon {
-			width: var(--size-control-m);
-			height: var(--size-control-m);
+			--dl-size: var(--size-control-m);
 			margin-left: var(--space-3);
 		}
 
@@ -574,8 +676,11 @@ const dlStart = Math.max(0, downloads.findIndex((p) => p.id === 'mac'));
 			// beim Durchblättern still, statt bei jedem Wort seitlich zu wandern.
 			const left = Math.max(0, ...cats.widths) + leadGap;
 			const right = Math.max(0, ...sections.flatMap((s) => s.wheel.widths));
-			// Passt sie nicht ins Fenster, wird das ganze Menü einheitlich verkleinert.
-			menuScale = Math.min(1, (slogan.offsetWidth * 0.96) / (left + right || 1));
+			// Passt eine Seite nicht ins Fenster, wird das ganze Menü einheitlich verkleinert.
+			// Desktop: geteilt an der Fenstermitte → jede Seite hat die halbe Breite.
+			// Mobil: Block mittig im Rad → beide Seiten zusammen.
+			const room = slogan.offsetWidth * 0.96;
+			menuScale = Math.min(1, wide.matches ? room / 2 / (Math.max(left, right) || 1) : room / (left + right || 1));
 			menuLeft = left * menuScale;
 			menuRight = right * menuScale;
 		}
@@ -619,14 +724,11 @@ const dlStart = Math.max(0, downloads.findIndex((p) => p.id === 'mac'));
 			});
 			const dlWidth = interpolate(os, osWidths);
 
-			// Ganze Zeile „Dein Eigen <Wort>“ mittig halten: Slogan wandert um die halbe
-			// Breitendifferenz mit, beim Moduswechsel gleitend zwischen beiden Breiten.
+			// Produkte und Menü: Wort dockt genau an der Fenstermitte an („Dein Eigen“ | Wort,
+			// Bereich | Link) → kein Versatz. Downloads: ganze Zeile mittig; beim Wechsel gleitend.
 			let shift = 0;
 			if (wide.matches) {
-				const width = interpolate(products, products.widths) * (1 - mix) + dlWidth * mix;
-				const left = leadSpan * (1 - menuMix) + menuLeft * menuMix;
-				const right = width * (1 - menuMix) + menuRight * menuMix;
-				shift = (left - right) / 2;
+				shift = ((leadSpan - dlWidth) / 2) * mix;
 			} else if (osTrack) {
 				// Mobil: Produktwörter mittet CSS, den Download-Block (ggf. mit Varianten-Reihe) das Script.
 				osTrack.style.transform = `translate3d(${((wheelWidth - dlWidth) / 2).toFixed(2)}px,0,0)`;

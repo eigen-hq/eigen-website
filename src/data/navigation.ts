@@ -27,14 +27,15 @@ export const navigation: NavSection[] = [
 		title: 'Vergleiche',
 		href: soon,
 		links: [
+			// Abwechselnd Workspace- und Platform-Alternative (Workspace hat zwei mehr → Ende).
 			{ label: 'Microsoft 365', href: soon },
+			{ label: 'Heroku', href: soon },
 			{ label: 'Google Workspace', href: soon },
+			{ label: 'Coolify', href: soon },
 			{ label: 'Proton', href: soon },
+			{ label: 'Portainer', href: soon },
 			{ label: 'Nextcloud', href: soon },
 			{ label: 'openDesk', href: soon },
-			{ label: 'Heroku', href: soon },
-			{ label: 'Coolify', href: soon },
-			{ label: 'Portainer', href: soon },
 		],
 	},
 	{
