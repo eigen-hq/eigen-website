@@ -24,7 +24,11 @@ const { title = 'Eigen', description = 'Eigen' } = Astro.props;
 		<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
 		<meta name="description" content={description} />
 		<link rel="preload" href={jakartaLatin} as="font" type="font/woff2" crossorigin />
+		<!-- Favicon: nur das Zeichen, schwarz bzw. weiß. Safari wertet @media im SVG nicht aus
+		     (zeigt sonst Schwarz auf heller Platte) → feste Varianten per media; Rest nimmt favicon.svg. -->
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="icon" type="image/svg+xml" href="/favicon-light.svg" media="(prefers-color-scheme: light)" />
+		<link rel="icon" type="image/svg+xml" href="/favicon-dark.svg" media="(prefers-color-scheme: dark)" />
 		<meta name="generator" content={Astro.generator} />
 		<title>{title}</title>
 		<!-- Seitenwechsel ohne Neuladen: Inhalt wird ausgetauscht, der Browser animiert dazwischen
