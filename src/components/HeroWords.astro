@@ -1270,6 +1270,14 @@ const catStart = pageCat >= 0 ? pageCat : Math.floor(menu.length / 2);
 		let dragVel = 0;
 		let dragLastY = 0;
 		let dragLastT = 0;
+		let tapOpened = false;
+		function tapOpen(word: HTMLElement) {
+			const link = word.closest('a.word') as HTMLAnchorElement | null;
+			const path = link && pathOf(link);
+			if (!path || !panelFor(path)) return;
+			tapOpened = true;
+			openPage(new URL(link.href));
+		}
 		root.addEventListener('pointerdown', (event) => {
 			if (event.button !== 0) return;
 			dragWheel = wheelFor(event);
@@ -1304,6 +1312,10 @@ const catStart = pageCat >= 0 ? pageCat : Math.floor(menu.length / 2);
 			dragY = null;
 			const w = dragWheel;
 			if (!dragged && pressed >= 0) {
+				// Finger: iOS schickt nach einem Tap auf ein Nachbarwort oft keinen Click (das Wort
+				// dreht sich weg bzw. der erste Tap gilt als Hover). Darum öffnet ein echter Tap die
+				// Seite schon hier; Ziehen (dragged) öffnet nie.
+				if (event.type === 'pointerup' && event.pointerType !== 'mouse' && mode === 'menu') tapOpen(w.els[pressed]);
 				if (!w.loop) return moveTo(w, pressed);
 				const base = Math.round(w.target);
 				let d = mod(pressed - base, w.total);
@@ -1326,6 +1338,7 @@ const catStart = pageCat >= 0 ? pageCat : Math.floor(menu.length / 2);
 		root.addEventListener('click', (event) => {
 			const link = (event.target as HTMLElement).closest('a.word');
 			if (!link) return;
+			if (tapOpened) return void event.preventDefault(); // schon beim Loslassen geöffnet
 			if (keyboardClick) keyboardClick = false;
 			else if (dragged || mode === 'products' || (!pressedActive && mode !== 'menu')) return void event.preventDefault();
 			if (mode !== 'menu') return;
@@ -1339,7 +1352,7 @@ const catStart = pageCat >= 0 ? pageCat : Math.floor(menu.length / 2);
 		});
 
 		// Ziehen zählt nur für den Klick direkt danach; jeder neue Druck woanders setzt es zurück.
-		document.addEventListener('pointerdown', () => (dragged = false), { signal, capture: true });
+		document.addEventListener('pointerdown', () => ((dragged = false), (tapOpened = false)), { signal, capture: true });
 
 		// Herunterladen: Klick ins Leere (nicht auf ein Download-Wort, nicht auf den Button) → zurück.
 		// Das Menü wechselt nur über seinen Knopf, die Leertaste oder Esc, nie per Klick daneben.
