@@ -203,24 +203,18 @@ ul {
 	}
 }
 
-/* Rad: zu SignUp dreht es weiter (Wort rollt nach oben raus, „Up“ von unten rein),
-   zurück dreht es rückwärts. */
-::view-transition-old(slogan-word-home) {
+/* Rad: dreht bei jedem Seitenwechsel vorwärts, auch zurück zu Home – altes Wort rollt nach
+   oben raus, neues kommt von unten. (Nur das Menü auf Home kommt von oben, HeroWords.) */
+::view-transition-old(slogan-word-home),
+::view-transition-old(slogan-word-signup),
+::view-transition-old(slogan-word-signin) {
 	animation: word-out-up var(--vt-slide) var(--vt-ease) both;
 }
 
+::view-transition-new(slogan-word-home),
 ::view-transition-new(slogan-word-signup),
 ::view-transition-new(slogan-word-signin) {
 	animation: word-in-up var(--vt-slide) var(--vt-ease) both;
-}
-
-::view-transition-old(slogan-word-signup),
-::view-transition-old(slogan-word-signin) {
-	animation: word-out-down var(--vt-slide) var(--vt-ease) both;
-}
-
-::view-transition-new(slogan-word-home) {
-	animation: word-in-down var(--vt-slide) var(--vt-ease) both;
 }
 
 @keyframes word-out-up {
@@ -237,24 +231,10 @@ ul {
 	}
 }
 
-@keyframes word-out-down {
-	to {
-		transform: translate(calc(-1 * var(--vt-word-x)), calc(-1 * var(--vt-word-y))) translateY(100%);
-		opacity: 0;
-	}
-}
-
-@keyframes word-in-down {
-	from {
-		transform: translate(var(--vt-word-x), var(--vt-word-y)) translateY(-100%);
-		opacity: 0;
-	}
-}
-
 /* ---- SignUp ↔ SignIn (data-vt von Base.astro) ----
    Panel bleibt stehen: das neue liegt sofort darunter, das alte blendet darüber aus (kein
    Durchscheinen des Bilds). „Sign“ ist auf beiden Seiten gleich und gleitet nur ein Stück.
-   Das Rad dreht weiter: zu SignIn nach oben, zurück zu SignUp nach unten. */
+   Das Rad dreht in beide Richtungen vorwärts (Slogan-Regeln oben). */
 html[data-vt='signup-signin']::view-transition-group(signin-panel),
 html[data-vt='signin-signup']::view-transition-group(signup-panel) {
 	z-index: 2;
@@ -280,14 +260,6 @@ html[data-vt='signup-signin']::view-transition-old(slogan-lead-signup),
 html[data-vt='signin-signup']::view-transition-old(slogan-lead-signin) {
 	animation: none;
 	opacity: 0;
-}
-
-html[data-vt='signup-signin']::view-transition-old(slogan-word-signup) {
-	animation: word-out-up var(--vt-slide) var(--vt-ease) both;
-}
-
-html[data-vt='signin-signup']::view-transition-new(slogan-word-signup) {
-	animation: word-in-down var(--vt-slide) var(--vt-ease) both;
 }
 
 ::view-transition-old(root),

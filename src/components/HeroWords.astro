@@ -210,6 +210,12 @@ const dlStart = Math.max(0, downloads.findIndex((p) => p.id === 'mac'));
 		transition-delay: 80ms;
 	}
 
+	/* Zurück zu den Produkten: Download-Wörter rollen ebenfalls nach oben weg (immer vorwärts,
+	   nur das Menü kommt von oben). Die Produkte setzt setMode dafür vorher unten an. */
+	.slogan[data-mode='products'][data-from='download'] .track-dl {
+		translate: 0 calc(var(--step) * -3);
+	}
+
 	/* ---------- Menü ----------
 	   Umgekehrte Richtung: „Dein Eigen“, Produkte und Button rollen nach unten weg,
 	   die Menüreihen kommen von oben. Bereiche stehen rechtsbündig dort, wo „Dein Eigen“ endet. */
@@ -279,9 +285,9 @@ const dlStart = Math.max(0, downloads.findIndex((p) => p.id === 'mac'));
 		filter: blur(6px);
 	}
 
-	/* Zurück zu den Produkten: warten dort, wohin sie verschwunden sind. */
+	/* Zurück zu den Produkten: warten unten (sie kommen immer von unten). */
 	.slogan[data-pending][data-mode='products'][data-from='download'] .track-products {
-		translate: 0 calc(var(--step) * -3);
+		translate: 0 calc(var(--step) * 3);
 		opacity: 0;
 		filter: blur(6px);
 	}
@@ -726,10 +732,24 @@ const dlStart = Math.max(0, downloads.findIndex((p) => p.id === 'mac'));
 
 		function setMode(next: typeof mode) {
 			if (next === mode || (next === 'download' && !osTrack) || (next === 'menu' && !menuTrack)) return;
-			// Woher: bestimmt, aus welcher Richtung die Produkte beim Zurückkommen warten (CSS).
+			// Wörter kommen immer von unten (nur das Menü von oben). Eine Reihe, die zuletzt nach oben
+			// verschwunden ist, erst unsichtbar nach unten setzen, sonst liefe der Übergang rückwärts.
+			const enterBelow = [
+				...(mode === 'download' && next === 'products' ? [productsTrack] : []),
+				...(next === 'download' ? [osTrack] : []),
+			].filter((el): el is HTMLElement => !!el);
+			for (const el of enterBelow) {
+				el.style.transition = 'none';
+				el.style.translate = '0 calc(var(--step) * 3)';
+				void el.offsetWidth;
+				el.style.transition = '';
+			}
+			// Woher: bestimmt, wo die Reihen beim Wechsel warten bzw. hinrollen (CSS).
 			slogan.dataset.from = mode;
 			mode = next;
 			slogan.dataset.mode = next;
+			// Ab hier gilt wieder das CSS: von unten zum neuen Platz (Übergang läuft).
+			for (const el of enterBelow) el.style.translate = '';
 			// Header zeigt die aktuelle Ansicht neben dem Logo (Menü / Herunterladen).
 			document.body.dataset.heroMode = next;
 			if (productsTrack) productsTrack.inert = next !== 'products';

@@ -119,9 +119,13 @@ const { page, word, title, description, alt } = Astro.props;
 		pointer-events: none;
 	}
 
+	/* Wie der Home-Slogan an der Mitte geteilt: „Sign“ endet an der Mitte des Bilds, das Wort
+	   beginnt dort → „Sign“ bleibt beim Wechsel SignUp ↔ SignIn stehen, nur das Wort dreht. */
 	.visual-title {
 		position: relative;
-		display: flex;
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		width: 100%;
 		color: var(--color-text-inverse);
 		font-size: var(--text-slogan);
 		line-height: 1.265;
@@ -131,10 +135,12 @@ const { page, word, title, description, alt } = Astro.props;
 	}
 
 	.title-lead {
+		justify-self: end;
 		font-weight: var(--weight-bold);
 	}
 
 	.title-word {
+		justify-self: start;
 		font-weight: var(--weight-regular);
 	}
 
