@@ -18,6 +18,17 @@ html {
 	background: var(--color-bg-page);
 }
 
+/* Home und SignIn/SignUp sind ein fester Bildschirm, kein Dokument: Das Foto ragt auf dem iPhone
+   unter Safaris Leiste (HeroLayout --bleed), Scrollen ist gesperrt. Mit zwei Fingern gezoomt
+   ließ Safari den Ausschnitt trotzdem verschieben – man wischte ins Schwarze darunter, und die
+   Seite blieb verschoben. Darum dort kein Zoomen mit zwei Fingern und kein Überscrollen; Wischen
+   innerhalb der Panels bleibt. (Safari ignoriert user-scalable=no; touch-action und das
+   gesturestart-Abfangen in Base.astro wirken.) */
+html:has(.hero, .auth) {
+	touch-action: pan-x pan-y;
+	overscroll-behavior: none;
+}
+
 /* Handy: Rand ums Foto (Ecken oben, Überscrollen) in der Farbe des Geräte-Modus. iPhone-Safari
    färbt Statusleiste und untere Leiste mit dieser Seitenfarbe (feste Elemente am Rand liest es
    auf scrollbaren Seiten nicht aus). */

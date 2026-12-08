@@ -86,6 +86,19 @@ const { title = 'Eigen', description = 'Eigen' } = Astro.props;
 				addEventListener('popstate', (event) => {
 					if (window.__heroPop?.(event)) event.stopImmediatePropagation();
 				});
+				// Safari: Zoomen mit zwei Fingern auf Home und SignIn/SignUp abfangen (fester Bildschirm,
+				// siehe global.css – touch-action allein greift nicht in jeder Safari-Version).
+				const fixedScreen = () => !!document.querySelector('.hero, .auth');
+				addEventListener('gesturestart', (event) => fixedScreen() && event.preventDefault(), { passive: false });
+				// Home scrollt nie (Foto ragt unter die Leiste, HeroLayout). Hat Safari die Seite doch
+				// verschoben (Zoom, Leisten-Wechsel), zurück an den Anfang – sobald nicht gezoomt ist.
+				const unshift = () => {
+					if (!document.querySelector('.hero') || (scrollX === 0 && scrollY === 0)) return;
+					if ((window.visualViewport?.scale ?? 1) > 1.01) return;
+					scrollTo({ left: 0, top: 0, behavior: 'instant' });
+				};
+				addEventListener('scroll', unshift, { passive: true });
+				window.visualViewport?.addEventListener('resize', unshift);
 				// Platzhalter-Links (href="#") sollen nichts tun – sonst baut der Router die
 				// Seite per Übergang neu auf (Rad springt zurück). Läuft vor dem Router.
 				document.addEventListener(
