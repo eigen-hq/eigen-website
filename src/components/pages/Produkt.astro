@@ -1,0 +1,265 @@
+---
+/**
+ * Inhalt der Produkt-Seite (Panel neben dem Menü, HeroLayout). Zwei Kapitel, im Menü die
+ * Links „Platform“ und „Workspace“ (navigation.ts): Titel mit farbigem Hinweis (wie SignUp),
+ * Vorschau-Karte, Fuß mit Vergleich.
+ */
+import Card from '../panel/Card.astro';
+import PanelTitle from '../panel/PanelTitle.astro';
+
+const apps = [
+	{ initial: 'S', name: 'shop', kind: 'Node.js auf shop.deine-firma.de' },
+	{ initial: 'P', name: 'postgres', kind: 'Datenbank, täglich gesichert' },
+	{ initial: 'W', name: 'workspace', kind: 'Eigen Workspace: Mail, Dateien, Chat' },
+	{ initial: 'N', name: 'n8n', kind: 'Automatisierung aus dem Katalog' },
+];
+
+const mails = [
+	{ initial: 'V', from: 'Team Vertrieb', subject: 'Angebot für die Bäckerei Krämer', time: '09:41' },
+	{ initial: 'J', from: 'Jonas', subject: 'Notizen vom Montag', time: '09:12' },
+	{ initial: 'B', from: 'Buchhaltung', subject: 'Rechnung März ist raus', time: 'Gestern' },
+	{ initial: 'M', from: 'Mara', subject: 'Fotos vom Sommerfest', time: 'Gestern' },
+];
+---
+
+<h1 class="sr-only">Produkt</h1>
+
+<article class="chapter" id="platform" data-chapter>
+	<header class="head">
+		<PanelTitle level={2} title="Eigen Platform" hint="Deine Apps, auf deinem Server." />
+		<p class="text">
+			Ein Befehl installiert Eigen. Danach deployst du per Git-Push, Docker-Image oder aus dem Katalog – Domain und HTTPS
+			inklusive.
+		</p>
+	</header>
+
+	<Card class="terminal" aria-label="Installation im Terminal">
+		<code>$ curl -fsSL https://get.eigen-platform.com | bash</code>
+		<code class="muted">✓ Eigen läuft auf eigen.deine-firma.de</code>
+	</Card>
+
+	<Card as="section" aria-label="Vorschau: Apps">
+		<div class="preview-head">
+			<h3>Apps</h3>
+			<span class="muted">4 laufen</span>
+		</div>
+		<ul class="rows">
+			{
+				apps.map((app) => (
+					<li class="row">
+						<span class="badge">{app.initial}</span>
+						<span class="row-text">
+							<span class="row-title">{app.name}</span>
+							<span class="row-sub">{app.kind}</span>
+						</span>
+						<span class="status">
+							<span class="dot" aria-hidden="true" />
+							läuft
+						</span>
+					</li>
+				))
+			}
+		</ul>
+	</Card>
+
+	<p class="foot">statt <span>Heroku</span> oder <span>Coolify</span></p>
+</article>
+
+<article class="chapter" id="workspace" data-chapter>
+	<header class="head">
+		<PanelTitle level={2} title="Eigen Workspace" hint="Deine Mail, auf deinem Server." />
+		<p class="text">
+			Eigene Adresse mit deiner Domain, Postfächer fürs ganze Team, Kalender und Kontakte gleich dabei. Läuft bei dir –
+			oder bei uns in Deutschland.
+		</p>
+	</header>
+
+	<Card as="section" aria-label="Vorschau: Posteingang">
+		<div class="preview-head">
+			<h3>Posteingang</h3>
+			<span class="muted">3 neu</span>
+		</div>
+		<ul class="rows">
+			{
+				mails.map((mail) => (
+					<li class="row">
+						<span class="badge round">{mail.initial}</span>
+						<span class="row-text">
+							<span class="row-title">{mail.from}</span>
+							<span class="row-sub">{mail.subject}</span>
+						</span>
+						<span class="time">{mail.time}</span>
+					</li>
+				))
+			}
+		</ul>
+	</Card>
+
+	<p class="foot">statt <span>Outlook</span> oder <span>Gmail</span></p>
+</article>
+
+<style>
+	/* Jedes Kapitel mindestens so hoch wie das Panel: Kopf und Karten oben, Vergleich unten. */
+	.chapter {
+		display: flex;
+		flex-direction: column;
+		/* Abstände wie auf SignIn/SignUp (AuthLayout .content). */
+		gap: var(--layout-section);
+		min-height: var(--chapter-min, auto);
+		scroll-margin-top: var(--chapter-offset, 0px);
+	}
+
+	/* Abstand als margin: Sprung zum Kapitel landet an seinem Kopf (offsetTop ohne margin). */
+	.chapter + .chapter {
+		margin-top: var(--space-16);
+	}
+
+	.head {
+		display: flex;
+		flex-direction: column;
+		gap: var(--layout-inner);
+	}
+
+	.text {
+		max-width: 32em;
+		color: var(--color-text-secondary);
+		font-size: var(--text-16);
+		line-height: 1.3;
+	}
+
+	/* Terminal: zwei Zeilen eng beieinander wie in einer Konsole. */
+	.chapter .terminal {
+		gap: var(--space-2);
+		overflow-x: auto;
+	}
+
+	.terminal code {
+		font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+		font-size: 13px;
+		line-height: 20px;
+		white-space: nowrap;
+	}
+
+	/* Schmal: Befehl bricht um statt abgeschnitten zu werden. */
+	@media (max-width: 820px) {
+		.terminal code {
+			white-space: normal;
+			overflow-wrap: anywhere;
+		}
+	}
+
+	.preview-head {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: var(--layout-inner);
+	}
+
+	.preview-head h3 {
+		font-size: var(--text-20);
+		font-weight: var(--weight-regular);
+		line-height: normal;
+	}
+
+	.muted {
+		color: var(--color-text-tertiary);
+		font-size: var(--text-14);
+	}
+
+	.rows {
+		display: flex;
+		flex-direction: column;
+		gap: var(--layout-inner);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.row {
+		display: flex;
+		align-items: center;
+		gap: var(--layout-inner);
+		min-width: 0;
+	}
+
+	.badge {
+		display: grid;
+		place-items: center;
+		flex: none;
+		width: var(--size-control-s);
+		height: var(--size-control-s);
+		border-radius: var(--radius-sm);
+		background: var(--color-bg-surface);
+		font-size: var(--text-14);
+		font-weight: var(--weight-medium);
+	}
+
+	.badge.round {
+		border-radius: var(--radius-full);
+	}
+
+	.row-text {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		gap: 2px;
+		min-width: 0;
+		font-size: var(--text-14);
+		line-height: normal;
+	}
+
+	.row-title,
+	.row-sub {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.row-title {
+		font-weight: var(--weight-medium);
+	}
+
+	.row-sub {
+		color: var(--color-text-secondary);
+	}
+
+	.status,
+	.time {
+		flex: none;
+		color: var(--color-text-tertiary);
+		font-size: var(--text-12);
+	}
+
+	.status {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+	}
+
+	.dot {
+		width: 6px;
+		height: 6px;
+		border-radius: var(--radius-full);
+		background: var(--color-accent-green);
+	}
+
+	.foot {
+		margin-top: auto;
+		color: var(--color-text-tertiary);
+		font-size: var(--text-14);
+		line-height: normal;
+	}
+
+	.foot span {
+		color: var(--color-text-primary);
+	}
+
+	.sr-only {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
+		white-space: nowrap;
+	}
+</style>

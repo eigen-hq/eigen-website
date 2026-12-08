@@ -8,7 +8,7 @@
 import Base from './Base.astro';
 import HeroBackground from '../components/HeroBackground.astro';
 import Logo from '../components/Logo.astro';
-import close from '../assets/icons/arrow-right.svg';
+import PanelClose from '../components/panel/PanelClose.astro';
 
 interface Props {
 	page: 'signup' | 'signin';
@@ -45,9 +45,7 @@ const { page, word, title, description, alt } = Astro.props;
 		</section>
 
 		<section class="panel" style={`view-transition-name: ${page}-panel`}>
-			<a class="close" href="/" aria-label="Schließen, zurück zur Startseite">
-				<img src={close.src} width="24" height="24" alt="" />
-			</a>
+			<PanelClose class="close" label="Schließen, zurück zur Startseite" />
 			<div class="content">
 				<slot />
 			</div>
@@ -76,8 +74,6 @@ const { page, word, title, description, alt } = Astro.props;
 	.auth {
 		/* Panel-Breite: halbe Fensterbreite, begrenzt. */
 		--panel: clamp(640px, 50%, 800px);
-		/* Luft um den Inhalt im Panel. */
-		--panel-pad: var(--space-16);
 		position: relative;
 		min-height: 100vh;
 		min-height: 100lvh;
@@ -124,7 +120,7 @@ const { page, word, title, description, alt } = Astro.props;
 		pointer-events: none;
 	}
 
-	/* iPhone-Safari: Home ragt dort 80px weiter (Foto bis unter die untere Leiste, index.astro).
+	/* iPhone-Safari: Home ragt dort 80px weiter (Foto bis unter die untere Leiste, HeroLayout).
 	   Gleiche Rahmenhöhe → gleicher Bildausschnitt, sonst springt das Foto beim Wechsel. */
 	@supports (-webkit-touch-callout: none) {
 		.scene {
@@ -172,31 +168,12 @@ const { page, word, title, description, alt } = Astro.props;
 		flex-direction: column;
 		justify-content: space-between;
 		gap: var(--space-16);
+		/* Innenrand und Kopf (Platz für den Schließen-Pfeil) wie jedes Panel (tokens.css). */
 		padding: var(--panel-pad);
-		/* Oben Platz für den Schließen-Pfeil. */
-		padding-top: max(var(--panel-pad), calc(var(--layout-edge) + var(--size-control-s) + var(--layout-inner)));
+		padding-top: var(--panel-content-top);
 		border-radius: var(--radius-xl) 0 0 var(--radius-xl);
 		background: var(--color-bg-surface);
 		color: var(--color-text-primary);
-	}
-
-	/* Schließen-Pfeil (zeigt, wohin das Panel fährt): oben links im Panel, auf Höhe des Logos,
-	   Pfeilspitze bündig mit dem Inhalt (Icon hat ~8px Innenabstand) → fährt mit dem Panel. */
-	.close {
-		--close-size: var(--size-control-s);
-		position: absolute;
-		top: max(var(--layout-edge), env(safe-area-inset-top));
-		left: calc(var(--panel-pad) - var(--space-2));
-		display: grid;
-		place-items: center;
-		width: var(--close-size);
-		height: var(--close-size);
-		border-radius: var(--radius-full);
-	}
-
-	.close:focus-visible {
-		outline: 2px solid var(--color-text-primary);
-		outline-offset: 2px;
 	}
 
 	.content {
@@ -217,13 +194,6 @@ const { page, word, title, description, alt } = Astro.props;
 		color: var(--color-text-primary);
 		font-weight: var(--weight-medium);
 		text-underline-offset: 3px;
-	}
-
-	/* Überschrift im Panel (beide Seiten gleich). */
-	.panel :global(h1) {
-		font-size: var(--text-24);
-		font-weight: var(--weight-regular);
-		line-height: normal;
 	}
 
 	/* Desktop: Seite genau fensterhoch, bei niedrigen Fenstern scrollt nur das Panel (SignUp ist
@@ -249,7 +219,6 @@ const { page, word, title, description, alt } = Astro.props;
 	@media (max-width: 1100px) {
 		.auth {
 			--panel: max(55%, 600px);
-			--panel-pad: var(--space-12);
 		}
 	}
 
@@ -258,18 +227,23 @@ const { page, word, title, description, alt } = Astro.props;
 		.visual {
 			position: relative;
 			width: 100%;
-			height: 300px;
+			/* Kopf um die Statusleiste höher (dort liegt der Verlauf, HeroBackground). */
+			height: calc(300px + var(--photo-top));
 			/* Titel senkrecht mittig im sichtbaren Bild über der Karte (die Karte ragt um ihren
 			   Radius ins Bild). */
 			align-items: center;
-			padding: 0 var(--layout-edge) var(--radius-lg);
+			padding: var(--photo-top) var(--layout-edge) var(--radius-lg);
+		}
+
+		/* Wie im Home-Header: unter der Statusleiste derselbe Abstand wie seitlich. */
+		.auth :global(.signup-logo) {
+			top: calc(var(--photo-top) + var(--layout-edge));
 		}
 
 		.panel {
 			width: 100%;
 			min-height: auto;
 			margin-top: calc(-1 * var(--radius-lg));
-			--panel-pad: var(--space-6);
 			padding: var(--space-8) var(--panel-pad) max(var(--space-6), calc(env(safe-area-inset-bottom) + var(--space-4)));
 			padding-top: calc(var(--space-4) + var(--size-control-s) + var(--space-2));
 			border-radius: var(--radius-lg) var(--radius-lg) 0 0;
@@ -277,14 +251,24 @@ const { page, word, title, description, alt } = Astro.props;
 		}
 
 		/* Mobil: Pfeil über der Überschrift. */
-		.close {
+		.panel .close {
 			top: var(--space-4);
 		}
 
-		/* Unten liegt das weiße Panel: iPhone-Safari füllt den Streifen unter seiner Leiste
-		   (und das Überscrollen) mit dem Seitenhintergrund → weiß statt schwarz. */
-		:global(:root:has(.auth)) {
-			background: var(--color-bg-surface);
+		/* Dunkel-Modus: Logo auf schwarzem Verlauf weiß (wie im Home-Header). */
+		@media (prefers-color-scheme: dark) {
+			.auth :global(.signup-logo) {
+				--color-text-primary: var(--color-text-inverse);
+			}
 		}
+
+		/* Unter der Karte und Safaris unterer Leiste: Gerätefarbe statt Schwarz. */
+		.auth {
+			background: var(--color-chrome);
+		}
+
+		/* iPhone-Safari färbt Statusleiste und den Streifen unter seiner unteren Leiste (und das
+		   Überscrollen) mit dem Seitenhintergrund: Gerätefarbe wie der Rand ums Foto (global.css),
+		   im Dunkel-Modus also oben und unten schwarz. */
 	}
 </style>

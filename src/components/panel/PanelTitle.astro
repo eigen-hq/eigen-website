@@ -1,0 +1,65 @@
+---
+/**
+ * Überschrift im Panel mit kurzem Hinweis darunter (SignIn, SignUp, Seiten im Menü).
+ * tone: accent = schimmernder Akzent-Verlauf („Kostenlos“, „Deine Apps, auf deinem Server.“),
+ *       muted  = graue Unterzeile („Willkommen zurück bei Eigen.“).
+ * level: Überschriftenebene (1 auf eigenen Seiten, 2 für Kapitel einer Seite).
+ */
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = HTMLAttributes<'div'> & {
+	title: string;
+	hint?: string;
+	tone?: 'accent' | 'muted';
+	level?: 1 | 2 | 3;
+};
+
+const { title, hint, tone = 'accent', level = 1, class: className, ...rest } = Astro.props;
+const Heading = `h${level}` as 'h1' | 'h2' | 'h3';
+---
+
+<div class:list={['panel-title', className]} {...rest}>
+	<Heading class="heading">{title}</Heading>
+	{hint && <p class:list={['hint', tone]}>{hint}</p>}
+</div>
+
+<style>
+	.panel-title {
+		display: flex;
+		flex-direction: column;
+		gap: var(--layout-tight);
+	}
+
+	.heading {
+		font-size: var(--text-24);
+		font-weight: var(--weight-regular);
+		line-height: normal;
+	}
+
+	.hint {
+		font-size: var(--text-16);
+		line-height: normal;
+	}
+
+	.muted {
+		color: var(--color-text-secondary);
+	}
+
+	/* Akzent-Verlauf über die Schrift, schimmert dauerhaft (wie das Menü beim Hover). */
+	.accent {
+		width: max-content;
+		max-width: 100%;
+		color: transparent;
+		background: var(--gradient-accent-loop);
+		background-size: 300% 100%;
+		background-clip: text;
+		-webkit-background-clip: text;
+		animation: accent-shimmer var(--accent-shimmer-time) linear infinite;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.accent {
+			animation: none;
+		}
+	}
+</style>

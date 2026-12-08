@@ -1,0 +1,26 @@
+---
+/**
+ * Graue Fläche im Panel (Vorschau, Terminal …): Ecken, Innenrand und Abstand der Zeilen nach
+ * dem Panel-Maß. as: Element (div, section …); Abweichungen per class von der Seite aus.
+ */
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = HTMLAttributes<'div'> & {
+	as?: 'div' | 'section' | 'article' | 'aside';
+};
+
+const { as: Tag = 'div', class: className, ...rest } = Astro.props;
+---
+
+<Tag class:list={['card', className]} {...rest}><slot /></Tag>
+
+<style>
+	.card {
+		display: flex;
+		flex-direction: column;
+		gap: var(--layout-inner);
+		padding: var(--space-6);
+		border-radius: var(--radius-lg);
+		background: var(--color-bg-muted);
+	}
+</style>

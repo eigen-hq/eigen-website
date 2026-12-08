@@ -2,6 +2,7 @@
 import AuthLayout from '../layouts/AuthLayout.astro';
 import AuthOptions from '../components/AuthOptions.astro';
 import Button from '../components/Button.astro';
+import PanelTitle from '../components/panel/PanelTitle.astro';
 import Fingerprint from '../assets/icons/fingerprint.svg';
 ---
 
@@ -12,10 +13,7 @@ import Fingerprint from '../assets/icons/fingerprint.svg';
 	description="Bei deinem Eigen Konto anmelden."
 	alt={{ text: 'Noch kein Konto?', label: 'Registrieren', href: '/signup' }}
 >
-	<div class="intro">
-		<h1>Anmelden</h1>
-		<p class="lede">Willkommen zurück bei Eigen.</p>
-	</div>
+	<PanelTitle title="Anmelden" hint="Willkommen zurück bei Eigen." tone="muted" />
 
 	<!-- Passkey zuerst: schnellster und sicherster Weg, ohne Passwort. -->
 	<div class="passkey">
@@ -47,18 +45,6 @@ import Fingerprint from '../assets/icons/fingerprint.svg';
 </script>
 
 <style>
-	.intro {
-		display: flex;
-		flex-direction: column;
-		gap: var(--layout-tight);
-	}
-
-	.lede {
-		font-size: var(--text-16);
-		line-height: normal;
-		color: var(--color-text-secondary);
-	}
-
 	.passkey {
 		display: flex;
 		flex-direction: column;

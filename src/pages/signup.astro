@@ -2,6 +2,7 @@
 import AuthLayout from '../layouts/AuthLayout.astro';
 import AuthOptions from '../components/AuthOptions.astro';
 import Button from '../components/Button.astro';
+import PanelTitle from '../components/panel/PanelTitle.astro';
 import mailbox from '../assets/signup/mailbox.svg';
 import folderOpen from '../assets/signup/folder-open.svg';
 import appWindow from '../assets/signup/app-window.svg';
@@ -17,10 +18,7 @@ import buildingOffice from '../assets/signup/building-office.svg';
 >
 	<div class="intro">
 		<div class="offer-head">
-			<div class="offer-title">
-				<h1>Eigen Mail-Adresse</h1>
-				<p class="free">Kostenlos</p>
-			</div>
+			<PanelTitle class="offer-title" title="Eigen Mail-Adresse" hint="Kostenlos" />
 			<Button variant="primary" size="l" href="#mail">Mit Eigen starten</Button>
 		</div>
 
@@ -62,28 +60,6 @@ import buildingOffice from '../assets/signup/building-office.svg';
 
 	.offer-title {
 		flex: 1;
-		display: flex;
-		flex-direction: column;
-		gap: var(--layout-tight);
-	}
-
-	/* Akzent-Verlauf über das Wort, schimmert dauerhaft (wie das Menü beim Hover). */
-	.free {
-		width: max-content;
-		font-size: var(--text-16);
-		line-height: normal;
-		color: transparent;
-		background: var(--gradient-accent-loop);
-		background-size: 300% 100%;
-		background-clip: text;
-		-webkit-background-clip: text;
-		animation: accent-shimmer var(--accent-shimmer-time) linear infinite;
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.free {
-			animation: none;
-		}
 	}
 
 	.benefits {

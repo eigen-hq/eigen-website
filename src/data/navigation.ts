@@ -13,6 +13,8 @@ export interface NavSection {
 const soon = '#';
 
 /** Hauptmenü: Bereiche und ihre Links, beide klickbar; ohne eigene Seite vorerst `#`.
+ *  Bereiche mit Seite öffnen sie als Panel neben dem Menü (HeroLayout), ihre Links sind
+ *  Kapitel darauf (`/seite#kapitel`).
  *  Bewusst kurz gehalten, damit die Zeile im Hero-Menü kompakt bleibt.
  *  Das Menü öffnet beim mittleren Bereich (Produkt), darum steht er in der Mitte der Liste. */
 export const navigation: NavSection[] = [
@@ -44,10 +46,11 @@ export const navigation: NavSection[] = [
 	},
 	{
 		title: 'Produkt',
-		href: soon,
+		href: '/produkt',
 		links: [
-			{ label: 'Platform', href: soon },
-			{ label: 'Workspace', href: soon },
+			// Kapitel der Produkt-Seite: das Panel scrollt dorthin.
+			{ label: 'Platform', href: '/produkt#platform' },
+			{ label: 'Workspace', href: '/produkt#workspace' },
 		],
 	},
 	{
@@ -68,7 +71,6 @@ export const navigation: NavSection[] = [
 		links: [
 			{ label: 'Vision', href: soon },
 			{ label: 'Team', href: soon },
-			{ label: 'Karriere', href: soon },
 			{ label: 'Kontakt', href: soon },
 			{ label: 'Partner', href: soon },
 		],

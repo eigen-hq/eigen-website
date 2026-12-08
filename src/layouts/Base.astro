@@ -19,7 +19,9 @@ const { title = 'Eigen', description = 'Eigen' } = Astro.props;
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-		<meta name="theme-color" content="#000000" />
+		<!-- Statusleiste (Android, iPhone-PWA): Gerätefarbe wie der Rand ums Foto (tokens.css). -->
+		<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+		<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
 		<meta name="description" content={description} />
 		<link rel="preload" href={jakartaLatin} as="font" type="font/woff2" crossorigin />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -63,8 +65,12 @@ const { title = 'Eigen', description = 'Eigen' } = Astro.props;
 					const word = pick('word');
 					return word ? getComputedStyle(word).viewTransitionName.replace('slogan-word-', '') : '';
 				};
-				// Seite aus dem Pfad: / → home, /signin → signin.
-				const pageOf = (url) => new URL(url, location.href).pathname.replace(/\/+$/, '').slice(1) || 'home';
+				// Seite aus dem Pfad: /signin → signin; Home und Seiten im Panel (/produkt …, HeroLayout)
+				// sind dieselbe Hero-Seite → home.
+				const pageOf = (url) => {
+					const page = new URL(url, location.href).pathname.replace(/\/+$/, '').slice(1);
+					return AUTH.includes(page) ? page : 'home';
+				};
 				// Home-Slogan vor dem ersten Bild einrichten: aktives Wort trägt den Übergangsnamen.
 				// Kein Versatz nötig, das Wort dockt an der Fenstermitte an. Beim ersten Laden ruft
 				// HeroWords das direkt auf, bei Seitenwechseln passiert es hier nach dem Tausch.
@@ -74,6 +80,12 @@ const { title = 'Eigen', description = 'Eigen' } = Astro.props;
 					const word = slogan.querySelectorAll('.word')[Number(wheel.dataset.start)];
 					word.style.viewTransitionName = 'slogan-word-home';
 				};
+				// Zurück/Vor zwischen Home und Seiten im Panel (/produkt …) animiert die Hero-Seite
+				// selbst (HeroWords setzt __heroPop). Muss vor dem Router laufen, der sonst die Seite
+				// neu aufbaut: dieses Script läuft vor seinem Modul, also kommt der Listener zuerst.
+				addEventListener('popstate', (event) => {
+					if (window.__heroPop?.(event)) event.stopImmediatePropagation();
+				});
 				// Platzhalter-Links (href="#") sollen nichts tun – sonst baut der Router die
 				// Seite per Übergang neu auf (Rad springt zurück). Läuft vor dem Router.
 				document.addEventListener(
@@ -101,14 +113,25 @@ const { title = 'Eigen', description = 'Eigen' } = Astro.props;
 					// Safari-Fehler: WebKit behält die Animationen der Übergangs-Ebenen über den
 					// Wechsel hinaus. Beim nächsten Mal (gleiche Ebene, gleiche Animation) gelten sie
 					// als schon gelaufen und stehen sofort am Ende → Panel/Slogan springen statt zu
-					// fahren. Darum beim Start jedes Übergangs fertige Animationen neu abspielen.
-					// (cancel() nach dem Übergang bringt Safari zum Absturz.) Andere Browser legen
-					// sie jedes Mal neu an, dort ist nichts fertig und es passiert nichts.
+					// fahren. Darum beim Start jedes Übergangs alles auf Anfang, was nicht frisch ist:
+					// fertig, angehalten oder schon weiter als ein paar Frames (je nach Zeitpunkt ist
+					// die alte Animation bei „ready“ noch nicht als fertig markiert – dann sprang es
+					// trotzdem, nur manchmal). Im nächsten Frame noch einmal, falls Safari sie erst
+					// dann anlegt. (cancel() nach dem Übergang bringt Safari zum Absturz.) Andere
+					// Browser legen sie jedes Mal neu an, dort steht alles am Anfang und es passiert nichts.
+					const rewind = () => {
+						for (const animation of document.getAnimations()) {
+							if (!animation.effect?.pseudoElement?.startsWith('::view-transition')) continue;
+							const time = Number(animation.currentTime) || 0;
+							if (animation.playState === 'running' && time < 50) continue;
+							animation.currentTime = 0;
+							animation.play();
+						}
+					};
 					vt?.ready.then(
 						() => {
-							for (const animation of document.getAnimations()) {
-								if (animation.playState === 'finished' && animation.effect?.pseudoElement?.startsWith('::view-transition')) animation.play();
-							}
+							rewind();
+							requestAnimationFrame(rewind);
 						},
 						() => {},
 					);

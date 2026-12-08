@@ -1,0 +1,112 @@
+---
+/**
+ * Hero-Seite: Home und alle Seiten, die als Panel neben dem Menü aufgehen (/produkt …).
+ * Alle Panels liegen auf jeder Hero-Seite, nur das zur URL gehörende ist offen. So öffnet ein
+ * Klick im Menü die Seite ohne Neuladen: das Menü bleibt dasselbe Element und gleitet zur
+ * Seite, das Panel fährt herein (HeroWords). Direkt aufgerufen kommt sie gleich offen an.
+ */
+import Base from './Base.astro';
+import Header from '../components/Header.astro';
+import HeroBackground from '../components/HeroBackground.astro';
+import HeroWords from '../components/HeroWords.astro';
+import CopyCommand from '../components/CopyCommand.astro';
+import PagePanel from '../components/PagePanel.astro';
+import Produkt from '../components/pages/Produkt.astro';
+import { downloads } from '../data/downloads';
+import { navigation } from '../data/navigation';
+
+interface Props {
+	/** Offene Seite, z. B. /produkt. Ohne: Home. */
+	page?: string;
+}
+
+const { page } = Astro.props;
+const words = ['Code', 'Agent', 'Platform', 'Workspace', 'Cloud', 'Mail', 'Management'];
+// Seiten mit Inhalt; Pfad und Titel wie im Menü (navigation.ts).
+const pages = [{ path: '/produkt', component: Produkt }].map((p) => ({
+	...p,
+	title: navigation.find((s) => s.href === p.path)?.title ?? '',
+}));
+const current = pages.find((p) => p.path === page);
+---
+
+<Base title={current ? `${current.title} – Eigen` : 'Eigen'}>
+	<Header page={current?.title} />
+	<main class="hero" data-hero>
+		<HeroBackground />
+		<HeroWords words={words} start={2} downloads={downloads} menu={navigation} page={current?.path}>
+			<button type="button" class="dl-toggle" data-download-toggle>Herunterladen</button>
+		</HeroWords>
+		<CopyCommand command="curl -fsSL https://get.eigen-platform.com | bash" />
+	</main>
+	{
+		pages.map(({ path, title, component: Content }) => (
+			<PagePanel path={path} title={title} open={path === current?.path}>
+				<Content />
+			</PagePanel>
+		))
+	}
+</Base>
+
+<style>
+	.hero {
+		position: relative;
+		display: grid;
+		place-items: center;
+		/* Volle Höhe inkl. Bereich hinter Safaris Leisten (lvh); Inhalt bleibt im sichtbaren
+		   Bereich (svh) zentriert. */
+		--bleed: 0px;
+		min-height: 100vh;
+		min-height: calc(100lvh + var(--bleed));
+		/* Oben: mobil beginnt der Inhalt unter der Statusleiste (--photo-top) → mittig darunter. */
+		padding: var(--photo-top) var(--layout-edge) calc(100lvh - 100svh + var(--bleed));
+		overflow: hidden;
+	}
+
+	/* iPhone-Safari zeichnet unter seiner unteren Leiste bis zum Bildschirmrand, aber 100lvh
+	   endet ~60pt davor (darunter: schwarzer Seitenhintergrund). Die Seite ragt darum etwas
+	   weiter, damit das Foto bis ganz unten reicht – Scrollen ist gesperrt, sonst ließe sich
+	   der Überstand hochschieben. */
+	@supports (-webkit-touch-callout: none) {
+		.hero {
+			--bleed: 80px;
+		}
+
+		:global(:root:has(.hero)) {
+			overflow: hidden;
+		}
+	}
+
+	/* Offene Seite: Kopieren-Knopf unten weicht (läge sonst halb unter dem Panel). */
+	.hero :global([data-copy-root]) {
+		transition:
+			opacity 400ms ease,
+			filter 400ms ease;
+	}
+
+	:global(body[data-page]) .hero :global([data-copy-root]) {
+		opacity: 0;
+		filter: blur(6px);
+		pointer-events: none;
+	}
+
+	/* „Herunterladen“ unter dem Slogan: schlichter Text, kein Button-Look, kein Hover-Effekt. */
+	.dl-toggle {
+		padding: 0;
+		border: 0;
+		background: none;
+		color: var(--color-text-inverse);
+		font: inherit;
+		/* Schrumpft mit dem Slogan, wenn der auf schmalen Screens verkleinert wird (--fit, HeroWords). */
+		font-size: calc(var(--text-20) * var(--fit, 1));
+		font-weight: var(--weight-regular);
+		line-height: normal;
+		cursor: pointer;
+	}
+
+	.dl-toggle:focus-visible {
+		outline: 2px solid var(--color-text-inverse);
+		outline-offset: 4px;
+		border-radius: var(--radius-sm);
+	}
+</style>

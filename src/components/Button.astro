@@ -119,13 +119,23 @@ const hasIcon = Astro.slots.has('icon');
 		min-width: 0;
 	}
 
+	/* Schimmer-Palette passend zum Grund: dunkle Fläche (schwarz, Glas auf dem Foto) → helle
+	   Farben, helle Fläche → dunkle Farben (tokens.css). */
+	.btn-shimmer {
+		--btn-accent: var(--gradient-accent-loop);
+	}
+
+	.btn-shimmer:is(.btn-primary, .btn-glass) {
+		--btn-accent: var(--gradient-accent-loop-on-dark);
+	}
+
 	.btn-shimmer .btn-label {
 		transition: color 400ms ease;
 	}
 
 	.btn-shimmer .btn-label:not(:has(*)),
 	.btn-shimmer .btn-label :global(:not(:has(*))) {
-		background: var(--gradient-accent-loop);
+		background: var(--btn-accent);
 		background-size: 300% 100%;
 		-webkit-background-clip: text;
 		background-clip: text;
@@ -140,7 +150,7 @@ const hasIcon = Astro.slots.has('icon');
 		inset: 0;
 		padding: 1px;
 		border-radius: inherit;
-		background: var(--gradient-accent-loop);
+		background: var(--btn-accent);
 		background-size: 300% 100%;
 		-webkit-mask:
 			linear-gradient(#000 0 0) content-box,

@@ -1,0 +1,39 @@
+---
+/**
+ * Schließen-Pfeil oben links im weißen Panel (SignIn/SignUp, Seiten im Menü): auf Höhe des
+ * Logos, Pfeilspitze bündig mit dem Inhalt (Icon hat ~8px Innenabstand). Zeigt, wohin das
+ * Panel beim Schließen fährt, und fährt mit ihm. Maße: --panel-* in tokens.css.
+ */
+import type { HTMLAttributes } from 'astro/types';
+import arrow from '../../assets/icons/arrow-right.svg';
+
+type Props = HTMLAttributes<'a'> & {
+	href?: string;
+	label?: string;
+};
+
+const { href = '/', label = 'Schließen', class: className, ...rest } = Astro.props;
+---
+
+<a class:list={['panel-close', className]} href={href} aria-label={label} {...rest}>
+	<img src={arrow.src} width="24" height="24" alt="" />
+</a>
+
+<style>
+	.panel-close {
+		position: absolute;
+		top: var(--panel-close-top);
+		left: calc(var(--panel-pad) - var(--space-2));
+		z-index: 2;
+		display: grid;
+		place-items: center;
+		width: var(--size-control-s);
+		height: var(--size-control-s);
+		border-radius: var(--radius-full);
+	}
+
+	.panel-close:focus-visible {
+		outline: 2px solid var(--color-text-primary);
+		outline-offset: 2px;
+	}
+</style>

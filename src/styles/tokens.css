@@ -14,18 +14,29 @@
 	--color-text-secondary: rgb(0 0 0 / 0.7);
 	--color-text-tertiary: rgb(0 0 0 / 0.5);
 	--color-text-inverse: #fff;
+	/* Verlauf oben übers Foto auf dem Handy (Statusleiste): folgt dem Hell/Dunkel-Modus des Geräts. */
+	--color-chrome: #fff;
 	--color-border-subtle: rgb(0 0 0 / 0.2);
 	--color-glass-fill: rgb(255 255 255 / 0.1);
 	--color-glass-stroke: rgb(255 255 255 / 0.3);
 	--color-overlay: rgb(0 0 0 / 0.3);
 
-	/* Akzent: die vier Farben klassischer Schulhefte, immer in dieser Reihenfolge
-	   (Kostenlos, KI-Schimmer). */
-	--color-accent-green: #136a4a;
-	--color-accent-blue: #025f99;
-	--color-accent-yellow: #fab30c;
-	--color-accent-red: #cb2428;
-	/* Verlauf endet wieder bei Grün → nahtlos wiederholbar (Schimmer, global.css). */
+	/* Akzent: die vier Farben klassischer Schulhefte, immer in dieser Reihenfolge (Kostenlos,
+	   Buttons beim Hover, Download-Icon beim Hover). Zwei Paletten mit denselben Farbtönen:
+	   – auf hellem Grund (Weiß, helle Buttons): Grün, Blau und Rot gleich hell, ~4.7:1 auf Weiß;
+	     Gelb als Gold, 3:1 (ein echtes Gelb hat auf Weiß keinen Kontrast).
+	   – auf dunklem Grund (schwarze Buttons, Foto): Grün, Blau und Rot gleich hell, 7:1 auf
+	     Schwarz; Gelb leuchtend, 11.5:1.
+	   Gleich hell → der Schimmer wechselt nur den Farbton und flackert nicht. */
+	--color-accent-green: #0a8540;
+	--color-accent-blue: #0b77c9;
+	--color-accent-yellow: #c48a00;
+	--color-accent-red: #dc2238;
+	--color-accent-green-on-dark: #1eaa6d;
+	--color-accent-blue-on-dark: #6595e5;
+	--color-accent-yellow-on-dark: #ffb100;
+	--color-accent-red-on-dark: #fc6064;
+	/* Verläufe enden wieder bei Grün → nahtlos wiederholbar (Schimmer, global.css). */
 	--gradient-accent-loop: linear-gradient(
 		90deg,
 		var(--color-accent-green),
@@ -33,6 +44,14 @@
 		var(--color-accent-yellow),
 		var(--color-accent-red),
 		var(--color-accent-green)
+	);
+	--gradient-accent-loop-on-dark: linear-gradient(
+		90deg,
+		var(--color-accent-green-on-dark),
+		var(--color-accent-blue-on-dark),
+		var(--color-accent-yellow-on-dark),
+		var(--color-accent-red-on-dark),
+		var(--color-accent-green-on-dark)
 	);
 
 	/* Neutrale Grautöne (base/a–e) */
@@ -94,6 +113,61 @@
 	--weight-medium: 500;
 	--weight-semibold: 600;
 	--weight-bold: 700;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root {
+		--color-chrome: #000;
+	}
+}
+
+/* Mobil-Look: Foto reicht bis unter die Statusleiste, oben ein Verlauf in Gerätefarbe
+   (HeroBackground). --photo-top = Höhe der Statusleiste; Inhalt rechnet von dort aus. */
+:root {
+	--photo-top: 0px;
+}
+
+@media (max-width: 820px) {
+	:root {
+		--photo-top: env(safe-area-inset-top, 0px);
+	}
+}
+
+/* Breite des Seiten-Panels rechts (PagePanel, wie SignUp): 640 bei 1440, wächst bis 800.
+   In vw, damit auch Kopfzeile und Menü damit rechnen können (Konto-Buttons weichen daneben). */
+:root {
+	--side-panel: clamp(640px, 44.5vw, 800px);
+}
+
+@media (max-width: 1100px) {
+	:root {
+		--side-panel: max(55vw, 600px);
+	}
+}
+
+/* ---------- Weißes Panel (SignIn/SignUp: AuthLayout, Seiten im Menü: PagePanel) ----------
+   Ein Maß für alle Panels: gleicher Innenrand, Schließen-Pfeil auf Höhe des Logos, Inhalt
+   darunter. Bausteine: PanelClose (Pfeil), PanelTitle (Überschrift + Hinweis), Card. */
+:root {
+	/* Innenrand: 64 → 48 (≤ 1100) → 24 (Handy). */
+	--panel-pad: var(--space-16);
+	/* Schließen-Pfeil: oben auf Höhe des Logos (unter der Statusleiste, falls vorhanden). */
+	--panel-close-top: max(var(--layout-edge), env(safe-area-inset-top));
+	--panel-close-bottom: calc(var(--panel-close-top) + var(--size-control-s));
+	/* Inhalt beginnt eine Block-Lücke unter dem Pfeil, mindestens um den Innenrand. */
+	--panel-content-top: max(var(--panel-pad), calc(var(--panel-close-bottom) + var(--layout-inner)));
+}
+
+@media (max-width: 1100px) {
+	:root {
+		--panel-pad: var(--space-12);
+	}
+}
+
+@media (max-width: 820px) {
+	:root {
+		--panel-pad: var(--space-6);
+	}
 }
 
 @media (max-width: 720px) {

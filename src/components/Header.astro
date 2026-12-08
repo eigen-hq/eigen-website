@@ -1,13 +1,20 @@
 ---
 import Button from './Button.astro';
 import Logo from './Logo.astro';
+
+interface Props {
+	/** Titel der offenen Seite (HeroLayout), steht neben dem Logo. */
+	page?: string;
+}
+
+const { page = '' } = Astro.props;
 ---
 
 <!--
 	Mitte: das Wort „LEERTASTE“. Klick oder die Leertaste selbst öffnet das Menü als
 	Wortnavigation im Hero (HeroWords, Modus „menu“); HeroWords verdrahtet beides und setzt aria-expanded.
-	Links neben dem Logo: Trennstrich + aktuelle Ansicht (Menü / Herunterladen). Auf Home leer.
-	HeroWords setzt dafür body[data-hero-mode].
+	Links neben dem Logo: Trennstrich + aktuelle Ansicht (Menü / Herunterladen / offene Seite).
+	Auf Home leer. HeroWords setzt dafür body[data-hero-mode] und den Seitentitel.
 -->
 <header class="header" data-header>
 	<div class="brand">
@@ -17,6 +24,7 @@ import Logo from './Logo.astro';
 			<span class="crumb-labels">
 				<span class="crumb-label" data-view="menu">Menü</span>
 				<span class="crumb-label" data-view="download">Herunterladen</span>
+				<span class="crumb-label" data-view="page" data-crumb-page>{page}</span>
 			</span>
 		</span>
 	</div>
@@ -64,6 +72,12 @@ import Logo from './Logo.astro';
 		/* Umlaufend gleicher Fensterrand wie Copy-Button und SignUp-Logo. */
 		padding: max(var(--layout-edge), env(safe-area-inset-top)) max(var(--layout-edge), env(safe-area-inset-right))
 			var(--layout-edge) max(var(--layout-edge), env(safe-area-inset-left));
+		/* Leere Fläche der Zeile lässt Klicks durch (z. B. zum Schließen-Pfeil im Panel darunter). */
+		pointer-events: none;
+	}
+
+	.header > * {
+		pointer-events: auto;
 	}
 
 	/* ---------- Logo + aktuelle Ansicht ---------- */
@@ -119,13 +133,15 @@ import Logo from './Logo.astro';
 	}
 
 	:global(body[data-hero-mode='menu']) .crumb-bar,
-	:global(body[data-hero-mode='download']) .crumb-bar {
+	:global(body[data-hero-mode='download']) .crumb-bar,
+	:global(body[data-hero-mode='page']) .crumb-bar {
 		opacity: 1;
 		scale: 1 1;
 	}
 
 	:global(body[data-hero-mode='menu']) .crumb-label[data-view='menu'],
-	:global(body[data-hero-mode='download']) .crumb-label[data-view='download'] {
+	:global(body[data-hero-mode='download']) .crumb-label[data-view='download'],
+	:global(body[data-hero-mode='page']) .crumb-label[data-view='page'] {
 		opacity: 1;
 		translate: 0 0;
 		filter: none;
@@ -134,6 +150,7 @@ import Logo from './Logo.astro';
 	/* Ausblenden nach oben (Home oder Wechsel zur anderen Ansicht). */
 	:global(body[data-hero-mode='menu']) .crumb-label:not([data-view='menu']),
 	:global(body[data-hero-mode='download']) .crumb-label:not([data-view='download']),
+	:global(body[data-hero-mode='page']) .crumb-label:not([data-view='page']),
 	:global(body[data-hero-mode='products']) .crumb-label {
 		translate: 0 -60%;
 	}
@@ -167,10 +184,8 @@ import Logo from './Logo.astro';
 		transition: scale 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
 	}
 
-	/* Wie eine Taste: beim Drücken (Maus/Finger, Leertaste) kurz kleiner, dann wieder groß.
-	   .is-pressed setzt HeroWords für die echte Leertaste. */
-	.caret:active .keytip,
-	.caret.is-pressed .keytip {
+	/* Wie eine Taste: beim Antippen/Klicken kurz kleiner, dann wieder groß. */
+	.caret:active .keytip {
 		scale: 0.86;
 		transition-duration: 90ms;
 		transition-timing-function: ease-out;
@@ -252,6 +267,69 @@ import Logo from './Logo.astro';
 		gap: var(--space-4);
 	}
 
+	/* Offene Seite (Desktop): Konto-Buttons weichen mit dem Panel nach links und stehen über dem
+	   Foto daneben, nicht auf der weißen Seite. Reicht der Platz neben dem Logo dafür nicht
+	   (schmale Fenster), bleiben sie auf dem Panel, „Registrieren“ dort grau statt weiß. */
+	.auth {
+		transition: translate var(--vt-slide) var(--vt-ease);
+	}
+
+	.auth :global(.btn-inverse) {
+		transition: background-color 400ms ease;
+	}
+
+	.crumb {
+		transition: opacity 300ms ease;
+	}
+
+	/* Direkt aufgerufene Seite: nichts gleitet beim Laden an seinen Platz (HeroWords). */
+	:global(body[data-hero-still]) :is(.auth, .crumb, .caret) {
+		transition: none;
+	}
+
+	/* LEERTASTE weicht bei offener Seite: läge sonst auf manchen Breiten über dem Schließen-Pfeil
+	   des Panels, und die Leertaste ist dann ohne Funktion (HeroWords). */
+	.caret {
+		transition:
+			opacity 300ms ease,
+			filter 300ms ease,
+			visibility 0s linear 300ms;
+	}
+
+	@media (min-width: 821px) and (max-width: 1070px) {
+		:global(body[data-page]) .auth :global(.btn-inverse) {
+			background: var(--color-bg-muted);
+		}
+	}
+
+	@media (min-width: 1071px) {
+		:global(body[data-page]) .auth {
+			translate: calc(-1 * var(--side-panel)) 0;
+		}
+	}
+
+	/* Daneben ist nur Platz für Logo und Buttons: „| Produkt“ weicht (steht ohnehin fett im Menü). */
+	@media (min-width: 1071px) and (max-width: 1320px) {
+		:global(body[data-page]) .crumb {
+			opacity: 0;
+		}
+	}
+
+	@media (min-width: 821px) {
+		:global(body[data-page]) .caret {
+			opacity: 0;
+			filter: blur(4px);
+			visibility: hidden;
+		}
+	}
+
+	:global(body:not([data-page])) .caret {
+		transition:
+			opacity 300ms ease,
+			filter 300ms ease,
+			visibility 0s;
+	}
+
 	/* Zu schmal für Ansicht + mittigen Hinweis nebeneinander. */
 	@media (max-width: 800px) {
 		.crumb {
@@ -270,6 +348,8 @@ import Logo from './Logo.astro';
 	   breiten Außenspalten hält die Buttons genau in der Fenstermitte. */
 	@media (max-width: 800px) {
 		.header {
+			/* Unter der Statusleiste derselbe Abstand wie seitlich. */
+			padding-top: calc(var(--photo-top) + var(--layout-edge));
 			display: grid;
 			grid-template-columns: 1fr auto 1fr;
 			gap: var(--space-3);
@@ -295,11 +375,20 @@ import Logo from './Logo.astro';
 		}
 	}
 
+	/* Handy im Dunkel-Modus: oben schwarzer Verlauf (HeroBackground) → Logo und Menü-Icon weiß. */
+	@media (max-width: 820px) and (prefers-color-scheme: dark) {
+		.brand,
+		.caret {
+			--color-text-primary: var(--color-text-inverse);
+		}
+	}
+
 	@media (prefers-reduced-motion: reduce) {
 		.icon,
 		.keytip,
 		.crumb-bar,
-		.crumb-label {
+		.crumb-label,
+		.auth {
 			transition: none;
 		}
 	}
