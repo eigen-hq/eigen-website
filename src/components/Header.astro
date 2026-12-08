@@ -226,7 +226,8 @@ import Logo from './Logo.astro';
 		filter: none;
 	}
 
-	@media (hover: none) and (pointer: coarse) {
+	/* Icon statt Wort: Touch-Geräte (keine Leertaste) und schmale Fenster (Mobil-Look, s. u.). */
+	@media (hover: none) and (pointer: coarse), (max-width: 800px) {
 		.key-label {
 			display: none;
 		}
@@ -264,9 +265,10 @@ import Logo from './Logo.astro';
 		}
 	}
 
-	/* Mobil: Logo links, Konto-Buttons mittig, Menü-Icon rechts (Daumen). Grid mit gleich
+	/* Mobil-Look, auch für schmale Desktop-Fenster (sonst stößt LEERTASTE an die Buttons):
+	   Logo links, Konto-Buttons mittig, Menü-Icon rechts (Daumen). Grid mit gleich
 	   breiten Außenspalten hält die Buttons genau in der Fenstermitte. */
-	@media (max-width: 520px) {
+	@media (max-width: 800px) {
 		.header {
 			display: grid;
 			grid-template-columns: 1fr auto 1fr;

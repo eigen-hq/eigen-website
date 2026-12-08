@@ -646,12 +646,16 @@ const dlStart = Math.max(0, downloads.findIndex((p) => p.id === 'mac'));
 			const dt = last ? Math.min(now - last, 100) : 16;
 			last = now;
 			const k = reduced ? 1 : 1 - Math.exp(-dt / 110);
+			// Heimdrehung (Logo auf Home) ruhiger, damit man die Wörter vorbeiziehen sieht.
+			const ks = reduced ? 1 : 1 - Math.exp(-dt / 280);
 			let moving = false;
 			for (const w of wheels) {
 				const diff = w.target - w.pos;
-				w.pos = Math.abs(diff) < 0.001 ? w.target : w.pos + diff * k;
+				const kw = spinning && w === products ? ks : k;
+				w.pos = Math.abs(diff) < 0.001 ? w.target : w.pos + diff * kw;
 				if (w.pos !== w.target) moving = true;
 			}
+			if (spinning && products.pos === products.target) spinning = false;
 			// Mitwandern beim Moduswechsel etwas langsamer, passend zum Einschieben (CSS).
 			const km = reduced ? 1 : 1 - Math.exp(-dt / 160);
 			const goal = mode === 'download' ? 1 : 0;
@@ -686,7 +690,39 @@ const dlStart = Math.max(0, downloads.findIndex((p) => p.id === 'mac'));
 
 		function touch() {
 			lastInput = performance.now();
+			spinning = false;
 		}
+
+		/** Logo auf Home: Seite nicht neu aufbauen (sähe nach Wortwechsel aus), stattdessen
+		 *  die Produktwörter vorwärts bis zum Startwort drehen – mindestens eine Runde. */
+		let spinning = false;
+		function spinHome() {
+			setMode('products');
+			const count = Number(root.dataset.count ?? products.total);
+			const startWord = Number(root.dataset.start ?? 0);
+			const base = Math.round(products.target);
+			const d = mod(startWord - base, count) || count;
+			spinning = true;
+			moveTo(products, base + d);
+			// Nach der Drehung erst in Ruhe stehen lassen.
+			quietUntil = performance.now() + AUTO_MS * 2;
+		}
+		document.addEventListener(
+			'click',
+			(event) => {
+				const link = (event.target as HTMLElement).closest<HTMLAnchorElement>('a[href]');
+				if (!link || event.defaultPrevented || event.button !== 0) return;
+				if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || link.target === '_blank') return;
+				// Platzhalter-Links („#“) haben ein leeres url.hash → am Attribut erkennen.
+				if (link.getAttribute('href')?.includes('#')) return;
+				const url = new URL(link.href, location.href);
+				if (url.origin !== location.origin || url.pathname !== location.pathname || url.search || url.hash) return;
+				// Vor dem ClientRouter (capture): er überspringt bereits abgebrochene Klicks.
+				event.preventDefault();
+				spinHome();
+			},
+			{ signal, capture: true },
+		);
 
 		function setMode(next: typeof mode) {
 			if (next === mode || (next === 'download' && !osTrack) || (next === 'menu' && !menuTrack)) return;
