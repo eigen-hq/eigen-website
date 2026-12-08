@@ -37,7 +37,7 @@ export const navigation: NavSection[] = [
 	// einer Seite (Microsoft 365, Heroku, Google Workspace, Coolify, Proton, Portainer,
 	// Nextcloud, openDesk; Ersparnis dort bzw. bei Preise), Umstieg und allgemeine Fragen.
 	// Fragen zu Preisen bzw. DSGVO stehen bei Preise bzw. Compliance.
-	section('Ratgeber', '/ratgeber', ['Vergleich', 'Umstieg', 'FAQ']),
+	section('Hilfe', '/hilfe', ['Vergleich', 'Umstieg', 'FAQ']),
 	// Branchenübliche Stufen (wie Notion, Slack, Vercel, Proton): Einstieg, Einzelne, Teams, Großkunden.
 	section('Preise', '/preise', ['Free', 'Pro', 'Business', 'Enterprise']),
 	// Kapitel der Produkt-Seite: das Panel scrollt dorthin.

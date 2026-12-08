@@ -6,6 +6,6 @@ export default defineConfig({
 	devToolbar: { enabled: false },
 	// Seiten beim Überfahren eines Links vorladen → Seitenwechsel startet sofort.
 	prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
-	// Alte Adressen: Vergleiche ist jetzt ein Kapitel vom Ratgeber.
-	redirects: { '/vergleiche': '/ratgeber', '/warum-eigen': '/ratgeber' },
+	// Alte Adressen: Vergleiche ist jetzt ein Kapitel der Hilfe.
+	redirects: { '/vergleiche': '/hilfe', '/warum-eigen': '/hilfe', '/ratgeber': '/hilfe' },
 });
