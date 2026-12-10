@@ -11,7 +11,8 @@ const { page = '' } = Astro.props;
 ---
 
 <!--
-	Mitte: das Wort „Menü“ / „Start“ (Mobil-Look: unten mittig). Klick oder die Leertaste öffnet das Menü als
+	Mitte: das Wort „Menü“ / „Start“, darunter mit Tastatur ein Leertasten-Zeichen (Mobil-Look: nur das
+	Wort, unten mittig). Klick oder die Leertaste öffnet das Menü als
 	Wortnavigation im Hero (HeroWords, Modus „menu“); HeroWords verdrahtet beides und setzt aria-expanded.
 	Links neben dem Logo: Trennstrich + aktuelle Ansicht (Start / Menü / Herunterladen / Konto / offene Seite).
 	HeroWords setzt dafür body[data-hero-mode] und den Seitentitel. Wortwechsel dreht immer von
@@ -49,6 +50,10 @@ const { page = '' } = Astro.props;
 			<span class="swap-item" data-swap-key="closed">Menü</span>
 			<span class="swap-item" data-swap-key="open">Start</span>
 		</span>
+		<!-- Leertaste (⎵): zeigt, dass die Taste das Menü öffnet und schließt. Nur mit Tastatur. -->
+		<svg class="spacebar" viewBox="24 96 208 64" aria-hidden="true" focusable="false">
+			<path d="M40 112v32h176v-32" />
+		</svg>
 	</button>
 
 	<nav class="auth" aria-label="Konto">
@@ -227,6 +232,10 @@ const { page = '' } = Astro.props;
 		top: max(var(--layout-edge), env(safe-area-inset-top));
 		left: 50%;
 		translate: -50% 0;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: var(--space-1);
 		padding: 0;
 		border: 0;
 		background: none;
@@ -255,6 +264,47 @@ const { page = '' } = Astro.props;
 		scale: 0.86;
 		transition-duration: 90ms;
 		transition-timing-function: ease-out;
+	}
+
+	/* Leertaste unter dem Wort, Strich wie die übrigen Icons (Phosphor, 16 von 256). Drückt mit. */
+	.spacebar {
+		display: block;
+		width: 26px;
+		height: 8px;
+		fill: none;
+		stroke: var(--color-text-primary);
+		stroke-width: 16;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		opacity: 0.7;
+		transition:
+			scale var(--dur-short) cubic-bezier(0.34, 1.56, 0.64, 1),
+			opacity var(--dur-short) ease;
+	}
+
+	.caret:hover .spacebar {
+		opacity: 1;
+	}
+
+	.caret:active .spacebar {
+		scale: 0.86;
+		transition-duration: 90ms;
+		transition-timing-function: ease-out;
+	}
+
+	/* Mit Leertaste: Wort eine Zeile hoch (20 px), so sind Wort, Abstand und Taste zusammen
+	   32 px wie Logo und Konto-Buttons, die Mitte ragt nicht unter die Header-Zeile. */
+	@media (hover: hover) and (min-width: 801px) {
+		.keytip {
+			line-height: 1;
+		}
+	}
+
+	/* Ohne Tastatur (Handy, Tablet ohne Maus) hat die Leertaste nichts zu sagen. */
+	@media (hover: none), (max-width: 800px) {
+		.spacebar {
+			display: none;
+		}
 	}
 
 	/* „Menü“ / „Start“ übereinander, Wechsel wie die Ansicht neben dem Logo. */
@@ -391,6 +441,7 @@ const { page = '' } = Astro.props;
 
 	@media (prefers-reduced-motion: reduce) {
 		.keytip,
+		.spacebar,
 		.crumb-bar,
 		.swap-item,
 		.auth {
