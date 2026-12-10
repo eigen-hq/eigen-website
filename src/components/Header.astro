@@ -11,8 +11,7 @@ const { page = '' } = Astro.props;
 ---
 
 <!--
-	Mitte: das Wort „Menü“ / „Start“, darunter mit Tastatur ein Leertasten-Zeichen (Mobil-Look: nur das
-	Wort, unten mittig). Klick oder die Leertaste öffnet das Menü als
+	Mitte: das Wort „Menü“ / „Start“ (Mobil-Look: unten mittig). Klick oder die Leertaste öffnet das Menü als
 	Wortnavigation im Hero (HeroWords, Modus „menu“); HeroWords verdrahtet beides und setzt aria-expanded.
 	Links neben dem Logo: Trennstrich + aktuelle Ansicht (Start / Menü / Herunterladen / Konto / offene Seite).
 	HeroWords setzt dafür body[data-hero-mode] und den Seitentitel. Wortwechsel dreht immer von
@@ -50,10 +49,6 @@ const { page = '' } = Astro.props;
 			<span class="swap-item" data-swap-key="closed">Menü</span>
 			<span class="swap-item" data-swap-key="open">Start</span>
 		</span>
-		<!-- Leertaste (⎵): zeigt, dass die Taste das Menü öffnet und schließt. Nur mit Tastatur. -->
-		<svg class="spacebar" viewBox="24 96 208 64" aria-hidden="true" focusable="false">
-			<path d="M40 112v32h176v-32" />
-		</svg>
 	</button>
 
 	<nav class="auth" aria-label="Konto">
@@ -201,17 +196,18 @@ const { page = '' } = Astro.props;
 	}
 
 	/* Wortwechsel (Ansicht neben dem Logo, „Menü“/„Start“ unten am Handy): alle Wörter liegen
-	   übereinander. Das neue kommt immer von unten scharf herein, das alte dreht nach oben weg
-	   und wird unscharf – wie eine Walze, nie rückwärts. Zustände setzt das Script. */
+	   übereinander. Wie eine Walze, nie rückwärts: das alte wird eine Zeile nach oben geschoben,
+	   das neue hängt direkt darunter und rückt im selben Zug nach, Blenden laufen mit der
+	   Bewegung (wie im Hero, HeroWords). Zustände setzt das Script. */
 	.swap-item {
 		grid-area: 1 / 1;
 		opacity: 0;
-		translate: 0 60%;
+		translate: 0 100%;
 		filter: blur(4px);
 		transition:
-			opacity var(--dur-short) ease,
-			translate var(--dur-medium) var(--ease),
-			filter var(--dur-short) ease;
+			opacity var(--dur-medium) var(--ease) var(--word-delay, 0s),
+			translate var(--dur-medium) var(--ease) var(--word-delay, 0s),
+			filter var(--dur-medium) var(--ease) var(--word-delay, 0s);
 	}
 
 	.swap-item[data-swap-state='in'] {
@@ -221,7 +217,7 @@ const { page = '' } = Astro.props;
 	}
 
 	.swap-item[data-swap-state='out'] {
-		translate: 0 -60%;
+		translate: 0 -100%;
 	}
 
 	/* ---------- Tastenhinweis (KeyTip) ---------- */
@@ -233,9 +229,8 @@ const { page = '' } = Astro.props;
 		left: 50%;
 		translate: -50% 0;
 		display: flex;
-		flex-direction: column;
 		align-items: center;
-		gap: var(--space-1);
+		justify-content: center;
 		padding: 0;
 		border: 0;
 		background: none;
@@ -245,13 +240,15 @@ const { page = '' } = Astro.props;
 		--color-text-primary: var(--color-text-inverse);
 	}
 
-	/* Schlichtes Wort in Versalien. */
+	/* Schlichtes Wort in Versalien. Polster links gleicht den Buchstabenabstand nach dem letzten
+	   Zeichen aus, so steht das Wort selbst mittig. */
 	.keytip {
 		display: block;
+		padding-left: 0.12em;
 		color: var(--color-text-primary);
 		font-family: var(--font-sans);
 		font-size: var(--text-20);
-		font-weight: var(--weight-medium);
+		font-weight: var(--weight-regular);
 		line-height: normal;
 		letter-spacing: 0.12em;
 		text-transform: uppercase;
@@ -266,44 +263,15 @@ const { page = '' } = Astro.props;
 		transition-timing-function: ease-out;
 	}
 
-	/* Leertaste unter dem Wort, Strich wie die übrigen Icons (Phosphor, 16 von 256). Drückt mit. */
-	.spacebar {
-		display: block;
-		width: 26px;
-		height: 8px;
-		fill: none;
-		stroke: var(--color-text-primary);
-		stroke-width: 16;
-		stroke-linecap: round;
-		stroke-linejoin: round;
-		opacity: 0.7;
-		transition:
-			scale var(--dur-short) cubic-bezier(0.34, 1.56, 0.64, 1),
-			opacity var(--dur-short) ease;
-	}
+	/* Desktop: Knopf so hoch wie die Header-Zeile (Logo, Konto-Buttons), das Wort steht mittig darin,
+	   auf einer Höhe mit den Button-Beschriftungen. */
+	@media (min-width: 801px) {
+		.caret {
+			height: 32px;
+		}
 
-	.caret:hover .spacebar {
-		opacity: 1;
-	}
-
-	.caret:active .spacebar {
-		scale: 0.86;
-		transition-duration: 90ms;
-		transition-timing-function: ease-out;
-	}
-
-	/* Mit Leertaste: Wort eine Zeile hoch (20 px), so sind Wort, Abstand und Taste zusammen
-	   32 px wie Logo und Konto-Buttons, die Mitte ragt nicht unter die Header-Zeile. */
-	@media (hover: hover) and (min-width: 801px) {
 		.keytip {
 			line-height: 1;
-		}
-	}
-
-	/* Ohne Tastatur (Handy, Tablet ohne Maus) hat die Leertaste nichts zu sagen. */
-	@media (hover: none), (max-width: 800px) {
-		.spacebar {
-			display: none;
 		}
 	}
 
@@ -441,7 +409,6 @@ const { page = '' } = Astro.props;
 
 	@media (prefers-reduced-motion: reduce) {
 		.keytip,
-		.spacebar,
 		.crumb-bar,
 		.swap-item,
 		.auth {

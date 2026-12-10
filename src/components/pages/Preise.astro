@@ -233,13 +233,13 @@ const structured = {
 
 		<div class="controls">
 			<div class="legend">
-				<label class="legend-item" for="team-size">
-					<span class="dot dot-people" aria-hidden="true"></span>
-					<output for="team-size" data-team-size-out>{peopleText(TEAM.start)}</output>
-				</label>
 				<label class="legend-item" for="paid-apps">
 					<span class="dot dot-apps" aria-hidden="true"></span>
 					<output for="paid-apps" data-paid-apps-out>{paidText(PAID.start)}</output>
+				</label>
+				<label class="legend-item" for="team-size">
+					<span class="dot dot-people" aria-hidden="true"></span>
+					<output for="team-size" data-team-size-out>{peopleText(TEAM.start)}</output>
 				</label>
 			</div>
 			<div class="dual-range" style={`--people: ${at(TEAM.start)}; --apps: ${at(PAID.start)};`}>

@@ -103,6 +103,12 @@ ul {
 	--vt-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* Seite schließen (HeroWords): Wortwechsel im Hero und im Header beginnen etwas später, damit
+   sie in der Mitte des Hinausfahrens liegen statt davor. */
+body[data-word-delay] {
+	--word-delay: calc(var(--vt-slide) * 0.3);
+}
+
 /* Alle Seiten sind dieselbe Hero-Seite (HeroLayout): Menü, Konto (Anmelden/Registrieren) und
    Seiten wechseln ohne Seitenwechsel, HeroWords animiert alles auf der Seite selbst. Baut der
    Router sie doch einmal neu auf, bleiben Bild, Logo, Install-Befehl und Strich neben dem Logo

@@ -228,18 +228,17 @@ const Lead = page ? 'p' : 'h1';
 		/* --fit: < 1 auf schmalen Screens, damit „Dein Eigen | Wort“ in einer Zeile bleibt (Script). */
 		--size: calc(var(--text-slogan) * var(--fit, 1));
 		--step: calc(var(--size) * 1.265);
+		/* Moduswechsel wie eine Walze: das alte Wort wird genau eine Zeile nach oben geschoben, das
+		   neue hängt direkt darunter und rückt im selben Zug an seinen Platz. Beide bewegen sich
+		   gleichzeitig, gleich lang, gleiche Kurve – nie ein Moment ohne Wort. Ein- und Ausblenden
+		   laufen mit der Bewegung, nicht davor oder danach. */
 		--mode-time: var(--dur-medium);
-		/* Moduswechsel: jedes Wort dreht an seiner Stelle (wie die Ansicht neben dem Logo) – altes
-		   gleitet ein Stück nach oben weg, neues kommt aus derselben Zeile von unten. */
-		--mode-shift: calc(var(--step) * 0.6);
+		--mode-shift: var(--step);
 		--mode-ease: cubic-bezier(0.22, 1, 0.36, 1);
-		/* Zurück (data-back): Zeiten des Öffnens gespiegelt, t → 500 ms − t. Beim Öffnen kommt das
-		   Neue 80–380 ms → zurück geht es 120–420 ms (Kurve umgekehrt); das Alte geht beim Öffnen
-		   0–300 ms → kommt zurück 200–500 ms. */
-		--back-ease: cubic-bezier(0.64, 0, 0.78, 0);
-		--back-leave-time: 420ms;
-		--back-leave-delay: 120ms;
-		--back-enter-delay: 200ms;
+		--mode-move:
+			translate var(--mode-time) var(--mode-ease) var(--word-delay, 0s),
+			opacity var(--mode-time) var(--mode-ease) var(--word-delay, 0s),
+			filter var(--mode-time) var(--mode-ease) var(--word-delay, 0s);
 		position: relative;
 		display: grid;
 		grid-template-columns: 1fr 1fr;
@@ -267,10 +266,7 @@ const Lead = page ? 'p' : 'h1';
 		/* Ebene beim Neuaufbau durch den Router (global.css). */
 		view-transition-name: slogan-lead-home;
 		/* Menü: rollt wie die Produkte nach oben weg. */
-		transition:
-			translate var(--mode-time) var(--mode-ease),
-			opacity var(--dur-short) ease,
-			filter var(--dur-short) ease;
+		transition: var(--mode-move);
 	}
 
 	/* „Herunterladen“ unter „Dein Eigen“, linksbündig; nimmt keinen Platz weg → Zeile bleibt mittig.
@@ -296,10 +292,27 @@ const Lead = page ? 'p' : 'h1';
 		inset: 0;
 		contain: layout style;
 		/* Moduswechsel: alte Wörter drehen an ihrer Stelle nach oben weg, neue kommen von unten. */
-		transition:
-			translate var(--mode-time) var(--mode-ease),
-			opacity var(--dur-short) ease,
-			filter var(--dur-short) ease;
+		transition: var(--mode-move);
+	}
+
+	/* Startzeile („Dein Eigen“, Produkte, Download) wandert mit offener Seite genauso zur Seite
+	   wie Menü und Konto (--page-*, Script, im Takt des Panels). Sonst stünde sie beim Schließen
+	   schon in der Mitte, während „Sign Up“ noch neben dem Panel steht – der Wortwechsel drehte
+	   an zwei Stellen. So dreht er an einer und gleitet als Ganzes zurück. Bezugspunkt ist die
+	   Spaltengrenze (Fenstermitte), wie beim Menü. */
+	.lead-wrap,
+	.track-products,
+	.track-dl {
+		transform: translate(var(--page-x, 0px), var(--page-y, 0px)) scale(var(--page-s, 1));
+	}
+
+	.lead-wrap {
+		transform-origin: calc(100% + var(--space-4)) 50%;
+	}
+
+	.track-products,
+	.track-dl {
+		transform-origin: 0 50%;
 	}
 
 	/* Verborgene Reihe: keine Klicks, Mausrad landet beim Rad darunter. */
@@ -310,21 +323,19 @@ const Lead = page ? 'p' : 'h1';
 	.track-dl {
 		translate: 0 var(--mode-shift);
 		opacity: 0;
-		filter: blur(6px);
+		filter: blur(4px);
 	}
 
 	.slogan[data-mode='download'] .track-products {
 		translate: 0 calc(-1 * var(--mode-shift));
 		opacity: 0;
-		filter: blur(6px);
+		filter: blur(4px);
 	}
 
 	.slogan[data-mode='download'] .track-dl {
 		translate: 0 0;
 		opacity: 1;
 		filter: none;
-		/* Neue Wörter etwas später, damit sie den alten hinterherrollen. */
-		transition-delay: 80ms;
 	}
 
 	/* Wer geht, rollt immer nach oben weg (immer vorwärts). Wer kommt, den setzt setMode
@@ -335,35 +346,13 @@ const Lead = page ? 'p' : 'h1';
 		translate: 0 calc(-1 * var(--mode-shift));
 	}
 
-	/* Zurück (Menü, Download oder Konto verlassen): Ablauf wie das Öffnen rückwärts, Richtung
-	   wie immer. Das Gehende rollt erst langsam an und blendet spät aus – beim Konto gleitet
-	   „Sign In/Up“ so sichtbar mit dem Panel zur Mitte zurück. Das Kommende folgt danach.
-	   :not(.no-anim), damit das sofortige Zurücksetzen (s. u.) trotz höherer Spezifität greift. */
-	@media (prefers-reduced-motion: no-preference) {
-		.slogan:not(.no-anim)[data-back][data-from='download']:not([data-mode='download']) .track-dl,
-		.slogan:not(.no-anim)[data-back][data-from='download']:not([data-mode='download']) .lead-wrap :global([data-dl-label='back']),
-		.slogan:not(.no-anim)[data-back][data-from='menu']:not([data-mode='menu']) .track-menu,
-		.slogan:not(.no-anim)[data-back][data-from='account']:not([data-mode='account']) .track-acct {
-			transition:
-				translate var(--back-leave-time) var(--back-ease),
-				opacity var(--dur-short) ease var(--back-leave-delay),
-				filter var(--dur-short) ease var(--back-leave-delay);
-		}
-
-		.slogan:not(.no-anim)[data-back] :is(.lead, .track-products, .track-menu),
-		.slogan:not(.no-anim)[data-back] .lead-wrap > :global([data-download-toggle]),
-		.slogan:not(.no-anim)[data-back] .lead-wrap :global([data-dl-label='open']) {
-			transition-delay: var(--back-enter-delay);
-		}
-	}
-
 	/* ---------- Menü ----------
 	   Gleiche Richtung wie überall: „Dein Eigen“ und Produkte rollen nach oben weg, die
 	   Menüreihen kommen von unten. Bereiche stehen rechtsbündig dort, wo „Dein Eigen“ endet. */
 	.lead-wrap > :global([data-download-toggle]) {
 		transition:
-			opacity var(--dur-short) ease,
-			filter var(--dur-short) ease;
+			opacity var(--mode-time) var(--mode-ease) var(--word-delay, 0s),
+			filter var(--mode-time) var(--mode-ease) var(--word-delay, 0s);
 	}
 
 	.slogan[data-mode='menu'] .lead,
@@ -372,7 +361,7 @@ const Lead = page ? 'p' : 'h1';
 	.slogan[data-mode='account'] .track-products {
 		translate: 0 calc(-1 * var(--mode-shift));
 		opacity: 0;
-		filter: blur(6px);
+		filter: blur(4px);
 	}
 
 	/* Im Menü braucht es den Button nicht. In der Download-Auswahl wird aus „Herunterladen“
@@ -381,41 +370,37 @@ const Lead = page ? 'p' : 'h1';
 	.slogan[data-mode='menu'] .lead-wrap > :global([data-download-toggle]),
 	.slogan[data-mode='account'] .lead-wrap > :global([data-download-toggle]) {
 		opacity: 0;
-		filter: blur(6px);
+		filter: blur(4px);
 		pointer-events: none;
 	}
 
 	.lead-wrap :global([data-dl-label]) {
-		transition:
-			translate var(--mode-time) var(--mode-ease),
-			opacity var(--dur-short) ease,
-			filter var(--dur-short) ease;
+		transition: var(--mode-move);
 	}
 
 	.lead-wrap :global([data-dl-label='back']),
 	.slogan[data-mode='download'] .lead-wrap :global([data-dl-label='open']) {
-		translate: 0 60%;
+		translate: 0 100%;
 		opacity: 0;
 		filter: blur(4px);
 	}
 
 	.slogan[data-mode='download'] .lead-wrap :global([data-dl-label='open']),
 	.slogan:not([data-mode='download'])[data-from='download'] .lead-wrap :global([data-dl-label='back']) {
-		translate: 0 -60%;
+		translate: 0 -100%;
 	}
 
 	.slogan[data-mode='download'] .lead-wrap :global([data-dl-label='back']) {
 		translate: 0 0;
 		opacity: 1;
 		filter: none;
-		transition-delay: 80ms;
 	}
 
 	.track-menu,
 	.track-acct {
 		translate: 0 var(--mode-shift);
 		opacity: 0;
-		filter: blur(6px);
+		filter: blur(4px);
 		/* Passt die längste Zeile nicht ins Fenster, verkleinert das Script die Reihen (scale). */
 		transform-origin: 0 50%;
 	}
@@ -425,7 +410,6 @@ const Lead = page ? 'p' : 'h1';
 		translate: 0 0;
 		opacity: 1;
 		filter: none;
-		transition-delay: 80ms;
 	}
 
 	/* Nullbreite Spalte, rechte Kante = rechte Kante von „Dein Eigen“ (margin-right der lead-wrap). */
@@ -477,17 +461,14 @@ const Lead = page ? 'p' : 'h1';
 
 	.lead-alt {
 		grid-area: 1 / 1;
-		translate: 0 60%;
+		translate: 0 100%;
 		opacity: 0;
 		filter: blur(4px);
-		transition:
-			translate var(--mode-time) var(--mode-ease),
-			opacity var(--dur-short) ease,
-			filter var(--dur-short) ease;
+		transition: var(--mode-move);
 	}
 
 	.lead-alt[data-out] {
-		translate: 0 -60%;
+		translate: 0 -100%;
 	}
 
 	.lead-alt[data-on] {
@@ -498,10 +479,7 @@ const Lead = page ? 'p' : 'h1';
 
 	.swap-item {
 		grid-area: 1 / 1;
-		transition:
-			translate var(--mode-time) var(--mode-ease),
-			opacity var(--dur-short) ease,
-			filter var(--dur-short) ease;
+		transition: var(--mode-move);
 	}
 
 	.swap-done,
@@ -511,23 +489,17 @@ const Lead = page ? 'p' : 'h1';
 	}
 
 	.swap-done {
-		translate: 0 60%;
+		translate: 0 100%;
 	}
 
 	.slogan[data-done] .swap-item:not(.swap-done) {
-		translate: 0 -60%;
+		translate: 0 -100%;
 	}
 
 	.slogan[data-done] .swap-done {
 		translate: 0 0;
 		opacity: 1;
 		filter: none;
-	}
-
-	/* Wort daneben folgt etwas später, wie beim Öffnen. */
-	.slogan[data-done] .acct-words .swap-done,
-	.slogan:not([data-done]) .acct-words .swap-item:not(.swap-done) {
-		transition-delay: 80ms;
 	}
 
 	@media (prefers-reduced-motion: reduce) {
@@ -543,16 +515,6 @@ const Lead = page ? 'p' : 'h1';
 	   setzt HeroWords in jedem Bild aus der Lage des Sheets, darum wechselt die Farbe live beim
 	   Ziehen und Öffnen/Schließen, ohne eigene Transition. Im Dunkel-Modus ist der Verlauf
 	   schwarz, dort bleibt sie weiß. */
-	@media (prefers-reduced-motion: no-preference) {
-		.track-menu,
-		.track-acct {
-			transition:
-				translate var(--mode-time) var(--mode-ease),
-				opacity var(--dur-short) ease,
-				filter var(--dur-short) ease;
-		}
-	}
-
 	@media (max-width: 820px) and (prefers-color-scheme: light) {
 		.track-menu,
 		.track-acct {
@@ -705,8 +667,6 @@ const Lead = page ? 'p' : 'h1';
 	/** Zeitkonstanten der Federn (ms), passend zu --dur-short / --dur-medium (fertig nach ~3 τ). */
 	const TAU_SHORT = 100;
 	const TAU_MEDIUM = 165;
-	/** Ebenen der Modi: zu einer höheren zurück läuft der Wechsel wie das Öffnen rückwärts. */
-	const MODE_LEVEL = { products: 0, download: 1, menu: 1, account: 2 } as const;
 
 	function opacityAt(distance: number, table = OPACITY) {
 		const d = Math.min(Math.abs(distance), table.length - 1);
@@ -1119,8 +1079,27 @@ const Lead = page ? 'p' : 'h1';
 		 *  sind bewusst etwa gleich lang (downloads.ts), damit die Lücke klein bleibt. */
 		const columnX = () => Math.max(0, ...os.textWidths) + gap;
 
+		/** Startzeile neben der Seite: gleiche Verschiebung und Größe wie die Konto-Reihe (CSS --page-*). */
+		let pageVars = '';
+		function renderPage() {
+			if (!menuTrack || !menuScale) return;
+			const l = acctTrack ? acctL : menuL;
+			const r = acctTrack ? acctR : menuR;
+			const base = wide.matches ? 0 : ((l - r) / 2) * menuScale;
+			const x = (trackX(l, r) - base).toFixed(2);
+			const y = (sheetMenuY() * pageMix).toFixed(2);
+			const sc = (menuScaleNow() / menuScale).toFixed(4);
+			const next = `${x} ${y} ${sc}`;
+			if (next === pageVars) return;
+			pageVars = next;
+			slogan.style.setProperty('--page-x', `${x}px`);
+			slogan.style.setProperty('--page-y', `${y}px`);
+			slogan.style.setProperty('--page-s', sc);
+		}
+
 		function render(force = false) {
 			if (force || linkMode() || menuMix > 0 || pageMix > 0) renderMenu();
+			renderPage();
 			renderWheel(products);
 			renderWheel(os);
 			for (const g of groups) renderWheel(g.wheel);
@@ -1295,6 +1274,10 @@ const Lead = page ? 'p' : 'h1';
 		function openPage(url: URL, push = true, keepDock = true) {
 			const panel = panelFor(url.pathname);
 			if (!panel) return false;
+			// Fährt das Panel neu herein, liegt der Wortwechsel mitten im Hereinfahren (wie beim
+			// Schließen, global.css data-word-delay). Wechsel zwischen offenen Seiten: sofort.
+			const later = !openPanel;
+			document.body.toggleAttribute('data-word-delay', later);
 			// Inhalt liegt bei nicht direkt aufgerufenen Seiten noch im <template> (PagePanel).
 			const tpl = panel.querySelector<HTMLTemplateElement>('template[data-page-template]');
 			if (tpl) tpl.replaceWith(tpl.content);
@@ -1333,13 +1316,13 @@ const Lead = page ? 'p' : 'h1';
 			if (a >= 0) {
 				if (mode !== 'account') {
 					acct.pos = acct.target = a; // Reihe kommt gleich mit dem richtigen Wort herein
-					setMode('account');
+					setMode('account', later);
 				} else if (activeIndex(acct) !== a) {
 					acct.cross = true;
 					moveTo(acct, a);
 					acct.cross = false;
 				}
-			} else if (mode !== 'menu') setMode('menu');
+			} else if (mode !== 'menu') setMode('menu', later);
 			// Menü zeigt Bereich und Kapitel der Seite.
 			const c = catOf(url.pathname);
 			if (c >= 0) {
@@ -1364,7 +1347,10 @@ const Lead = page ? 'p' : 'h1';
 			openPanel.inert = true;
 			openPanel = null;
 			document.title = homeTitle;
-			if (mode === 'account') setMode('products');
+			// Wortwechsel (Hero, Ansicht neben dem Logo) mitten im Hinausfahren, nicht schon davor
+			// (global.css, data-word-delay).
+			document.body.setAttribute('data-word-delay', '');
+			if (mode === 'account') setMode('products', true);
 			markCurrent();
 			if (push && location.pathname !== '/') history.pushState(historyState(), '', '/');
 			kick();
@@ -1573,11 +1559,9 @@ const Lead = page ? 'p' : 'h1';
 			if (win.__heroPop === onPop) delete win.__heroPop;
 		});
 
-		function setMode(next: typeof mode) {
+		/** later: Wechsel startet etwas verzögert, so liegt er in der Mitte des Panel-Hinausfahrens. */
+		function setMode(next: typeof mode, later = false) {
 			if (next === mode || (next === 'download' && !osTrack) || (next === 'menu' && !menuTrack) || (next === 'account' && !acctTrack)) return;
-			// Zurück = eine Ebene höher (Konto → Menü/Start, Menü/Download → Start): Ablauf wie das
-			// Öffnen rückwärts (CSS data-back), Richtung bleibt unten → oben.
-			const back = MODE_LEVEL[next] < MODE_LEVEL[mode];
 			// Wörter kommen immer von unten. Eine Reihe, die zuletzt nach oben verschwunden ist,
 			// erst unsichtbar nach unten setzen, sonst liefe der Übergang rückwärts.
 			const enterBelow = [
@@ -1592,7 +1576,7 @@ const Lead = page ? 'p' : 'h1';
 			const labelBelow = labelKey ? toggle?.querySelector<HTMLElement>(`[data-dl-label="${labelKey}"]`) : null;
 			if (labelBelow) {
 				labelBelow.style.transition = 'none';
-				labelBelow.style.translate = '0 60%';
+				labelBelow.style.translate = '0 100%';
 				void labelBelow.offsetWidth;
 				labelBelow.style.transition = '';
 			}
@@ -1602,9 +1586,9 @@ const Lead = page ? 'p' : 'h1';
 				void el.offsetWidth;
 				el.style.transition = '';
 			}
-			// Woher und ob zurück: bestimmt, wo die Reihen warten bzw. hinrollen und den Ablauf (CSS).
+			// Woher: bestimmt, wohin die gehende Reihe rollt (CSS).
 			slogan.dataset.from = mode;
-			slogan.toggleAttribute('data-back', back);
+			document.body.toggleAttribute('data-word-delay', later);
 			mode = next;
 			slogan.dataset.mode = next;
 			// Ab hier gilt wieder das CSS: von unten zum neuen Platz (Übergang läuft).
