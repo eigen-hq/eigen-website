@@ -354,28 +354,41 @@ export function mailMotion(svg: SVGSVGElement): MailMotion | null {
 	const p = parts(svg);
 	if (!p) return null;
 	let frame = 0;
+	// Rahmen (MailMotion.astro): Flug, gelandet, Endbild. Beim Neustart ohne Übergang zurück.
+	const box = svg.parentElement;
+	const render = (t: number, instant = false) => {
+		draw(p, t);
+		const stage = t < TI ? 'fly' : t < SL ? 'land' : 'rest';
+		if (!box || box.dataset.stage === stage) return;
+		if (instant) box.toggleAttribute('data-instant', true);
+		box.dataset.stage = stage;
+		if (instant) {
+			void box.offsetHeight;
+			box.removeAttribute('data-instant');
+		}
+	};
 	const stop = () => {
 		cancelAnimationFrame(frame);
 		frame = 0;
 	};
 	const seek = (t: number) => {
 		stop();
-		draw(p, Math.min(MAIL_MOTION_END, Math.max(0, t)));
+		render(Math.min(MAIL_MOTION_END, Math.max(0, t)), true);
 	};
 	const play = () => {
 		stop();
 		if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-			draw(p, MAIL_MOTION_END);
+			render(MAIL_MOTION_END, true);
 			return;
 		}
 		let start = 0;
 		const tick = (now: number) => {
 			if (!start) start = now;
 			const t = (now - start) / 1000;
-			draw(p, Math.min(t, MAIL_MOTION_END));
+			render(Math.min(t, MAIL_MOTION_END));
 			frame = t < MAIL_MOTION_END ? requestAnimationFrame(tick) : 0;
 		};
-		draw(p, 0);
+		render(0, true);
 		frame = requestAnimationFrame(tick);
 	};
 	return { play, seek, stop };

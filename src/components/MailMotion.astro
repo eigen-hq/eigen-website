@@ -8,6 +8,7 @@
  */
 ---
 
+<div class="mail-motion-frame" data-stage="fly">
 <svg class="mail-motion" viewBox="60 50 520 240" aria-hidden="true" focusable="false" data-mail-motion>
 	<defs>
 		<filter id="mm-blur-shadow" x="-20%" y="-200%" width="140%" height="500%">
@@ -69,13 +70,60 @@
 	<text class="ink row-1" data-mm="row-1" x="288" y="185" style="opacity: 0">Eingetragen</text>
 	<text class="ink row-2" data-mm="row-2" x="318" y="223" style="opacity: 0">Mail gesendet</text>
 </svg>
+</div>
 
 <style>
+	/* Rahmen um den sichtbaren Ausschnitt (Einheiten der Bühne, viewBox 520 × 240 ab y 50):
+	   Im Flug braucht der Brief oben Platz für den Bogen, nach der Landung nur noch für den Hüpfer,
+	   im Endbild nur Marke und Texte. Der Rahmen zieht sich dabei weich zusammen, so steht das
+	   Endbild im üblichen Abstand zu Titel und Text. Stufe setzt scripts/mail-motion.ts. */
+	.mail-motion-frame {
+		--top: 50;
+		--h: 240;
+		position: relative;
+		height: 0;
+		padding-top: calc(var(--h) / 520 * 100%);
+		overflow: clip;
+		transition: padding-top var(--dur-medium) var(--vt-ease-out);
+	}
+
+	.mail-motion-frame[data-stage='land'] {
+		--top: 100;
+		--h: 172;
+	}
+
+	.mail-motion-frame[data-stage='rest'] {
+		--top: 150;
+		--h: 100;
+	}
+
+	.mail-motion-frame[data-stage='rest'],
+	.mail-motion-frame[data-stage='rest'] .mail-motion {
+		transition-duration: 700ms;
+	}
+
 	.mail-motion {
+		position: absolute;
+		top: 0;
+		left: 0;
 		display: block;
 		width: 100%;
 		height: auto;
 		overflow: hidden;
+		translate: 0 calc((50 - var(--top)) / 240 * 100%);
+		transition: translate var(--dur-medium) var(--vt-ease-out);
+	}
+
+	.mail-motion-frame[data-instant],
+	.mail-motion-frame[data-instant] .mail-motion {
+		transition: none;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.mail-motion-frame,
+		.mail-motion {
+			transition: none;
+		}
 	}
 
 	.ink {

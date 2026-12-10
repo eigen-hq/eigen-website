@@ -40,7 +40,9 @@ const structured =
 <html lang="de">
 	<head>
 		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+		<!-- maximum-scale: Safari zoomt beim Antippen eines Felds nicht heran. Auf der Hero-Seite ist
+		     Zoomen ohnehin gesperrt (gesturestart unten), heraus käme man sonst nicht mehr. -->
+		<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
 		<!-- Statusleiste (Android, iPhone-PWA): Gerätefarbe wie der Rand ums Foto (tokens.css). -->
 		<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
 		<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
