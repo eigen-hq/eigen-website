@@ -3,13 +3,10 @@
  * Fußzeile: Impressum und Datenschutz, von jeder Seite aus erreichbar (Pflicht). Desktop unten
  * links unter dem Logo, auf einer Linie mit dem Install-Befehl unten rechts (CopyCommand); bleibt
  * bei offener Seite stehen. Handy: links und rechts neben „Menü“ unten mittig; das Sheet einer
- * offenen Seite verdeckt sie, darum blendet sie dann aus. Beide Links öffnen ihr Kapitel unter
+ * offenen Seite verdeckt sie, darum blendet sie dann aus (dort stehen sie am Ende der Seite, PagePanel). Beide Links öffnen ihr Kapitel unter
  * Compliance.
  */
-const links = [
-	{ label: 'Impressum', href: '/compliance#impressum' },
-	{ label: 'Datenschutz', href: '/compliance#datenschutz' },
-];
+import { legalLinks as links } from '../data/navigation';
 ---
 
 <nav class="legal" aria-label="Rechtliches">

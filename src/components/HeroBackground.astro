@@ -34,6 +34,25 @@ import heroPhoto from '../assets/hero-photo.jpg';
 		view-transition-name: scene-home;
 	}
 
+	/* Unten dunkler Verlauf: hält die weiße Schrift dort lesbar (Impressum, Datenschutz, mobil
+	   „Menü“). Reicht auf dem iPhone zusätzlich unter Safaris Leiste (--bleed, HeroLayout), damit
+	   er über dem sichtbaren Rand gleich hoch ist. Mehrere Stufen statt linear: läuft weich aus,
+	   ohne sichtbare Kante. */
+	.hero-scene::before {
+		content: '';
+		position: absolute;
+		inset: auto 0 0 0;
+		z-index: 1;
+		height: calc(150px + 100lvh - 100svh + var(--bleed, 0px));
+		background: linear-gradient(
+			to top,
+			rgb(0 0 0 / 0.3),
+			rgb(0 0 0 / 0.2) 35%,
+			rgb(0 0 0 / 0.08) 70%,
+			transparent
+		);
+	}
+
 	/* Mobil: Foto bis unter die Statusleiste, oben weicher Verlauf in Gerätefarbe (weiß/schwarz).
 	   Statusleiste deckend wie Safaris Leiste (Seitenhintergrund, global.css), darunter läuft er
 	   über eine halbe Displaybreite aus – auf allen Seiten gleich. */

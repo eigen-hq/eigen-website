@@ -47,3 +47,9 @@ export const navigation: NavSection[] = [
 	// Blog: Artikel und Vergleiche mit Alternativen (Microsoft 365, Google Workspace, Nextcloud …).
 	section('Über uns', '/ueber-uns', ['Vision', 'Team', 'Kontakt', 'Partner', 'Blog']),
 ];
+
+/** Impressum und Datenschutz: auf dem Foto unten (LegalLinks) und mobil am Ende jeder Seite (PagePanel). */
+export const legalLinks = [
+	{ label: 'Impressum', href: '/compliance#impressum' },
+	{ label: 'Datenschutz', href: '/compliance#datenschutz' },
+];

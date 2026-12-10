@@ -8,7 +8,9 @@
  * „Herunterladen“ wird „Zurück“: nur darüber (oder Esc) geht es zurück, nicht per Klick daneben.
  * Menü-Modus (Caret im Header, data-menu-toggle): „Dein Eigen“ und Produkte drehen an ihrer Stelle nach oben weg,
  * von unten kommen zwei Wortreihen: Bereiche (an Stelle von „Dein Eigen“) und ihre Links.
- * Jeder Wechsel dreht so von unten nach oben, in beide Richtungen.
+ * Jeder Wechsel dreht so von unten nach oben, in beide Richtungen. Zurück (Menü, Download oder
+ * Konto verlassen) läuft im Ablauf wie das Öffnen rückwärts: Das Gehende bleibt länger stehen
+ * (beim Konto gleitet es sichtbar mit dem Panel zur Mitte zurück), das Kommende folgt später.
  * Klick auf den ausgewählten Bereich (bzw. Link) öffnet seine Seite als Panel (PagePanel,
  * HeroLayout): Panel fährt herein, das Menü gleitet daneben und bleibt bedienbar. Links sind
  * Kapitel der Seite, das Panel scrollt dorthin. Ohne Neuladen; URL und Zurück-Taste stimmen.
@@ -177,6 +179,13 @@ const Lead = page ? 'p' : 'h1';
 		   gleitet ein Stück nach oben weg, neues kommt aus derselben Zeile von unten. */
 		--mode-shift: calc(var(--step) * 0.6);
 		--mode-ease: cubic-bezier(0.22, 1, 0.36, 1);
+		/* Zurück (data-back): Zeiten des Öffnens gespiegelt, t → 500 ms − t. Beim Öffnen kommt das
+		   Neue 80–380 ms → zurück geht es 120–420 ms (Kurve umgekehrt); das Alte geht beim Öffnen
+		   0–300 ms → kommt zurück 200–500 ms. */
+		--back-ease: cubic-bezier(0.64, 0, 0.78, 0);
+		--back-leave-time: 420ms;
+		--back-leave-delay: 120ms;
+		--back-enter-delay: 200ms;
 		position: relative;
 		display: grid;
 		grid-template-columns: 1fr 1fr;
@@ -270,6 +279,28 @@ const Lead = page ? 'p' : 'h1';
 	.slogan[data-from='menu']:not([data-mode='menu']) .track-menu,
 	.slogan[data-from='account']:not([data-mode='account']) .track-acct {
 		translate: 0 calc(-1 * var(--mode-shift));
+	}
+
+	/* Zurück (Menü, Download oder Konto verlassen): Ablauf wie das Öffnen rückwärts, Richtung
+	   wie immer. Das Gehende rollt erst langsam an und blendet spät aus – beim Konto gleitet
+	   „Sign In/Up“ so sichtbar mit dem Panel zur Mitte zurück. Das Kommende folgt danach.
+	   :not(.no-anim), damit das sofortige Zurücksetzen (s. u.) trotz höherer Spezifität greift. */
+	@media (prefers-reduced-motion: no-preference) {
+		.slogan:not(.no-anim)[data-back][data-from='download']:not([data-mode='download']) .track-dl,
+		.slogan:not(.no-anim)[data-back][data-from='download']:not([data-mode='download']) .lead-wrap :global([data-dl-label='back']),
+		.slogan:not(.no-anim)[data-back][data-from='menu']:not([data-mode='menu']) .track-menu,
+		.slogan:not(.no-anim)[data-back][data-from='account']:not([data-mode='account']) .track-acct {
+			transition:
+				translate var(--back-leave-time) var(--back-ease),
+				opacity var(--dur-short) ease var(--back-leave-delay),
+				filter var(--dur-short) ease var(--back-leave-delay);
+		}
+
+		.slogan:not(.no-anim)[data-back] :is(.lead, .track-products, .track-menu),
+		.slogan:not(.no-anim)[data-back] .lead-wrap > :global([data-download-toggle]),
+		.slogan:not(.no-anim)[data-back] .lead-wrap :global([data-dl-label='open']) {
+			transition-delay: var(--back-enter-delay);
+		}
 	}
 
 	/* ---------- Menü ----------
@@ -534,6 +565,8 @@ const Lead = page ? 'p' : 'h1';
 	/** Zeitkonstanten der Federn (ms), passend zu --dur-short / --dur-medium (fertig nach ~3 τ). */
 	const TAU_SHORT = 100;
 	const TAU_MEDIUM = 165;
+	/** Ebenen der Modi: zu einer höheren zurück läuft der Wechsel wie das Öffnen rückwärts. */
+	const MODE_LEVEL = { products: 0, download: 1, menu: 1, account: 2 } as const;
 
 	function opacityAt(distance: number, table = OPACITY) {
 		const d = Math.min(Math.abs(distance), table.length - 1);
@@ -1363,6 +1396,9 @@ const Lead = page ? 'p' : 'h1';
 
 		function setMode(next: typeof mode) {
 			if (next === mode || (next === 'download' && !osTrack) || (next === 'menu' && !menuTrack) || (next === 'account' && !acctTrack)) return;
+			// Zurück = eine Ebene höher (Konto → Menü/Start, Menü/Download → Start): Ablauf wie das
+			// Öffnen rückwärts (CSS data-back), Richtung bleibt unten → oben.
+			const back = MODE_LEVEL[next] < MODE_LEVEL[mode];
 			// Wörter kommen immer von unten. Eine Reihe, die zuletzt nach oben verschwunden ist,
 			// erst unsichtbar nach unten setzen, sonst liefe der Übergang rückwärts.
 			const enterBelow = [
@@ -1387,8 +1423,9 @@ const Lead = page ? 'p' : 'h1';
 				void el.offsetWidth;
 				el.style.transition = '';
 			}
-			// Woher: bestimmt, wo die Reihen beim Wechsel warten bzw. hinrollen (CSS).
+			// Woher und ob zurück: bestimmt, wo die Reihen warten bzw. hinrollen und den Ablauf (CSS).
 			slogan.dataset.from = mode;
+			slogan.toggleAttribute('data-back', back);
 			mode = next;
 			slogan.dataset.mode = next;
 			// Ab hier gilt wieder das CSS: von unten zum neuen Platz (Übergang läuft).

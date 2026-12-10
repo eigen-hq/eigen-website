@@ -11,6 +11,7 @@
  */
 import PanelClose from './panel/PanelClose.astro';
 import PanelGrab from './panel/PanelGrab.astro';
+import { legalLinks } from '../data/navigation';
 
 interface Props {
 	/** Pfad der Seite, z. B. /produkt – derselbe wie im Menü (navigation.ts). */
@@ -42,6 +43,11 @@ const { path, title, docTitle, open = false } = Astro.props;
 		<div class="content">
 			{open ? <slot /> : <template data-page-template><slot /></template>}
 		</div>
+		<!-- Handy: das Sheet verdeckt Impressum und Datenschutz auf dem Foto (LegalLinks) → hier am
+		     Ende jeder Seite, wie die Hinweise unter Preise. -->
+		<nav class="legal" aria-label="Rechtliches">
+			{legalLinks.map((l) => <a href={l.href}>{l.label}</a>)}
+		</nav>
 	</div>
 </section>
 
@@ -105,6 +111,11 @@ const { path, title, docTitle, open = false } = Astro.props;
 		flex-direction: column;
 	}
 
+	/* Desktop: Impressum und Datenschutz bleiben neben dem Panel auf dem Foto sichtbar. */
+	.legal {
+		display: none;
+	}
+
 	/* Mobil: Sheet von unten. Ganz offen steht es knapp unter der Kopfzeile (darüber nur die
 	   Menüzeile der Seite). Untere Raste: nur Kopf und erste Überschrift schauen heraus, --sheet-low
 	   setzt HeroWords. Ab --sheet-menu (Fotokopf wie SignUp: 300 − 32 radius-lg − 120) steht das
@@ -125,6 +136,19 @@ const { path, title, docTitle, open = false } = Astro.props;
 			/* Kopfzone: nur der Griff (oben), darunter Luft bis zum Inhalt. */
 			--top: var(--panel-grab-zone);
 			--content-top: var(--top);
+		}
+
+		.legal {
+			display: flex;
+			gap: var(--space-6);
+			margin-top: var(--space-16);
+			font-size: var(--text-14);
+			line-height: 1.4;
+		}
+
+		.legal a {
+			color: var(--color-text-secondary);
+			text-underline-offset: 3px;
 		}
 
 		.scroll {
