@@ -30,9 +30,15 @@ interface Props {
 	downloads?: DownloadPlatform[];
 	menu?: NavSection[];
 	/** Konto: Wort an Stelle von „Dein Eigen“ („Sign“) und je Seite ein Wort daneben („In“, „Up“).
-	 *  Vor dem Start die Warteliste („Early Access“). leadDone/labelDone: Wörter nach dem Absenden
-	 *  („Vielen Dank“), gedreht über slogan[data-done] (scripts/waitlist.ts). label: für Screenreader. */
-	account?: { lead: string; leadDone?: string; label?: string; links: { label: string; labelDone?: string; href: string }[] };
+	 *  Eine Seite kann ein eigenes Wort vorn haben (lead, Warteliste „Early Access“): Sie steht dann
+	 *  allein, die übrigen Wörter blenden aus, und Drehen am Rad wechselt nicht zu ihr oder von ihr
+	 *  weg (nur Links öffnen sie). leadDone/labelDone: Wörter nach dem Absenden („Vielen Dank“),
+	 *  gedreht über slogan[data-done] (scripts/waitlist.ts). label: für Screenreader. */
+	account?: {
+		lead: string;
+		label?: string;
+		links: { label: string; labelDone?: string; href: string; lead?: string; leadDone?: string }[];
+	};
 	/** Offene Seite (HeroLayout): Menü (bzw. Konto) steht schon offen, auf ihrem Bereich. */
 	page?: string;
 }
@@ -59,6 +65,20 @@ const pageCat = page ? menu.findIndex((s) => s.href === page) : -1;
 const catStart = pageCat >= 0 ? pageCat : Math.floor(menu.length / 2);
 // Konto-Seite offen: Modus „account“ statt Menü, ihr Wort steht in der Mitte.
 const acctAt = account && page ? account.links.findIndex((l) => l.href === page) : -1;
+// Wörter vorn im Konto: das gemeinsame („Sign“) und die eigenen einzelner Seiten („Early“).
+const acctLeadOf = (i: number) => account?.links[i]?.lead ?? account?.lead ?? '';
+const acctLeads = account
+	? [
+			{ text: account.lead, done: undefined as string | undefined },
+			...account.links.filter((l) => l.lead).map((l) => ({ text: l.lead!, done: l.leadDone })),
+		]
+	: [];
+const acctStartLead = acctLeadOf(Math.max(0, acctAt));
+// Steht eine Seite mit eigenem Wort vorn in der Mitte, sind die anderen unsichtbar (und umgekehrt).
+const acctStyleAt = (i: number) => {
+	const solo = (j: number) => !!account?.links[j]?.lead;
+	return solo(i) === solo(Math.max(0, acctAt)) ? styleAt(i - Math.max(0, acctAt)) : 'opacity:0;visibility:hidden';
+};
 const startMode = acctAt >= 0 ? 'account' : page ? 'menu' : 'products';
 // Eine Hauptüberschrift je Adresse: auf Home der Slogan, auf einer Seite deren Titel im Panel.
 const Lead = page ? 'p' : 'h1';
@@ -147,21 +167,35 @@ const Lead = page ? 'p' : 'h1';
 				<span class="track track-acct" data-track="account" data-label={account.label} inert={startMode !== 'account'}>
 					<span class="menu-cats" data-acct-lead>
 						<span class="word" data-active style={styleAt(0)}>
-							<span class:list={['label', { swap: account.leadDone }]} data-vt="lead">
-								{account.leadDone ? (
-									<>
-										<span class="swap-item">{account.lead}</span>
-										<span class="swap-item swap-done" aria-hidden="true">{account.leadDone}</span>
-									</>
-								) : (
-									account.lead
-								)}
+							<span class="label lead-alts" data-vt="lead">
+								{acctLeads.map((l) => (
+									<span class="lead-alt" data-lead={l.text} data-on={l.text === acctStartLead ? '' : undefined} aria-hidden={l.text === acctStartLead ? undefined : 'true'}>
+										{l.done ? (
+											<span class="swap">
+												<span class="swap-item">{l.text}</span>
+												<span class="swap-item swap-done" aria-hidden="true">{l.done}</span>
+											</span>
+										) : (
+											l.text
+										)}
+									</span>
+								))}
 							</span>
 						</span>
 					</span>
 					<span class="acct-words" data-acct-words>
 						{account.links.map((link, i) => (
-							<a class="word" data-menu-word data-vt="word" href={link.href} tabindex="-1" draggable="false" style={styleAt(i - Math.max(0, acctAt))}>
+							<a
+								class="word"
+								data-menu-word
+								data-vt="word"
+								href={link.href}
+								tabindex="-1"
+								draggable="false"
+								data-lead={acctLeadOf(i)}
+								data-solo={link.lead ? '' : undefined}
+								style={acctStyleAt(i)}
+							>
 								<span class:list={['label', { swap: link.labelDone }]}>
 									{link.labelDone ? (
 										<>
@@ -421,17 +455,45 @@ const Lead = page ? 'p' : 'h1';
 	/* Warteliste abgeschickt (data-done): „Early Access“ dreht an Ort und Stelle zu „Vielen Dank“,
 	   wie jeder Wortwechsel – altes nach oben weg, neues von unten. Beide Wörter liegen
 	   übereinander, die Breite ist die des längeren: so verschiebt sich beim Wechsel nichts. */
-	.label.swap {
+	.swap {
 		display: inline-grid;
 	}
 
-	.menu-cats .label.swap {
+	.menu-cats .swap {
 		display: inline-grid;
 		justify-items: end;
 	}
 
-	.acct-words .label.swap {
+	.acct-words .swap {
 		justify-items: start;
+	}
+
+	/* Wort vorn im Konto: „Sign“ oder „Early“ (Warteliste), je nach Wort in der Mitte (data-on,
+	   Script). Gleicher Wechsel: altes nach oben weg (data-out), neues von unten. */
+	.menu-cats .lead-alts {
+		display: inline-grid;
+		justify-items: end;
+	}
+
+	.lead-alt {
+		grid-area: 1 / 1;
+		translate: 0 60%;
+		opacity: 0;
+		filter: blur(4px);
+		transition:
+			translate var(--mode-time) var(--mode-ease),
+			opacity var(--dur-short) ease,
+			filter var(--dur-short) ease;
+	}
+
+	.lead-alt[data-out] {
+		translate: 0 -60%;
+	}
+
+	.lead-alt[data-on] {
+		translate: 0 0;
+		opacity: 1;
+		filter: none;
 	}
 
 	.swap-item {
@@ -469,7 +531,8 @@ const Lead = page ? 'p' : 'h1';
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.swap-item {
+		.swap-item,
+		.lead-alt {
 			translate: none !important;
 			filter: none !important;
 		}
@@ -669,6 +732,12 @@ const Lead = page ? 'p' : 'h1';
 		opacity: number[];
 		/** 0–1: Nachbarn des aktiven Worts ausblenden (Handy, Seite ganz offen: nur eine Zeile). */
 		dim: number;
+		/** Konto: Wörter, die allein stehen (eigenes Wort vorn, Warteliste). Ohne: alle zusammen. */
+		solo?: boolean[];
+		/** Wechsel zwischen allein stehenden und übrigen Wörtern erlaubt (nur beim Öffnen per Link). */
+		cross?: boolean;
+		/** Neues Wort in der Mitte. */
+		onActive?: (i: number) => void;
 	}
 
 	function makeWheel(track: HTMLElement | null, loop: boolean, start: number, opacity = OPACITY): Wheel {
@@ -684,14 +753,29 @@ const Lead = page ? 'p' : 'h1';
 		return d;
 	}
 
-	const clampTarget = (w: Wheel, t: number) => (w.loop ? t : Math.min(Math.max(t, 0), w.total - 1));
+	/** Indizes derselben Gruppe wie i (allein stehend oder nicht), für Konto mit Warteliste. */
+	const groupOf = (w: Wheel, i: number) => (w.solo ? w.els.map((_, j) => j).filter((j) => w.solo![j] === w.solo![i]) : []);
+	function clampTarget(w: Wheel, t: number) {
+		if (w.loop) return t;
+		let lo = 0;
+		let hi = w.total - 1;
+		// Drehen bleibt in der Gruppe des aktiven Worts („In“ ↔ „Up“, nie zu „Access“).
+		if (w.solo && !w.cross) {
+			const g = groupOf(w, mod(Math.round(w.target), w.total));
+			lo = Math.min(...g);
+			hi = Math.max(...g);
+		}
+		return Math.min(Math.max(t, lo), hi);
+	}
 	const activeIndex = (w: Wheel) => mod(Math.round(w.target), w.total);
 
 	function renderWheel(w: Wheel) {
 		const active = activeIndex(w);
 		for (let i = 0; i < w.total; i++) {
 			const d = distance(w, i);
-			const opacity = opacityAt(d, w.opacity) * (1 - w.dim * Math.min(1, Math.abs(d)));
+			let opacity = opacityAt(d, w.opacity) * (1 - w.dim * Math.min(1, Math.abs(d)));
+			// Andere Gruppe: nur sichtbar, solange das Rad nahe bei einem Wort ihrer Gruppe steht.
+			if (w.solo) opacity *= Math.max(0, 1 - Math.min(...groupOf(w, i).map((j) => Math.abs(distance(w, j)))));
 			const el = w.els[i];
 			// translate3d in % der eigenen Höhe: GPU-Layer, kein Layout.
 			el.style.transform = `translate3d(0,${(d * 100).toFixed(3)}%,0)`;
@@ -706,6 +790,7 @@ const Lead = page ? 'p' : 'h1';
 		if (active !== w.lastActive) {
 			w.els.forEach((el, i) => el.toggleAttribute('data-active', i === active));
 			w.lastActive = active;
+			w.onActive?.(active);
 		}
 	}
 
@@ -829,6 +914,19 @@ const Lead = page ? 'p' : 'h1';
 		const acctLead = acctTrack?.querySelector<HTMLElement>('[data-acct-lead]') ?? null;
 		const acct = makeWheel(acctTrack?.querySelector<HTMLElement>('[data-acct-words]') ?? null, false, 0);
 		const acctOf = (path: string) => acct.els.findIndex((el) => pathOf(el) === path);
+		if (acct.els.some((el) => el.hasAttribute('data-solo'))) acct.solo = acct.els.map((el) => el.hasAttribute('data-solo'));
+		// Wort vorn passend zum Wort in der Mitte („Sign“ bzw. „Early“).
+		acct.onActive = (i) => {
+			const want = acct.els[i]?.dataset.lead;
+			for (const alt of acctLead?.querySelectorAll<HTMLElement>('.lead-alt') ?? []) {
+				const on = alt.dataset.lead === want;
+				if (alt.hasAttribute('data-on') && !on) alt.setAttribute('data-out', '');
+				if (on) alt.removeAttribute('data-out');
+				alt.toggleAttribute('data-on', on);
+				if (on) alt.removeAttribute('aria-hidden');
+				else alt.setAttribute('aria-hidden', 'true');
+			}
+		};
 		const acctStart = openPanel ? acctOf(openPanel.dataset.pagePanel ?? '') : -1;
 		if (acctStart >= 0) acct.pos = acct.target = acctStart;
 		const menuWheels = new Set([cats, ...sections.map((s) => s.wheel), acct]);
@@ -1236,7 +1334,11 @@ const Lead = page ? 'p' : 'h1';
 				if (mode !== 'account') {
 					acct.pos = acct.target = a; // Reihe kommt gleich mit dem richtigen Wort herein
 					setMode('account');
-				} else if (activeIndex(acct) !== a) moveTo(acct, a);
+				} else if (activeIndex(acct) !== a) {
+					acct.cross = true;
+					moveTo(acct, a);
+					acct.cross = false;
+				}
 			} else if (mode !== 'menu') setMode('menu');
 			// Menü zeigt Bereich und Kapitel der Seite.
 			const c = catOf(url.pathname);

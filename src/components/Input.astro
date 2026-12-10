@@ -34,4 +34,12 @@ const { class: className, ...rest } = Astro.props;
 	.input:focus-visible {
 		border-color: var(--color-text-tertiary);
 	}
+
+	/* Touch: Safari zoomt bei Feldern unter 16 px beim Antippen heran und nicht wieder heraus
+	   (die Hero-Seite sperrt Scrollen, unten bleibt ein schwarzer Streifen). Mit 16 px kein Zoom. */
+	@media (pointer: coarse) {
+		.input {
+			font-size: var(--text-16);
+		}
+	}
 </style>

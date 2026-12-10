@@ -8,7 +8,7 @@
  */
 import { onPage } from './page';
 import { mailMotion, type MailMotion } from './mail-motion';
-import { waitlistPath } from '../data/launch';
+import { waitlistEmailKey, waitlistPath } from '../data/launch';
 
 const root = document.documentElement;
 const panelOf = () => document.querySelector<HTMLElement>(`[data-page-panel="${waitlistPath}"]`);
@@ -20,6 +20,16 @@ function syncPlan() {
 	const plan = root.dataset.plan || 'kostenlos';
 	const input = panelOf()?.querySelector<HTMLInputElement>(`[data-waitlist-form] input[name="plan"][value="${plan}"]`);
 	if (input) input.checked = true;
+}
+
+/** Mail-Adresse, die schon bei Anmelden oder Registrieren eingegeben war (scripts/auth.ts). */
+function takeEmail() {
+	const email = sessionStorage.getItem(waitlistEmailKey);
+	if (!email) return;
+	const input = panelOf()?.querySelector<HTMLInputElement>('[data-waitlist-form] input[type="email"]');
+	if (!input) return;
+	sessionStorage.removeItem(waitlistEmailKey);
+	input.value = email;
 }
 
 let motion: MailMotion | null = null;
@@ -50,7 +60,7 @@ onPage((signal) => {
 	const openObserver = new MutationObserver(() => {
 		clearTimeout(resetTimer);
 		if (panel?.hasAttribute('data-open')) {
-			requestAnimationFrame(syncPlan);
+			requestAnimationFrame(() => (syncPlan(), takeEmail()));
 			return;
 		}
 		resetTimer = window.setTimeout(() => {
@@ -70,7 +80,7 @@ onPage((signal) => {
 		clearTimeout(resetTimer);
 		motion?.stop();
 	});
-	requestAnimationFrame(syncPlan);
+	requestAnimationFrame(() => (syncPlan(), takeEmail()));
 
 	// Plan gewählt: auch im Anker festhalten, damit Zurück/Vor und Neuladen ihn behalten.
 	document.addEventListener(
