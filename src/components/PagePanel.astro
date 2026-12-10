@@ -3,6 +3,11 @@
  * Seite als Panel neben dem Menü (HeroLayout): fährt wie SignUp von rechts herein, mobil von
  * unten. Liegt auf der Hero-Seite, damit das Menü dasselbe Element bleibt und nur zur Seite
  * gleitet. Öffnen, Schließen und Kapitel-Scrollen steuert HeroWords.
+ * Nur das offene Panel bringt seinen Inhalt im HTML mit. Die übrigen tragen ihn in einem
+ * <template>: Browser und Suchmaschinen zeigen ihn nicht an, jede Adresse hat so nur ihren
+ * eigenen Text und ihr eigenes <h1>. HeroWords setzt ihn beim Öffnen ein (ohne Laden, sofort).
+ * Folge: Ein <script> in einer Seiten-Komponente liefe im <template> nie → Skripte für
+ * Panel-Inhalte am Dokument lauschen lassen und in HeroLayout einbinden (z. B. scripts/auth.ts).
  */
 import PanelClose from './panel/PanelClose.astro';
 import PanelGrab from './panel/PanelGrab.astro';
@@ -12,16 +17,19 @@ interface Props {
 	path: string;
 	/** Seitentitel für Browser-Tab und Kopfzeile („Eigen | Produkt“). */
 	title: string;
+	/** Tab-Titel der Seite (pages.ts), gesetzt beim Öffnen ohne Neuladen. */
+	docTitle?: string;
 	open?: boolean;
 }
 
-const { path, title, open = false } = Astro.props;
+const { path, title, docTitle, open = false } = Astro.props;
 ---
 
 <section
 	class="page-panel"
 	data-page-panel={path}
 	data-title={title}
+	data-doc-title={docTitle}
 	data-open={open ? '' : undefined}
 	inert={!open}
 	aria-label={title}
@@ -32,7 +40,7 @@ const { path, title, open = false } = Astro.props;
 	<PanelClose class="close" data-page-close />
 	<div class="scroll" data-page-scroll>
 		<div class="content">
-			<slot />
+			{open ? <slot /> : <template data-page-template><slot /></template>}
 		</div>
 	</div>
 </section>
@@ -59,7 +67,7 @@ const { path, title, open = false } = Astro.props;
 	}
 
 	.page-panel[data-open] {
-		/* Eigene Ebene beim Wechsel zu SignUp/SignIn (global.css). */
+		/* Eigene Ebene, falls der Router die Seite neu aufbaut (global.css). */
 		view-transition-name: page-panel;
 		transform: none;
 		visibility: visible;
@@ -69,7 +77,7 @@ const { path, title, open = false } = Astro.props;
 	}
 
 	/* Beim Scrollen verschwindet der Inhalt kurz vor dem Pfeil: weiß bis zu seiner Unterkante,
-	   darunter weich auslaufend (mobil: bis zum Griff, s. u.). */
+	   darunter weich auslaufend (mobil: nur kurzer Auslauf an der Kante, s. u.). */
 	.page-panel::before {
 		content: '';
 		position: absolute;
@@ -131,10 +139,11 @@ const { path, title, open = false } = Astro.props;
 			padding-bottom: calc(env(safe-area-inset-bottom) + var(--space-24) + var(--sheet-bleed) + var(--sheet-low, 0px));
 		}
 
-		/* Verlauf nur bis knapp unter den Griff: Text verschwindet erst kurz vor ihm. */
+		/* Kein Griff mehr oben: nur ein kurzer weicher Auslauf an der Kante, damit Text nicht hart
+		   an der runden Ecke abreißt, sondern ausblendet. */
 		.page-panel::before {
-			height: calc(var(--space-2) + 5px + var(--space-4));
-			background: linear-gradient(var(--color-bg-surface) calc(var(--space-2) + 5px), transparent);
+			height: var(--space-6);
+			background: linear-gradient(var(--color-bg-surface), transparent);
 		}
 	}
 

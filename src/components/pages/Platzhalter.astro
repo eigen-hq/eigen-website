@@ -6,8 +6,7 @@
  * Seite für Seite durch eine eigene Komponente.
  */
 import type { NavSection } from '../../data/navigation';
-import Card from '../panel/Card.astro';
-import PanelTitle from '../panel/PanelTitle.astro';
+import PlatzhalterKapitel from './PlatzhalterKapitel.astro';
 
 interface Props {
 	section: NavSection;
@@ -19,63 +18,9 @@ const chapters = section.links.map((link) => ({ id: link.href.split('#')[1] ?? '
 
 <h1 class="sr-only">{section.title}</h1>
 
-{
-	chapters.map(({ id, label }) => (
-		<article class="chapter" id={id} data-chapter>
-			<header class="head">
-				<PanelTitle level={2} title={label} hint="Kommt bald." tone="muted" />
-				<p class="text">Platzhalter – hier entsteht der Abschnitt „{label}“ der Seite {section.title}.</p>
-			</header>
-
-			<Card class="placeholder" aria-hidden="true">
-				<span class="bar" />
-				<span class="bar" />
-				<span class="bar short" />
-			</Card>
-		</article>
-	))
-}
+{chapters.map(({ id, label }) => <PlatzhalterKapitel id={id} label={label} page={section.title} />)}
 
 <style>
-	/* Kapitel wie auf der Produkt-Seite: mindestens so hoch wie das Panel. */
-	.chapter {
-		display: flex;
-		flex-direction: column;
-		gap: var(--layout-section);
-		min-height: var(--chapter-min, auto);
-		scroll-margin-top: var(--chapter-offset, 0px);
-	}
-
-	/* Abstand als margin: Sprung zum Kapitel landet an seinem Kopf (offsetTop ohne margin). */
-	.chapter + .chapter {
-		margin-top: var(--space-16);
-	}
-
-	.head {
-		display: flex;
-		flex-direction: column;
-		gap: var(--layout-inner);
-	}
-
-	.text {
-		max-width: 32em;
-		color: var(--color-text-secondary);
-		font-size: var(--text-16);
-		line-height: 1.3;
-	}
-
-	/* Graue Balken statt Inhalt: zeigt, wo später Vorschau oder Tabelle stehen. */
-	.bar {
-		display: block;
-		height: var(--space-4);
-		border-radius: var(--radius-full);
-		background: var(--color-bg-surface);
-	}
-
-	.bar.short {
-		width: 60%;
-	}
-
 	.sr-only {
 		position: absolute;
 		width: 1px;

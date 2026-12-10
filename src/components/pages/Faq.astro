@@ -1,0 +1,286 @@
+---
+/**
+ * Inhalt der Seite FAQ (Panel neben dem Menü, HeroLayout). Oben die Suche über alle Fragen,
+ * darunter je Thema ein Kapitel (data/faq.ts, Menü in navigation.ts). Fragen klappen per
+ * <details> weich auf (::details-content, wo der Browser es kann); die Suche filtert Fragen und
+ * Antworten, Themen ohne Treffer klappen zu (scripts/faq.ts, am Dokument, weil der Inhalt im
+ * <template> steckt, s. PagePanel). Dazu strukturierte Daten (FAQPage).
+ */
+import Input from '../Input.astro';
+import PanelTitle from '../panel/PanelTitle.astro';
+import { faq, topics } from '../../data/faq';
+import { slug } from '../../data/navigation';
+
+const structured = {
+	'@context': 'https://schema.org',
+	'@type': 'FAQPage',
+	mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+---
+
+<h1 class="sr-only">FAQ: häufige Fragen zu Eigen</h1>
+
+<div class="faq" data-faq>
+	<div class="faq-field">
+		<Input
+			class="faq-search"
+			type="search"
+			placeholder="Fragen und Antworten durchsuchen"
+			aria-label="Fragen und Antworten durchsuchen"
+			autocomplete="off"
+			data-faq-search
+		/>
+		<button class="faq-clear" type="button" aria-label="Suche leeren" data-faq-clear tabindex="-1">
+			<svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true">
+				<path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none" />
+			</svg>
+		</button>
+	</div>
+
+	<p class="faq-empty" data-faq-empty data-off aria-live="polite">Keine passende Frage gefunden</p>
+
+	{
+		topics.map((topic) => (
+			<article class="chapter" id={slug(topic.title)} data-chapter data-faq-topic aria-labelledby={`frage-${slug(topic.title)}`}>
+				<div class="topic">
+					<PanelTitle id={`frage-${slug(topic.title)}`} title={topic.title} hint={topic.hint} level={2} />
+					<div class="faq-list">
+						{faq
+							.filter((f) => f.topic === topic.title)
+							.map((f) => (
+								<div class="faq-item" data-faq-item>
+									<details>
+										<summary>
+											<span>{f.q}</span>
+											<span class="toggle" aria-hidden="true" />
+										</summary>
+										<p class="answer">{f.a}</p>
+									</details>
+								</div>
+							))}
+					</div>
+				</div>
+			</article>
+		))
+	}
+
+	<script type="application/ld+json" is:inline set:html={JSON.stringify(structured)} />
+</div>
+
+<style>
+	.faq {
+		display: flex;
+		flex-direction: column;
+	}
+
+	/* Erstes Thema etwas näher am Suchfeld als die Themen untereinander. */
+	.faq-empty + .chapter {
+		margin-top: var(--space-8);
+	}
+
+	/* Thema = Kapitel. Ohne Treffer klappt es samt Überschrift weich zu. */
+	.chapter {
+		display: grid;
+		grid-template-rows: 1fr;
+		margin-top: var(--space-12);
+		scroll-margin-top: var(--chapter-offset, 0px);
+		transition:
+			grid-template-rows 0.3s ease,
+			margin-top 0.3s ease,
+			opacity 0.3s ease;
+	}
+
+	.chapter[data-off] {
+		grid-template-rows: 0fr;
+		margin-top: 0;
+		opacity: 0;
+	}
+
+	.topic {
+		display: flex;
+		flex-direction: column;
+		gap: var(--layout-inner);
+		min-height: 0;
+		overflow: hidden;
+	}
+
+	/* Suchfeld mit eigenem Löschen-X (grau wie die Plus-Zeichen) statt des blauen Browser-X;
+	   es blendet weich ein, sobald etwas im Feld steht (scripts/faq.ts setzt data-filled). */
+	.faq-field {
+		position: relative;
+		display: flex;
+	}
+
+	.faq-field :global(.faq-search) {
+		padding-right: calc(var(--space-4) + 24px);
+	}
+
+	.faq-field :global(.faq-search)::-webkit-search-cancel-button {
+		appearance: none;
+		display: none;
+	}
+
+	.faq-clear {
+		position: absolute;
+		top: 50%;
+		right: var(--space-2);
+		display: grid;
+		place-items: center;
+		width: 32px;
+		height: 32px;
+		padding: 0;
+		border: 0;
+		border-radius: var(--radius-full);
+		background: none;
+		color: var(--color-text-tertiary);
+		cursor: pointer;
+		opacity: 0;
+		pointer-events: none;
+		transform: translateY(-50%);
+		transition:
+			opacity var(--dur-short) ease,
+			color var(--dur-short) ease;
+	}
+
+	.faq-field[data-filled] .faq-clear {
+		opacity: 1;
+		pointer-events: auto;
+	}
+
+	.faq-clear:hover {
+		color: var(--color-text-primary);
+	}
+
+	.faq-list {
+		display: flex;
+		flex-direction: column;
+	}
+
+	/* Treffer bleiben, alles andere klappt weich zu (wie die Zeilen im Ersparnisrechner). */
+	.faq-item {
+		display: grid;
+		grid-template-rows: 1fr;
+		border-bottom: 1px solid var(--color-border-subtle);
+		transition:
+			grid-template-rows 0.3s ease,
+			opacity 0.3s ease,
+			border-color 0.3s ease;
+	}
+
+	.faq-item[data-off] {
+		grid-template-rows: 0fr;
+		border-color: transparent;
+		opacity: 0;
+	}
+
+	.faq-item > * {
+		min-height: 0;
+		overflow: hidden;
+	}
+
+	/* Aufklappen weich, wo der Browser ::details-content kennt; sonst springt es wie gewohnt. */
+	details {
+		interpolate-size: allow-keywords;
+	}
+
+	details::details-content {
+		block-size: 0;
+		overflow: hidden;
+		transition:
+			block-size 0.3s ease,
+			content-visibility 0.3s allow-discrete;
+	}
+
+	details[open]::details-content {
+		block-size: auto;
+	}
+
+	summary {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--layout-inner);
+		padding: var(--space-4) 0;
+		font-weight: var(--weight-semibold);
+		line-height: 1.4;
+		list-style: none;
+		cursor: pointer;
+	}
+
+	summary::-webkit-details-marker {
+		display: none;
+	}
+
+	summary:focus-visible {
+		outline: 2px solid var(--color-text-primary);
+		outline-offset: 2px;
+		border-radius: var(--radius-sm, 4px);
+	}
+
+	/* Plus, das beim Öffnen zum Minus wird. */
+	.toggle {
+		position: relative;
+		flex: none;
+		width: 14px;
+		height: 14px;
+	}
+
+	.toggle::before,
+	.toggle::after {
+		content: '';
+		position: absolute;
+		top: 50%;
+		left: 0;
+		width: 100%;
+		height: 1.5px;
+		margin-top: -0.75px;
+		border-radius: 1px;
+		background: currentColor;
+		transition: transform 0.3s ease;
+	}
+
+	.toggle::after {
+		transform: rotate(90deg);
+	}
+
+	details[open] .toggle::after {
+		transform: rotate(0deg);
+	}
+
+	.answer {
+		margin: 0;
+		padding-bottom: var(--space-4);
+		color: var(--color-text-secondary);
+		line-height: 1.5;
+	}
+
+	.faq-empty {
+		margin: var(--layout-inner) 0 0;
+		color: var(--color-text-secondary);
+		font-size: var(--text-14);
+		transition: opacity 0.3s ease;
+	}
+
+	.faq-empty[data-off] {
+		display: none;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.chapter,
+		.faq-item,
+		details::details-content,
+		.toggle::before,
+		.toggle::after {
+			transition: none;
+		}
+	}
+
+	.sr-only {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
+		white-space: nowrap;
+	}
+</style>

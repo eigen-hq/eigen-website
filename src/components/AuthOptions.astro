@@ -14,9 +14,13 @@ interface Props {
 	label?: string;
 	/** Beschriftung des Absenden-Buttons. */
 	submit?: string;
+	/** Eindeutiger Präfix für IDs: Anmelden und Registrieren liegen beide auf jeder Hero-Seite. */
+	id: string;
+	/** Sprungziel fürs Formular (z. B. „mail“ für „Mit Eigen starten“ → #mail). */
+	anchor?: string;
 }
 
-const { label = 'Alternativ fortfahren mit', submit = 'weiter' } = Astro.props;
+const { label = 'Alternativ fortfahren mit', submit = 'weiter', id, anchor = `${id}-mail` } = Astro.props;
 
 const providers = [
 	{ label: 'Google', icon: google },
@@ -41,32 +45,14 @@ const providers = [
 <p class="divider"><span>oder per Magic-Link</span></p>
 
 <div class="magic-wrap">
-	<form class="magic" id="mail" data-magic-form novalidate>
-		<label class="sr-only" for="auth-email">E-Mail-Adresse</label>
-		<Input id="auth-email" type="email" name="email" placeholder="name@company.com" autocomplete="email" required />
+	<form class="magic" id={anchor} data-magic-form novalidate>
+		<label class="sr-only" for={`${id}-email`}>E-Mail-Adresse</label>
+		<Input id={`${id}-email`} type="email" name="email" placeholder="name@company.com" autocomplete="email" required />
 		<Button variant="primary" size="m" type="submit">{submit}</Button>
 	</form>
 	<p class="magic-status" role="status" data-magic-status></p>
 </div>
 
-<script>
-	import { onPage } from '../scripts/page';
-
-	onPage(() => {
-		// Noch kein Backend: nur Eingabe prüfen und Rückmeldung geben.
-		const form = document.querySelector<HTMLFormElement>('[data-magic-form]');
-		const status = document.querySelector<HTMLElement>('[data-magic-status]');
-		form?.addEventListener('submit', (event) => {
-			event.preventDefault();
-			const input = form.querySelector('input');
-			if (!input || !status) return;
-			status.textContent = input.checkValidity()
-				? 'Danke! Der Magic-Link folgt, sobald die Anmeldung live ist.'
-				: 'Bitte gib eine gültige E-Mail-Adresse ein.';
-			status.classList.toggle('is-error', !input.checkValidity());
-		});
-	});
-</script>
 
 <style>
 	.divider {

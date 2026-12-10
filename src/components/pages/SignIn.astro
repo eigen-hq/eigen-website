@@ -1,0 +1,41 @@
+---
+/** Anmelden: Panel-Seite /signin im Konto-Modus (HeroLayout, HeroWords „Sign In“). */
+import AuthPage from './AuthPage.astro';
+import AuthOptions from '../AuthOptions.astro';
+import Button from '../Button.astro';
+import PanelTitle from '../panel/PanelTitle.astro';
+import Fingerprint from '../../assets/icons/fingerprint.svg';
+---
+
+<AuthPage title="Anmelden" alt={{ text: 'Noch kein Konto?', label: 'Registrieren', href: '/signup' }}>
+	<PanelTitle title="Anmelden" hint="Willkommen zurück bei Eigen." tone="muted" level={2} />
+
+	<!-- Passkey zuerst: schnellster und sicherster Weg, ohne Passwort. -->
+	<div class="passkey">
+		<Button variant="primary" size="l" block data-passkey>
+			<Fingerprint slot="icon" aria-hidden="true" />
+			Mit Passkey anmelden
+		</Button>
+		<p class="passkey-status" role="status" data-passkey-status></p>
+	</div>
+
+	<AuthOptions id="signin" />
+</AuthPage>
+
+
+<style>
+	.passkey {
+		display: flex;
+		flex-direction: column;
+		gap: var(--layout-tight);
+	}
+
+	.passkey-status {
+		font-size: var(--text-12);
+		color: var(--color-text-secondary);
+	}
+
+	.passkey-status:empty {
+		display: none;
+	}
+</style>

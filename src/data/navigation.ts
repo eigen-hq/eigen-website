@@ -1,3 +1,5 @@
+import { topics } from './faq';
+
 export interface NavLink {
 	label: string;
 	href: string;
@@ -33,16 +35,15 @@ function section(title: string, href: string, labels: string[]): NavSection {
  *  Bewusst kurz gehalten, damit die Zeile im Hero-Menü kompakt bleibt.
  *  Das Menü öffnet beim mittleren Bereich (Produkt), darum steht er in der Mitte der Liste. */
 export const navigation: NavSection[] = [
-	// Lohnt sich das, und was ändert sich beim Wechsel? Vergleich mit allen Alternativen auf
-	// einer Seite (Microsoft 365, Heroku, Google Workspace, Coolify, Proton, Portainer,
-	// Nextcloud, openDesk; Ersparnis dort bzw. bei Preise), Umstieg und allgemeine Fragen.
-	// Fragen zu Preisen bzw. DSGVO stehen bei Preise bzw. Compliance.
-	// Sammelbereich: später kommen hier auch Changelog und Status dazu.
-	section('Mehr', '/mehr', ['Vergleich', 'Umstieg', 'FAQ', 'Blog']),
+	// Alle häufigen Fragen an einer Stelle, durchsuchbar; Kapitel = Themen aus data/faq.ts.
+	section('FAQ', '/faq', topics.map((t) => t.title)),
 	// Branchenübliche Stufen (wie Notion, Slack, Vercel, Proton): Einstieg, Einzelne, Teams, Großkunden.
-	section('Preise', '/preise', ['Free', 'Pro', 'Business', 'Enterprise']),
+	// Enterprise vorerst ausgeblendet (tiers.ts); zum Aktivieren nach Business wieder einfügen.
+	section('Preise', '/preise', ['Kostenlos', 'Pro', 'Business', 'Ersparnis']),
 	// Kapitel der Produkt-Seite: das Panel scrollt dorthin.
 	section('Produkt', '/produkt', ['Platform', 'Workspace']),
-	section('Compliance', '/compliance', ['DSGVO', 'Serverstandorte', 'Open Source', 'Impressum', 'Datenschutz', 'AGB']),
-	section('Über uns', '/ueber-uns', ['Vision', 'Team', 'Kontakt', 'Partner']),
+	// DSGVO enthält auch die Serverstandorte (Rechenzentrum, Self-Hosting).
+	section('Compliance', '/compliance', ['DSGVO', 'Open Source', 'Impressum', 'Datenschutz', 'AGB']),
+	// Blog: Artikel und Vergleiche mit Alternativen (Microsoft 365, Google Workspace, Nextcloud …).
+	section('Über uns', '/ueber-uns', ['Vision', 'Team', 'Kontakt', 'Partner', 'Blog']),
 ];

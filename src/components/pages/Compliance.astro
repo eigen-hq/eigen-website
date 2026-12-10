@@ -1,0 +1,609 @@
+---
+/**
+ * Inhalt der Compliance-Seite (Panel neben dem Menü, HeroLayout). Kapitel wie im Menü
+ * (navigation.ts): Impressum, Datenschutz und AGB stehen schon, die übrigen sind Platzhalter.
+ * AGB: Entwurf, vor dem Livegang anwaltlich prüfen. Monatlich im Voraus, monatlich kündbar,
+ * Zahlung über Stripe, Daten 30 Tage nach Ende, keine Verfügbarkeitszusage ohne Einzelvertrag,
+ * Änderungsfrist sechs Wochen, keine Verbraucherschlichtung. Widerrufsbelehrung nach dem
+ * gesetzlichen Muster (Anlage 1 zu Art. 246a § 1 EGBGB, Dienstleistungen). Preise wie in tiers.ts.
+ * Sobald Stripe live ist: Datenschutz um Zahlungsabwicklung durch Stripe ergänzen.
+ * Fußlinks unten links (LegalLinks) springen zu #impressum und #datenschutz.
+ *
+ * Offene Angaben stehen in eckigen Klammern und sind gelb markiert (Angabe.astro). Vor dem
+ * Livegang alle in `anbieter` und `hoster` ausfüllen, dann in pages.ts die Seite aus
+ * `drafts` nehmen, damit sie in den Index kommt.
+ *
+ * Stand: Seite ohne Cookies, ohne Tracking, ohne Dienste Dritter; Schrift und Bilder vom
+ * eigenen Server. Kommen Anmeldung, Newsletter, Kontaktformular oder Analyse dazu, muss
+ * die Datenschutzerklärung erweitert werden.
+ */
+import Angabe from '../panel/Angabe.astro';
+import Card from '../panel/Card.astro';
+import PanelTitle from '../panel/PanelTitle.astro';
+import PlatzhalterKapitel from './PlatzhalterKapitel.astro';
+
+/** Wer die Seite betreibt (GmbH): steht im Impressum und als Verantwortlicher im Datenschutz.
+ *  Vor der Eintragung ins Handelsregister: Firma mit „i. G.“ (in Gründung), z. B.
+ *  „Unternehmen GmbH i. G.“, und Register-Zeile im Impressum weglassen. */
+const anbieter = {
+	firma: '[Unternehmen GmbH]',
+	/** Alle Geschäftsführer, mit Komma getrennt. */
+	geschaeftsfuehrer: '[Vorname Nachname]',
+	registergericht: '[Amtsgericht Ort]',
+	registernummer: '[HRB 000000]',
+	strasse: '[Straße Hausnummer]',
+	ort: '[PLZ Ort]',
+	email: '[kontakt@eigen-platform.com]',
+	telefon: '[Telefonnummer]',
+	/** Nur wenn vorhanden; sonst Zeile im Impressum löschen. */
+	ustId: '[USt-IdNr., falls vorhanden]',
+};
+
+/** Wo die Website läuft (Server-Logs, Auftragsverarbeitung). */
+const hoster = {
+	name: '[Name des Hosters]',
+	anschrift: '[Anschrift des Hosters]',
+	land: '[Land der Server, z. B. Deutschland]',
+	logTage: '[7]',
+};
+
+/** Quellcode auf GitHub (Organisation eigen-hq), beide unter AGPL-3.0-only. Eigen Workspace
+ *  heißt im Repo noch eigen-office; dessen ältere Versionen standen unter EUPL-1.2 und sind
+ *  bewusst nicht erwähnt. */
+const repos = [
+	{
+		initial: 'P',
+		name: 'Eigen Platform',
+		text: 'Hostet und betreibt deine Apps, mit Backup, Updates und Single Sign-on',
+		url: 'https://github.com/eigen-hq/eigen-platform',
+	},
+	{
+		initial: 'W',
+		name: 'Eigen Workspace',
+		text: 'Mail, Dateien, Dokumente, Präsentationen und Seiten fürs Team',
+		url: 'https://github.com/eigen-hq/eigen-office',
+	},
+];
+
+/** Aufsichtsbehörde für Datenschutz im Bundesland des Anbieters. */
+const behoerde = '[Datenschutzbehörde des Bundeslands]';
+const stand = 'Dezember 2026';
+---
+
+<h1 class="sr-only">Compliance: DSGVO, Impressum und Datenschutz</h1>
+
+<PlatzhalterKapitel id="dsgvo" label="DSGVO" page="Compliance" />
+<article class="chapter" id="open-source" data-chapter>
+	<header class="head">
+		<PanelTitle level={2} title="Open Source" hint="Der ganze Code liegt offen." />
+		<p class="text">
+			Eigen Platform und Eigen Workspace sind Open Source unter der <span class="nowrap">AGPL-3.0</span>. Der
+			Quellcode ist öffentlich einsehbar, und Eigen lässt sich vollständig selbst betreiben.
+		</p>
+	</header>
+
+	<Card as="section" aria-label="Quellcode auf GitHub">
+		<div class="preview-head">
+			<h3>Auf GitHub</h3>
+			<span class="muted">AGPL-3.0</span>
+		</div>
+		<ul class="rows">
+			{
+				repos.map((repo) => (
+					<li>
+						<a class="row" href={repo.url} target="_blank" rel="noopener">
+							<span class="badge">{repo.initial}</span>
+							<span class="row-text">
+								<span class="row-title">{repo.name}</span>
+								<span class="row-sub">{repo.text}</span>
+							</span>
+							<span class="arrow" aria-hidden="true">↗</span>
+						</a>
+					</li>
+				))
+			}
+		</ul>
+	</Card>
+
+	<div class="legal-text">
+		<section>
+			<h3>Was die AGPL dir erlaubt</h3>
+			<p>
+				Nutzen, ändern und selbst hosten, auch kommerziell und ohne Lizenzgebühr. Gibst du Eigen weiter oder bietest
+				eine geänderte Fassung anderen übers Netz an, muss deren Quellcode unter derselben Lizenz offen bleiben.
+			</p>
+		</section>
+
+		<section>
+			<h3>Kein Lock-in</h3>
+			<p>
+				Eigen Workspace läuft auf Eigen Platform, beide sind vollständig offen. Unser Hosting und eine selbst
+				betriebene Installation nutzen denselben Code. Ein Wechsel zwischen beiden ist jederzeit möglich, Daten und Apps
+				ziehen mit.
+			</p>
+		</section>
+	</div>
+</article>
+
+<article class="chapter" id="impressum" data-chapter>
+	<PanelTitle level={2} title="Impressum" hint="Angaben gemäß § 5 DDG" tone="muted" />
+
+	<div class="legal-text">
+		<section>
+			<h3>Anbieter</h3>
+			<address>
+				<Angabe value={anbieter.firma} /><br />
+				<Angabe value={anbieter.strasse} /><br />
+				<Angabe value={anbieter.ort} /><br />
+				Deutschland
+			</address>
+		</section>
+
+		<section>
+			<h3>Vertreten durch</h3>
+			<p>Geschäftsführer: <Angabe value={anbieter.geschaeftsfuehrer} /></p>
+		</section>
+
+		<section>
+			<h3>Handelsregister</h3>
+			<p>
+				Registergericht: <Angabe value={anbieter.registergericht} /><br />
+				Registernummer: <Angabe value={anbieter.registernummer} />
+			</p>
+		</section>
+
+		<section>
+			<h3>Kontakt</h3>
+			<p>
+				E-Mail: <Angabe value={anbieter.email} /><br />
+				Telefon: <Angabe value={anbieter.telefon} />
+			</p>
+		</section>
+
+		<section>
+			<h3>Umsatzsteuer</h3>
+			<p>Umsatzsteuer-Identifikationsnummer nach § 27a UStG: <Angabe value={anbieter.ustId} /></p>
+		</section>
+
+		<section>
+			<h3>Verantwortlich für den Inhalt</h3>
+			<p>
+				nach § 18 Abs. 2 MStV: <Angabe value={anbieter.geschaeftsfuehrer} />, Anschrift wie oben.
+			</p>
+		</section>
+
+		<section>
+			<h3>Verbraucherstreitbeilegung</h3>
+			<p>
+				Wir sind nicht bereit und nicht verpflichtet, an Streitbeilegungsverfahren vor einer
+				Verbraucherschlichtungsstelle teilzunehmen.
+			</p>
+		</section>
+	</div>
+</article>
+
+<article class="chapter" id="datenschutz" data-chapter>
+	<PanelTitle level={2} title="Datenschutz" hint="Keine Cookies, kein Tracking." tone="muted" />
+
+	<div class="legal-text">
+		<section>
+			<h3>Kurz gesagt</h3>
+			<p>
+				Diese Website setzt keine Cookies, speichert nichts auf deinem Gerät und nutzt weder Analyse- noch
+				Werbedienste. Schriften und Bilder liegen auf unserem eigenen Server, beim Besuch werden keine Daten an Dritte
+				übertragen. Verarbeitet werden nur die Daten, die für den Betrieb der Website technisch nötig sind.
+			</p>
+		</section>
+
+		<section>
+			<h3>Verantwortlicher</h3>
+			<address>
+				<Angabe value={anbieter.firma} />, vertreten durch <Angabe value={anbieter.geschaeftsfuehrer} /><br />
+				<Angabe value={anbieter.strasse} /><br />
+				<Angabe value={anbieter.ort} /><br />
+				E-Mail: <Angabe value={anbieter.email} />
+			</address>
+		</section>
+
+		<section>
+			<h3>Hosting und Server-Logs</h3>
+			<p>
+				Die Website läuft bei <Angabe value={hoster.name} />, <Angabe value={hoster.anschrift} />. Die Server stehen
+				in <Angabe value={hoster.land} />. Mit dem Hoster besteht ein Vertrag zur Auftragsverarbeitung nach Art. 28
+				DSGVO.
+			</p>
+			<p>
+				Bei jedem Aufruf speichert der Server automatisch: IP-Adresse, Datum und Uhrzeit, aufgerufene Adresse,
+				zuvor besuchte Seite (Referrer), Browser und Betriebssystem. Das ist nötig, um die Website auszuliefern
+				und gegen Angriffe zu schützen. Rechtsgrundlage ist unser berechtigtes Interesse an einem sicheren Betrieb
+				(Art. 6 Abs. 1 lit. f DSGVO). Die Logs werden nach <Angabe value={hoster.logTage} /> Tagen gelöscht.
+			</p>
+		</section>
+
+		<section>
+			<h3>Kontakt per E-Mail</h3>
+			<p>
+				Schreibst du uns, verarbeiten wir deine Adresse und deine Nachricht, um dir zu antworten (Art. 6 Abs. 1
+				lit. b DSGVO bei Anfragen zu einem Vertrag, sonst lit. f). Wir löschen die Daten, wenn die Anfrage erledigt
+				ist und keine gesetzliche Aufbewahrungspflicht besteht.
+			</p>
+		</section>
+
+		<section>
+			<h3>Cookies</h3>
+			<p>
+				Diese Website setzt keine Cookies und liest keine Informationen von deinem Gerät aus. Eine Einwilligung nach
+				§ 25 TDDDG ist deshalb nicht nötig.
+			</p>
+		</section>
+
+		<section>
+			<h3>Deine Rechte</h3>
+			<p>Du hast jederzeit das Recht auf</p>
+			<ul>
+				<li>Auskunft über deine gespeicherten Daten (Art. 15 DSGVO),</li>
+				<li>Berichtigung falscher Daten (Art. 16 DSGVO),</li>
+				<li>Löschung (Art. 17 DSGVO),</li>
+				<li>Einschränkung der Verarbeitung (Art. 18 DSGVO),</li>
+				<li>Datenübertragbarkeit (Art. 20 DSGVO),</li>
+				<li>Widerspruch gegen Verarbeitungen auf Grundlage berechtigter Interessen (Art. 21 DSGVO).</li>
+			</ul>
+			<p>Eine E-Mail an <Angabe value={anbieter.email} /> genügt.</p>
+		</section>
+
+		<section>
+			<h3>Beschwerde</h3>
+			<p>
+				Du kannst dich bei einer Datenschutz-Aufsichtsbehörde beschweren (Art. 77 DSGVO), zum Beispiel bei der für
+				uns zuständigen Behörde: <Angabe value={behoerde} />.
+			</p>
+		</section>
+
+		<p class="stand">Stand: {stand}</p>
+	</div>
+</article>
+
+<article class="chapter" id="agb" data-chapter>
+	<PanelTitle level={2} title="AGB" hint="Allgemeine Geschäftsbedingungen" tone="muted" />
+
+	<div class="legal-text">
+		<section>
+			<h3>1. Geltungsbereich</h3>
+			<p>
+				Diese Bedingungen gelten für alle Verträge über die Nutzung von Eigen Platform und Eigen Workspace (zusammen
+				„Eigen“) zwischen <Angabe value={anbieter.firma} />, <Angabe value={anbieter.strasse} />,{' '}
+				<Angabe value={anbieter.ort} /> (Anbieter) und den Kundinnen und Kunden. Sie gelten für Verbraucher und für
+				Unternehmen, soweit unten nichts anderes steht. Abweichende Bedingungen der Kunden gelten nur, wenn der Anbieter
+				ihnen schriftlich zustimmt.
+			</p>
+		</section>
+
+		<section>
+			<h3>2. Vertragsschluss und Konto</h3>
+			<p>
+				Der Vertrag kommt mit der Registrierung auf der Website zustande. Die Angaben bei der Registrierung müssen
+				vollständig und richtig sein. Zugangsdaten sind geheim zu halten. Wird ein Einzelvertrag
+				geschlossen, gelten diese Bedingungen ergänzend.
+			</p>
+		</section>
+
+		<section>
+			<h3>3. Leistungen</h3>
+			<p>
+				Welche Leistungen ein Tarif (auf der Website „Plan“ genannt, etwa Kostenlos, Pro oder Business) umfasst, also Speicher, Leistung für Apps und Services und Zahl der Personen, steht
+				auf der Seite <a href="/preise">Preise</a> in der zum Vertragsschluss gültigen Fassung.
+				Der Anbieter entwickelt Eigen weiter und darf Funktionen ändern, solange
+				die vereinbarten Leistungen eines Tarifs erhalten bleiben.
+			</p>
+		</section>
+
+		<section>
+			<h3>4. Preise und Mindestabnahme</h3>
+			<p>
+				Alle Preise sind Bruttopreise und enthalten die gesetzliche Umsatzsteuer. Bezahlte Tarife kosten einen Betrag
+				pro Person und Monat. Als Person zählt jedes Konto mit Zugang zum Workspace.
+			</p>
+			<ul>
+				<li>Pro wird für mindestens 5 Personen berechnet und kostet höchstens 200 € pro Workspace und Monat.</li>
+				<li>Business wird für mindestens 10 Personen berechnet.</li>
+				<li>Kostenlos ist für bis zu 5 Personen ohne Entgelt nutzbar.</li>
+			</ul>
+		</section>
+
+		<section>
+			<h3>5. Abrechnung und Zahlung</h3>
+			<p>
+				Abgerechnet wird monatlich im Voraus. Bezahlt wird über den Zahlungsdienstleister Stripe, per Kreditkarte,
+				SEPA-Lastschrift oder einer der beim Bezahlen angebotenen Wallets wie Apple Pay oder Google Pay. Kommen Personen dazu, wird der Betrag anteilig für den
+				laufenden Abrechnungszeitraum berechnet. Fallen Personen weg, sinkt der Betrag ab dem nächsten Zeitraum. Die
+				Rechnung kommt per E-Mail.
+			</p>
+		</section>
+
+		<section>
+			<h3>6. Laufzeit, Tarifwechsel und Kündigung</h3>
+			<p>
+				Kostenlos läuft unbefristet und lässt sich jederzeit beenden. Bezahlte Tarife laufen
+				einen Monat und verlängern sich jeweils um diesen Zeitraum, wenn sie nicht bis zum Ende des
+				Zeitraums gekündigt werden. Gekündigt wird im Konto oder per E-Mail an <Angabe value={anbieter.email} />. Ein
+				Wechsel in einen größeren Tarif gilt sofort, ein Wechsel in einen kleineren ab dem nächsten Zeitraum.
+			</p>
+			<p>
+				Nach dem Vertragsende bleiben die Daten 30 Tage zum Export abrufbar und werden danach
+				gelöscht.
+			</p>
+		</section>
+
+		<section>
+			<h3>7. Faire Nutzung</h3>
+			<p>
+				Speicher und Leistung eines Tarifs sind für Apps und Services in Eigen bestimmt. Nicht erlaubt sind insbesondere
+				das Schürfen von Kryptowährungen, der Weiterverkauf der Leistung als allgemeiner Rechen- oder Speicherdienst,
+				massenhafter Versand unerwünschter Mails, Angriffe auf andere Systeme und rechtswidrige Inhalte. Bei einem
+				Verstoß weist der Anbieter darauf hin und setzt eine Frist. Bei schweren Verstößen oder Gefahr für andere Kunden
+				darf er den Zugang sofort sperren.
+			</p>
+		</section>
+
+		<section>
+			<h3>8. Datensicherung und Verfügbarkeit</h3>
+			<p>
+				Backups sind in jedem Tarif enthalten. Eine bestimmte Verfügbarkeit sagt der Anbieter nur in einem Einzelvertrag
+				zu.
+			</p>
+		</section>
+
+		<section>
+			<h3>9. Daten und Datenschutz</h3>
+			<p>
+				Die Daten in Eigen gehören den Kunden. Der Anbieter verarbeitet sie nur, um die Leistungen zu erbringen. Für
+				Unternehmen, die personenbezogene Daten in Eigen verarbeiten, schließt der Anbieter einen Vertrag zur
+				Auftragsverarbeitung nach Art. 28 DSGVO. Wie der Anbieter selbst mit Daten umgeht, steht unter{' '}
+				<a href="/compliance#datenschutz">Datenschutz</a>.
+			</p>
+		</section>
+
+		<section>
+			<h3>10. Haftung</h3>
+			<p>
+				Der Anbieter haftet unbeschränkt bei Vorsatz und grober Fahrlässigkeit, bei Verletzung von Leben, Körper oder
+				Gesundheit und nach dem Produkthaftungsgesetz. Bei leichter Fahrlässigkeit haftet er nur für die Verletzung
+				wesentlicher Vertragspflichten und begrenzt auf den vertragstypischen, vorhersehbaren Schaden. Im Übrigen ist die
+				Haftung ausgeschlossen.
+			</p>
+		</section>
+
+		<section>
+			<h3>11. Widerrufsbelehrung für Verbraucher</h3>
+			<p><strong>Widerrufsrecht</strong></p>
+			<p>
+				Sie haben das Recht, binnen vierzehn Tagen ohne Angabe von Gründen diesen Vertrag zu widerrufen. Die
+				Widerrufsfrist beträgt vierzehn Tage ab dem Tag des Vertragsabschlusses.
+			</p>
+			<p>
+				Um Ihr Widerrufsrecht auszuüben, müssen Sie uns (<Angabe value={anbieter.firma} />,{' '}
+				<Angabe value={anbieter.strasse} />, <Angabe value={anbieter.ort} />, E-Mail: <Angabe value={anbieter.email} />)
+				mittels einer eindeutigen Erklärung (z. B. ein mit der Post versandter Brief oder eine E-Mail) über Ihren
+				Entschluss, diesen Vertrag zu widerrufen, informieren. Sie können dafür das unten stehende
+				Muster-Widerrufsformular verwenden, das jedoch nicht vorgeschrieben ist. Zur Wahrung der Widerrufsfrist reicht es
+				aus, dass Sie die Mitteilung über die Ausübung des Widerrufsrechts vor Ablauf der Widerrufsfrist absenden.
+			</p>
+			<p><strong>Folgen des Widerrufs</strong></p>
+			<p>
+				Wenn Sie diesen Vertrag widerrufen, haben wir Ihnen alle Zahlungen, die wir von Ihnen erhalten haben,
+				unverzüglich und spätestens binnen vierzehn Tagen ab dem Tag zurückzuzahlen, an dem die Mitteilung über Ihren
+				Widerruf dieses Vertrags bei uns eingegangen ist. Für diese Rückzahlung verwenden wir dasselbe Zahlungsmittel, das
+				Sie bei der ursprünglichen Transaktion eingesetzt haben, es sei denn, mit Ihnen wurde ausdrücklich etwas anderes
+				vereinbart; in keinem Fall werden Ihnen wegen dieser Rückzahlung Entgelte berechnet.
+			</p>
+			<p>
+				Haben Sie verlangt, dass die Dienstleistungen während der Widerrufsfrist beginnen sollen, so haben Sie uns einen
+				angemessenen Betrag zu zahlen, der dem Anteil der bis zu dem Zeitpunkt, zu dem Sie uns von der Ausübung des
+				Widerrufsrechts hinsichtlich dieses Vertrags unterrichten, bereits erbrachten Dienstleistungen im Vergleich zum
+				Gesamtumfang der im Vertrag vorgesehenen Dienstleistungen entspricht.
+			</p>
+			<p><strong>Muster-Widerrufsformular</strong></p>
+			<p>
+				(Wenn Sie den Vertrag widerrufen wollen, dann füllen Sie bitte dieses Formular aus und senden Sie es zurück.)
+			</p>
+			<ul>
+				<li>
+					An <Angabe value={anbieter.firma} />, <Angabe value={anbieter.strasse} />, <Angabe value={anbieter.ort} />,
+					E-Mail: <Angabe value={anbieter.email} />
+				</li>
+				<li>
+					Hiermit widerrufe(n) ich/wir (*) den von mir/uns (*) abgeschlossenen Vertrag über die Erbringung der folgenden
+					Dienstleistung (*)
+				</li>
+				<li>Bestellt am (*)</li>
+				<li>Name des/der Verbraucher(s)</li>
+				<li>Anschrift des/der Verbraucher(s)</li>
+				<li>Unterschrift des/der Verbraucher(s) (nur bei Mitteilung auf Papier)</li>
+				<li>Datum</li>
+			</ul>
+			<p>(*) Unzutreffendes streichen.</p>
+		</section>
+
+		<section>
+			<h3>12. Änderungen</h3>
+			<p>
+				Der Anbieter kann diese Bedingungen und die Preise mit einer Frist von sechs Wochen ändern.
+				Die Änderung wird per E-Mail angekündigt. Wer nicht einverstanden ist, kann bis zum Wirksamwerden ohne Kosten
+				kündigen.
+			</p>
+		</section>
+
+		<section>
+			<h3>13. Schlussbestimmungen</h3>
+			<p>
+				Es gilt deutsches Recht unter Ausschluss des UN-Kaufrechts. Bei Verbrauchern gilt diese Rechtswahl nur, soweit
+				zwingende Vorschriften ihres Wohnsitzstaats nicht entgegenstehen. Gerichtsstand für Kaufleute ist der Sitz des Anbieters. Der Anbieter ist nicht verpflichtet und nicht bereit,
+				an einem Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.
+			</p>
+		</section>
+
+		<p class="stand">Stand: {stand}</p>
+	</div>
+</article>
+
+<style>
+	/* Kapitel wie auf der Produkt-Seite; Rechtstexte dürfen länger als das Panel sein. */
+	.chapter {
+		display: flex;
+		flex-direction: column;
+		gap: var(--layout-section);
+		min-height: var(--chapter-min, auto);
+		scroll-margin-top: var(--chapter-offset, 0px);
+	}
+
+	/* Abstand als margin, auch zu Platzhalter-Kapiteln davor (andere Komponente). */
+	:global(.chapter) + .chapter {
+		margin-top: var(--space-16);
+	}
+
+	.head {
+		display: flex;
+		flex-direction: column;
+		gap: var(--layout-inner);
+	}
+
+	.text {
+		max-width: 32em;
+		color: var(--color-text-secondary);
+		font-size: var(--text-16);
+		line-height: 1.3;
+	}
+
+	/* Repo-Liste wie die Vorschau-Karten der Produkt-Seite, jede Zeile ein Link. */
+	.preview-head {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: var(--layout-inner);
+	}
+
+	.preview-head h3 {
+		font-size: var(--text-20);
+		font-weight: var(--weight-regular);
+		line-height: normal;
+	}
+
+	.muted {
+		color: var(--color-text-tertiary);
+		font-size: var(--text-14);
+	}
+
+	.rows {
+		display: flex;
+		flex-direction: column;
+		gap: var(--layout-inner);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.row {
+		display: flex;
+		align-items: center;
+		gap: var(--layout-inner);
+		min-width: 0;
+		color: inherit;
+		text-decoration: none;
+		transition: opacity var(--dur-short) ease;
+	}
+
+	.row:hover {
+		opacity: 0.75;
+	}
+
+	.badge {
+		display: grid;
+		place-items: center;
+		flex: none;
+		width: var(--size-control-s);
+		height: var(--size-control-s);
+		border-radius: var(--radius-sm);
+		background: var(--color-bg-surface);
+		font-size: var(--text-14);
+		font-weight: var(--weight-medium);
+	}
+
+	.row-text {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		gap: 2px;
+		min-width: 0;
+		font-size: var(--text-14);
+		line-height: normal;
+	}
+
+	.row-title {
+		font-weight: var(--weight-medium);
+	}
+
+	.row-sub {
+		color: var(--color-text-secondary);
+	}
+
+	.arrow {
+		flex: none;
+		color: var(--color-text-tertiary);
+		font-size: var(--text-14);
+	}
+
+	.nowrap {
+		white-space: nowrap;
+	}
+
+	.legal-text {
+		display: flex;
+		flex-direction: column;
+		gap: var(--layout-section);
+		max-width: 36em;
+		color: var(--color-text-secondary);
+		font-size: var(--text-14);
+		line-height: 1.5;
+	}
+
+	.legal-text section {
+		display: flex;
+		flex-direction: column;
+		gap: var(--layout-tight);
+	}
+
+	.legal-text h3 {
+		color: var(--color-text-primary);
+		font-size: var(--text-16);
+		font-weight: var(--weight-medium);
+		line-height: normal;
+	}
+
+	address {
+		font-style: normal;
+	}
+
+	ul {
+		margin: 0;
+		padding-left: 1.2em;
+	}
+
+	.legal-text a {
+		color: var(--color-text-primary);
+		text-underline-offset: 3px;
+	}
+
+	.stand {
+		color: var(--color-text-tertiary);
+		font-size: var(--text-12);
+	}
+
+	.sr-only {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
+		white-space: nowrap;
+	}
+</style>

@@ -1,0 +1,145 @@
+---
+/**
+ * Preis und Vorteile eines Tarifs (tiers.ts): Preis pro Person groß, darunter klein Mindestzahl und Deckel
+ * („Ab 5 Personen, maximal 200 € im Monat“); der MwSt.-Hinweis steht einmal je Seite, nicht am Preis, dann „Alles aus …, dazu:“ und die Vorteile mit Symbol. Auf Preise unter dem Kopf je Tarif, auf Registrieren beim gewählten Tarif.
+ */
+import Angabe from './panel/Angabe.astro';
+import { euro, parts, type BenefitIcon, type Tier } from '../data/tiers';
+import folderOpen from '../assets/signup/folder-open.svg';
+import appWindow from '../assets/signup/app-window.svg';
+import buildingOffice from '../assets/signup/building-office.svg';
+import globe from '../assets/pricing/globe.svg';
+import hardDrives from '../assets/pricing/hard-drives.svg';
+import treeStructure from '../assets/pricing/tree-structure.svg';
+import signpost from '../assets/pricing/signpost.svg';
+
+/** Gleiche Symbole wie bei Kostenlos (Speicher, Apps, Workspace), dazu eigene für den Rest. */
+const icons: Record<BenefitIcon, ImageMetadata> = {
+	domain: globe,
+	storage: folderOpen,
+	apps: appWindow,
+	workspace: buildingOffice,
+	servers: hardDrives,
+	cluster: treeStructure,
+	migration: signpost,
+};
+
+interface Props {
+	tier: Tier;
+}
+
+const { tier } = Astro.props;
+---
+
+<div class="price">
+	{
+		tier.price.perPerson ? (
+			<>
+				<p class="price-main">
+					<span class="amount">
+						<Angabe value={euro(tier.price.perPerson, tier.price.open)} />
+					</span>
+					<span class="unit">pro Person / Monat</span>
+				</p>
+				{tier.price.people && (
+					<p class="unit extra">
+						Ab {tier.price.people} Personen
+						{tier.price.cap && (
+							<>
+								, maximal <Angabe value={euro(tier.price.cap, tier.price.open)} /> im Monat
+							</>
+						)}
+					</p>
+				)}
+			</>
+		) : (
+			<p class="price-main">
+				<span class="amount on-request">{tier.price.text}</span>
+			</p>
+		)
+	}
+</div>
+
+{tier.base && <p class="lead">Alles aus {tier.base}, dazu:</p>}
+<ul class="benefits">
+	{
+		tier.benefits.map((benefit) => (
+			<li>
+				<img src={icons[benefit.icon].src} width="24" height="24" alt="" />
+				<span>{parts(benefit.text).map((p) => (p.startsWith('[') ? <Angabe value={p} /> : p))}</span>
+			</li>
+		))
+	}
+</ul>
+
+<style>
+	.price {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-1);
+	}
+
+	.price-main {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: var(--space-2) var(--layout-inner);
+		margin: 0;
+		line-height: normal;
+	}
+
+	.extra {
+		margin: 0;
+		font-size: var(--text-14);
+		line-height: normal;
+	}
+
+	.amount {
+		font-size: var(--text-32);
+		font-weight: var(--weight-semibold);
+	}
+
+	/* Text statt Betrag („Auf Anfrage“): ruhiger, nicht so schwer wie eine Zahl. */
+	.amount.on-request {
+		font-size: var(--text-24);
+		font-weight: var(--weight-regular);
+	}
+
+	.unit,
+	.lead {
+		color: var(--color-text-secondary);
+		font-size: var(--text-16);
+	}
+
+	.lead {
+		margin: var(--layout-tight) 0 0;
+		line-height: normal;
+	}
+
+	.benefits {
+		display: flex;
+		flex-direction: column;
+		gap: var(--layout-tight);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		font-size: var(--text-16);
+		line-height: normal;
+	}
+
+	.benefits li {
+		display: flex;
+		align-items: center;
+		gap: var(--layout-inner);
+	}
+
+	.benefits img {
+		flex: none;
+	}
+
+	@media (max-width: 820px) {
+		.benefits li {
+			align-items: flex-start;
+		}
+	}
+</style>

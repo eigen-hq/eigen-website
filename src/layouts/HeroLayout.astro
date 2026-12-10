@@ -1,20 +1,26 @@
 ---
 /**
  * Hero-Seite: Home und alle Seiten, die als Panel neben dem Menü aufgehen (/produkt …).
- * Alle Panels liegen auf jeder Hero-Seite, nur das zur URL gehörende ist offen. So öffnet ein
+ * Alle Panels liegen auf jeder Hero-Seite, nur das zur URL gehörende ist offen (die übrigen
+ * tragen ihren Inhalt im <template>, PagePanel: jede Adresse zeigt Suchmaschinen nur ihren Text). So öffnet ein
  * Klick im Menü die Seite ohne Neuladen: das Menü bleibt dasselbe Element und gleitet zur
  * Seite, das Panel fährt herein (HeroWords). Direkt aufgerufen kommt sie gleich offen an.
+ * Anmelden und Registrieren sind Seiten wie alle anderen, nur im Modus „Konto“ statt im Menü:
+ * „Dein Eigen“ dreht zu „Sign“, das Wort zu „In“ bzw. „Up“.
  */
 import Base from './Base.astro';
 import Header from '../components/Header.astro';
 import HeroBackground from '../components/HeroBackground.astro';
 import HeroWords from '../components/HeroWords.astro';
 import CopyCommand from '../components/CopyCommand.astro';
+import LegalLinks from '../components/LegalLinks.astro';
 import PagePanel from '../components/PagePanel.astro';
-import Produkt from '../components/pages/Produkt.astro';
 import Platzhalter from '../components/pages/Platzhalter.astro';
+import SignIn from '../components/pages/SignIn.astro';
+import SignUp from '../components/pages/SignUp.astro';
 import { downloads } from '../data/downloads';
 import { navigation } from '../data/navigation';
+import { content, home, metaFor } from '../data/pages';
 
 interface Props {
 	/** Offene Seite, z. B. /produkt. Ohne: Home. */
@@ -24,34 +30,64 @@ interface Props {
 const { page } = Astro.props;
 const words = ['Code', 'Agent', 'Platform', 'Workspace', 'Cloud', 'Mail', 'Management'];
 // Eine Seite je Bereich im Menü, Pfad und Titel von dort (navigation.ts). Eigener Inhalt steht
-// hier, die übrigen zeigen vorerst Platzhalter.
-const content: Record<string, typeof Produkt> = { '/produkt': Produkt };
+// in pages.ts, die übrigen zeigen vorerst Platzhalter.
 const pages = navigation.map((section) => ({
 	path: section.href,
 	title: section.title,
 	component: content[section.href],
 	section,
 }));
-const current = pages.find((p) => p.path === page);
+// Konto: zwei Seiten, im Hero „Sign In“ / „Sign Up“ (feste Reihenfolge: „In“ oben).
+const account = {
+	lead: 'Sign',
+	links: [
+		{ label: 'In', href: '/signin', title: 'Anmelden', component: SignIn },
+		{ label: 'Up', href: '/signup', title: 'Registrieren', component: SignUp },
+	],
+};
+const accountPages = account.links.map((l) => ({ path: l.href, title: l.title, component: l.component, section: undefined }));
+const current = [...pages, ...accountPages].find((p) => p.path === page);
+// Titel, Beschreibung und Index je Adresse (pages.ts); Konto-Seiten nie im Index.
+const meta = current ? metaFor(current.path, current.title) : home;
 ---
 
-<Base title={current ? `${current.title} – Eigen` : 'Eigen'}>
+<Base title={meta.title} description={meta.description} index={meta.index}>
 	<Header page={current?.title} />
-	<main class="hero" data-hero>
+	<main class="hero" data-hero data-home-title={home.title}>
 		<HeroBackground />
-		<HeroWords words={words} start={2} downloads={downloads} menu={navigation} page={current?.path}>
-			<button type="button" class="dl-toggle" data-download-toggle>Herunterladen</button>
+		<HeroWords words={words} start={2} downloads={downloads} menu={navigation} account={account} page={current?.path}>
+			<!-- In der Download-Auswahl steht hier „Zurück“ (einziger Weg zurück außer Esc). -->
+			<button type="button" class="dl-toggle" data-download-toggle aria-label="Herunterladen">
+				<span class="dl-toggle-label" data-dl-label="open" aria-hidden="true">Herunterladen</span>
+				<span class="dl-toggle-label" data-dl-label="back" aria-hidden="true">Zurück</span>
+			</button>
 		</HeroWords>
 		<CopyCommand command="curl -fsSL https://get.eigen-platform.com | bash" />
+		<LegalLinks />
 	</main>
 	{
 		pages.map(({ path, title, component: Content, section }) => (
-			<PagePanel path={path} title={title} open={path === current?.path}>
+			<PagePanel path={path} title={title} docTitle={metaFor(path, title).title} open={path === current?.path}>
 				{Content ? <Content /> : <Platzhalter section={section} />}
 			</PagePanel>
 		))
 	}
+	{
+		accountPages.map(({ path, title, component: Content }) => (
+			<PagePanel path={path} title={title} docTitle={metaFor(path, title).title} open={path === current?.path}>
+				<Content />
+			</PagePanel>
+		))
+	}
 </Base>
+
+<script>
+	// Skripte für Panel-Inhalte gehören hierher, nicht in die Seiten-Komponenten (PagePanel).
+	import '../scripts/auth';
+	import '../scripts/plan';
+	import '../scripts/savings';
+	import '../scripts/faq';
+</script>
 
 <style>
 	.hero {
@@ -82,9 +118,9 @@ const current = pages.find((p) => p.path === page);
 		}
 	}
 
-	/* Offene Seite: Kopieren-Knopf unten gleitet wie die Konto-Buttons (Header) mit dem Panel nach
-	   links und steht daneben über dem Foto – gleiche Dauer und Kurve wie das Panel. Ist daneben
-	   kein Platz (schmalere Fenster, Handy-Sheet), blendet er aus. */
+	/* Offene Seite: Kopieren-Knopf gleitet mit dem Panel nach links und steht über dem Foto daneben
+	   (wie die Konto-Buttons, Header). Ist daneben kein Platz (schmalere Fenster, Handy-Sheet),
+	   blendet er aus. */
 	.hero :global([data-copy-root]) {
 		transition:
 			translate var(--vt-slide) var(--vt-ease),
@@ -92,14 +128,22 @@ const current = pages.find((p) => p.path === page);
 			filter var(--dur-short) ease;
 	}
 
-	:global(body[data-hero-still]) .hero :global([data-copy-root]) {
-		transition: none;
-	}
-
 	@media (min-width: 1071px) {
 		:global(body[data-page]) .hero :global([data-copy-root]) {
 			translate: calc(-1 * var(--side-panel)) 0;
 		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.hero :global([data-copy-root]) {
+			transition:
+				opacity var(--dur-short) ease,
+				filter var(--dur-short) ease;
+		}
+	}
+
+	:global(body[data-hero-still]) .hero :global([data-copy-root]) {
+		transition: none;
 	}
 
 	@media (max-width: 1070px) {
@@ -122,6 +166,13 @@ const current = pages.find((p) => p.path === page);
 		font-weight: var(--weight-regular);
 		line-height: normal;
 		cursor: pointer;
+		/* Beide Wörter übereinander, Wechsel dreht an Ort und Stelle (HeroWords). */
+		display: inline-grid;
+		justify-items: start;
+	}
+
+	.dl-toggle-label {
+		grid-area: 1 / 1;
 	}
 
 	.dl-toggle:focus-visible {

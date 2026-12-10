@@ -9,7 +9,8 @@ interface Props {
 const { command } = Astro.props;
 ---
 
-<!-- Install-Befehl unten rechts: Klick kopiert ihn in die Zwischenablage. -->
+<!-- Install-Befehl unten rechts, unter den Konto-Buttons (Aktionen rechts, Logo und Rechtliches links): Klick kopiert ihn in die Zwischenablage. Mobil ausgeblendet
+     (dort steht unten mittig der Menüknopf, Header). -->
 <div class="copy" data-copy-root>
 	<Button variant="inverse" size="s" shimmer data-copy={command} aria-label={`Befehl kopieren: ${command}`}>
 		<Fragment slot="icon">
@@ -20,10 +21,8 @@ const { command } = Astro.props;
 		</Fragment>
 		<!-- Befehl und „Kopiert“ liegen übereinander → Button behält seine Breite. -->
 		<span class="label">
-			<!-- Mobil passt der Befehl nicht ganz rein → kurzer Text statt abgeschnittenem Befehl. -->
 			<span class="cmd">
 				<code class="cmd-long">{command}</code>
-				<span class="cmd-short">Install-Befehl kopieren</span>
 			</span>
 			<span class="done-text" aria-hidden="true">Kopiert</span>
 		</span>
@@ -111,10 +110,6 @@ const { command } = Astro.props;
 		text-overflow: ellipsis;
 	}
 
-	.cmd-short {
-		display: none;
-	}
-
 	.done-text {
 		opacity: 0;
 		transform: translateY(60%);
@@ -168,19 +163,10 @@ const { command } = Astro.props;
 		filter: none;
 	}
 
-	/* Mobil: unten mittig, kurzer Text. */
-	@media (max-width: 720px) {
+	/* Mobil-Look (wie Header): Befehl unwichtig, unten mittig steht der Menüknopf. */
+	@media (max-width: 800px) {
 		.copy {
-			right: 50%;
-			transform: translateX(50%);
-		}
-
-		.cmd-long {
 			display: none;
-		}
-
-		.cmd-short {
-			display: block;
 		}
 	}
 

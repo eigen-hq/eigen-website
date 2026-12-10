@@ -18,13 +18,13 @@ html {
 	background: var(--color-bg-page);
 }
 
-/* Home und SignIn/SignUp sind ein fester Bildschirm, kein Dokument: Das Foto ragt auf dem iPhone
+/* Die Hero-Seite (Home, Seiten, Konto) ist ein fester Bildschirm, kein Dokument: Das Foto ragt auf dem iPhone
    unter Safaris Leiste (HeroLayout --bleed), Scrollen ist gesperrt. Mit zwei Fingern gezoomt
    ließ Safari den Ausschnitt trotzdem verschieben – man wischte ins Schwarze darunter, und die
    Seite blieb verschoben. Darum dort kein Zoomen mit zwei Fingern und kein Überscrollen; Wischen
    innerhalb der Panels bleibt. (Safari ignoriert user-scalable=no; touch-action und das
    gesturestart-Abfangen in Base.astro wirken.) */
-html:has(.hero, .auth) {
+html:has(.hero) {
 	touch-action: pan-x pan-y;
 	overscroll-behavior: none;
 }
@@ -101,21 +101,13 @@ ul {
 	--vt-slide: var(--dur-medium); /* Panel fährt rein/raus */
 	--vt-ease: cubic-bezier(0.65, 0, 0.35, 1);
 	--vt-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-	/* Gleitweg des Slogans (alte minus neue Position), von Base.astro während des Wechsels
-	   gesetzt. Ohne Messwert 0 → Texte blenden bzw. rollen nur an Ort und Stelle. */
-	--vt-lead-x: 0px;
-	--vt-lead-y: 0px;
-	--vt-word-x: 0px;
-	--vt-word-y: 0px;
 }
 
-/* Home und SignUp haben dasselbe Hintergrundbild und dasselbe Logo oben links: beides bleibt
-   stehen. Das Panel fährt von rechts darüber.
-   Slogan: „Dein Eigen“ blendet zu „Sign“, das Rad dreht eine Stufe weiter – das aktive Wort
-   rollt nach oben raus, „Up“ rollt von unten rein. Beides gleitet dabei an die Titelstelle
-   auf SignUp. Zurück läuft es umgekehrt.
-   Ebenen von unten nach oben: Bild → Home-Inhalt → Panel → Slogan → Logo.
-   Überall nur transform und opacity, keine Größen-Morphs → läuft in allen Engines gleich. */
+/* Alle Seiten sind dieselbe Hero-Seite (HeroLayout): Menü, Konto (Anmelden/Registrieren) und
+   Seiten wechseln ohne Seitenwechsel, HeroWords animiert alles auf der Seite selbst. Baut der
+   Router sie doch einmal neu auf, bleiben Bild, Logo, Install-Befehl und Strich neben dem Logo
+   stehen; Kopfzeile und Slogan blenden über.
+   Ebenen von unten nach oben: Bild → Kopfzeile/Slogan → Panel → Wörter → Logo. */
 ::view-transition-group(scene-home) {
 	z-index: 1;
 }
@@ -126,32 +118,35 @@ ul {
 	z-index: 2;
 }
 
-::view-transition-group(signup-panel),
-::view-transition-group(signin-panel) {
+::view-transition-group(page-panel) {
 	z-index: 3;
 }
 
 ::view-transition-group(slogan-lead-home),
-::view-transition-group(slogan-lead-signup),
-::view-transition-group(slogan-lead-signin),
-::view-transition-group(slogan-word-home),
-::view-transition-group(slogan-word-signup),
-::view-transition-group(slogan-word-signin) {
+::view-transition-group(slogan-word-home) {
 	z-index: 4;
 }
 
-::view-transition-group(site-logo) {
+::view-transition-group(site-logo),
+::view-transition-group(crumb-bar),
+::view-transition-group(crumb-word-home) {
 	z-index: 5;
 }
 
-/* Bild und Logo sind auf beiden Seiten deckungsgleich → keine Animation. Das alte Bild liegt
-   deckend darunter, falls das neue im ersten Frame noch nicht dekodiert ist. */
+/* Deckungsgleich auf beiden Seiten → keine Animation. Das alte Bild liegt deckend darunter,
+   falls das neue im ersten Frame noch nicht dekodiert ist. */
+::view-transition-group(copy-command),
+::view-transition-old(copy-command),
+::view-transition-new(copy-command),
 ::view-transition-group(scene-home),
 ::view-transition-old(scene-home),
 ::view-transition-new(scene-home),
 ::view-transition-group(site-logo),
 ::view-transition-old(site-logo),
-::view-transition-new(site-logo) {
+::view-transition-new(site-logo),
+::view-transition-group(crumb-bar),
+::view-transition-old(crumb-bar),
+::view-transition-new(crumb-bar) {
 	animation: none;
 }
 
@@ -167,134 +162,19 @@ ul {
 	}
 }
 
-@keyframes panel-in {
-	from {
-		transform: translateX(100%);
-	}
-}
-
-@keyframes panel-out {
-	to {
-		transform: translateX(100%);
-	}
-}
-
-/* Home → SignUp/SignIn: Panel fährt herein, Home-Inhalt verschwindet darunter. */
-::view-transition-new(signup-panel),
-::view-transition-new(signin-panel) {
-	animation: panel-in var(--vt-slide) var(--vt-ease) both;
-}
-
 ::view-transition-old(site-header),
 ::view-transition-old(hero-words),
-::view-transition-old(copy-command) {
+::view-transition-old(slogan-lead-home),
+::view-transition-old(slogan-word-home) {
 	animation: fade-out var(--dur-short) var(--vt-ease) both;
-}
-
-/* SignUp/SignIn → Home: Panel fährt hinaus und gibt den Home-Inhalt frei. */
-::view-transition-old(signup-panel),
-::view-transition-old(signin-panel) {
-	animation: panel-out var(--vt-slide) var(--vt-ease) both;
 }
 
 /* Sanfte Kurve statt ease-out: sonst sind die Buttons nach wenigen Millisekunden fast voll da. */
 ::view-transition-new(site-header),
 ::view-transition-new(hero-words),
-::view-transition-new(copy-command) {
-	animation: fade-in var(--dur-short) var(--fb-soft) calc(var(--vt-slide) * 0.3) both;
-}
-
-/* ---- Slogan ----
-   Jede Seite hat eigene Ebenen (…-home / …-signup / …-signin), die nicht gepaart werden: die alten
-   gleiten zur neuen Stelle und verschwinden, die neuen kommen von der alten Stelle. */
-
-/* „Dein Eigen“ ↔ „Sign“: gleiten und weich überblenden. */
-::view-transition-old(slogan-lead-home),
-::view-transition-old(slogan-lead-signup),
-::view-transition-old(slogan-lead-signin) {
-	animation:
-		lead-out var(--vt-slide) var(--vt-ease) both,
-		fade-out var(--dur-short) var(--vt-ease) both;
-}
-
 ::view-transition-new(slogan-lead-home),
-::view-transition-new(slogan-lead-signup),
-::view-transition-new(slogan-lead-signin) {
-	animation:
-		lead-in var(--vt-slide) var(--vt-ease) both,
-		fade-in var(--dur-short) var(--vt-ease-out) calc(var(--vt-slide) * 0.3) both;
-}
-
-@keyframes lead-out {
-	to {
-		transform: translate(calc(-1 * var(--vt-lead-x)), calc(-1 * var(--vt-lead-y)));
-	}
-}
-
-@keyframes lead-in {
-	from {
-		transform: translate(var(--vt-lead-x), var(--vt-lead-y));
-	}
-}
-
-/* Rad: dreht bei jedem Seitenwechsel vorwärts, auch zurück zu Home – altes Wort rollt nach
-   oben raus, neues kommt von unten. (Nur das Menü auf Home kommt von oben, HeroWords.) */
-::view-transition-old(slogan-word-home),
-::view-transition-old(slogan-word-signup),
-::view-transition-old(slogan-word-signin) {
-	animation: word-out-up var(--vt-slide) var(--vt-ease) both;
-}
-
-::view-transition-new(slogan-word-home),
-::view-transition-new(slogan-word-signup),
-::view-transition-new(slogan-word-signin) {
-	animation: word-in-up var(--vt-slide) var(--vt-ease) both;
-}
-
-@keyframes word-out-up {
-	to {
-		transform: translate(calc(-1 * var(--vt-word-x)), calc(-1 * var(--vt-word-y))) translateY(-100%);
-		opacity: 0;
-	}
-}
-
-@keyframes word-in-up {
-	from {
-		transform: translate(var(--vt-word-x), var(--vt-word-y)) translateY(100%);
-		opacity: 0;
-	}
-}
-
-/* ---- SignUp ↔ SignIn (data-vt von Base.astro) ----
-   Panel bleibt stehen: das neue liegt sofort darunter, das alte blendet darüber aus (kein
-   Durchscheinen des Bilds). „Sign“ ist auf beiden Seiten gleich und gleitet nur ein Stück.
-   Das Rad dreht in beide Richtungen vorwärts (Slogan-Regeln oben). */
-html[data-vt='signup-signin']::view-transition-group(signin-panel),
-html[data-vt='signin-signup']::view-transition-group(signup-panel) {
-	z-index: 2;
-}
-
-html[data-vt='signup-signin']::view-transition-new(signin-panel),
-html[data-vt='signin-signup']::view-transition-new(signup-panel) {
-	animation: none;
-}
-
-/* „Sign“ steht auf beiden Seiten an derselben Stelle (an der Mitte angedockt) → nicht blenden.
-   Gleiten nur, falls die alte Seite gescrollt war. */
-html[data-vt='signup-signin']::view-transition-new(slogan-lead-signin),
-html[data-vt='signin-signup']::view-transition-new(slogan-lead-signup) {
-	animation: lead-in var(--vt-slide) var(--vt-ease) both;
-}
-
-html[data-vt='signup-signin']::view-transition-old(signup-panel),
-html[data-vt='signin-signup']::view-transition-old(signin-panel) {
-	animation: fade-out var(--dur-short) var(--vt-ease) both;
-}
-
-html[data-vt='signup-signin']::view-transition-old(slogan-lead-signup),
-html[data-vt='signin-signup']::view-transition-old(slogan-lead-signin) {
-	animation: none;
-	opacity: 0;
+::view-transition-new(slogan-word-home) {
+	animation: fade-in var(--dur-short) var(--fb-soft) calc(var(--vt-slide) * 0.3) both;
 }
 
 ::view-transition-old(root),
@@ -302,63 +182,14 @@ html[data-vt='signin-signup']::view-transition-old(slogan-lead-signin) {
 	animation-duration: var(--dur-medium);
 }
 
-/* ---- Offene Seite (Produkt …) ↔ SignUp/SignIn ----
-   Gleich breit und an derselben Stelle: das SignUp-Panel fährt über die Seite, die darunter
-   ausblendet. Zurück fährt es hinaus und gibt die Seite frei, die schon darunter liegt.
-   Ebene wie der Home-Inhalt: über dem Bild, unter dem SignUp/SignIn-Panel. */
-::view-transition-group(page-panel) {
-	z-index: 2;
-}
-
-::view-transition-old(page-panel) {
-	animation: fade-out var(--vt-slide) var(--vt-ease) both;
-}
-
-::view-transition-new(page-panel) {
-	animation: none;
-}
-
-/* ---- Mobil: Panel fährt von unten herein und nach unten hinaus (statt von rechts) ---- */
-@keyframes panel-in-up {
-	from {
-		transform: translateY(100%);
-	}
-}
-
-@keyframes panel-out-down {
-	to {
-		transform: translateY(100%);
-	}
-}
-
-@media (max-width: 820px) {
-	::view-transition-new(signup-panel),
-	::view-transition-new(signin-panel) {
-		animation-name: panel-in-up;
-	}
-
-	::view-transition-old(signup-panel),
-	::view-transition-old(signin-panel) {
-		animation-name: panel-out-down;
-	}
-}
-
-/* ---------- Eigene Übergänge ohne Browser-Übergänge (iPhone/iPad, Base.astro) ----------
+/* ---------- Ohne Browser-Übergänge (iPhone/iPad, Base.astro) ----------
    Der Router animiert die echte Seite: erst die alte raus (data-astro-transition-fallback="old"),
-   dann Tausch, dann die neue rein ("new"). Das Foto wandert mit (transition:persist) und steht
-   die ganze Zeit, auch unter Statusleiste und Browserleiste. Logo steht auf allen Seiten gleich.
-   data-route (Base.astro) sagt, woher und wohin: home-signin, signin-signup, signup-home … */
+   dann Tausch, dann die neue rein ("new"). Foto und Logo stehen. */
 :root {
 	--fb-out: var(--dur-short);
-	--fb-in: var(--dur-medium);
-	/* Home-Inhalt kommt zurück: sanfte Kurve, gestaffelt (sonst ploppt er auf). Gestaffelte Teile
-	   kurz, damit alles nach --dur-medium steht. */
 	--fb-home: var(--dur-medium);
 	--fb-stagger: 100ms;
 	--fb-soft: cubic-bezier(0.25, 0.1, 0.25, 1);
-	/* Panel hinaus: beschleunigt, damit die Bewegung in den Home-Inhalt übergeht statt erst
-	   abzubremsen und stehen zu bleiben. */
-	--fb-exit: cubic-bezier(0.45, 0, 0.8, 0.4);
 }
 
 @keyframes fb-soft-out {
@@ -392,23 +223,7 @@ html[data-vt='signin-signup']::view-transition-old(slogan-lead-signin) {
 	}
 }
 
-@keyframes fb-roll-out {
-	to {
-		transform: translateY(-100%);
-		opacity: 0;
-	}
-}
-
-@keyframes fb-roll-in {
-	from {
-		transform: translateY(100%);
-		opacity: 0;
-	}
-}
-
-/* Home-Inhalt (ohne Logo): Kopfzeile, Slogan, Kopieren-Knopf. Wörter rollen nach oben raus
-   und kommen von unten (wie das Rad). */
-html[data-astro-transition-fallback='old'] :is([data-header] > :not(.brand), [data-header] .crumb, [data-copy-root]) {
+html[data-astro-transition-fallback='old'] :is([data-header] > :not(.brand), [data-header] .crumb) {
 	animation: fb-soft-out var(--fb-out) var(--vt-ease) both;
 }
 
@@ -416,109 +231,13 @@ html[data-astro-transition-fallback='old'] [data-slogan] {
 	animation: fb-rise-out var(--fb-out) var(--vt-ease) both;
 }
 
-/* Zurück auf Home: erst der Slogan, dann Menü/Konto oben, zuletzt der Kopieren-Knopf. */
+/* Erst der Slogan, dann Menü/Konto oben. */
 html[data-astro-transition-fallback='new'] [data-slogan] {
 	animation: fb-rise-in var(--fb-home) var(--fb-soft) both;
 }
 
 html[data-astro-transition-fallback='new'] :is([data-header] > :not(.brand), [data-header] .crumb) {
 	animation: fb-soft-in var(--dur-short) var(--fb-soft) var(--fb-stagger) both;
-}
-
-html[data-astro-transition-fallback='new'] [data-copy-root] {
-	animation: fb-soft-in var(--dur-short) var(--fb-soft) calc(var(--fb-stagger) * 2) both;
-}
-
-/* Home → SignIn/SignUp: Panel fährt herein (mobil von unten, sonst von rechts), „Sign“ blendet
-   ein, das Wort rollt von unten herein. */
-html[data-route^='home-'][data-astro-transition-fallback='new'] main.auth .panel {
-	animation: panel-in var(--fb-home) var(--vt-ease-out) both;
-}
-
-html[data-route^='home-'][data-astro-transition-fallback='new'] main.auth .title-lead {
-	animation: fade-in var(--fb-in) var(--vt-ease-out) both;
-}
-
-html[data-astro-transition-fallback='new'] main.auth .title-word {
-	animation: fb-roll-in var(--fb-in) var(--vt-ease-out) both;
-}
-
-/* SignIn/SignUp → Home: Panel fährt hinaus, Titel geht mit (Wort rollt nach oben raus). */
-html[data-route$='-home'][data-astro-transition-fallback='old'] main.auth .panel {
-	animation: panel-out var(--fb-in) var(--fb-exit) both;
-}
-
-html[data-route$='-home'][data-astro-transition-fallback='old'] main.auth .title-lead {
-	animation: fade-out var(--fb-out) var(--vt-ease) both;
-}
-
-html[data-astro-transition-fallback='old'] main.auth .title-word {
-	animation: fb-roll-out var(--fb-out) var(--vt-ease) both;
-}
-
-/* Offene Seite → SignIn/SignUp: ihr Panel fährt zuerst hinaus, dann kommt das neue herein.
-   Zurück umgekehrt (Base.astro zählt /produkt … als „home“). */
-html[data-astro-transition-fallback='old'] .page-panel[data-open] {
-	animation: panel-out var(--fb-out) var(--fb-exit) both;
-}
-
-html[data-route$='-home'][data-astro-transition-fallback='new'] .page-panel[data-open] {
-	animation: panel-in var(--fb-home) var(--vt-ease-out) both;
-}
-
-@media (max-width: 820px) {
-	html[data-astro-transition-fallback='old'] .page-panel[data-open] {
-		animation-name: panel-out-down;
-	}
-
-	html[data-route$='-home'][data-astro-transition-fallback='new'] .page-panel[data-open] {
-		animation-name: panel-in-up;
-	}
-}
-
-/* SignIn ↔ SignUp: Panel und „Sign“ bleiben stehen, nur Inhalt blendet und das Wort dreht. */
-html:is([data-route='signin-signup'], [data-route='signup-signin'])[data-astro-transition-fallback='old'] main.auth .panel > * {
-	animation: fade-out var(--fb-out) var(--vt-ease) both;
-}
-
-html:is([data-route='signin-signup'], [data-route='signup-signin'])[data-astro-transition-fallback='new'] main.auth .panel > * {
-	animation: fade-in var(--fb-in) var(--vt-ease-out) both;
-}
-
-/* War die alte Seite gescrollt, beginnt die neue oben (Panel-Link unten: auf dem iPhone der
-   Normalfall). Statt im Tausch zu springen, gleiten Foto, Logo, Titel (und Panel) zwischen
-   beiden Lagen. --fb-scroll setzt Base.astro. */
-@keyframes fb-scroll-in {
-	from {
-		transform: translateY(calc(-1 * var(--fb-scroll, 0px)));
-	}
-}
-
-@keyframes fb-scroll-out {
-	to {
-		transform: translateY(var(--fb-scroll, 0px));
-	}
-}
-
-/* SignIn ↔ SignUp: neue Seite startet in der alten Lage und gleitet hinunter. */
-html[data-route-scrolled]:not([data-route$='-home'])[data-astro-transition-fallback='new'] main.auth :is(.hero-scene, .signup-logo, .visual, .panel) {
-	animation: fb-scroll-in var(--fb-in) var(--vt-ease) both;
-}
-
-/* → Home: Home lässt sich nicht scrollen, darum gleitet schon die alte Seite zurück nach oben
-   (das Panel fährt ohnehin hinaus), dann ist der Tausch deckungsgleich. */
-html[data-route-scrolled][data-route$='-home'][data-astro-transition-fallback='old'] main.auth :is(.hero-scene, .signup-logo, .visual) {
-	animation: fb-scroll-out var(--fb-in) var(--vt-ease) both;
-}
-
-@media (max-width: 820px) {
-	html[data-route^='home-'][data-astro-transition-fallback='new'] main.auth .panel {
-		animation-name: panel-in-up;
-	}
-
-	html[data-route$='-home'][data-astro-transition-fallback='old'] main.auth .panel {
-		animation-name: panel-out-down;
-	}
 }
 
 /* Reduzierte Bewegung: Seitenwechsel ohne Animation, neue Seite steht sofort da. */

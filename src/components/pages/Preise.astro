@@ -1,0 +1,793 @@
+---
+/**
+ * Inhalt der Preise-Seite (Panel neben dem Menü, HeroLayout). Kapitel wie im Menü
+ * (navigation.ts): Kostenlos, Pro, Business, Ersparnis (Enterprise vorerst ausgeblendet, tiers.ts).
+ * Ohne Einstieg oben, die Seite beginnt direkt mit Kostenlos. Kopf je Tarif wie bei Registrieren
+ * (SignUp): Titel links, Knopf rechts (schmal: Knopf unter den Vorteilen), der Satz darunter
+ * immer im bunten Schimmer. Die Tarife folgen direkt aufeinander.
+ *
+ * Kostenlos kann alles, was die Plattform kann (Login, Rollen, Mail, KI, Calls, Ops-Agent); Pro und
+ * Business listen nur, was sie dazu bringen („Alles aus Kostenlos, dazu:“).
+ * Die Tarife unterscheiden sich nur dort, wo uns Kosten entstehen: Speicher und Rechenleistung,
+ * dazu ab Pro die eigene Domain (Kostenlos läuft unter Adressen von Eigen).
+ *
+ * Preise pro Person und Monat (Schätzung Dezember 2026, gerundet):
+ * - Pro: 8 €, höchstens 200 € je Workspace (ab 25 Personen), bis 50 Personen. Kosten je
+ *   Workspace etwa 35 € (VM für 6–10 Apps, 1 TB Speicher, Backup) plus rund 0,50 € je Person.
+ *   Abgerechnet mindestens 5 Personen (40 €), damit die VM ab dem ersten Tag gedeckt ist.
+ *   Marge bei 25 Personen etwa 75 %, bei 50 Personen etwa 70 %.
+ * - Business: 12 €, ohne Deckel und Personenlimit, mindestens 10 Personen (120 €). Kosten je
+ *   Workspace etwa 100 € (VM für 20–30 Apps, 3 TB, Backup) plus 0,50 € je Person; ab etwa
+ *   15 Personen deutlich im Plus.
+ * Kostenlos hat Leistung für 2 bis 4 eigene Apps (geteilte Server), ab Pro eine eigene VM.
+ * Speicher je Workspace: 100 GB Kostenlos, 1 TB Pro, 3 TB Business (fest, vorerst nicht dazubuchbar).
+ *
+ * Werte in eckigen Klammern würden gelb markiert (Angabe.astro); derzeit sind alle festgelegt.
+ * Grundlage der App-Zahlen: je Kunde eine VM auf einem gemieteten Server, eine durchschnittliche
+ * App mit Datenbank um 1 GB Arbeitsspeicher. Die Seite steht in pages.ts noch unter `drafts`.
+ */
+import Angabe from '../panel/Angabe.astro';
+import Button from '../Button.astro';
+import PanelTitle from '../panel/PanelTitle.astro';
+import mailbox from '../../assets/signup/mailbox.svg';
+import folderOpen from '../../assets/signup/folder-open.svg';
+import appWindow from '../../assets/signup/app-window.svg';
+import buildingOffice from '../../assets/signup/building-office.svg';
+import shieldCheck from '../../assets/pricing/shield-check.svg';
+import userCircle from '../../assets/pricing/user-circle.svg';
+import LogoMark from '../../assets/logo-mark.svg';
+import ArrowRight from '../../assets/icons/arrow-right.svg';
+import TierDetails from '../TierDetails.astro';
+import { tiers } from '../../data/tiers';
+import { PAID, TEAM, monthText, paidText, peopleText, saving, savingPlans, savingText } from '../../data/savings';
+
+/**
+ * Was ein Team ohne Eigen im Monat zahlt, um dasselbe zu haben. Je Posten der günstige Rand
+ * der Marktpreise (Stand Dezember 2026, ohne MwSt.):
+ * - Office, Mail, Cloud, Meetings, Chat: Google Workspace Business Standard, 13,60 € pro Person
+ *   im Jahrestarif (Google-Hilfe „Preismodelle vergleichen“).
+ * - Login mit Single Sign-on, Rollen und Rechte: Microsoft Entra ID P1, rund 5,70 € pro Person
+ *   im Jahresvertrag (Händlerpreis 67,93 € im Jahr).
+ * - IT-Betreuung von Konten, Apps und Updates: 50 € pro Arbeitsplatz, unterer Rand der üblichen
+ *   Pauschalen von 50 bis 150 € (Ratgeber von IT-Dienstleistern 2026).
+ * - Bezahlte Apps und Services (CRM, Projekte, Formulare, Passwörter, KI-Assistenten über mehrere
+ *   Apps wie Copilot zu Microsoft 365 …): rund 5 € pro Person und App oder Service; wie viele, stellt
+ *   man am Regler ein (zweiter Griff).
+ * - Server für eigene Apps samt Betreuung: 150 € je Server, unterer Rand von 150 bis 400 €;
+ *   bis etwa 10 Apps ein Server, darüber zwei.
+ * Tabelle: erst was fest pro Person anfällt, gleich darunter die Summe pro Person; danach, was
+ * anders rechnet (bezahlte Apps je App, Server je Team). Ersparnis im Jahr: data/savings.ts.
+ */
+const perPerson = [
+	{ item: 'Office, Mail, Cloud und Meetings', price: '13,60 €', unit: 'pro Person' },
+	{ item: 'Login mit Single Sign-on, Rollen und Rechte', price: '5,70 €', unit: 'pro Person' },
+	{ item: 'IT-Betreuung für Konten, Apps und Updates', price: '50 €', unit: 'pro Person' },
+];
+const extras = [
+	{ item: 'Bezahlte Apps und Services', price: '5 €', unit: 'pro Person und App' },
+	{ item: 'Server für eigene Apps, mit Betreuung', price: '150 €', unit: 'pro Server' },
+];
+/** Stelle eines Werts auf dem gemeinsamen Regler (0 bis 100), als Anteil für die CSS-Spur. */
+const at = (n: number) => n / TEAM.max;
+const start = savingPlans.map((plan) => saving(plan, TEAM.start, PAID.start));
+
+/** Strukturierte Daten für Suchmaschinen (schema.org): Tarife als Angebote. Fragen stehen in der FAQ. */
+const pageUrl = new URL('/preise', Astro.site).href;
+const structured = {
+	'@context': 'https://schema.org',
+	'@type': 'SoftwareApplication',
+	name: 'Eigen',
+	url: pageUrl,
+	applicationCategory: 'BusinessApplication',
+	operatingSystem: 'Web, Windows, macOS, Linux, iOS, Android',
+	offers: [
+		{ '@type': 'Offer', name: 'Kostenlos', price: '0', priceCurrency: 'EUR', url: `${pageUrl}#kostenlos` },
+		...tiers
+			.filter((t) => t.price.perPerson)
+			.map((t) => ({
+				'@type': 'Offer',
+				name: t.title,
+				url: `${pageUrl}#${t.id}`,
+				price: String(t.price.perPerson),
+				priceCurrency: 'EUR',
+				priceSpecification: {
+					'@type': 'UnitPriceSpecification',
+					price: String(t.price.perPerson),
+					priceCurrency: 'EUR',
+					valueAddedTaxIncluded: true,
+					unitText: 'pro Person und Monat',
+					billingDuration: 'P1M',
+				},
+			})),
+	],
+};
+
+---
+
+<h1 class="sr-only">Preise: Kostenlos, Pro und Business</h1>
+
+<article class="chapter" id="kostenlos" data-chapter>
+	<div class="offer-head">
+		<PanelTitle class="offer-title" title="Kostenlos" hint="Sofort loslegen, ohne Risiko" level={2} />
+		<Button variant="primary" size="l" href="/signup">
+			Kostenlos <ArrowRight class="arrow" width="16" height="16" fill="currentColor" aria-hidden="true" />
+		</Button>
+	</div>
+
+	<p class="price">
+		<span class="amount">0 €</span>
+		<span class="unit">pro Person / Monat</span>
+	</p>
+
+	<ul class="benefits">
+		<li>
+			<img src={mailbox.src} width="24" height="24" alt="" />
+			<span><em>@eigen-mail</em> Adresse</span>
+		</li>
+		<li>
+			<img src={folderOpen.src} width="24" height="24" alt="" />
+			<span>100 GB Speicher für den Workspace</span>
+		</li>
+		<li>
+			<img src={buildingOffice.src} width="24" height="24" alt="" />
+			<span>Platform und Workspace für bis zu 5 Personen</span>
+		</li>
+		<li>
+			<img src={appWindow.src} width="24" height="24" alt="" />
+			<span>Leistung für 2–4 Apps und Services</span>
+		</li>
+		<li>
+			<img src={userCircle.src} width="24" height="24" alt="" />
+			<span>Login mit Rollen und Rechten</span>
+		</li>
+		<li>
+			<img src={shieldCheck.src} width="24" height="24" alt="" />
+			<span>Backups, Updates und Ops-Agent</span>
+		</li>
+	</ul>
+</article>
+
+{
+	tiers.map((tier) => (
+		<article class="chapter" id={tier.id} data-chapter>
+			<div class="offer-head">
+				<PanelTitle class="offer-title" title={tier.title} hint={tier.hint} level={2} />
+				<Button variant="primary" size="l" href={tier.action.href}>
+					{tier.action.label} <ArrowRight class="arrow" width="16" height="16" fill="currentColor" aria-hidden="true" />
+				</Button>
+			</div>
+
+			<TierDetails tier={tier} />
+		</article>
+	))
+}
+
+<article class="chapter savings" id="ersparnis" data-chapter aria-labelledby="sparen">
+	<PanelTitle id="sparen" title="Ersparnis" hint="Alles, was sonst einzeln kostet" level={2} />
+
+	<table class="compare">
+		<caption class="sr-only">Was heute pro Monat anfällt und was davon in Eigen enthalten ist</caption>
+		<thead>
+			<tr>
+				<th scope="col" class="lead">Kosten heute<span aria-hidden="true">*</span></th>
+				<th scope="col" class="lead money">pro Monat</th>
+				<th scope="col" class="eigen"><span class="eigen-head"><LogoMark width="16" height="16" fill="currentColor" aria-hidden="true" />Eigen</span></th>
+			</tr>
+		</thead>
+		<tbody>
+			{
+				perPerson.map((row) => (
+					<tr>
+						<th scope="row">{row.item}</th>
+						<td class="money">
+							<Angabe value={row.price} /> <span class="muted">{row.unit}</span>
+						</td>
+						<td class="eigen">
+							<svg class="check" width="24" height="24" viewBox="0 0 24 24" fill="none" role="img" aria-label="in Eigen enthalten">
+								<path d="M5 12.5 9.5 17 19 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+							</svg>
+						</td>
+					</tr>
+				))
+			}
+		</tbody>
+		<tbody class="subtotal">
+			<tr>
+				<th scope="row">Zusammen</th>
+				<td class="money">
+					<span class="total">69,30 €</span> <span class="muted">pro Person</span>
+				</td>
+				<td class="eigen">
+					<span class="total">bis 12 €</span> <span class="muted">pro Person</span>
+				</td>
+			</tr>
+		</tbody>
+	</table>
+
+	<section class="calculator" data-savings aria-labelledby="rechner">
+		<div class="calc-head">
+			<h3 id="rechner" class="calc-title">Ersparnisrechner</h3>
+			<p class="calc-hint">Jährliche Ersparnis nach Teamgröße und Zahl bezahlter Apps und Services</p>
+		</div>
+
+		<table class="compare extras">
+			<caption class="sr-only">Kosten, die je nach Team hinzukommen und ebenfalls in Eigen enthalten sind</caption>
+			<tbody>
+				{
+					extras.map((row) => (
+						<tr>
+							<th scope="row">{row.item}</th>
+							<td class="money">
+								<Angabe value={row.price} /> <span class="muted">{row.unit}</span>
+							</td>
+							<td class="eigen">
+								<svg class="check" width="24" height="24" viewBox="0 0 24 24" fill="none" role="img" aria-label="in Eigen enthalten">
+									<path d="M5 12.5 9.5 17 19 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+								</svg>
+							</td>
+						</tr>
+					))
+				}
+			</tbody>
+		</table>
+
+		<div class="controls">
+			<div class="legend">
+				<label class="legend-item" for="team-size">
+					<span class="dot dot-people" aria-hidden="true"></span>
+					<output for="team-size" data-team-size-out>{peopleText(TEAM.start)}</output>
+				</label>
+				<label class="legend-item" for="paid-apps">
+					<span class="dot dot-apps" aria-hidden="true"></span>
+					<output for="paid-apps" data-paid-apps-out>{paidText(PAID.start)}</output>
+				</label>
+			</div>
+			<div class="dual-range" style={`--people: ${at(TEAM.start)}; --apps: ${at(PAID.start)};`}>
+				<input class="range range-apps" id="paid-apps" type="range" min="0" max={TEAM.max} step="1" value={PAID.start} aria-label="Bezahlte Apps und Services" data-paid-apps />
+				<input class="range range-people" id="team-size" type="range" min="0" max={TEAM.max} step="1" value={TEAM.start} aria-label="Personen im Team" data-team-size />
+			</div>
+		</div>
+
+		<div class="results">
+			<p class="lead table-head">
+				<span>Ersparnis mit Eigen</span>
+				<span>im Jahr</span>
+			</p>
+			<dl class="saving-rows">
+				{
+					savingPlans.map((plan, i) => {
+						const r = start[i];
+						return (
+							<div class="saving-row" data-plan-row={plan.id} data-off={r.fits ? undefined : ''}>
+								<dt>
+									<span data-team>{peopleText(TEAM.start)}</span> <span class="muted">{plan.label}</span>
+									<span class="calc">
+										<span data-month>{monthText(plan, TEAM.start, PAID.start)}</span><span aria-hidden="true">**</span>
+									</span>
+								</dt>
+								<dd data-year>
+									<Angabe value={savingText(plan, r.year)} />
+								</dd>
+							</div>
+						);
+					})
+				}
+			</dl>
+		</div>
+	</section>
+
+	<div class="notes">
+		<p class="note">
+			<span aria-hidden="true">* </span>Marktpreise am günstigen Ende, ohne MwSt.: Google Workspace Business Standard im Jahrestarif,
+			Microsoft Entra ID P1, übliche Pauschalen von IT-Dienstleistern sowie ein Server bei Kostenlos und Pro und zwei bei Business.
+		</p>
+		<p class="note">
+			<span aria-hidden="true">** </span>Kosten heute: 69,30 € pro Person für Office, Login und IT-Betreuung, dazu 5 € pro Person
+			für jede bezahlte App oder jeden bezahlten Service und 150 € je Server. Abzüglich des Preises für Eigen und mal 12 Monate
+			ergibt sich die Ersparnis im Jahr. Services sind Zusatzleistungen, die über mehrere Apps reichen. Die Zahl bezahlter Apps
+			und Services lässt sich am farbigen Griff einstellen.
+		</p>
+		<p class="note">Alle Preise von Eigen inklusive MwSt. Abrechnung, Zahlung und Kündigung regeln die <a href="/compliance#agb">AGB</a>.</p>
+	</div>
+</article>
+
+<script type="application/ld+json" is:inline set:html={JSON.stringify(structured)} />
+
+<style>
+	/* Tarife folgen direkt aufeinander (nicht einer pro Panelhöhe wie bei Produkt). */
+	.chapter,
+	.savings {
+		display: flex;
+		flex-direction: column;
+		gap: var(--layout-inner);
+		scroll-margin-top: var(--chapter-offset, 0px);
+	}
+
+	:global(.chapter) + .chapter {
+		margin-top: var(--space-16);
+	}
+
+	/* Kopf wie bei Registrieren: Titel links, Knopf rechts. */
+	.offer-head {
+		display: flex;
+		align-items: flex-start;
+		gap: var(--layout-inner);
+	}
+
+	/* Knopf behält seine Breite, lange Sätze links brechen um. */
+	/* Alle Knöpfe gleich breit, egal wie lang die Aufschrift ist. */
+	.offer-head > :global(.btn) {
+		flex: none;
+		width: 11rem;
+	}
+
+	/* min-width 0: lange Hinweise brechen um, statt den Knopf aus dem Panel zu schieben. */
+	.offer-title {
+		flex: 1;
+		min-width: 0;
+	}
+
+	/* Pfeil hinter dem Tarifnamen statt „wählen“: Klick führt weiter zum Start. */
+	.arrow {
+		margin-left: var(--space-1);
+		vertical-align: -2px;
+	}
+
+	.price {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: var(--space-2) var(--layout-inner);
+		margin: 0;
+		line-height: normal;
+	}
+
+	.amount {
+		font-size: var(--text-32);
+		font-weight: var(--weight-semibold);
+	}
+
+	.unit,
+	.lead,
+	.note,
+	.muted {
+		color: var(--color-text-secondary);
+	}
+
+	.unit,
+	.lead {
+		font-size: var(--text-16);
+	}
+
+	.lead {
+		margin: var(--layout-tight) 0 0;
+		line-height: normal;
+	}
+
+	/* Kopf über den Tabellen: Beschreibung links, Zeitraum rechts über den Beträgen. */
+	.table-head {
+		display: flex;
+		justify-content: space-between;
+		gap: var(--layout-inner);
+	}
+
+	.table-head > :last-child {
+		flex: none;
+		white-space: nowrap;
+	}
+
+	.benefits {
+		display: flex;
+		flex-direction: column;
+		gap: var(--layout-tight);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		font-size: var(--text-16);
+		line-height: normal;
+	}
+
+	.benefits li {
+		display: flex;
+		align-items: center;
+		gap: var(--layout-inner);
+	}
+
+	.benefits img,
+	.check {
+		flex: none;
+	}
+
+	.saving-rows {
+		display: flex;
+		flex-direction: column;
+		margin: 0;
+	}
+
+
+
+
+	/* Ersparnisrechner: eigene, kleinere Überschrift; Posten je Team, Regler, Ergebnis mit Luft. */
+	.calculator {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-8);
+		margin-top: calc(var(--space-12) - var(--layout-inner));
+	}
+
+	.calc-head {
+		display: flex;
+		flex-direction: column;
+		gap: var(--layout-tight);
+	}
+
+	.calc-title {
+		margin: 0;
+		font-size: var(--text-20);
+		font-weight: var(--weight-regular);
+		line-height: normal;
+	}
+
+	.calc-hint {
+		margin: 0;
+		color: var(--color-text-secondary);
+		font-size: var(--text-16);
+		line-height: normal;
+	}
+
+	.controls {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-3);
+	}
+
+	/* Legende über dem Regler: welcher Griff was ist, mit dem aktuellen Wert. */
+	.legend {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-2) var(--space-6);
+		font-size: var(--text-16);
+		line-height: normal;
+	}
+
+	.legend-item {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-2);
+		font-weight: var(--weight-semibold);
+		cursor: pointer;
+	}
+
+	.dot {
+		box-sizing: border-box;
+		width: 14px;
+		height: 14px;
+		border-radius: 50%;
+		flex: none;
+	}
+
+	.dot-people {
+		background: var(--color-text-primary);
+	}
+
+	/* Legende ruhig: Verlauf steht, nur Linie und Griff schimmern. */
+	.dot-apps {
+		border: 3px solid transparent;
+		background:
+			linear-gradient(var(--color-bg-surface), var(--color-bg-surface)) padding-box,
+			var(--gradient-accent-loop) border-box;
+	}
+
+	/* Herstellerpräfixe getrennt: ein unbekanntes Pseudo-Element macht sonst die ganze Liste ungültig. */
+	@media (prefers-reduced-motion: reduce) {
+		.dual-range::after {
+			animation: none;
+		}
+
+		.range-apps::-webkit-slider-thumb {
+			animation: none;
+		}
+
+		.range-apps::-moz-range-thumb {
+			animation: none;
+		}
+	}
+
+	.results {
+		display: flex;
+		flex-direction: column;
+	}
+
+	/* Ein Regler, zwei Griffe: Personen (schwarz) und bezahlte Apps (Verlauf). Spur bis Personen
+	   schwarz, bis Apps legt sich der Verlauf darüber. Werte als Anteil 0–1 (--people, --apps);
+	   der Griffmittelpunkt sitzt bei 10px + (Breite − 20px) × Anteil, darum dieselbe Rechnung. */
+	.dual-range {
+		--thumb: 20px;
+		--pos-people: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--people));
+		--pos-apps: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--apps));
+		position: relative;
+		height: 24px;
+	}
+
+	.dual-range::before,
+	.dual-range::after {
+		position: absolute;
+		top: 10px;
+		left: 0;
+		height: 4px;
+		border-radius: var(--radius-full);
+		content: '';
+		pointer-events: none;
+	}
+
+	.dual-range::before {
+		right: 0;
+		background: linear-gradient(
+			to right,
+			var(--color-text-primary) var(--pos-people),
+			var(--color-border-subtle) var(--pos-people)
+		);
+	}
+
+	/* Verlauf schimmert wie sonst (accent-shimmer, global.css), sichtbar nur bis zum Apps-Griff. */
+	.dual-range::after {
+		right: 0;
+		background: var(--gradient-accent-loop);
+		background-size: 300% 100%;
+		clip-path: inset(0 calc(100% - var(--pos-apps)) 0 0 round 2px);
+		animation: accent-shimmer var(--accent-shimmer-time) linear infinite;
+	}
+
+	/* Beide Regler liegen übereinander; nur die Griffe fangen Klicks, Personen liegt oben. */
+	.range {
+		position: absolute;
+		inset: 0;
+		z-index: 1;
+		width: 100%;
+		height: 24px;
+		margin: 0;
+		background: transparent;
+		pointer-events: none;
+		appearance: none;
+	}
+
+	.range-people {
+		z-index: 2;
+	}
+
+	.range::-webkit-slider-runnable-track {
+		height: 4px;
+		background: transparent;
+	}
+
+	.range::-moz-range-track {
+		height: 4px;
+		background: transparent;
+	}
+
+	.range::-webkit-slider-thumb {
+		box-sizing: border-box;
+		width: var(--thumb);
+		height: var(--thumb);
+		margin-top: -8px;
+		border: 0;
+		border-radius: 50%;
+		background: var(--color-text-primary);
+		cursor: pointer;
+		pointer-events: auto;
+		appearance: none;
+		transition: transform 0.2s ease;
+	}
+
+	.range::-moz-range-thumb {
+		box-sizing: border-box;
+		width: var(--thumb);
+		height: var(--thumb);
+		border: 0;
+		border-radius: 50%;
+		background: var(--color-text-primary);
+		cursor: pointer;
+		pointer-events: auto;
+		transition: transform 0.2s ease;
+	}
+
+	/* Apps-Griff: weiß mit Verlaufsring, passend zur farbigen Linie. */
+	.range-apps::-webkit-slider-thumb {
+		border: 4px solid transparent;
+		background:
+			linear-gradient(var(--color-bg-surface), var(--color-bg-surface)) padding-box,
+			var(--gradient-accent-loop) border-box;
+		background-size: 100% 100%, 300% 100%;
+		animation: accent-shimmer var(--accent-shimmer-time) linear infinite;
+	}
+
+	.range-apps::-moz-range-thumb {
+		border: 4px solid transparent;
+		background:
+			linear-gradient(var(--color-bg-surface), var(--color-bg-surface)) padding-box,
+			var(--gradient-accent-loop) border-box;
+		background-size: 100% 100%, 300% 100%;
+		animation: accent-shimmer var(--accent-shimmer-time) linear infinite;
+	}
+
+	.range:active::-webkit-slider-thumb {
+		transform: scale(1.15);
+	}
+
+	.range:active::-moz-range-thumb {
+		transform: scale(1.15);
+	}
+
+	/* Tarife, in die das Team nicht passt (Kostenlos über 5, Pro über 50 Personen), klappen weich zu. */
+	.saving-row {
+		display: grid;
+		grid-template-columns: 1fr auto;
+		grid-template-rows: 1fr;
+		align-items: baseline;
+		gap: 0 var(--layout-inner);
+		padding: var(--space-3) 0;
+		border-bottom: 1px solid var(--color-border-subtle);
+		font-size: var(--text-16);
+		line-height: normal;
+		transition:
+			grid-template-rows 0.3s ease,
+			padding 0.3s ease,
+			opacity 0.3s ease,
+			border-color 0.3s ease;
+	}
+
+	.saving-row > * {
+		min-height: 0;
+		overflow: hidden;
+	}
+
+	.saving-row[data-off] {
+		grid-template-rows: 0fr;
+		padding-block: 0;
+		border-color: transparent;
+		opacity: 0;
+	}
+
+	/* Vergleich: Posten, heutige Kosten, Trennlinie, Spalte Eigen mit Häkchen; unten die Summen. */
+	.compare {
+		width: 100%;
+		border-collapse: collapse;
+		font-size: var(--text-16);
+		line-height: normal;
+	}
+
+	.compare th,
+	.compare td {
+		padding: var(--space-2) 0;
+		font-weight: var(--weight-regular);
+		text-align: left;
+		vertical-align: baseline;
+	}
+
+	.compare .money {
+		padding-right: var(--layout-inner);
+		text-align: right;
+	}
+
+	.compare .eigen {
+		width: 7.5em;
+		padding-left: var(--layout-inner);
+		border-left: 1px solid var(--color-border-subtle);
+		text-align: center;
+	}
+
+	.compare thead .eigen {
+		font-weight: var(--weight-semibold);
+	}
+
+	/* Zeichen neben dem Namen, wie im Logo (logo-mark.svg). */
+	.eigen-head {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-2);
+	}
+
+	.compare td.eigen .check {
+		display: inline-block;
+		vertical-align: middle;
+	}
+
+	/* Summe pro Person direkt unter den Posten pro Person. */
+	.compare .subtotal th,
+	.compare .subtotal td {
+		padding-top: var(--space-3);
+		border-top: 1px solid var(--color-border-subtle);
+	}
+
+	/* Einheit immer klein unter dem Betrag, damit die Beträge rechts eine Kante bilden. */
+	.compare .muted {
+		display: block;
+		font-size: var(--text-14);
+		white-space: nowrap;
+	}
+
+	.total {
+		font-size: var(--text-24);
+		font-weight: var(--weight-semibold);
+		white-space: nowrap;
+	}
+
+	/* Rechenweg unter jeder Zeile, damit man die Summe nachrechnen kann. */
+	.calc {
+		display: block;
+		margin-top: var(--space-1, 4px);
+		color: var(--color-text-tertiary);
+		font-size: var(--text-14);
+	}
+
+	.saving-row dd {
+		margin: 0;
+		font-size: var(--text-24);
+		font-weight: var(--weight-semibold);
+		white-space: nowrap;
+	}
+
+	/* Fußnoten mit mehr Luft vom Rechner abgesetzt, untereinander enger. */
+	.notes {
+		display: flex;
+		flex-direction: column;
+		gap: var(--layout-tight);
+		margin-top: calc(var(--space-16) - var(--layout-inner));
+	}
+
+	.note {
+		margin: 0;
+		font-size: var(--text-14);
+		line-height: 1.4;
+	}
+
+	.note a {
+		color: var(--color-text-primary);
+		text-underline-offset: 3px;
+	}
+
+	.sr-only {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
+		white-space: nowrap;
+	}
+
+	/* Schmal: Knopf unter die Vorteile, erst lesen, dann entscheiden. Der Kopf löst sich auf
+	   (display: contents), so wird der Knopf ein Glied des Kapitels und rückt per order ans Ende. */
+	@media (max-width: 820px) {
+		.offer-head {
+			display: contents;
+		}
+
+		.offer-head > :global(.btn) {
+			order: 1;
+			width: 100%;
+			margin-top: var(--layout-tight);
+		}
+
+		.benefits li {
+			align-items: flex-start;
+		}
+
+		/* Schmal: Spalte Eigen enger, Einheiten dürfen umbrechen, Summen etwas kleiner. */
+		/* Feste Breite, damit die Spalte in beiden Tabellen (Posten pro Person, Rechner) gleich steht. */
+		.compare .eigen {
+			width: 5.5em;
+		}
+
+		.compare .muted {
+			white-space: normal;
+		}
+
+		.compare .eigen .muted {
+			white-space: nowrap;
+		}
+
+		.total {
+			font-size: var(--text-20, 20px);
+		}
+	}
+</style>

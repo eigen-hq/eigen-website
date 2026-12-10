@@ -1,0 +1,164 @@
+---
+/**
+ * Registrieren: Panel-Seite /signup im Konto-Modus (HeroLayout, HeroWords „Sign Up“).
+ * Oben steht der Tarif: ohne Anker Kostenlos, mit /signup#pro oder /signup#business der gewählte
+ * Tarif von der Preisseite (tiers.ts). Welcher sichtbar ist, entscheidet data-plan an <html>
+ * (scripts/plan.ts): so stimmt es auch, wenn der Inhalt erst beim Öffnen aus dem <template> kommt.
+ */
+import AuthPage from './AuthPage.astro';
+import AuthOptions from '../AuthOptions.astro';
+import Button from '../Button.astro';
+import PanelTitle from '../panel/PanelTitle.astro';
+import mailbox from '../../assets/signup/mailbox.svg';
+import folderOpen from '../../assets/signup/folder-open.svg';
+import appWindow from '../../assets/signup/app-window.svg';
+import buildingOffice from '../../assets/signup/building-office.svg';
+import TierDetails from '../TierDetails.astro';
+import LogoMark from '../../assets/logo-mark.svg';
+import { signupPlans } from '../../data/tiers';
+
+const planIds = signupPlans.map((t) => t.id);
+// Je Tarif: bei passendem data-plan dessen Block zeigen, den Standard (Kostenlos) ausblenden.
+const planCss = planIds
+	.map((id) => `html[data-plan="${id}"] [data-plan-view=""]{display:none}html[data-plan="${id}"] [data-plan-view="${id}"]{display:flex}`)
+	.join('');
+---
+
+<AuthPage title="Registrieren" alt={{ text: 'Schon ein Konto?', label: 'Anmelden', href: '/signin' }}>
+	<style is:inline set:html={`[data-plan-view]:not([data-plan-view=""]){display:none}${planCss}`}></style>
+	<script is:inline define:vars={{ planIds }}>
+		// Direkt aufgerufen (/signup#pro): Tarif setzen, bevor die Seite gezeichnet wird.
+		if (location.pathname === '/signup' && planIds.includes(location.hash.slice(1))) {
+			document.documentElement.dataset.plan = location.hash.slice(1);
+		}
+	</script>
+
+	<div class="intro" data-plan-view="">
+		<div class="offer-head">
+			<PanelTitle class="offer-title" title="Eigen Mail-Adresse" hint="Kostenlos" level={2} />
+			<Button variant="primary" size="l" href="#mail">
+				Mit <span class="brand"><LogoMark class="brand-mark" width="16" height="16" fill="currentColor" aria-hidden="true" /><strong>Eigen</strong></span> starten
+			</Button>
+		</div>
+
+		<ul class="benefits">
+			<li>
+				<img src={mailbox.src} width="24" height="24" alt="" />
+				<span><em>@eigen-mail</em> Adresse</span>
+			</li>
+			<li>
+				<img src={folderOpen.src} width="24" height="24" alt="" />
+				<span>100 GB Speicher für den Workspace</span>
+			</li>
+			<li>
+				<img src={appWindow.src} width="24" height="24" alt="" />
+				<span>Ergänze deine eigenen Programme</span>
+			</li>
+			<li>
+				<img src={buildingOffice.src} width="24" height="24" alt="" />
+				<span>Inklusive Eigen Workspace <span class="sep">|</span> <span class="muted">Cloud, Meetings, Office, Messages</span></span>
+			</li>
+		</ul>
+	</div>
+
+	{
+		signupPlans.map((tier) => (
+			<div class="intro" data-plan-view={tier.id}>
+				<div class="offer-head">
+					<PanelTitle class="offer-title" title={tier.title} hint={tier.hint} level={2} />
+					<Button variant="primary" size="l" href="#mail">
+						Mit <span class="brand"><LogoMark class="brand-mark" width="16" height="16" fill="currentColor" aria-hidden="true" /><strong>Eigen</strong></span> starten
+					</Button>
+				</div>
+				<TierDetails tier={tier} />
+				<p class="change">
+					Preis inklusive MwSt., es gelten die <a href="/compliance#agb">AGB</a>.{' '}
+					<a href="/preise">Anderen Plan wählen</a>
+				</p>
+			</div>
+		))
+	}
+
+	<AuthOptions id="signup" anchor="mail" />
+</AuthPage>
+
+<style>
+	.intro {
+		display: flex;
+		flex-direction: column;
+		gap: var(--layout-inner);
+	}
+
+	.offer-head {
+		display: flex;
+		align-items: flex-start;
+		gap: var(--layout-inner);
+	}
+
+	.offer-title {
+		flex: 1;
+	}
+
+	.benefits {
+		display: flex;
+		flex-direction: column;
+		gap: var(--layout-tight);
+		padding: 0;
+		list-style: none;
+		font-size: var(--text-16);
+		line-height: normal;
+	}
+
+	.benefits li {
+		display: flex;
+		align-items: center;
+		gap: var(--layout-inner);
+	}
+
+	.benefits img {
+		flex: none;
+	}
+
+	.muted {
+		color: var(--color-text-secondary);
+	}
+
+	/* „Mit [Logo] Eigen starten“: Marke fett, Zeichen direkt davor. */
+	/* Wort bleibt im Textfluss (gleiche Grundlinie wie „Mit“ und „starten“), das Zeichen sitzt
+	   auf Höhe der Großbuchstaben. */
+	.brand strong {
+		font-weight: var(--weight-semibold);
+	}
+
+	.brand-mark {
+		margin-left: var(--space-1);
+		margin-right: var(--space-1);
+		vertical-align: -0.125em;
+	}
+
+	.change {
+		margin: 0;
+		font-size: var(--text-14);
+		line-height: normal;
+		color: var(--color-text-secondary);
+	}
+
+	.change a {
+		color: var(--color-text-primary);
+		text-underline-offset: 3px;
+	}
+
+	@media (max-width: 820px) {
+		.offer-head {
+			flex-direction: column;
+		}
+
+		.offer-head > :global(.btn) {
+			width: 100%;
+		}
+
+		.benefits li {
+			align-items: flex-start;
+		}
+	}
+</style>

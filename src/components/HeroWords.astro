@@ -4,12 +4,17 @@
  * Läuft automatisch durch, lässt sich per Mausrad, Wischen und Pfeiltasten drehen.
  * Download-Modus (Button mit data-download-toggle im Slot): Produkte rollen nach oben weg,
  * Windows / Mac / Linux schieben von unten herein; Download-Icon erscheint beim Hover über das Wort.
- * Plattformen mit Varianten (Windows: x64/ARM64, Linux: Formate) → zweite Wortreihe daneben. Klick ins Leere oder Esc → zurück.
- * Menü-Modus (Caret im Header, data-menu-toggle): „Dein Eigen“ und Produkte rollen nach unten weg,
- * von oben kommen zwei Wortreihen: Bereiche (an Stelle von „Dein Eigen“) und ihre Links.
+ * Plattformen mit Varianten (Windows: x64/ARM64, Linux: Formate) → zweite Wortreihe daneben. Aus
+ * „Herunterladen“ wird „Zurück“: nur darüber (oder Esc) geht es zurück, nicht per Klick daneben.
+ * Menü-Modus (Caret im Header, data-menu-toggle): „Dein Eigen“ und Produkte drehen an ihrer Stelle nach oben weg,
+ * von unten kommen zwei Wortreihen: Bereiche (an Stelle von „Dein Eigen“) und ihre Links.
+ * Jeder Wechsel dreht so von unten nach oben, in beide Richtungen.
  * Klick auf den ausgewählten Bereich (bzw. Link) öffnet seine Seite als Panel (PagePanel,
  * HeroLayout): Panel fährt herein, das Menü gleitet daneben und bleibt bedienbar. Links sind
  * Kapitel der Seite, das Panel scrollt dorthin. Ohne Neuladen; URL und Zurück-Taste stimmen.
+ * Konto-Modus (Anmelden/Registrieren, z. B. über die Buttons im Header): genauso, „Dein Eigen“
+ * dreht an seiner Stelle zu „Sign“, daneben „In“ / „Up“. Jedes der beiden ist eine eigene Seite
+ * im Panel; Drehen am Rad wechselt die Seite. Schließen führt zurück zu „Dein Eigen“.
  */
 import type { DownloadPlatform } from '../data/downloads';
 import type { NavSection } from '../data/navigation';
@@ -22,11 +27,13 @@ interface Props {
 	start?: number;
 	downloads?: DownloadPlatform[];
 	menu?: NavSection[];
-	/** Offene Seite (HeroLayout): Menü steht schon offen, auf ihrem Bereich. */
+	/** Konto: Wort an Stelle von „Dein Eigen“ („Sign“) und je Seite ein Wort daneben („In“, „Up“). */
+	account?: { lead: string; links: { label: string; href: string }[] };
+	/** Offene Seite (HeroLayout): Menü (bzw. Konto) steht schon offen, auf ihrem Bereich. */
 	page?: string;
 }
 
-const { lead = 'Dein Eigen', words, start = 0, downloads = [], menu = [], page } = Astro.props;
+const { lead = 'Dein Eigen', words, start = 0, downloads = [], menu = [], account, page } = Astro.props;
 // Liste verdoppeln: so liegen die Wortsprünge am Ende des Rads im unsichtbaren Bereich.
 const items = [...words, ...words];
 
@@ -46,12 +53,17 @@ const dlStart = Math.max(0, downloads.findIndex((p) => p.id === 'mac'));
 // Menü startet beim mittleren Bereich, auf einer Seite bei deren Bereich (gleiche Regel im Script).
 const pageCat = page ? menu.findIndex((s) => s.href === page) : -1;
 const catStart = pageCat >= 0 ? pageCat : Math.floor(menu.length / 2);
+// Konto-Seite offen: Modus „account“ statt Menü, ihr Wort steht in der Mitte.
+const acctAt = account && page ? account.links.findIndex((l) => l.href === page) : -1;
+const startMode = acctAt >= 0 ? 'account' : page ? 'menu' : 'products';
+// Eine Hauptüberschrift je Adresse: auf Home der Slogan, auf einer Seite deren Titel im Panel.
+const Lead = page ? 'p' : 'h1';
 ---
 
 <!-- data-init: Seite direkt aufgerufen → Menü erst nach dem Einrichten einblenden (Script). -->
-<div class="slogan" data-slogan data-mode={page ? 'menu' : 'products'} data-init={page ? '' : undefined}>
+<div class="slogan" data-slogan data-mode={startMode} data-init={page ? '' : undefined}>
 	<div class="lead-wrap">
-		<h1 class="lead" data-vt="lead">{lead}<span class="sr-only">: {words.join(', ')}</span></h1>
+		<Lead class="lead" data-vt="lead">{lead}<span class="sr-only">: {words.join(', ')}</span></Lead>
 		<slot />
 	</div>
 	<span
@@ -71,13 +83,15 @@ const catStart = pageCat >= 0 ? pageCat : Math.floor(menu.length / 2);
 				<span class="track track-dl" data-track="os" inert>
 					{downloads.map((p, i) => {
 						const Tag = p.href ? 'a' : 'span';
+						// Handy/Tablet: Link führt in den App-Store, nichts wird heruntergeladen → kein Icon.
+						const store = p.device === 'mobile';
 						return (
-							<Tag class="word" data-dl-word data-vt="word" data-platform={p.id} data-device={p.device} href={p.href} tabindex={p.href ? -1 : undefined} style={styleAt(i - dlStart)}>
+							<Tag class="word" data-dl-word data-vt="word" data-platform={p.id} data-device={p.device} href={p.href} tabindex={p.href ? -1 : undefined} draggable="false" style={styleAt(i - dlStart)}>
 								<span class="label">{p.label}</span>
-								{p.href && (
+								{p.href && !store && (
 									<span class="dl-icon" aria-hidden="true" style={`--dl-glyph: url("${downloadIcon}")`} />
 								)}
-								{p.href && <span class="sr-only"> herunterladen</span>}
+								{p.href && <span class="sr-only">{store ? ' im Store öffnen' : ' herunterladen'}</span>}
 							</Tag>
 						);
 					})}
@@ -86,9 +100,12 @@ const catStart = pageCat >= 0 ? pageCat : Math.floor(menu.length / 2);
 							p.variants?.length && (
 								<span class="variants" data-track="variants" data-for={p.id} data-device={p.device}>
 									{p.variants.map((v, i) => (
-										<a class="word" data-dl-word href={v.href} tabindex="-1" style={styleAt(i)}>
+										<a class="word" data-dl-word href={v.href} tabindex="-1" draggable="false" style={styleAt(i)}>
 											<span class="label">{v.label}</span>
-											<span class="dl-icon" aria-hidden="true" style={`--dl-glyph: url("${downloadIcon}")`} />
+											{/* Store-Varianten leiten weiter, laden nichts → kein Icon. */}
+											{!v.label.includes('Store') && (
+												<span class="dl-icon" aria-hidden="true" style={`--dl-glyph: url("${downloadIcon}")`} />
+											)}
 											<span class="sr-only"> für {p.name ?? p.label} {v.label.includes('Store') ? 'öffnen' : 'herunterladen'}</span>
 										</a>
 									))}
@@ -100,11 +117,10 @@ const catStart = pageCat >= 0 ? pageCat : Math.floor(menu.length / 2);
 		}
 		{
 			menu.length > 0 && (
-				<span class="track track-menu" data-track="menu" inert={!page}>
+				<span class="track track-menu" data-track="menu" inert={startMode !== 'menu'}>
 					<nav class="menu-cats" data-menu-cats aria-label="Hauptmenü">
 						{menu.map((section, i) => (
-							<a class="word" data-menu-word href={section.href} tabindex="-1" style={styleAt(i - catStart)}>
-								<span class="open-hint" aria-hidden="true">Öffnen</span>
+							<a class="word" data-menu-word href={section.href} tabindex="-1" draggable="false" style={styleAt(i - catStart)}>
 								<span class="label" data-vt="lead">{section.title}</span>
 							</a>
 						))}
@@ -112,13 +128,32 @@ const catStart = pageCat >= 0 ? pageCat : Math.floor(menu.length / 2);
 					{menu.map((section, c) => (
 						<span class="variants" data-menu-mid={c}>
 							{section.links.map((link, i) => (
-								<a class="word" data-menu-word data-vt="word" href={link.href} tabindex="-1" style={styleAt(i)}>
+								<a class="word" data-menu-word data-vt="word" href={link.href} tabindex="-1" draggable="false" style={styleAt(i)}>
 									<span class="label">{link.label}</span>
 									<span class="dl-icon" aria-hidden="true" style={`--dl-glyph: url("${openIcon}")`} />
 								</a>
 							))}
 						</span>
 					))}
+				</span>
+			)
+		}
+		{
+			account && (
+				<span class="track track-acct" data-track="account" inert={startMode !== 'account'}>
+					<span class="menu-cats" data-acct-lead>
+						<span class="word" data-active style={styleAt(0)}>
+							<span class="label" data-vt="lead">{account.lead}</span>
+						</span>
+					</span>
+					<span class="acct-words" data-acct-words>
+						{account.links.map((link, i) => (
+							<a class="word" data-menu-word data-vt="word" href={link.href} tabindex="-1" draggable="false" style={styleAt(i - Math.max(0, acctAt))}>
+								<span class="label">{link.label}</span>
+								<span class="dl-icon" aria-hidden="true" style={`--dl-glyph: url("${openIcon}")`} />
+							</a>
+						))}
+					</span>
 				</span>
 			)
 		}
@@ -138,6 +173,9 @@ const catStart = pageCat >= 0 ? pageCat : Math.floor(menu.length / 2);
 		--size: calc(var(--text-slogan) * var(--fit, 1));
 		--step: calc(var(--size) * 1.265);
 		--mode-time: var(--dur-medium);
+		/* Moduswechsel: jedes Wort dreht an seiner Stelle (wie die Ansicht neben dem Logo) – altes
+		   gleitet ein Stück nach oben weg, neues kommt aus derselben Zeile von unten. */
+		--mode-shift: calc(var(--step) * 0.6);
 		--mode-ease: cubic-bezier(0.22, 1, 0.36, 1);
 		position: relative;
 		display: grid;
@@ -148,6 +186,10 @@ const catStart = pageCat >= 0 ? pageCat : Math.floor(menu.length / 2);
 		font-size: var(--size);
 		line-height: var(--step);
 		white-space: nowrap;
+		/* Ganze Fläche dreht (Ziehen/Wischen, Script): kein Scrollen, keine Textauswahl. */
+		touch-action: none;
+		user-select: none;
+		-webkit-user-select: none;
 	}
 
 	.lead-wrap {
@@ -159,9 +201,9 @@ const catStart = pageCat >= 0 ? pageCat : Math.floor(menu.length / 2);
 	.lead {
 		font: inherit;
 		font-weight: var(--weight-bold);
-		/* Blendet beim Wechsel zu SignUp in „Sign“ über (global.css). */
+		/* Ebene beim Neuaufbau durch den Router (global.css). */
 		view-transition-name: slogan-lead-home;
-		/* Menü: rollt wie die Produkte nach unten weg. */
+		/* Menü: rollt wie die Produkte nach oben weg. */
 		transition:
 			translate var(--mode-time) var(--mode-ease),
 			opacity var(--dur-short) ease,
@@ -190,7 +232,7 @@ const catStart = pageCat >= 0 ? pageCat : Math.floor(menu.length / 2);
 		position: absolute;
 		inset: 0;
 		contain: layout style;
-		/* Moduswechsel: alte Wörter rollen nach oben weg, neue schieben von unten nach. */
+		/* Moduswechsel: alte Wörter drehen an ihrer Stelle nach oben weg, neue kommen von unten. */
 		transition:
 			translate var(--mode-time) var(--mode-ease),
 			opacity var(--dur-short) ease,
@@ -203,13 +245,13 @@ const catStart = pageCat >= 0 ? pageCat : Math.floor(menu.length / 2);
 	}
 
 	.track-dl {
-		translate: 0 calc(var(--step) * 3);
+		translate: 0 var(--mode-shift);
 		opacity: 0;
 		filter: blur(6px);
 	}
 
 	.slogan[data-mode='download'] .track-products {
-		translate: 0 calc(var(--step) * -3);
+		translate: 0 calc(-1 * var(--mode-shift));
 		opacity: 0;
 		filter: blur(6px);
 	}
@@ -222,15 +264,17 @@ const catStart = pageCat >= 0 ? pageCat : Math.floor(menu.length / 2);
 		transition-delay: 80ms;
 	}
 
-	/* Zurück zu den Produkten: Download-Wörter rollen ebenfalls nach oben weg (immer vorwärts,
-	   nur das Menü kommt von oben). Die Produkte setzt setMode dafür vorher unten an. */
-	.slogan[data-mode='products'][data-from='download'] .track-dl {
-		translate: 0 calc(var(--step) * -3);
+	/* Wer geht, rollt immer nach oben weg (immer vorwärts). Wer kommt, den setzt setMode
+	   vorher unsichtbar unten an. */
+	.slogan[data-from='download']:not([data-mode='download']) .track-dl,
+	.slogan[data-from='menu']:not([data-mode='menu']) .track-menu,
+	.slogan[data-from='account']:not([data-mode='account']) .track-acct {
+		translate: 0 calc(-1 * var(--mode-shift));
 	}
 
 	/* ---------- Menü ----------
-	   Umgekehrte Richtung: „Dein Eigen“, Produkte und Button rollen nach unten weg,
-	   die Menüreihen kommen von oben. Bereiche stehen rechtsbündig dort, wo „Dein Eigen“ endet. */
+	   Gleiche Richtung wie überall: „Dein Eigen“ und Produkte rollen nach oben weg, die
+	   Menüreihen kommen von unten. Bereiche stehen rechtsbündig dort, wo „Dein Eigen“ endet. */
 	.lead-wrap > :global([data-download-toggle]) {
 		transition:
 			opacity var(--dur-short) ease,
@@ -238,30 +282,61 @@ const catStart = pageCat >= 0 ? pageCat : Math.floor(menu.length / 2);
 	}
 
 	.slogan[data-mode='menu'] .lead,
-	.slogan[data-mode='menu'] .track-products {
-		translate: 0 calc(var(--step) * 3);
+	.slogan[data-mode='menu'] .track-products,
+	.slogan[data-mode='account'] .lead,
+	.slogan[data-mode='account'] .track-products {
+		translate: 0 calc(-1 * var(--mode-shift));
 		opacity: 0;
 		filter: blur(6px);
 	}
 
-	/* Im Menü und in der Download-Auswahl braucht es den Button nicht: dort trägt das Wort in
-	   der Mitte den Download-Knopf. */
+	/* Im Menü braucht es den Button nicht. In der Download-Auswahl wird aus „Herunterladen“
+	   „Zurück“ – dreht an Ort und Stelle wie alle Wortwechsel (altes nach oben, neues von unten;
+	   setMode setzt das kommende Wort vorher unten an). */
 	.slogan[data-mode='menu'] .lead-wrap > :global([data-download-toggle]),
-	.slogan[data-mode='download'] .lead-wrap > :global([data-download-toggle]) {
+	.slogan[data-mode='account'] .lead-wrap > :global([data-download-toggle]) {
 		opacity: 0;
 		filter: blur(6px);
 		pointer-events: none;
 	}
 
-	.track-menu {
-		translate: 0 calc(var(--step) * -3);
+	.lead-wrap :global([data-dl-label]) {
+		transition:
+			translate var(--mode-time) var(--mode-ease),
+			opacity var(--dur-short) ease,
+			filter var(--dur-short) ease;
+	}
+
+	.lead-wrap :global([data-dl-label='back']),
+	.slogan[data-mode='download'] .lead-wrap :global([data-dl-label='open']) {
+		translate: 0 60%;
+		opacity: 0;
+		filter: blur(4px);
+	}
+
+	.slogan[data-mode='download'] .lead-wrap :global([data-dl-label='open']),
+	.slogan:not([data-mode='download'])[data-from='download'] .lead-wrap :global([data-dl-label='back']) {
+		translate: 0 -60%;
+	}
+
+	.slogan[data-mode='download'] .lead-wrap :global([data-dl-label='back']) {
+		translate: 0 0;
+		opacity: 1;
+		filter: none;
+		transition-delay: 80ms;
+	}
+
+	.track-menu,
+	.track-acct {
+		translate: 0 var(--mode-shift);
 		opacity: 0;
 		filter: blur(6px);
 		/* Passt die längste Zeile nicht ins Fenster, verkleinert das Script die Reihen (scale). */
 		transform-origin: 0 50%;
 	}
 
-	.slogan[data-mode='menu'] .track-menu {
+	.slogan[data-mode='menu'] .track-menu,
+	.slogan[data-mode='account'] .track-acct {
 		translate: 0 0;
 		opacity: 1;
 		filter: none;
@@ -282,62 +357,41 @@ const catStart = pageCat >= 0 ? pageCat : Math.floor(menu.length / 2);
 		font-weight: var(--weight-bold);
 	}
 
-	/* Eigener Block: trägt beim Wechsel zu SignUp/SignIn die Ebene von „Dein Eigen“ (Script). */
 	.menu-cats .label {
 		display: inline-block;
 	}
 
-	/* „Öffnen“ links neben dem ausgewählten Bereich: zeigt, dass ein Klick darauf die Seite öffnet.
-	   Klein wie „Herunterladen“, senkrecht mittig zum Wort; liegt außerhalb der Wortbreite
-	   (absolut), damit das Rad gleich misst. Erscheint weich, wenn ein Bereich ausgewählt wird. */
-	.open-hint {
+	/* Konto: „In“ / „Up“ an der Mitte, wie die Links eines Bereichs im Menü. */
+	.acct-words {
 		position: absolute;
-		top: 50%;
-		right: calc(100% + var(--space-4));
-		translate: 0 -50%;
-		font-size: calc(var(--text-20) * var(--fit, 1));
-		font-weight: var(--weight-regular);
-		line-height: normal;
-		opacity: 0;
-		filter: blur(6px);
-		transition:
-			opacity var(--dur-short) ease,
-			filter var(--dur-short) ease;
+		inset: 0 auto 0 0;
 	}
 
-	/* Bei jedem ausgewählten Bereich, nur nicht bei der schon offenen Seite. */
-	.menu-cats > .word[data-active]:not([data-current]) .open-hint {
-		opacity: 1;
-		filter: none;
-	}
-
-	/* Handy mit offener Seite: Menü steht oben im weißen Verlauf (HeroBackground) → dunkle Schrift.
-	   Im Dunkel-Modus ist der Verlauf schwarz, dort bleibt sie weiß. */
+	/* Handy mit offener Seite: Ganz offen steht das Menü oben im weißen Verlauf (HeroBackground)
+	   → dunkle Schrift; über dem Foto (Sheet unten, Seite zu) weiß. --ink (1 dunkel … 0 weiß)
+	   setzt HeroWords in jedem Bild aus der Lage des Sheets, darum wechselt die Farbe live beim
+	   Ziehen und Öffnen/Schließen, ohne eigene Transition. Im Dunkel-Modus ist der Verlauf
+	   schwarz, dort bleibt sie weiß. */
 	@media (prefers-reduced-motion: no-preference) {
-		.track-menu {
+		.track-menu,
+		.track-acct {
 			transition:
 				translate var(--mode-time) var(--mode-ease),
 				opacity var(--dur-short) ease,
-				filter var(--dur-short) ease,
-				color var(--dur-short) ease;
+				filter var(--dur-short) ease;
 		}
 	}
 
 	@media (max-width: 820px) and (prefers-color-scheme: light) {
-		:global(body[data-page]) .track-menu {
-			color: var(--color-text-primary);
+		.track-menu,
+		.track-acct {
+			color: color-mix(in srgb, var(--color-text-primary) calc(var(--ink, 0) * 100%), var(--color-text-inverse));
 		}
 	}
 
 	/* Direkt aufgerufene Seite: Menü erst zeigen, wenn das Script es neben das Panel gesetzt hat. */
-	.slogan[data-init] .track-menu {
+	.slogan[data-init] :is(.track-menu, .track-acct) {
 		opacity: 0;
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.open-hint {
-			filter: none;
-		}
 	}
 
 	/* Seitenwechsel / Rückkehr aus dem Cache: Modus sofort zurücksetzen. */
@@ -345,7 +399,8 @@ const catStart = pageCat >= 0 ? pageCat : Math.floor(menu.length / 2);
 	.slogan.no-anim .variants,
 	.slogan.no-anim .dl-icon,
 	.slogan.no-anim .lead,
-	.slogan.no-anim .lead-wrap > :global([data-download-toggle]) {
+	.slogan.no-anim .lead-wrap > :global([data-download-toggle]),
+	.slogan.no-anim .lead-wrap :global([data-dl-label]) {
 		transition: none;
 	}
 
@@ -365,11 +420,12 @@ const catStart = pageCat >= 0 ? pageCat : Math.floor(menu.length / 2);
 		cursor: default;
 	}
 
-	/* Icon neben dem ausgewählten Wort (Download bzw. im Menü „Öffnen“ als Pfeil, öffnet den
-	   Link wie ein Klick aufs Wort): weiß in Schriftfarbe, kein Button. Erscheint nur
-	   beim Hover über das ausgewählte Wort (z. B. „Intel“) bzw. bei Tastaturfokus – nicht neben
-	   anderen Wörtern. Erscheint an Ort und Stelle: blendet ein, wird dabei von deutlich unscharf zu scharf und wächst von 70 % auf volle Größe.
-	   Auf Touch-Geräten gibt es kein Hover → dort steht es am ausgewählten Wort.
+	/* Icon neben dem Wort (Download bzw. im Menü „Öffnen“ als Pfeil, öffnet den
+	   Link wie ein Klick aufs Wort): weiß in Schriftfarbe, kein Button. Erscheint beim Hover
+	   bzw. Tastaturfokus – beim Download nur am ausgewählten Wort (z. B. „Intel“), im Menü an
+	   jedem Link (rechte Spalte; Bereiche links haben keins). Erscheint an Ort und Stelle: blendet ein, wird dabei von deutlich unscharf zu scharf und wächst von 70 % auf volle Größe.
+	   Auf Touch-Geräten gibt es kein Hover → dort steht das Download-Icon am ausgewählten Wort,
+	   der Menü-Pfeil gar nicht.
 	   Als Maske, damit es die Farbe des Worts übernimmt. */
 	.dl-icon {
 		display: inline-block;
@@ -398,17 +454,20 @@ const catStart = pageCat >= 0 ? pageCat : Math.floor(menu.length / 2);
 		filter: none;
 	}
 
+	/* Im Menü öffnet jeder Link seine Seite → Icon bei jedem Link unter der Maus. */
 	@media (hover: hover) {
-		a.word[data-active]:hover .dl-icon {
+		a.word[data-active]:hover .dl-icon,
+		a.word[data-menu-word]:hover .dl-icon {
 			opacity: 1;
 			transform: none;
 			filter: none;
 		}
 	}
 
-	/* Ist die Seite schon offen (Menüzeile oben über dem Sheet), braucht es kein „Öffnen“-Icon mehr. */
+	/* Touch: Download-Icon steht am ausgewählten Wort (kein Hover). Im Menü keins – Tippen aufs
+	   Wort öffnet ohnehin, der Pfeil wäre dort nur Deko. */
 	@media (hover: none) {
-		:global(body:not([data-page])) .word[data-active] .dl-icon {
+		:global(body:not([data-page])) .word[data-active]:not([data-menu-word]) .dl-icon {
 			opacity: 1;
 			transform: none;
 			filter: none;
@@ -654,12 +713,22 @@ const catStart = pageCat >= 0 ? pageCat : Math.floor(menu.length / 2);
 			const box = root.querySelector<HTMLElement>(`[data-menu-mid="${c}"]`)!;
 			return { box, wheel: makeWheel(box, false, 0), shown: false };
 		});
-		const menuWheels = new Set([cats, ...sections.map((s) => s.wheel)]);
+		// Konto: „Sign“ an Stelle von „Dein Eigen“, daneben ein Wort je Seite („In“, „Up“). Wie die
+		// Links eines Bereichs im Menü – nur sind es Seiten, keine Kapitel.
+		const acctTrack = root.querySelector<HTMLElement>('[data-track="account"]');
+		const acctLead = acctTrack?.querySelector<HTMLElement>('[data-acct-lead]') ?? null;
+		const acct = makeWheel(acctTrack?.querySelector<HTMLElement>('[data-acct-words]') ?? null, false, 0);
+		const acctOf = (path: string) => acct.els.findIndex((el) => pathOf(el) === path);
+		const acctStart = openPanel ? acctOf(openPanel.dataset.pagePanel ?? '') : -1;
+		if (acctStart >= 0) acct.pos = acct.target = acctStart;
+		const menuWheels = new Set([cats, ...sections.map((s) => s.wheel), acct]);
 		const wheels = [products, os, ...groups.map((g) => g.wheel), ...menuWheels];
 		const ownIdx = os.els.findIndex((el) => el.dataset.platform === detectPlatform());
 		os.pos = os.target = Math.max(0, ownIdx);
 
-		let mode: 'products' | 'download' | 'menu' = 'products';
+		let mode: 'products' | 'download' | 'menu' | 'account' = 'products';
+		/** Modi, deren Wörter Seiten öffnen (Menü, Konto). */
+		const linkMode = () => mode === 'menu' || mode === 'account';
 		// Anteile für das Mitwandern der Zeile beim Moduswechsel: 0 → 1 je Modus.
 		let mix = 0; // Downloads
 		let menuMix = 0; // Menü
@@ -686,13 +755,18 @@ const catStart = pageCat >= 0 ? pageCat : Math.floor(menu.length / 2);
 		// Breiten der Menüzeile links/rechts der Mitte (bereits verkleinert), für das Mittig-Halten.
 		let menuLeft = 0;
 		let menuRight = 0;
+		// Unverkleinerte Breiten links/rechts der Mitte: Menü und Konto (je eigene Reihe).
+		let menuL = 0;
+		let menuR = 0;
+		let acctL = 0;
+		let acctR = 0;
 		// Lage und Größe des Menüs neben einer offenen Seite (Versatz zur Mitte, Maßstab).
 		let pageX = 0;
 		let pageY = 0;
 		let pageScale = 1;
 		// Handy: Seite als Sheet von unten mit zwei Rasten. 0 = ganz offen (oben nur die Zeile der
 		// Seite), sheetLow = unten (vom Sheet nur Kopf und erste Überschrift, darüber das ganze Menü
-		// zum Navigieren). Weiter runter: zu. Das Menü steht ab sheetMenu ganz da und bleibt dort.
+		// zum Navigieren). Weiter runter: zu. Das Menü ist ab sheetMenu ganz da und bleibt mittig über dem Sheet.
 		let sheetPos = 0; // Versatz nach unten in px, folgt sheetGoal bzw. dem Finger
 		let sheetGoal = 0;
 		let sheetLow = 0;
@@ -726,10 +800,7 @@ const catStart = pageCat >= 0 ? pageCat : Math.floor(menu.length / 2);
 			leadGap = catsBox ? -catsBox.offsetLeft : 0;
 			// Feste Breiten (breitester Bereich, breitester Link aller Bereiche): Die Zeile steht
 			// beim Durchblättern still, statt bei jedem Wort seitlich zu wandern.
-			// Links zählt „Öffnen“ neben dem Bereich mit (liegt außerhalb der Wortbreite).
-			const hint = catsBox?.querySelector<HTMLElement>('.open-hint');
-			const hintW = hint ? hint.offsetWidth + parseFloat(getComputedStyle(slogan).getPropertyValue('--space-4')) : 0;
-			const left = Math.max(0, ...cats.widths) + hintW + leadGap;
+			const left = Math.max(0, ...cats.widths) + leadGap;
 			const right = Math.max(0, ...sections.flatMap((s) => s.wheel.widths));
 			// Passt eine Seite nicht ins Fenster, wird das ganze Menü einheitlich verkleinert.
 			// Desktop: geteilt an der Fenstermitte → jede Seite hat die halbe Breite.
@@ -738,6 +809,10 @@ const catStart = pageCat >= 0 ? pageCat : Math.floor(menu.length / 2);
 			menuScale = Math.min(1, wide.matches ? room / 2 / (Math.max(left, right) || 1) : room / (left + right || 1));
 			menuLeft = left * menuScale;
 			menuRight = right * menuScale;
+			menuL = left;
+			menuR = right;
+			acctL = Math.max(0, ...Array.from(acctLead?.querySelectorAll<HTMLElement>('.word') ?? [], (el) => el.offsetWidth)) + leadGap;
+			acctR = Math.max(0, ...acct.widths);
 
 			// Neben der Seite: Desktop teilt das Menü in der Mitte der Fläche links vom Panel
 			// (wie „Sign“ auf SignUp), jede Hälfte passt hinein. Mobil steht es im Fotokopf
@@ -769,20 +844,43 @@ const catStart = pageCat >= 0 ? pageCat : Math.floor(menu.length / 2);
 			}
 		}
 
+		/** Handy: Maßstab über dem Sheet, wächst mit dem Platz darüber. Ab sheetMenu (Menü ganz
+		 *  sichtbar) klein (pageScale), dann gleichmäßig im Takt des Sheets bis zur vollen Größe,
+		 *  wenn das Sheet unten aus dem Bild ist; die untere Raste liegt dazwischen. Lässt man beim
+		 *  Schließen los, führt pageMix den Rest weich zu Ende: kein Sprung. */
+		function sheetScale() {
+			if (side.matches) return pageScale;
+			const gone = window.innerHeight - sheetTop;
+			if (gone <= sheetMenu) return pageScale;
+			const t = Math.min(Math.max((sheetPos - sheetMenu) / (gone - sheetMenu), 0), 1);
+			return pageScale + (menuScale - pageScale) * t;
+		}
+
 		/** Aktueller Maßstab des Menüs (zwischen frei und neben der Seite). */
-		const menuScaleNow = () => menuScale + (pageScale - menuScale) * pageMix;
+		const menuScaleNow = () => menuScale + (sheetScale() - menuScale) * pageMix;
 
 		/** Zeilenhöhe einer Reihe auf dem Bildschirm (Menü ggf. verkleinert) – für Rad und Ziehen. */
 		const lineOf = (w: Wheel) => (menuWheels.has(w) ? lineHeight * menuScaleNow() : lineHeight);
 
 		const sheetOn = () => !side.matches && !!openPanel;
-		/** Handy: Menü mittig zwischen Kopfzeile und Sheet (unterhalb der halben Raste bleibt es dort). */
+		/** Handy: Menü mittig zwischen Kopfzeile und Oberkante des Sheets, in jeder Lage und live
+		 *  beim Ziehen – auch in der unteren Raste, damit es dort gut erreichbar bleibt. Nie tiefer
+		 *  als ohne offene Seite (0 = Ausgangslage), auch wenn das Sheet weiter nach unten geht. */
 		function sheetMenuY() {
 			if (side.matches) return pageY;
-			return (sheetHead + sheetTop + Math.min(Math.max(sheetPos, 0), sheetMenu)) / 2 - sloganMid;
+			return Math.min(0, (sheetHead + sheetTop + Math.max(sheetPos, 0)) / 2 - sloganMid);
 		}
 		/** 1 = Sheet ganz offen: nur die Zeile der Seite steht über dem Sheet. */
 		const sheetDim = () => (side.matches || !sheetMenu ? 0 : 1 - Math.min(Math.max(sheetPos, 0), sheetMenu) / sheetMenu);
+
+		/** Waagrechte Lage einer Reihe (Menü, Konto) mit l/r Breite links/rechts der Mitte. */
+		function trackX(l: number, r: number) {
+			// Desktop: Mitte bleibt an der Spaltengrenze (= Fenstermitte). Mobil: ganzer Block mittig.
+			// Offene Seite: gleitet daneben (pageMix 0 → 1, im Takt des Panels).
+			const base = wide.matches ? 0 : ((l - r) / 2) * menuScale;
+			const goal = side.matches ? pageX : wide.matches ? 0 : ((l - r) / 2) * sheetScale();
+			return base + (goal - base) * pageMix;
+		}
 
 		function renderMenu() {
 			if (!menuTrack) return;
@@ -794,12 +892,18 @@ const catStart = pageCat >= 0 ? pageCat : Math.floor(menu.length / 2);
 				s.box.style.transform = `translate3d(0,${((c - cats.pos) * lineHeight).toFixed(2)}px,0)`;
 				renderWheel(s.wheel);
 			});
-			// Desktop: Mitte bleibt an der Spaltengrenze (= Fenstermitte). Mobil: ganzer Block mittig.
-			// Offene Seite: gleitet und schrumpft daneben (pageMix 0 → 1, im Takt des Panels).
-			const base = wide.matches ? 0 : (menuLeft - menuRight) / 2;
-			const x = base + (pageX - base) * pageMix;
 			const y = sheetMenuY() * pageMix;
-			menuTrack.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) scale(${menuScaleNow().toFixed(4)})`;
+			const scale = menuScaleNow().toFixed(4);
+			menuTrack.style.transform = `translate3d(${trackX(menuL, menuR).toFixed(2)}px,${y.toFixed(2)}px,0) scale(${scale})`;
+			// Schriftfarbe im Takt: dunkel, solange das Menü oben im weißen Verlauf steht (CSS).
+			const ink = dim.toFixed(3);
+			menuTrack.style.setProperty('--ink', ink);
+			if (acctTrack) {
+				acct.dim = dim;
+				renderWheel(acct);
+				acctTrack.style.transform = `translate3d(${trackX(acctL, acctR).toFixed(2)}px,${y.toFixed(2)}px,0) scale(${scale})`;
+				acctTrack.style.setProperty('--ink', ink);
+			}
 		}
 
 		/** Linker Rand aller Varianten-Reihen: hinter dem breitesten OS-Wort. Gemeinsame, feste
@@ -808,7 +912,7 @@ const catStart = pageCat >= 0 ? pageCat : Math.floor(menu.length / 2);
 		const columnX = () => Math.max(0, ...os.textWidths) + gap;
 
 		function render(force = false) {
-			if (force || mode === 'menu' || menuMix > 0 || pageMix > 0) renderMenu();
+			if (force || linkMode() || menuMix > 0 || pageMix > 0) renderMenu();
 			renderWheel(products);
 			renderWheel(os);
 			for (const g of groups) renderWheel(g.wheel);
@@ -905,6 +1009,12 @@ const catStart = pageCat >= 0 ? pageCat : Math.floor(menu.length / 2);
 			w.target = clampTarget(w, next);
 			if (w === os) updateVariants();
 			else if (menuWheels.has(w)) updateMenu();
+			// Konto: steht ein anderes Wort in der Mitte, öffnet seine Seite („In“ ↔ „Up“).
+			if (w === acct && mode === 'account') {
+				const link = acct.els[activeIndex(acct)] as HTMLAnchorElement | undefined;
+				const path = link && pathOf(link);
+				if (path && path !== openPanel?.dataset.pagePanel) openPage(new URL(link.href));
+			}
 			kick();
 		}
 
@@ -930,7 +1040,9 @@ const catStart = pageCat >= 0 ? pageCat : Math.floor(menu.length / 2);
 		}
 		// ---------- Seiten als Panel ----------
 		const crumb = document.querySelector<HTMLElement>('[data-crumb-page]');
-		/** Bereich der offenen Seite trägt data-current (kein „Öffnen“ daneben); Kopfzeile zeigt die Ansicht. */
+		/** Tab-Titel von Home (HeroLayout), beim Schließen einer Seite. */
+		const homeTitle = document.querySelector<HTMLElement>('[data-hero]')?.dataset.homeTitle ?? 'Eigen';
+		/** Bereich der offenen Seite trägt data-current ; Kopfzeile zeigt die Ansicht. */
 		function markCurrent() {
 			const path = openPanel?.dataset.pagePanel;
 			cats.els.forEach((el) => el.toggleAttribute('data-current', !!path && pathOf(el) === path));
@@ -969,19 +1081,26 @@ const catStart = pageCat >= 0 ? pageCat : Math.floor(menu.length / 2);
 			return true;
 		}
 
-		/** Seite öffnen (Pfad mit Panel) und ggf. zum Kapitel scrollen. false: keine Panel-Seite. */
-		function openPage(url: URL, push = true) {
+		/** Seite öffnen (Pfad mit Panel) und ggf. zum Kapitel scrollen. false: keine Panel-Seite.
+		 *  keepDock: Handy, Sheet unten angedockt → neue Seite bleibt angedockt (Menü, Zurück/Vor);
+		 *  Links außerhalb des Menüs (Anmelden, Links im Text) öffnen sie ganz. */
+		function openPage(url: URL, push = true, keepDock = true) {
 			const panel = panelFor(url.pathname);
 			if (!panel) return false;
+			// Inhalt liegt bei nicht direkt aufgerufenen Seiten noch im <template> (PagePanel).
+			const tpl = panel.querySelector<HTMLTemplateElement>('template[data-page-template]');
+			if (tpl) tpl.replaceWith(tpl.content);
 			if (panel !== openPanel) {
+				// Handy: Lag die bisherige Seite unten angedockt (Menü zum Durchklicken), kommt die
+				// neue ebenfalls angedockt herein; hochziehen muss man sie selbst. Sonst ganz offen.
+				const docked = keepDock && sheetOn() && sheetGoal > 0;
 				if (openPanel) {
 					openPanel.removeAttribute('data-open');
 					openPanel.inert = true;
 				}
-				// Handy: Sheet kommt ganz offen herein.
 				sheetPos = sheetGoal = 0;
 				panel.style.translate = '';
-				panel.dataset.sheet = 'full';
+				panel.dataset.sheet = docked ? 'low' : 'full';
 				panel.setAttribute('data-open', '');
 				panel.inert = false;
 				// Kapitel schon vor dem Hereinfahren einstellen: fährt gleich an der richtigen Stelle
@@ -989,14 +1108,26 @@ const catStart = pageCat >= 0 ? pageCat : Math.floor(menu.length / 2);
 				scrollerOf(panel).scrollTo({ top: chapterTop(panel, url.hash), behavior: 'instant' });
 				openPanel = panel;
 				if (crumb) crumb.textContent = panel.dataset.title ?? '';
-				document.title = `${panel.dataset.title} – Eigen`;
+				document.title = panel.dataset.docTitle ?? `${panel.dataset.title} – Eigen`;
 				measure();
+				// Untere Raste der neuen Seite erst nach dem Messen bekannt (eigene Überschrift).
+				if (docked) {
+					sheetPos = sheetGoal = sheetLow;
+					applySheet();
+				}
 			} else {
 				scrollToChapter(panel, url.hash, reduced ? 'instant' : 'smooth');
 				// Kapitel aus dem halb offenen Sheet gewählt: ganz öffnen, damit man es sieht.
 				if (sheetOn()) snapSheet(0, false);
 			}
-			if (mode !== 'menu') setMode('menu');
+			// Konto-Seite: Modus „Konto“ mit ihrem Wort in der Mitte, sonst Menü.
+			const a = acctOf(url.pathname);
+			if (a >= 0) {
+				if (mode !== 'account') {
+					acct.pos = acct.target = a; // Reihe kommt gleich mit dem richtigen Wort herein
+					setMode('account');
+				} else if (activeIndex(acct) !== a) moveTo(acct, a);
+			} else if (mode !== 'menu') setMode('menu');
 			// Menü zeigt Bereich und Kapitel der Seite.
 			const c = catOf(url.pathname);
 			if (c >= 0) {
@@ -1013,13 +1144,15 @@ const catStart = pageCat >= 0 ? pageCat : Math.floor(menu.length / 2);
 			return true;
 		}
 
-		/** Seite schließen: Panel fährt hinaus, das Menü gleitet zurück in die Mitte und bleibt offen. */
+		/** Seite schließen: Panel fährt hinaus, das Menü gleitet zurück in die Mitte und bleibt offen.
+		 *  Konto gibt es nur mit Seite: dort zurück zu „Dein Eigen“. */
 		function closePage(push = true) {
 			if (!openPanel) return;
 			openPanel.removeAttribute('data-open');
 			openPanel.inert = true;
 			openPanel = null;
-			document.title = 'Eigen';
+			document.title = homeTitle;
+			if (mode === 'account') setMode('products');
 			markCurrent();
 			if (push && location.pathname !== '/') history.pushState(historyState(), '', '/');
 			kick();
@@ -1207,7 +1340,7 @@ const catStart = pageCat >= 0 ? pageCat : Math.floor(menu.length / 2);
 					spinHome();
 				} else if (panelFor(url.pathname)) {
 					event.preventDefault();
-					openPage(url);
+					openPage(url, true, false);
 				}
 			},
 			{ signal, capture: true },
@@ -1229,16 +1362,28 @@ const catStart = pageCat >= 0 ? pageCat : Math.floor(menu.length / 2);
 		});
 
 		function setMode(next: typeof mode) {
-			if (next === mode || (next === 'download' && !osTrack) || (next === 'menu' && !menuTrack)) return;
-			// Wörter kommen immer von unten (nur das Menü von oben). Eine Reihe, die zuletzt nach oben
-			// verschwunden ist, erst unsichtbar nach unten setzen, sonst liefe der Übergang rückwärts.
+			if (next === mode || (next === 'download' && !osTrack) || (next === 'menu' && !menuTrack) || (next === 'account' && !acctTrack)) return;
+			// Wörter kommen immer von unten. Eine Reihe, die zuletzt nach oben verschwunden ist,
+			// erst unsichtbar nach unten setzen, sonst liefe der Übergang rückwärts.
 			const enterBelow = [
-				...(mode === 'download' && next === 'products' ? [productsTrack] : []),
+				...(next === 'products' ? [productsTrack] : []),
+				...((mode === 'menu' || mode === 'account') && (next === 'products' || next === 'download') ? [slogan.querySelector<HTMLElement>('.lead')] : []),
 				...(next === 'download' ? [osTrack] : []),
+				...(next === 'menu' ? [menuTrack] : []),
+				...(next === 'account' ? [acctTrack] : []),
 			].filter((el): el is HTMLElement => !!el);
+			// Button „Herunterladen“ ↔ „Zurück“: das kommende Wort ebenso erst unten ansetzen.
+			const labelKey = next === 'download' ? 'back' : mode === 'download' ? 'open' : null;
+			const labelBelow = labelKey ? toggle?.querySelector<HTMLElement>(`[data-dl-label="${labelKey}"]`) : null;
+			if (labelBelow) {
+				labelBelow.style.transition = 'none';
+				labelBelow.style.translate = '0 60%';
+				void labelBelow.offsetWidth;
+				labelBelow.style.transition = '';
+			}
 			for (const el of enterBelow) {
 				el.style.transition = 'none';
-				el.style.translate = '0 calc(var(--step) * 3)';
+				el.style.translate = '0 var(--mode-shift)';
 				void el.offsetWidth;
 				el.style.transition = '';
 			}
@@ -1248,17 +1393,23 @@ const catStart = pageCat >= 0 ? pageCat : Math.floor(menu.length / 2);
 			slogan.dataset.mode = next;
 			// Ab hier gilt wieder das CSS: von unten zum neuen Platz (Übergang läuft).
 			for (const el of enterBelow) el.style.translate = '';
+			if (labelBelow) labelBelow.style.translate = '';
 			// Header zeigt die aktuelle Ansicht neben dem Logo (Menü / Herunterladen).
 			markCurrent();
 			if (productsTrack) productsTrack.inert = next !== 'products';
 			if (osTrack) osTrack.inert = next !== 'download';
 			if (menuTrack) menuTrack.inert = next !== 'menu';
-			// Button liegt im Menü unsichtbar unter den Bereichen → nicht anklickbar.
-			if (toggle) toggle.inert = next === 'menu';
+			if (acctTrack) acctTrack.inert = next !== 'account';
+			// Button liegt im Menü (bzw. Konto) unsichtbar unter den Bereichen → nicht anklickbar.
+			if (toggle) toggle.inert = next === 'menu' || next === 'account';
 			toggle?.setAttribute('aria-expanded', String(next === 'download'));
+			toggle?.setAttribute('aria-label', next === 'download' ? 'Zurück zu den Produkten' : 'Herunterladen');
 			menuToggle?.setAttribute('aria-expanded', String(next === 'menu'));
 			menuToggle?.setAttribute('aria-label', next === 'menu' ? 'Menü schließen (Leertaste)' : 'Menü öffnen (Leertaste)');
-			root.setAttribute('aria-label', { products: 'Produkte durchblättern', download: 'Betriebssystem wählen', menu: 'Menü durchblättern' }[next]);
+			root.setAttribute(
+				'aria-label',
+				{ products: 'Produkte durchblättern', download: 'Betriebssystem wählen', menu: 'Menü durchblättern', account: 'Anmelden oder Registrieren' }[next],
+			);
 			// Zurück bei den Produkten: nicht sofort weiterdrehen.
 			if (next === 'products') quietUntil = performance.now() + AUTO_MS;
 			if (next === 'menu') {
@@ -1276,12 +1427,14 @@ const catStart = pageCat >= 0 ? pageCat : Math.floor(menu.length / 2);
 		function wheelFor(event: { target: EventTarget | null; clientX: number }): Wheel {
 			const { target } = event;
 			if (mode === 'products') return products;
+			if (mode === 'account') return acct;
 			if (mode === 'menu') {
-				if (target instanceof Node && catsBox?.contains(target)) return cats;
-				// Links-Reihe des aktiven Bereichs: alles rechts der Mitte.
+				// Ganze Fläche zählt: links der Fuge die Bereiche, rechts die Links des aktiven
+				// Bereichs – nicht nur die Wörter selbst.
 				const s = sections[activeIndex(cats)];
-				if (s && event.clientX >= s.box.getBoundingClientRect().left) return s.wheel;
-				return cats;
+				const catsRight = catsBox?.getBoundingClientRect().right ?? 0;
+				const seam = s ? (catsRight + s.box.getBoundingClientRect().left) / 2 : catsRight;
+				return s && event.clientX >= seam ? s.wheel : cats;
 			}
 			const g = target instanceof Node ? groups.find((g) => g.shown && g.box.contains(target)) : undefined;
 			return g ? g.wheel : os;
@@ -1295,7 +1448,8 @@ const catStart = pageCat >= 0 ? pageCat : Math.floor(menu.length / 2);
 		let wheelOf: Wheel | null = null;
 		let wheelAt = 0;
 		let wheelPos = 0;
-		root.addEventListener(
+		// Mausrad und Ziehen auf der ganzen Slogan-Fläche (beide Hälften), Klicks und Tasten am Rad.
+		slogan.addEventListener(
 			'wheel',
 			(event) => {
 				event.preventDefault();
@@ -1345,7 +1499,9 @@ const catStart = pageCat >= 0 ? pageCat : Math.floor(menu.length / 2);
 			tapOpened = true;
 			openPage(new URL(link.href));
 		}
-		root.addEventListener('pointerdown', (event) => {
+		// Links (Bereiche, Kapitel, Downloads) nicht als Link ziehen – sonst bricht der Browser das Drehen ab.
+		slogan.addEventListener('dragstart', (event) => event.preventDefault());
+		slogan.addEventListener('pointerdown', (event) => {
 			if (event.button !== 0) return;
 			dragWheel = wheelFor(event);
 			dragY = event.clientY;
@@ -1358,11 +1514,11 @@ const catStart = pageCat >= 0 ? pageCat : Math.floor(menu.length / 2);
 			pressedActive = pressed >= 0 && pressed === activeIndex(dragWheel);
 			touch();
 		});
-		root.addEventListener('pointermove', (event) => {
+		slogan.addEventListener('pointermove', (event) => {
 			if (dragY === null) return;
 			if (!dragged && Math.abs(dragY - event.clientY) < 5) return;
 			if (sheetLocked()) return;
-			if (!dragged) root.setPointerCapture(event.pointerId);
+			if (!dragged) slogan.setPointerCapture(event.pointerId);
 			dragged = true;
 			touch();
 			const dt = event.timeStamp - dragLastT;
@@ -1382,7 +1538,7 @@ const catStart = pageCat >= 0 ? pageCat : Math.floor(menu.length / 2);
 				// Finger: iOS schickt nach einem Tap auf ein Nachbarwort oft keinen Click (das Wort
 				// dreht sich weg bzw. der erste Tap gilt als Hover). Darum öffnet ein echter Tap die
 				// Seite schon hier; Ziehen (dragged) öffnet nie.
-				if (event.type === 'pointerup' && event.pointerType !== 'mouse' && mode === 'menu') tapOpen(w.els[pressed]);
+				if (event.type === 'pointerup' && event.pointerType !== 'mouse' && linkMode()) tapOpen(w.els[pressed]);
 				if (!w.loop) return moveTo(w, pressed);
 				const base = Math.round(w.target);
 				let d = mod(pressed - base, w.total);
@@ -1395,8 +1551,8 @@ const catStart = pageCat >= 0 ? pageCat : Math.floor(menu.length / 2);
 				moveTo(w, Math.round(w.target + fling));
 			}
 		};
-		root.addEventListener('pointerup', endDrag);
-		root.addEventListener('pointercancel', endDrag);
+		slogan.addEventListener('pointerup', endDrag);
+		slogan.addEventListener('pointercancel', endDrag);
 
 		// Download-Links: nur das Wort in der Mitte öffnet; Nachbarn drehen sich erst dorthin.
 		// Menü: jedes Wort öffnet gleich – es dreht sich in die Mitte und die Seite fährt herein
@@ -1407,8 +1563,8 @@ const catStart = pageCat >= 0 ? pageCat : Math.floor(menu.length / 2);
 			if (!link) return;
 			if (tapOpened) return void event.preventDefault(); // schon beim Loslassen geöffnet
 			if (keyboardClick) keyboardClick = false;
-			else if (dragged || mode === 'products' || (!pressedActive && mode !== 'menu')) return void event.preventDefault();
-			if (mode !== 'menu') return;
+			else if (dragged || mode === 'products' || (!pressedActive && !linkMode())) return void event.preventDefault();
+			if (!linkMode()) return;
 			// Menüwort: seine Seite öffnet als Panel (Kapitel: Panel scrollt hin).
 			// Platzhalter („#“) drehen nur, das Menü bleibt offen.
 			const path = pathOf(link);
@@ -1421,22 +1577,8 @@ const catStart = pageCat >= 0 ? pageCat : Math.floor(menu.length / 2);
 		// Ziehen zählt nur für den Klick direkt danach; jeder neue Druck woanders setzt es zurück.
 		document.addEventListener('pointerdown', () => ((dragged = false), (tapOpened = false)), { signal, capture: true });
 
-		// Herunterladen: Klick ins Leere (nicht auf ein Download-Wort, nicht auf den Button) → zurück.
-		// Das Menü wechselt nur über seinen Knopf, die Leertaste oder Esc, nie per Klick daneben.
-		document.addEventListener(
-			'click',
-			(event) => {
-				if (mode !== 'download' || dragged || openPanel) return;
-				const target = event.target as HTMLElement;
-				if (target.closest('[data-dl-word], [data-download-toggle], [data-menu-word], [data-menu-toggle], [data-page-panel]')) return;
-				// Link zu einer anderen Seite (Anmelden …): Ansicht bleibt, das sichtbare Wort rollt
-				// beim Seitenwechsel direkt weiter (nameLayers).
-				const link = target.closest<HTMLAnchorElement>('a[href]');
-				if (link && link.getAttribute('href') !== '#' && link.pathname !== location.pathname) return;
-				setMode('products');
-			},
-			{ signal },
-		);
+		// Herunterladen und Menü wechseln nur über ihren Knopf („Zurück“ bzw. Menü), die Leertaste
+		// oder Esc – nie per Klick daneben.
 
 		// Herunterladen/Menü: normaler Klick (Maus, Finger, Enter) bzw. Leertaste schaltet um. Das Alte
 		// rollt weg, das Neue rollt direkt hinterher – eine durchgehende Bewegung (CSS).
@@ -1539,7 +1681,9 @@ const catStart = pageCat >= 0 ? pageCat : Math.floor(menu.length / 2);
 			const w =
 				mode === 'menu'
 					? (menuWheelOf(menuCol) ?? cats)
-					: mode === 'products'
+					: mode === 'account'
+						? acct
+						: mode === 'products'
 						? products
 						: column === 'variants'
 							? (groupAt(activeIndex(os))?.wheel ?? os)
@@ -1561,9 +1705,9 @@ const catStart = pageCat >= 0 ? pageCat : Math.floor(menu.length / 2);
 			cancelAnimationFrame(frame);
 		});
 
-		// Übergangsebenen für den Wechsel zu SignUp/SignIn (global.css): Das Wort, das gerade in
-		// der Mitte steht – Produkt, Plattform oder Menülink –, rollt zu „Up“/„In“ weiter; links
-		// davon gleitet „Dein Eigen“ bzw. im Menü der Bereich zu „Sign“. Jeder Name nur einmal.
+		// Übergangsebenen, falls der Router die Seite neu aufbaut (global.css): Das Wort, das gerade in
+		// der Mitte steht (Produkt, Plattform oder Menülink), und links davon „Dein Eigen“ bzw. der
+		// Bereich tragen die Namen. Jeder Name nur einmal.
 		const leadEl = slogan.querySelector<HTMLElement>('.lead');
 		let named: HTMLElement[] = [];
 		function nameLayers() {
@@ -1660,8 +1804,8 @@ const catStart = pageCat >= 0 ? pageCat : Math.floor(menu.length / 2);
 			slogan.classList.add('no-anim');
 			document.body.dataset.heroStill = '';
 			openPanel.dataset.sheet = 'full';
-			setMode('menu');
-			menuMix = 1;
+			setMode(acctStart >= 0 ? 'account' : 'menu');
+			if (mode === 'menu') menuMix = 1;
 			// Mit Kapitel aufgerufen (/produkt#workspace): gleich dort; das Menü folgt (Scroll-Listener).
 			if (location.hash) scrollerOf(openPanel).scrollTo({ top: chapterTop(openPanel, location.hash), behavior: 'instant' });
 			render(true);

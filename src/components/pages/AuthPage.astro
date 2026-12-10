@@ -1,0 +1,64 @@
+---
+/**
+ * Rahmen für Anmelden und Registrieren im Panel (PagePanel): Inhalt oben, Wechsel zur anderen
+ * Seite unten („Noch kein Konto? Registrieren“). Füllt das Panel wie ein Kapitel.
+ */
+interface Props {
+	/** Hauptüberschrift der Seite, nur für Screenreader (sichtbar steht „Sign In“ im Hero). */
+	title: string;
+	alt: { text: string; label: string; href: string };
+}
+
+const { title, alt } = Astro.props;
+---
+
+<h1 class="sr-only">{title}</h1>
+<div class="auth-page">
+	<div class="body">
+		<slot />
+	</div>
+	<p class="alt">{alt.text} <a href={alt.href}>{alt.label}</a></p>
+</div>
+
+<style>
+	.sr-only {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
+		white-space: nowrap;
+	}
+
+	.auth-page {
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+		gap: var(--space-16);
+		min-height: var(--chapter-min);
+	}
+
+	.body {
+		display: flex;
+		flex-direction: column;
+		gap: var(--layout-section);
+	}
+
+	.alt {
+		font-size: var(--text-14);
+		line-height: normal;
+		color: var(--color-text-secondary);
+	}
+
+	.alt a {
+		color: var(--color-text-primary);
+		font-weight: var(--weight-medium);
+		text-underline-offset: 3px;
+	}
+
+	@media (max-width: 820px) {
+		.auth-page {
+			gap: var(--space-12);
+		}
+	}
+</style>

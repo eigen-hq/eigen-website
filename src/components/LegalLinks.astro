@@ -1,0 +1,77 @@
+---
+/**
+ * Fußzeile: Impressum und Datenschutz, von jeder Seite aus erreichbar (Pflicht). Desktop unten
+ * links unter dem Logo, auf einer Linie mit dem Install-Befehl unten rechts (CopyCommand); bleibt
+ * bei offener Seite stehen. Handy: links und rechts neben „Menü“ unten mittig; das Sheet einer
+ * offenen Seite verdeckt sie, darum blendet sie dann aus. Beide Links öffnen ihr Kapitel unter
+ * Compliance.
+ */
+const links = [
+	{ label: 'Impressum', href: '/compliance#impressum' },
+	{ label: 'Datenschutz', href: '/compliance#datenschutz' },
+];
+---
+
+<nav class="legal" aria-label="Rechtliches">
+	{links.map((l) => <a href={l.href}>{l.label}</a>)}
+</nav>
+
+<style>
+	.legal {
+		position: absolute;
+		left: max(var(--layout-edge), env(safe-area-inset-left));
+		/* Wie der Install-Befehl: über Safaris unterer Leiste (iPhone), am Desktop 0 (CopyCommand). */
+		bottom: calc(max(var(--layout-edge), env(safe-area-inset-bottom)) + 100lvh - 100svh + var(--bleed, 0px));
+		z-index: 2;
+		display: flex;
+		align-items: center;
+		gap: var(--space-6);
+		/* Höhe des Install-Befehls → Text steht mittig auf seiner Linie. */
+		height: var(--size-control-s);
+		font-size: var(--text-12);
+		line-height: normal;
+		transition:
+			opacity var(--dur-short) ease,
+			filter var(--dur-short) ease;
+	}
+
+	/* Weiß übers Foto; leichter Schatten hält es auf hellem Gras lesbar. */
+	a {
+		color: var(--color-text-inverse);
+		text-decoration: none;
+		text-shadow: 0 0 12px rgb(0 0 0 / 0.35);
+		transition: opacity var(--dur-short) ease;
+	}
+
+	a:hover {
+		opacity: 0.75;
+	}
+
+	/* Direkt aufgerufene Seite: steht gleich an ihrem Platz (HeroWords). */
+	:global(body[data-hero-still]) .legal {
+		transition: none;
+	}
+
+	/* Handy: links und rechts von „Menü“ (Header), auf seiner Höhe; Polster vergrößert die
+	   Tippfläche wie dort. */
+	@media (max-width: 800px) {
+		.legal {
+			right: max(var(--layout-edge), env(safe-area-inset-right));
+			justify-content: space-between;
+			height: auto;
+		}
+
+		a {
+			padding: var(--space-4) 0;
+		}
+	}
+
+	/* Handy mit offener Seite: Sheet liegt darüber → ausblenden. */
+	@media (max-width: 820px) {
+		:global(body[data-page]) .legal {
+			opacity: 0;
+			filter: blur(4px);
+			pointer-events: none;
+		}
+	}
+</style>

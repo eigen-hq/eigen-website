@@ -1,0 +1,24 @@
+---
+/**
+ * Eine Angabe in Rechtstexten (Name, Anschrift, Hoster …). Steht sie noch in eckigen
+ * Klammern („[Vorname Nachname]“), ist sie offen und wird gelb markiert, damit vor dem
+ * Livegang nichts übersehen wird. Ausgefüllt erscheint sie als normaler Text.
+ */
+interface Props {
+	value: string;
+}
+
+const { value } = Astro.props;
+const open = value.startsWith('[');
+---
+
+{open ? <mark class="open">{value}</mark> : value}
+
+<style>
+	.open {
+		padding: 0 0.2em;
+		border-radius: var(--radius-sm);
+		background: color-mix(in srgb, var(--color-accent-yellow) 22%, transparent);
+		color: inherit;
+	}
+</style>
