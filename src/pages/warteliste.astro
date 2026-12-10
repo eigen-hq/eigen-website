@@ -1,0 +1,10 @@
+---
+import HeroLayout from '../layouts/HeroLayout.astro';
+import { prelaunch } from '../data/launch';
+
+// Nach dem Start gibt es keine Warteliste mehr: weiter zu Registrieren.
+if (!prelaunch) return Astro.redirect('/signup');
+---
+
+<!-- Gleiche Seite wie Home, Konto-Modus mit Warteliste offen (HeroLayout, vor dem Start). -->
+<HeroLayout page="/warteliste" />

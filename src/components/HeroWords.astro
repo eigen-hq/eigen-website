@@ -29,8 +29,10 @@ interface Props {
 	start?: number;
 	downloads?: DownloadPlatform[];
 	menu?: NavSection[];
-	/** Konto: Wort an Stelle von „Dein Eigen“ („Sign“) und je Seite ein Wort daneben („In“, „Up“). */
-	account?: { lead: string; links: { label: string; href: string }[] };
+	/** Konto: Wort an Stelle von „Dein Eigen“ („Sign“) und je Seite ein Wort daneben („In“, „Up“).
+	 *  Vor dem Start die Warteliste („Early Access“). leadDone/labelDone: Wörter nach dem Absenden
+	 *  („Vielen Dank“), gedreht über slogan[data-done] (scripts/waitlist.ts). label: für Screenreader. */
+	account?: { lead: string; leadDone?: string; label?: string; links: { label: string; labelDone?: string; href: string }[] };
 	/** Offene Seite (HeroLayout): Menü (bzw. Konto) steht schon offen, auf ihrem Bereich. */
 	page?: string;
 }
@@ -142,16 +144,34 @@ const Lead = page ? 'p' : 'h1';
 		}
 		{
 			account && (
-				<span class="track track-acct" data-track="account" inert={startMode !== 'account'}>
+				<span class="track track-acct" data-track="account" data-label={account.label} inert={startMode !== 'account'}>
 					<span class="menu-cats" data-acct-lead>
 						<span class="word" data-active style={styleAt(0)}>
-							<span class="label" data-vt="lead">{account.lead}</span>
+							<span class:list={['label', { swap: account.leadDone }]} data-vt="lead">
+								{account.leadDone ? (
+									<>
+										<span class="swap-item">{account.lead}</span>
+										<span class="swap-item swap-done" aria-hidden="true">{account.leadDone}</span>
+									</>
+								) : (
+									account.lead
+								)}
+							</span>
 						</span>
 					</span>
 					<span class="acct-words" data-acct-words>
 						{account.links.map((link, i) => (
 							<a class="word" data-menu-word data-vt="word" href={link.href} tabindex="-1" draggable="false" style={styleAt(i - Math.max(0, acctAt))}>
-								<span class="label">{link.label}</span>
+								<span class:list={['label', { swap: link.labelDone }]}>
+									{link.labelDone ? (
+										<>
+											<span class="swap-item">{link.label}</span>
+											<span class="swap-item swap-done" aria-hidden="true">{link.labelDone}</span>
+										</>
+									) : (
+										link.label
+									)}
+								</span>
 								<span class="dl-icon" aria-hidden="true" style={`--dl-glyph: url("${openIcon}")`} />
 							</a>
 						))}
@@ -396,6 +416,63 @@ const Lead = page ? 'p' : 'h1';
 	.acct-words {
 		position: absolute;
 		inset: 0 auto 0 0;
+	}
+
+	/* Warteliste abgeschickt (data-done): „Early Access“ dreht an Ort und Stelle zu „Vielen Dank“,
+	   wie jeder Wortwechsel – altes nach oben weg, neues von unten. Beide Wörter liegen
+	   übereinander, die Breite ist die des längeren: so verschiebt sich beim Wechsel nichts. */
+	.label.swap {
+		display: inline-grid;
+	}
+
+	.menu-cats .label.swap {
+		display: inline-grid;
+		justify-items: end;
+	}
+
+	.acct-words .label.swap {
+		justify-items: start;
+	}
+
+	.swap-item {
+		grid-area: 1 / 1;
+		transition:
+			translate var(--mode-time) var(--mode-ease),
+			opacity var(--dur-short) ease,
+			filter var(--dur-short) ease;
+	}
+
+	.swap-done,
+	.slogan[data-done] .swap-item:not(.swap-done) {
+		opacity: 0;
+		filter: blur(4px);
+	}
+
+	.swap-done {
+		translate: 0 60%;
+	}
+
+	.slogan[data-done] .swap-item:not(.swap-done) {
+		translate: 0 -60%;
+	}
+
+	.slogan[data-done] .swap-done {
+		translate: 0 0;
+		opacity: 1;
+		filter: none;
+	}
+
+	/* Wort daneben folgt etwas später, wie beim Öffnen. */
+	.slogan[data-done] .acct-words .swap-done,
+	.slogan:not([data-done]) .acct-words .swap-item:not(.swap-done) {
+		transition-delay: 80ms;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.swap-item {
+			translate: none !important;
+			filter: none !important;
+		}
 	}
 
 	/* Handy mit offener Seite: Ganz offen steht das Menü oben im weißen Verlauf (HeroBackground)
@@ -1445,7 +1522,7 @@ const Lead = page ? 'p' : 'h1';
 			menuToggle?.setAttribute('aria-label', next === 'menu' ? 'Menü schließen (Leertaste)' : 'Menü öffnen (Leertaste)');
 			root.setAttribute(
 				'aria-label',
-				{ products: 'Produkte durchblättern', download: 'Betriebssystem wählen', menu: 'Menü durchblättern', account: 'Anmelden oder Registrieren' }[next],
+				{ products: 'Produkte durchblättern', download: 'Betriebssystem wählen', menu: 'Menü durchblättern', account: acctTrack?.dataset.label ?? 'Anmelden oder Registrieren' }[next],
 			);
 			// Zurück bei den Produkten: nicht sofort weiterdrehen.
 			if (next === 'products') quietUntil = performance.now() + AUTO_MS;

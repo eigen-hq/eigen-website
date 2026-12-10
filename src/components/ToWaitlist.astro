@@ -1,0 +1,25 @@
+---
+/**
+ * Vor dem Start (data/launch.ts) stehen unter /signin und /signup nur Weiterleitungen zur Warteliste:
+ * sofort, und der Plan im Anker (/signup#pro) bleibt erhalten. Astro.redirect wartet im statischen
+ * Build zwei Sekunden und verliert den Anker.
+ */
+import { waitlistPath } from '../data/launch';
+
+const target = new URL(waitlistPath, Astro.site).href;
+---
+
+<!doctype html>
+<html lang="de">
+	<head>
+		<meta charset="utf-8" />
+		<title>Warteliste – Eigen</title>
+		<meta name="robots" content="noindex" />
+		<link rel="canonical" href={target} />
+		<script is:inline define:vars={{ path: waitlistPath }}>
+			location.replace(path + location.hash);
+		</script>
+		<meta http-equiv="refresh" content={`0;url=${waitlistPath}`} />
+	</head>
+	<body><a href={waitlistPath}>Zur Warteliste</a></body>
+</html>

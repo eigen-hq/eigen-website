@@ -1,6 +1,9 @@
 ---
 import HeroLayout from '../layouts/HeroLayout.astro';
+import ToWaitlist from '../components/ToWaitlist.astro';
+import { prelaunch } from '../data/launch';
+// Vor dem Start gibt es noch kein Konto: weiter zur Warteliste (data/launch.ts).
 ---
 
 <!-- Gleiche Seite wie Home, Konto-Modus mit Registrieren-Panel offen (HeroLayout). -->
-<HeroLayout page="/signup" />
+{prelaunch ? <ToWaitlist /> : <HeroLayout page="/signup" />}

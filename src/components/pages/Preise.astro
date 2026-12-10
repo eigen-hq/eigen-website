@@ -26,6 +26,7 @@
  * Grundlage der App-Zahlen: je Kunde eine VM auf einem gemieteten Server, eine durchschnittliche
  * App mit Datenbank um 1 GB Arbeitsspeicher. Die Seite steht in pages.ts noch unter `drafts`.
  */
+import { accountHref } from '../../data/launch';
 import Angabe from '../panel/Angabe.astro';
 import Button from '../Button.astro';
 import PanelTitle from '../panel/PanelTitle.astro';
@@ -109,7 +110,7 @@ const structured = {
 <article class="chapter" id="kostenlos" data-chapter>
 	<div class="offer-head">
 		<PanelTitle class="offer-title" title="Kostenlos" hint="Sofort loslegen, ohne Risiko" level={2} />
-		<Button variant="primary" size="l" href="/signup">
+		<Button variant="primary" size="l" href={accountHref('/signup')}>
 			Kostenlos <ArrowRight class="arrow" width="16" height="16" fill="currentColor" aria-hidden="true" />
 		</Button>
 	</div>
@@ -152,7 +153,7 @@ const structured = {
 		<article class="chapter" id={tier.id} data-chapter>
 			<div class="offer-head">
 				<PanelTitle class="offer-title" title={tier.title} hint={tier.hint} level={2} />
-				<Button variant="primary" size="l" href={tier.action.href}>
+				<Button variant="primary" size="l" href={tier.action.href && accountHref(tier.action.href)}>
 					{tier.action.label} <ArrowRight class="arrow" width="16" height="16" fill="currentColor" aria-hidden="true" />
 				</Button>
 			</div>

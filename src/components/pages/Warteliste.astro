@@ -1,0 +1,283 @@
+---
+/**
+ * Warteliste: Panel-Seite /warteliste im Konto-Modus (HeroWords „Early Access“). Vor dem Start
+ * (data/launch.ts) führen Anmelden, Registrieren und die Pläne hierher.
+ * Zwei Ansichten: Eintragen (Plan wählen, Mail-Adresse) und Eingetragen (Grafik, Adresse).
+ * Wechsel, Plan aus dem Anker (/warteliste#pro) und die Grafik steuert scripts/waitlist.ts
+ * (Skripte im <template> des Panels liefen nie, PagePanel). Beim Schließen wieder Eintragen.
+ */
+import Button from '../Button.astro';
+import Input from '../Input.astro';
+import MailMotion from '../MailMotion.astro';
+import PanelTitle from '../panel/PanelTitle.astro';
+import ArrowRight from '../../assets/icons/arrow-right.svg';
+import { signupPlans } from '../../data/tiers';
+
+// Kostenlos ist der Standard (kein data-plan), dazu die Pläne aus der Preisseite.
+const plans = [{ id: '', title: 'Kostenlos' }, ...signupPlans.map((t) => ({ id: t.id, title: t.title }))];
+---
+
+<h1 class="sr-only">Warteliste</h1>
+<div class="waitlist" data-waitlist>
+	<!-- Eintragen -->
+	<div class="view" data-waitlist-view="form">
+		<div class="body">
+			<div class="head">
+				<PanelTitle title="Warteliste" hint="Bald geht es los" level={2} />
+				<p class="intro">Eigen startet in Kürze. Die Warteliste erfährt es zuerst.</p>
+			</div>
+
+			<form class="form" data-waitlist-form method="post" novalidate>
+				<fieldset class="plans">
+					<legend class="divider"><span>Interesse an</span></legend>
+					<div class="plan-options">
+						{
+							plans.map((plan) => (
+								<label class="plan" data-plan-option={plan.id}>
+									<input type="radio" name="plan" value={plan.id || 'kostenlos'} checked={!plan.id} autocomplete="off" />
+									<span>{plan.title}</span>
+								</label>
+							))
+						}
+					</div>
+				</fieldset>
+
+				<div class="mail">
+					<p class="divider" aria-hidden="true"><span>Mail-Adresse</span></p>
+					<div class="mail-row">
+						<label class="sr-only" for="waitlist-email">Mail-Adresse</label>
+						<Input id="waitlist-email" type="email" name="email" placeholder="name@company.com" autocomplete="email" required />
+						<Button class="submit" variant="primary" size="m" type="submit" aria-label="Eintragen">
+							<ArrowRight width="18" height="18" fill="currentColor" aria-hidden="true" />
+						</Button>
+					</div>
+					<p class="status" role="status" data-waitlist-status></p>
+				</div>
+			</form>
+		</div>
+
+		<p class="note">Nur Mails zum Start, Abmeldung jederzeit. <a href="/compliance#datenschutz">Datenschutz</a></p>
+	</div>
+
+	<!-- Eingetragen: einziger Weg weiter ist der Pfeil oben (zurück). -->
+	<div class="view" data-waitlist-view="done" hidden>
+		<div class="body">
+			<PanelTitle title="Eingetragen" hint="Bis bald" level={2} tabindex="-1" data-waitlist-done-title />
+			<MailMotion />
+			<p class="intro">
+				Die Adresse <strong data-waitlist-email>name@company.com</strong> ist vorgemerkt. Die Bestätigung ist per Mail unterwegs.
+			</p>
+		</div>
+	</div>
+</div>
+
+<style>
+	.sr-only {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
+		white-space: nowrap;
+	}
+
+	/* Beide Ansichten übereinander im selben Feld: Wechsel blendet über, nichts springt. */
+	.waitlist {
+		display: grid;
+		min-height: var(--chapter-min);
+	}
+
+	.view {
+		grid-area: 1 / 1;
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+		gap: var(--space-16);
+		transition:
+			opacity var(--dur-medium) var(--vt-ease-out),
+			translate var(--dur-medium) var(--vt-ease-out),
+			filter var(--dur-medium) var(--vt-ease-out);
+	}
+
+	.view[hidden] {
+		display: flex;
+		visibility: hidden;
+		opacity: 0;
+		translate: 0 var(--space-4);
+		filter: blur(6px);
+		pointer-events: none;
+		transition:
+			opacity var(--dur-short) ease,
+			translate var(--dur-short) ease,
+			filter var(--dur-short) ease,
+			visibility 0s linear var(--dur-short);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.view,
+		.view[hidden] {
+			translate: none;
+			filter: none;
+		}
+	}
+
+	.body {
+		display: flex;
+		flex-direction: column;
+		gap: var(--layout-section);
+	}
+
+	.head {
+		display: flex;
+		flex-direction: column;
+		gap: var(--layout-inner);
+	}
+
+	.intro {
+		font-size: var(--text-16);
+		line-height: normal;
+		color: var(--color-text-secondary);
+	}
+
+	.intro strong {
+		font-weight: var(--weight-regular);
+		color: var(--color-text-primary);
+		overflow-wrap: anywhere;
+	}
+
+	.form {
+		display: flex;
+		flex-direction: column;
+		gap: var(--layout-section);
+	}
+
+	/* Trenner mit Text in der Mitte, wie bei Anmelden (AuthOptions). */
+	.divider {
+		display: flex;
+		align-items: center;
+		gap: var(--layout-tight);
+		width: 100%;
+		padding: 0;
+		font-size: var(--text-12);
+		line-height: normal;
+		color: var(--color-text-tertiary);
+		white-space: nowrap;
+	}
+
+	.divider::before,
+	.divider::after {
+		content: '';
+		flex: 1;
+		height: 1px;
+		background: var(--color-border-subtle);
+	}
+
+	.plans {
+		display: flex;
+		flex-direction: column;
+		gap: var(--layout-section);
+		min-width: 0;
+		margin: 0;
+		padding: 0;
+		border: 0;
+	}
+
+	/* legend bricht sonst aus dem Fluss: als Flex-Zeile im fieldset. */
+	.plans > legend {
+		float: left;
+	}
+
+	.plan-options {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: var(--layout-inner);
+		clear: both;
+	}
+
+	/* Plan: Fläche wie der graue Button, gewählt schwarz. */
+	.plan {
+		position: relative;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		height: var(--size-control-m);
+		border-radius: var(--radius-sm);
+		background: var(--color-bg-muted);
+		color: var(--color-text-primary);
+		font-size: var(--text-14);
+		line-height: normal;
+		cursor: pointer;
+		transition:
+			background-color var(--dur-short) ease,
+			color var(--dur-short) ease;
+	}
+
+	.plan input {
+		position: absolute;
+		inset: 0;
+		margin: 0;
+		opacity: 0;
+		cursor: pointer;
+	}
+
+	.plan:has(input:checked) {
+		background: var(--color-bg-inverse);
+		color: var(--color-text-inverse);
+	}
+
+	.plan:has(input:focus-visible) {
+		outline: 2px solid var(--color-text-primary);
+		outline-offset: 2px;
+	}
+
+	.mail {
+		display: flex;
+		flex-direction: column;
+		gap: var(--layout-section);
+	}
+
+	.mail-row {
+		display: flex;
+		gap: var(--layout-inner);
+	}
+
+	/* Eintragen: runder Knopf mit Pfeil. */
+	.mail-row :global(.submit) {
+		flex: none;
+		width: var(--size-control-m);
+		padding: 0;
+	}
+
+	.mail-row :global(.submit .btn-label) {
+		display: flex;
+	}
+
+	.status {
+		margin-top: calc(var(--layout-tight) - var(--layout-section));
+		font-size: var(--text-12);
+		color: var(--color-text-secondary);
+	}
+
+	.status:empty {
+		display: none;
+	}
+
+	.status.is-error {
+		color: #c62828;
+	}
+
+	.note {
+		font-size: var(--text-12);
+		line-height: normal;
+		color: var(--color-text-secondary);
+	}
+
+	.note a {
+		color: var(--color-text-primary);
+		text-underline-offset: 3px;
+	}
+
+	[data-waitlist-done-title] {
+		outline: none;
+	}
+</style>

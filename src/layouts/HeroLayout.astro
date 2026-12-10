@@ -6,7 +6,8 @@
  * Klick im Menü die Seite ohne Neuladen: das Menü bleibt dasselbe Element und gleitet zur
  * Seite, das Panel fährt herein (HeroWords). Direkt aufgerufen kommt sie gleich offen an.
  * Anmelden und Registrieren sind Seiten wie alle anderen, nur im Modus „Konto“ statt im Menü:
- * „Dein Eigen“ dreht zu „Sign“, das Wort zu „In“ bzw. „Up“.
+ * „Dein Eigen“ dreht zu „Sign“, das Wort zu „In“ bzw. „Up“. Vor dem Start (data/launch.ts) steht dort
+ * stattdessen die Warteliste: „Early Access“, nach dem Eintragen „Vielen Dank“.
  */
 import Base from './Base.astro';
 import Header from '../components/Header.astro';
@@ -18,6 +19,8 @@ import PagePanel from '../components/PagePanel.astro';
 import Platzhalter from '../components/pages/Platzhalter.astro';
 import SignIn from '../components/pages/SignIn.astro';
 import SignUp from '../components/pages/SignUp.astro';
+import Warteliste from '../components/pages/Warteliste.astro';
+import { prelaunch, waitlistPath } from '../data/launch';
 import { downloads } from '../data/downloads';
 import { navigation } from '../data/navigation';
 import { content, home, metaFor } from '../data/pages';
@@ -37,14 +40,23 @@ const pages = navigation.map((section) => ({
 	component: content[section.href],
 	section,
 }));
-// Konto: zwei Seiten, im Hero „Sign In“ / „Sign Up“ (feste Reihenfolge: „In“ oben).
-const account = {
-	lead: 'Sign',
-	links: [
-		{ label: 'In', href: '/signin', title: 'Anmelden', component: SignIn },
-		{ label: 'Up', href: '/signup', title: 'Registrieren', component: SignUp },
-	],
-};
+// Konto: zwei Seiten, im Hero „Sign In“ / „Sign Up“ (feste Reihenfolge: „In“ oben). Vor dem Start
+// eine Seite, die Warteliste: „Early Access“, nach dem Eintragen „Vielen Dank“.
+const account = prelaunch
+	? {
+			lead: 'Early',
+			leadDone: 'Vielen',
+			label: 'Warteliste',
+			links: [{ label: 'Access', labelDone: 'Dank', href: waitlistPath, title: 'Warteliste', component: Warteliste }],
+		}
+	: {
+			lead: 'Sign',
+			label: 'Anmelden oder Registrieren',
+			links: [
+				{ label: 'In', href: '/signin', title: 'Anmelden', component: SignIn },
+				{ label: 'Up', href: '/signup', title: 'Registrieren', component: SignUp },
+			],
+		};
 const accountPages = account.links.map((l) => ({ path: l.href, title: l.title, component: l.component, section: undefined }));
 const current = [...pages, ...accountPages].find((p) => p.path === page);
 // Titel, Beschreibung und Index je Adresse (pages.ts); Konto-Seiten nie im Index.
@@ -84,6 +96,7 @@ const meta = current ? metaFor(current.path, current.title) : home;
 <script>
 	// Skripte für Panel-Inhalte gehören hierher, nicht in die Seiten-Komponenten (PagePanel).
 	import '../scripts/auth';
+	import '../scripts/waitlist';
 	import '../scripts/plan';
 	import '../scripts/savings';
 	import '../scripts/faq';

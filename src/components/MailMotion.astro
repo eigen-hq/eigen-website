@@ -1,0 +1,111 @@
+---
+/**
+ * Grafik „Eingetragen“ auf der Warteliste: Brief mit Gesicht wird zum Eigen-Logo, dazu
+ * „Eingetragen“ und „Mail gesendet“. Nur das Gerüst; Bewegung und Abspielen in
+ * scripts/mail-motion.ts (gestartet von scripts/waitlist.ts, sobald die Ansicht erscheint).
+ * Bühne wie in Figma 640 × 400, sichtbar ist der Ausschnitt um Flugbahn und Endbild.
+ * Eindeutige IDs (mm-…): die Warteliste liegt einmal auf jeder Hero-Seite.
+ */
+---
+
+<svg class="mail-motion" viewBox="60 50 520 240" aria-hidden="true" focusable="false" data-mail-motion>
+	<defs>
+		<filter id="mm-blur-shadow" x="-20%" y="-200%" width="140%" height="500%">
+			<feGaussianBlur stdDeviation="3" />
+		</filter>
+		<filter id="mm-blur-glow" x="-200%" y="-20%" width="500%" height="140%">
+			<feGaussianBlur stdDeviation="5" />
+		</filter>
+		<linearGradient id="mm-scan" x1="0" y1="0" x2="0" y2="1">
+			<stop offset="0" stop-color="#0a8540" />
+			<stop offset="0.34" stop-color="#0b77c9" />
+			<stop offset="0.67" stop-color="#c48a00" />
+			<stop offset="1" stop-color="#dc2238" />
+		</linearGradient>
+		<clipPath id="mm-wipe">
+			<rect data-mm="wipe" x="0" y="0" width="0" height="400" />
+		</clipPath>
+	</defs>
+
+	<!-- Negativ: schwarzer Brief mit weißem Gesicht, fliegt herein. -->
+	<g data-mm="shadow" style="opacity: 0">
+		<ellipse class="ink" cx="70" cy="6" rx="70" ry="6" filter="url(#mm-blur-shadow)" />
+	</g>
+	{[0, 1, 2].map(() => <rect class="ink" data-mm="echo" width="150" height="104" rx="14" style="opacity: 0" />)}
+	<g data-mm="env-a" transform="translate(-1000 0)">
+		<rect class="ink" x="25" y="48" width="150" height="104" rx="14" />
+		<rect class="paper" x="-29.35" y="-1.5" width="58.7" height="3" rx="1.5" opacity="0.16" transform="translate(58.5 131.5) rotate(-29.6)" />
+		<rect class="paper" x="-29.35" y="-1.5" width="58.7" height="3" rx="1.5" opacity="0.16" transform="translate(141.5 131.5) rotate(29.6)" />
+		<g class="paper" data-mm-face>
+			<g data-mm="eyes"><rect data-mm="eye-l" /><rect data-mm="eye-r" /></g>
+			<g data-mm="arm-l"><rect data-mm="stroke-l" /></g>
+			<g data-mm="arm-r"><rect data-mm="stroke-r" /></g>
+		</g>
+	</g>
+
+	<!-- Positiv: deckt von links auf (Scan), darin die Marke und der kleine Brief. -->
+	<g clip-path="url(#mm-wipe)">
+		<rect class="paper" x="0" y="0" width="640" height="400" />
+		{[0, 1, 2].map(() => <rect class="ink" data-mm="mini-echo" width="22" height="15" rx="3" style="opacity: 0" />)}
+		<g data-mm="mini" style="opacity: 0">
+			<rect class="ink" width="22" height="15" rx="3" />
+			<path class="fold" d="M3 3 L11 9 L19 3" />
+		</g>
+		<g data-mm="env-b">
+			<rect class="ink" data-mm="ghost" width="150" height="104" rx="14" style="opacity: 0" />
+			<g class="ink" data-mm-face>
+				<g data-mm="eyes"><rect data-mm="eye-l" /><rect data-mm="eye-r" /></g>
+				<g data-mm="arm-l"><rect data-mm="stroke-l" /></g>
+				<g data-mm="arm-r"><rect data-mm="stroke-r" /></g>
+			</g>
+		</g>
+	</g>
+
+	<g data-mm="scan" style="opacity: 0">
+		<rect x="18" y="10" width="24" height="150" rx="12" fill="url(#mm-scan)" opacity="0.35" filter="url(#mm-blur-glow)" />
+		<rect x="28.5" y="10" width="3" height="150" rx="1.5" fill="url(#mm-scan)" />
+	</g>
+
+	<text class="ink row-1" data-mm="row-1" x="288" y="185" style="opacity: 0">Eingetragen</text>
+	<text class="ink row-2" data-mm="row-2" x="318" y="223" style="opacity: 0">Mail gesendet</text>
+</svg>
+
+<style>
+	.mail-motion {
+		display: block;
+		width: 100%;
+		height: auto;
+		overflow: hidden;
+	}
+
+	.ink {
+		fill: var(--color-text-primary);
+	}
+
+	.paper {
+		fill: var(--color-bg-surface);
+	}
+
+	.fold {
+		fill: none;
+		stroke: var(--color-bg-surface);
+		stroke-width: 1.8;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+
+	text {
+		font-family: var(--font-sans);
+		dominant-baseline: central;
+	}
+
+	.row-1 {
+		font-size: 32px;
+		font-weight: var(--weight-bold);
+	}
+
+	.row-2 {
+		font-size: 18px;
+		font-weight: var(--weight-regular);
+	}
+</style>

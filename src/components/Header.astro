@@ -1,6 +1,7 @@
 ---
 import Button from './Button.astro';
 import Logo from './Logo.astro';
+import { accountHref, prelaunch } from '../data/launch';
 
 interface Props {
 	/** Titel der offenen Seite (HeroLayout), steht neben dem Logo. */
@@ -26,7 +27,8 @@ const { page = '' } = Astro.props;
 				<span class="crumb-label swap-item" data-swap-key="products">Start</span>
 				<span class="crumb-label swap-item" data-swap-key="menu">Menü</span>
 				<span class="crumb-label swap-item" data-swap-key="download">Herunterladen</span>
-				<span class="crumb-label swap-item" data-swap-key="account">Konto</span>
+				<!-- Vor dem Start führen die Konto-Buttons zur Warteliste (data/launch.ts). -->
+				<span class="crumb-label swap-item" data-swap-key="account">{prelaunch ? 'Warteliste' : 'Konto'}</span>
 				<!-- Seitentitel: zwei Plätze im Wechsel, damit auch Seite → Seite dreht. -->
 				<span class="crumb-label swap-item" data-swap-key="page-a">{page}</span>
 				<span class="crumb-label swap-item" data-swap-key="page-b"></span>
@@ -52,8 +54,8 @@ const { page = '' } = Astro.props;
 	</button>
 
 	<nav class="auth" aria-label="Konto">
-		<Button variant="inverse" size="s" href="/signin" shimmer>Anmelden</Button>
-		<Button variant="primary" size="s" href="/signup" shimmer>Registrieren</Button>
+		<Button variant="inverse" size="s" href={accountHref('/signin')} shimmer>Anmelden</Button>
+		<Button variant="primary" size="s" href={accountHref('/signup')} shimmer>Registrieren</Button>
 	</nav>
 </header>
 

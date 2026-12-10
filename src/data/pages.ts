@@ -62,6 +62,10 @@ const written: Record<string, Omit<PageMeta, 'index'>> = {
 		title: 'Anmelden – Eigen',
 		description: 'Bei Eigen anmelden: mit Passkey, Google, Microsoft, Apple oder Magic-Link per E-Mail.',
 	},
+	'/warteliste': {
+		title: 'Warteliste – Eigen',
+		description: 'Eigen startet in Kürze. Auf die Warteliste setzen und als Erstes erfahren, wann es losgeht.',
+	},
 	'/signup': {
 		title: 'Registrieren – Eigen',
 		description:
