@@ -1,22 +1,26 @@
 /**
- * Kontakt (Über uns → Kontakt, pages/Kontakt.astro, scripts/contact.ts).
+ * Kontakt (Über uns → Kontakt, pages/Kontakt.astro, scripts/contact*.ts).
  *
  * Bewusst nur für Anfragen (Umstieg, Angebot, Partnerschaft, Presse), kein Support: Hilfe bei
- * Problemen hat ein eigenes Kapitel am Ende der FAQ (/faq#support). Aufgebaut wie ein Sprachmodus (großer Kreis, einfach reden), aber
- * kein Agent im Gespräch: Wer hier schreibt, will eine offizielle Anfrage stellen und die
- * Nachricht selbst in der Hand haben. Darum landet Gesprochenes als Text in der Box darunter,
- * man liest es und schickt es selbst ab.
+ * Problemen hat ein eigenes Kapitel am Ende der FAQ (/faq#support).
+ *
+ * Aufgebaut wie ein Sprachmodus: Man erzählt einfach, die Seite schreibt live mit, fasst Schritt
+ * für Schritt zusammen und beantwortet Fragen, die schon in der FAQ stehen (nur deren Wortlaut,
+ * nichts Ausgedachtes). Kein Agent, der zurückredet: Am Ende steht die Zusammenfassung als
+ * Nachricht in der Box, man liest sie, ändert sie bei Bedarf und schickt sie selbst ab.
  *
  * Noch kein Backend. Solange `sendUrl` fehlt, öffnet „Senden“ das Mailprogramm mit der fertigen
  * Nachricht (deckt die Datenschutzerklärung unter „Kontakt per E-Mail“ schon ab). Solange
- * `transcribeUrl` fehlt, gibt es das Mikro nur in der Entwicklung (astro dev) mit Beispieltext,
- * auf der fertigen Seite ist es ausgeblendet.
+ * `liveUrl` fehlt, gibt es Sprechen nur in der Entwicklung (astro dev) als Demo: Der Text folgt
+ * einem festen Beispiel und läuft nur weiter, während man spricht; er gibt nicht wieder, was
+ * man wirklich sagt (scripts/contact-demo.ts, kommt nicht in den Build). Auf der fertigen Seite
+ * ist Sprechen ohne `liveUrl` ausgeblendet.
  *
- * Transkription nur auf eigenem Server (z. B. Whisper bei uns in Deutschland), nie über die
- * Spracherkennung des Browsers: Chrome und Safari schicken die Aufnahme dafür an Google bzw.
- * Apple, die Website verspricht aber, nichts an Dritte zu geben. Bevor `sendUrl` oder
- * `transcribeUrl` gesetzt werden: Datenschutzerklärung (Rechtliches) um Formular und
- * Sprachaufnahme ergänzen.
+ * Mitschrift und Zusammenfassung nur auf eigenem Server (Spracherkennung und Sprachmodell bei
+ * uns in Deutschland), nie über die Spracherkennung des Browsers: Chrome und Safari schicken die
+ * Aufnahme dafür an Google bzw. Apple, die Website verspricht aber, nichts an Dritte zu geben.
+ * Bevor `sendUrl` oder `liveUrl` gesetzt werden: Datenschutzerklärung (Rechtliches) um Formular,
+ * Sprachaufnahme und Zusammenfassung ergänzen.
  */
 
 /** Adresse für Anfragen. Noch nicht eingerichtet: im Impressum darum noch als offene Angabe. */
@@ -25,8 +29,23 @@ export const contactEmail = 'kontakt@eigen-platform.com';
 /** POST JSON { email, message } → 2xx. null: Mailprogramm öffnen. */
 export const sendUrl: string | null = null;
 
-/** POST multipart (Feld „audio“) → JSON { text }: Gesprochenes als aufgeräumter Text. */
-export const transcribeUrl: string | null = null;
+/**
+ * WebSocket für Sprechen. Die Seite schickt die Aufnahme in Stücken (MediaRecorder, binär),
+ * am Ende `{"type":"end"}`. Der Server antwortet mit `LiveEvent`s als JSON und zuletzt mit
+ * `{"type":"done"}`. null: nur Demo in der Entwicklung.
+ */
+export const liveUrl: string | null = null;
+
+/** Was beim Sprechen ankommt. */
+export type LiveEvent =
+	/** Satz, an dem noch erkannt wird (ersetzt den vorigen Zwischenstand). */
+	| { type: 'partial'; text: string }
+	/** Fertiger Satz, wird an die Mitschrift angehängt. */
+	| { type: 'final'; text: string }
+	/** Zusammenfassung bisher, ganz (Punkte in Reihenfolge, neue kommen hinten dazu). */
+	| { type: 'summary'; points: string[] }
+	/** Antwort auf eine Frage; ohne Server nur aus der FAQ (scripts/contact-answers.ts). */
+	| { type: 'answer'; question: string; answer: string; href?: string };
 
 /** Längste Aufnahme in Sekunden, danach hört das Mikro von selbst auf. */
-export const maxRecordSeconds = 120;
+export const maxRecordSeconds = 180;
