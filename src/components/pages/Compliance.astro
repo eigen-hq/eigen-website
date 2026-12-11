@@ -18,7 +18,7 @@
  * die Datenschutzerklärung erweitert werden.
  */
 import Angabe from '../panel/Angabe.astro';
-import Card from '../panel/Card.astro';
+import GitHubRepos from '../panel/GitHubRepos.astro';
 import PanelTitle from '../panel/PanelTitle.astro';
 import PlatzhalterKapitel from './PlatzhalterKapitel.astro';
 
@@ -52,16 +52,20 @@ const hoster = {
  *  bewusst nicht erwähnt. */
 const repos = [
 	{
-		initial: 'P',
-		name: 'Eigen Platform',
-		text: 'Hostet und betreibt deine Apps, mit Backup, Updates und Single Sign-on',
+		name: 'eigen-platform',
+		text: 'Eigen Platform: hostet und betreibt eigene Apps, mit Backup, Updates und Single Sign-on.',
 		url: 'https://github.com/eigen-hq/eigen-platform',
+		language: 'Go',
+		color: '#08872b',
+		license: 'AGPL-3.0',
 	},
 	{
-		initial: 'W',
-		name: 'Eigen Workspace',
-		text: 'Mail, Dateien, Dokumente, Präsentationen und Seiten fürs Team',
+		name: 'eigen-office',
+		text: 'Eigen Workspace: Mail, Dateien, Dokumente, Präsentationen und Seiten fürs Team.',
 		url: 'https://github.com/eigen-hq/eigen-office',
+		language: 'TypeScript',
+		color: '#583af7',
+		license: 'AGPL-3.0',
 	},
 ];
 
@@ -77,40 +81,20 @@ const stand = 'Dezember 2026';
 	<header class="head">
 		<PanelTitle level={2} title="Open Source" hint="Der ganze Code liegt offen." />
 		<p class="text">
-			Eigen Platform und Eigen Workspace sind Open Source unter der <span class="nowrap">AGPL-3.0</span>. Der
-			Quellcode ist öffentlich einsehbar, und Eigen lässt sich vollständig selbst betreiben.
+			Eigen Platform und Eigen Workspace sind Open Source unter der <span class="nowrap">AGPL-3.0</span> und
+			lassen sich vollständig selbst betreiben. Der Quellcode liegt öffentlich
+			auf <a href="https://github.com/eigen-hq" target="_blank" rel="noopener">GitHub</a>, einem Dienst der GitHub, Inc.
 		</p>
 	</header>
 
-	<Card as="section" aria-label="Quellcode auf GitHub">
-		<div class="preview-head">
-			<h3>Auf GitHub</h3>
-			<span class="muted">AGPL-3.0</span>
-		</div>
-		<ul class="rows">
-			{
-				repos.map((repo) => (
-					<li>
-						<a class="row" href={repo.url} target="_blank" rel="noopener">
-							<span class="badge">{repo.initial}</span>
-							<span class="row-text">
-								<span class="row-title">{repo.name}</span>
-								<span class="row-sub">{repo.text}</span>
-							</span>
-							<span class="arrow" aria-hidden="true">↗</span>
-						</a>
-					</li>
-				))
-			}
-		</ul>
-	</Card>
+	<GitHubRepos org="eigen-hq" {repos} />
 
 	<div class="legal-text">
 		<section>
-			<h3>Was die AGPL dir erlaubt</h3>
+			<h3>Was die AGPL erlaubt</h3>
 			<p>
-				Nutzen, ändern und selbst hosten, auch kommerziell und ohne Lizenzgebühr. Gibst du Eigen weiter oder bietest
-				eine geänderte Fassung anderen übers Netz an, muss deren Quellcode unter derselben Lizenz offen bleiben.
+				Nutzen, ändern und selbst hosten, auch kommerziell und ohne Lizenzgebühr. Bei Weitergabe oder einer geänderten
+				Fassung, die anderen übers Netz angeboten wird, bleibt deren Quellcode unter derselben Lizenz offen.
 			</p>
 		</section>
 
@@ -474,84 +458,6 @@ const stand = 'Dezember 2026';
 		line-height: 1.3;
 	}
 
-	/* Repo-Liste wie die Vorschau-Karten der Produkt-Seite, jede Zeile ein Link. */
-	.preview-head {
-		display: flex;
-		align-items: baseline;
-		justify-content: space-between;
-		gap: var(--layout-inner);
-	}
-
-	.preview-head h3 {
-		font-size: var(--text-20);
-		font-weight: var(--weight-regular);
-		line-height: normal;
-	}
-
-	.muted {
-		color: var(--color-text-tertiary);
-		font-size: var(--text-14);
-	}
-
-	.rows {
-		display: flex;
-		flex-direction: column;
-		gap: var(--layout-inner);
-		margin: 0;
-		padding: 0;
-		list-style: none;
-	}
-
-	.row {
-		display: flex;
-		align-items: center;
-		gap: var(--layout-inner);
-		min-width: 0;
-		color: inherit;
-		text-decoration: none;
-		transition: opacity var(--dur-short) ease;
-	}
-
-	.row:hover {
-		opacity: 0.75;
-	}
-
-	.badge {
-		display: grid;
-		place-items: center;
-		flex: none;
-		width: var(--size-control-s);
-		height: var(--size-control-s);
-		border-radius: var(--radius-sm);
-		background: var(--color-bg-surface);
-		font-size: var(--text-14);
-		font-weight: var(--weight-medium);
-	}
-
-	.row-text {
-		display: flex;
-		flex: 1;
-		flex-direction: column;
-		gap: 2px;
-		min-width: 0;
-		font-size: var(--text-14);
-		line-height: normal;
-	}
-
-	.row-title {
-		font-weight: var(--weight-medium);
-	}
-
-	.row-sub {
-		color: var(--color-text-secondary);
-	}
-
-	.arrow {
-		flex: none;
-		color: var(--color-text-tertiary);
-		font-size: var(--text-14);
-	}
-
 	.nowrap {
 		white-space: nowrap;
 	}
@@ -588,7 +494,8 @@ const stand = 'Dezember 2026';
 		padding-left: 1.2em;
 	}
 
-	.legal-text a {
+	.legal-text a,
+	.head .text a {
 		color: var(--color-text-primary);
 		text-underline-offset: 3px;
 	}

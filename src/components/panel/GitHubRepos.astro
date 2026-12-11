@@ -1,0 +1,490 @@
+---
+/**
+ * Quellcode auf GitHub, im hellen Stil der GitHub Brand Guidelines 2026 (githubuniverse.com):
+ * - Band über die ganze Panelbreite, eckig, Hintergrund Gray 0 (#F2F5F3), Linien Gray 2,
+ *   eine grüne Akzentlinie unter dem Kopf (Guide S. 82: „one accent border“).
+ * - Einstieg wie das „Core theme“ (große Zeile, Angaben unter Mono-Labels).
+ * - Punkteraster in Bewegung (Guide S. 48): Tage gehen zufällig als farbige Kästchen auf.
+ * - Repos wie die Session-Videos der Universe-Seite (farbiger Streifen, Name in Mono).
+ * - Hoher grüner Knopf mit Heatmap-Textur (Guide S. 50/51), Pfeil unten rechts.
+ *
+ * Marken (brand.github.com/foundations/logo): Invertocat nur schwarz, unverändert und als
+ * Link zum eigenen Projekt; nicht als eigenes Logo, kein Lockup, keine Partnerschaft
+ * andeuten. Mona, Copilot und Ducky brauchen eine Freigabe, darum keine Maskottchen.
+ * Raster und Textur sind selbst erzeugt, keine Dateien von GitHub.
+ * Mona Sans: OFL-1.1, unverändert über @fontsource-variable/mona-sans. Mona Sans Mono gibt
+ * es dort nicht; Mono-Angaben nutzen die Systemschrift.
+ */
+import '@fontsource-variable/mona-sans/wght.css';
+
+export interface Repo {
+	/** Name wie auf GitHub. */
+	name: string;
+	text: string;
+	url: string;
+	language: string;
+	license: string;
+	/** Streifenfarbe links (Universe-Palette). */
+	color: string;
+}
+
+interface Props {
+	org: string;
+	repos: Repo[];
+}
+
+const { org, repos } = Astro.props;
+
+/**
+ * Beitragsraster wie im GitHub-Profil: 53 Wochen zu je 7 Tagen, als Punkteraster (Guide S. 48:
+ * „The grid motif looks best when it's in motion“). Einzelne Tage leuchten als Kästchen auf.
+ * Schmale Breiten zeigen nur die ersten 26 oder 39 Wochen (Klassen w2, w3). Der Build legt
+ * einen festen Anfangszustand an, damit das Raster auch ohne Skript nicht leer ist.
+ */
+const WEEKS = 53;
+let seed = 2026;
+const rnd = () => {
+	seed = (seed + 0x6d2b79f5) | 0;
+	let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+	t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+	return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+/**
+ * Textur im Knopf wie „Heatmap“ im Guide (S. 50/51): zweifarbig, Quadrate im Raster, links
+ * keine, nach rechts immer größer. Rechts verankert, damit der Text links frei bleibt.
+ */
+const TEX = (() => {
+	const CELL = 12;
+	const cols = 56;
+	const rows = 8;
+	const squares: { x: number; y: number; s: number }[] = [];
+	for (let c = 0; c < cols; c++) {
+		const d = Math.max(0, Math.min(1, (c / (cols - 1) - 0.35) / 0.65)) ** 1.2;
+		for (let r = 0; r < rows; r++) {
+			const s = Math.round((d * 10 + (rnd() - 0.5) * 5) / 2) * 2;
+			if (s < 2) continue;
+			const q = Math.min(s, CELL);
+			squares.push({ x: c * CELL + (CELL - q) / 2, y: r * CELL + (CELL - q) / 2, s: q });
+		}
+	}
+	return { w: cols * CELL, h: rows * CELL, squares };
+})();
+/** Farben wie im Guide S. 47: meist Grün in Stufen, etwas Grau, selten Pink oder Lila. */
+const tones = ['g1', 'g1', 'g1', 'g2', 'g2', 'g2', 'g3', 'g3', 'g4', 'g4', 'grey', 'grey', 'pink', 'purple'];
+const cells = Array.from({ length: WEEKS * 7 }, (_, i) => {
+	const week = Math.floor(i / 7);
+	return {
+		tone: rnd() < 0.28 ? tones[Math.floor(rnd() * tones.length)] : undefined,
+		tier: week >= 39 ? 'w3' : week >= 26 ? 'w2' : undefined,
+	};
+});
+---
+
+<section class="gh" aria-label={`Quellcode auf GitHub (${org})`} data-gh>
+	<a class="top" href={`https://github.com/${org}`} target="_blank" rel="noopener">
+		<span class="top-mark">
+			<svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true">
+				<path
+					d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"
+				></path>
+			</svg>
+		</span>
+		<span class="top-org">{org}</span>
+		<span class="top-arrow" aria-hidden="true">↗</span>
+	</a>
+
+	<div class="intro">
+		<p class="headline">Jede Zeile öffentlich</p>
+		<dl class="meta">
+			<div>
+				<dt>Lizenz</dt>
+				<dd>AGPL-3.0</dd>
+			</div>
+			<div>
+				<dt>Betrieb</dt>
+				<dd>Bei uns gehostet oder selbst</dd>
+			</div>
+		</dl>
+	</div>
+
+	<div class="band" aria-hidden="true" data-band data-tones={tones.join(' ')}>
+		{cells.map((c) => <i class={c.tier} data-c={c.tone} />)}
+	</div>
+
+	<ul class="files">
+		{
+			repos.map((repo) => (
+				<li>
+					<a class="file" href={repo.url} target="_blank" rel="noopener" style={`--stripe:${repo.color}`}>
+						<span class="file-text">
+							<span class="file-name">{repo.name}/</span>
+							<span class="file-sub">{repo.text}</span>
+						</span>
+						<span class="file-meta">
+							{repo.language.toLowerCase()} / {repo.license.toLowerCase()}
+						</span>
+						<span class="file-arrow" aria-hidden="true">↗</span>
+					</a>
+				</li>
+			))
+		}
+	</ul>
+
+	<div class="cta">
+		<a class="btn" href={`https://github.com/${org}`} target="_blank" rel="noopener">
+			<svg class="tex" viewBox={`0 0 ${TEX.w} ${TEX.h}`} preserveAspectRatio="xMaxYMid slice" aria-hidden="true" focusable="false">
+				{TEX.squares.map((q) => <rect x={q.x} y={q.y} width={q.s} height={q.s} />)}
+			</svg>
+			<span>Auf GitHub ansehen</span>
+			<span aria-hidden="true">↗</span>
+		</a>
+	</div>
+</section>
+
+<script>
+	// Raster in Bewegung: Zufällig gehen einzelne Tage als Kästchen auf und wieder zu, meist
+	// in Grün, selten in Grau, Pink oder Lila. Etwa ein Viertel ist an, kein Muster, kein Lauf.
+	// Nur sichtbar, nicht bei reduzierter Bewegung.
+	// Seitenwechsel ohne Neuladen: onPage startet das bei jedem Seitenaufbau neu und räumt
+	// Timer beim Wechsel ab. Beim ersten Wechsel hierher lädt dieses Skript aber erst nach
+	// „astro:page-load“ → zusätzlich sofort starten; data-gh-on verhindert doppelten Lauf.
+	import { onPage } from '../../scripts/page';
+
+	const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+	/** Einschaltchance je Treffer: Gleichgewicht bei q / (1 + q) ≈ 26 % an. */
+	const ON = 0.35;
+	const rand = (n: number) => Math.floor(Math.random() * n);
+
+	const init = (signal: AbortSignal) => {
+		for (const card of document.querySelectorAll<HTMLElement>('[data-gh]:not([data-gh-on])')) {
+			card.dataset.ghOn = '';
+			const band = card.querySelector<HTMLElement>('[data-band]');
+			if (!band) continue;
+			const tones = (band.dataset.tones ?? 'g2').split(' ');
+			const all = [...band.querySelectorAll<HTMLElement>('i')];
+			let timer = 0;
+			const tick = () => {
+				// nur sichtbare Wochen (Breite kann sich ändern), zwei Treffer pro Takt
+				const cells = all.filter((el) => el.offsetParent !== null);
+				for (let n = 0; n < 2 && cells.length; n++) {
+					const el = cells[rand(cells.length)];
+					if (el.dataset.c) delete el.dataset.c;
+					else if (Math.random() < ON) el.dataset.c = tones[rand(tones.length)];
+				}
+				timer = window.setTimeout(tick, 70);
+			};
+			// Safari meldet oft mehrere Wechsel auf einmal (unsichtbar, dann sichtbar): nur der
+			// letzte zählt, sonst bleibt das Raster trotz Sichtbarkeit stehen.
+			const io = new IntersectionObserver((entries) => {
+				const e = entries[entries.length - 1];
+				window.clearTimeout(timer);
+				if (e.isIntersecting && !reduced.matches) timer = window.setTimeout(tick, 300);
+			});
+			io.observe(card);
+			signal.addEventListener('abort', () => {
+				io.disconnect();
+				window.clearTimeout(timer);
+				delete card.dataset.ghOn;
+			});
+		}
+	};
+
+	onPage(init);
+	const first = new AbortController();
+	document.addEventListener('astro:before-swap', () => first.abort(), { once: true });
+	init(first.signal);
+</script>
+
+<style>
+	/* Band über die volle Panelbreite (negativer Rand = Panel-Innenabstand), eckig. */
+	.gh {
+		--u-bg: #f2f5f3; /* Gray 0 */
+		--u-line: #d2d9d4;
+		--u-line-strong: #b6bfb8;
+		--u-text: #000;
+		--u-muted: #58635b;
+		--u-green: #08872b;
+		--u-g1: #8cf2a6;
+		--u-g2: #5fed83;
+		--u-g3: #01b000;
+		--u-purple: #ae85ff;
+		--u-pink: #f73678;
+		--u-grey: #c3cbc5;
+		--u-sans: 'Mona Sans Variable', var(--font-sans);
+		--u-mono: 'Mona Sans Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+		--u-accent: #0fbf3e; /* GitHub Green */
+		--u-pad: var(--panel-pad, var(--space-6));
+		margin-inline: calc(var(--u-pad) * -1);
+		overflow: hidden;
+		container: gh / inline-size;
+		border-block: 1px solid var(--u-line);
+		background: var(--u-bg);
+		color: var(--u-text);
+		font-family: var(--u-sans);
+	}
+
+	/* Kopf wie die Navigation der Universe-Seite: Felder, getrennt durch dünne Linien. */
+	.top {
+		display: flex;
+		align-items: stretch;
+		border-bottom: 2px solid var(--u-accent);
+		color: inherit;
+		text-decoration: none;
+	}
+
+	.top-mark {
+		display: grid;
+		place-items: center;
+		padding: 16px 16px 16px var(--u-pad);
+		border-right: 1px solid var(--u-line);
+	}
+
+	/* Invertocat: schwarz, unverändert (Markenregeln). */
+	.top-mark svg {
+		fill: #000;
+	}
+
+	.top-org {
+		display: flex;
+		flex: 1;
+		align-items: center;
+		padding: 0 16px;
+		color: var(--u-green);
+		font-size: 15px;
+	}
+
+	.top-arrow {
+		display: grid;
+		place-items: center;
+		padding: 0 var(--u-pad) 0 16px;
+		border-left: 1px solid var(--u-line);
+		font-size: 15px;
+	}
+
+	/* Einstieg wie das „Core theme“ im Guide: große Zeile links, rechts schmale Spalte mit
+	   Angaben unter Mono-Labels, getrennt durch eine senkrechte Linie. Schmal untereinander. */
+	.intro {
+		display: grid;
+		grid-template-columns: 1fr minmax(11em, 32%);
+		border-bottom: 1px solid var(--u-line);
+	}
+
+	.headline {
+		padding: var(--space-6) var(--space-6) var(--space-8) var(--u-pad);
+		max-width: 7em;
+		font-size: clamp(44px, 8vw, 72px);
+		font-weight: 400;
+		line-height: 1;
+		letter-spacing: -0.02em;
+	}
+
+	.meta {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-6);
+		margin: 0;
+		padding: var(--space-6) var(--u-pad) var(--space-6) var(--space-4);
+		border-left: 1px solid var(--u-line);
+	}
+
+	.meta div {
+		padding-top: 8px;
+		border-top: 1px solid var(--u-line-strong);
+	}
+
+	.meta dt {
+		color: var(--u-muted);
+		font-family: var(--u-mono);
+		font-size: 12px;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+	}
+
+	.meta dd {
+		margin: 6px 0 0;
+		font-size: 15px;
+		line-height: 1.3;
+	}
+
+	@container gh (max-width: 519px) {
+		.intro {
+			grid-template-columns: 1fr;
+		}
+
+		.meta {
+			flex-direction: row;
+			padding: 0 var(--u-pad) var(--space-6);
+			border-left: 0;
+		}
+
+		.meta div {
+			flex: 1;
+		}
+	}
+
+	/* Beitragsraster: Wochen als Spalten, Tage als Zeilen. Aus ist ein kleiner grauer Punkt,
+	   an ein volles Kästchen in einer Guide-Farbe. Spaltenzahl richtet sich nach der Breite
+	   der Box (Container-Abfrage auf .gh). */
+	.band {
+		--weeks: 26;
+		display: grid;
+		grid-auto-flow: column;
+		grid-template-columns: repeat(var(--weeks), 1fr);
+		grid-template-rows: repeat(7, auto);
+		gap: 3px;
+		padding: var(--space-6) var(--u-pad);
+		border-bottom: 1px solid var(--u-line);
+	}
+
+	.band i {
+		position: relative;
+		aspect-ratio: 1;
+	}
+
+	.band i::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		border-radius: 22%;
+		background: var(--u-line-strong);
+		scale: 0.3;
+		transition:
+			scale 420ms cubic-bezier(0.22, 1, 0.36, 1),
+			background-color 420ms cubic-bezier(0.22, 1, 0.36, 1);
+	}
+
+	.band .w2,
+	.band .w3 {
+		display: none;
+	}
+
+	@container gh (min-width: 560px) {
+		.band {
+			--weeks: 39;
+		}
+
+		.band .w2 {
+			display: block;
+		}
+	}
+
+	@container gh (min-width: 740px) {
+		.band {
+			--weeks: 53;
+		}
+
+		.band .w3 {
+			display: block;
+		}
+	}
+
+	.band i[data-c]::before { scale: 1; }
+	.band i[data-c='g1']::before { background: var(--u-g1); }
+	.band i[data-c='g2']::before { background: var(--u-g2); }
+	.band i[data-c='g3']::before { background: var(--u-g3); }
+	.band i[data-c='g4']::before { background: var(--u-green); }
+	.band i[data-c='grey']::before { background: var(--u-grey); }
+	.band i[data-c='pink']::before { background: var(--u-pink); }
+	.band i[data-c='purple']::before { background: var(--u-purple); }
+
+	/* Repos wie die Video-Liste der Universe-Seite: farbiger Streifen, Name in Mono. */
+	.files {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.file {
+		display: grid;
+		grid-template-columns: 1fr auto;
+		column-gap: var(--space-4);
+		row-gap: 4px;
+		align-items: center;
+		padding: var(--space-4) var(--u-pad) var(--space-4) calc(var(--u-pad) + 4px);
+		border-bottom: 1px solid var(--u-line);
+		box-shadow: inset 8px 0 0 var(--stripe);
+		color: inherit;
+		text-decoration: none;
+		transition: box-shadow var(--dur-short) ease;
+	}
+
+	.file:hover {
+		box-shadow: inset 12px 0 0 var(--stripe);
+	}
+
+	.file-text {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+		min-width: 0;
+	}
+
+	.file-name {
+		font-family: var(--u-mono);
+		font-size: 15px;
+		line-height: 1.3;
+	}
+
+	.file-sub {
+		color: var(--u-muted);
+		font-size: 13px;
+		line-height: 1.35;
+	}
+
+	.file-meta {
+		grid-column: 1;
+		color: var(--u-muted);
+		font-family: var(--u-mono);
+		font-size: 12px;
+	}
+
+	.file-arrow {
+		grid-column: 2;
+		grid-row: 1 / span 2;
+		font-size: 15px;
+	}
+
+	/* Knopf wie auf githubuniverse.com: hoher grüner Block, Text unten links, Pfeil unten
+	   rechts, Textur darunter. */
+	.cta {
+		padding: var(--space-6) var(--u-pad) var(--u-pad);
+	}
+
+	.btn {
+		position: relative;
+		display: flex;
+		overflow: hidden;
+		align-items: flex-end;
+		justify-content: space-between;
+		gap: var(--space-8);
+		padding: 40px 16px 16px;
+		border-radius: 6px;
+		background: var(--u-green);
+		color: #fff;
+		font-size: 16px;
+		line-height: 1.2;
+		text-decoration: none;
+	}
+
+	.btn span {
+		position: relative;
+	}
+
+	.tex {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		fill: var(--u-accent);
+		/* schmale Knöpfe: Textur blendet links aus, damit der Text frei bleibt */
+		-webkit-mask-image: linear-gradient(to right, transparent 30%, #000 75%);
+		mask-image: linear-gradient(to right, transparent 30%, #000 75%);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.band i::before,
+		.file {
+			transition: none;
+		}
+	}
+</style>
