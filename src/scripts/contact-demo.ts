@@ -30,12 +30,14 @@ const VOICE = 0.06;
 /** Wörter pro Sekunde, etwa normales Sprechtempo. */
 const WPS = 2.6;
 
-export const demoSession: StartSession = ({ level, emit }) => {
-	let sentence = 0;
+export const demoSession: StartSession = ({ level, emit, context }) => {
+	// Weiter erzählen: dort weitermachen, wo die Zusammenfassung aufgehört hat.
+	let sentence = Math.min(context.points.length, script.length);
 	let word = 0;
 	let budget = 0;
 	let last = performance.now();
-	const points: string[] = [];
+	let paused = false;
+	const points: string[] = [...context.points];
 
 	const finishSentence = () => {
 		const s = script[sentence];
@@ -51,7 +53,7 @@ export const demoSession: StartSession = ({ level, emit }) => {
 		const now = performance.now();
 		const dt = (now - last) / 1000;
 		last = now;
-		if (sentence >= script.length || level() < VOICE) return;
+		if (paused || sentence >= script.length || level() < VOICE) return;
 		budget += dt * WPS;
 		const words = script[sentence].said.split(' ');
 		let moved = false;
@@ -68,6 +70,13 @@ export const demoSession: StartSession = ({ level, emit }) => {
 	const cancel = () => clearInterval(timer);
 	return {
 		cancel,
+		pause() {
+			paused = true;
+		},
+		resume() {
+			paused = false;
+			last = performance.now();
+		},
 		async stop() {
 			cancel();
 			// Angefangener Satz: wie der Server ihn am Ende noch fertig erkennt.

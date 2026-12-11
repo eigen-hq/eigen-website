@@ -72,6 +72,18 @@ const bars = Array.from({ length: 20 });
 				{bars.map(() => <span />)}
 			</div>
 			<span class="time" data-contact-time aria-hidden="true">0:00</span>
+			<!-- Pause: Mikro stumm, Zeit steht; noch mal drücken geht weiter. -->
+			<button class="bar-btn pause" type="button" data-contact-pause aria-pressed="false" aria-label="Pause">
+				<svg class="icon-pause" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+					<rect x="6.5" y="5" width="3.5" height="14" rx="1.2" fill="currentColor" />
+					<rect x="14" y="5" width="3.5" height="14" rx="1.2" fill="currentColor" />
+				</svg>
+				<svg class="icon-resume mic-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+					<rect x="9" y="3" width="6" height="11" rx="3" />
+					<path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" />
+				</svg>
+				<span class="bar-label">Pause</span>
+			</button>
 			<button class="bar-btn" type="button" data-contact-type aria-label="Tippen">
 				<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
 					<rect x="2.5" y="6" width="19" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8" />
@@ -118,7 +130,14 @@ const bars = Array.from({ length: 20 });
 
 			<div class="after">
 				<p class="status" role="status" data-contact-status></p>
-				<button class="again" type="button" data-contact-talk>Weiter erzählen</button>
+				<!-- Nach Fertig: einfach weiter erzählen, die Zusammenfassung geht weiter. -->
+				<button class="again" type="button" data-contact-talk>
+					<svg class="mic-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+						<rect x="9" y="3" width="6" height="11" rx="3" />
+						<path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" />
+					</svg>
+					Weiter erzählen
+				</button>
 			</div>
 		</div>
 
@@ -709,7 +728,7 @@ const bars = Array.from({ length: 20 });
 
 	.after {
 		display: flex;
-		align-items: baseline;
+		align-items: center;
 		justify-content: space-between;
 		gap: var(--layout-inner);
 		padding-inline: var(--space-4);
@@ -729,18 +748,59 @@ const bars = Array.from({ length: 20 });
 		color: #c62828;
 	}
 
+	/* Wie „Einfach erzählen“, nur kleiner: Mikro an, die Zusammenfassung geht weiter. */
 	.again {
 		flex: none;
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-2);
+		height: var(--size-control-m);
 		margin-left: auto;
-		padding: 0;
+		padding: 0 var(--space-6);
 		border: 0;
-		background: none;
-		color: var(--color-text-primary);
+		border-radius: var(--radius-full);
+		background: var(--color-bg-inverse);
+		color: var(--color-text-inverse);
 		font-family: var(--font-sans);
-		font-size: var(--text-12);
-		text-decoration: underline;
-		text-underline-offset: 3px;
+		font-size: var(--text-14);
 		cursor: pointer;
+	}
+
+	/* Pause-Knopf: zeigt Pause, angehalten das Mikro (= weiter). */
+	.pause .icon-resume,
+	.form[data-paused] .pause .icon-pause {
+		display: none;
+	}
+
+	.form[data-paused] .pause .icon-resume {
+		display: block;
+	}
+
+	.form[data-paused] .pause {
+		background: var(--color-bg-inverse);
+		color: var(--color-text-inverse);
+	}
+
+	/* Angehalten: Pegel und Zeit blass, Zeit blinkt langsam. */
+	.form[data-paused] .level {
+		opacity: 0.3;
+	}
+
+	.form[data-paused] .time {
+		animation: paused-blink 1.6s steps(2, jump-none) infinite;
+	}
+
+	@keyframes paused-blink {
+		50% {
+			opacity: 0.35;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.form[data-paused] .time {
+			animation: none;
+			opacity: 0.5;
+		}
 	}
 
 	.form:not([data-state='review']) .again {

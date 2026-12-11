@@ -43,6 +43,10 @@ interface Live {
 	timeout: number;
 	level: number;
 	ended: boolean;
+	/** Angehalten: Mikro stumm, Zeit steht, Sitzung pausiert. */
+	paused: boolean;
+	/** Gesprochene Zeit in Sekunden (ohne Pausen). */
+	spent: number;
 }
 
 /** Ein Text, der gerade Zeichen für Zeichen erscheint. */
@@ -57,6 +61,13 @@ let live: Live | null = null;
 let queue: Job[] = [];
 let typing = 0;
 const answered = new Set<string>();
+/**
+ * Was zuletzt aus der Zusammenfassung in die Nachricht kam. Beim Weiter-Erzählen wird genau
+ * dieser Block durch die längere Zusammenfassung ersetzt; hat jemand ihn inzwischen geändert,
+ * kommen nur die neuen Punkte unten dazu.
+ */
+let inserted = '';
+let insertedCount = 0;
 
 const $ = <T extends Element = HTMLElement>(sel: string, scope: ParentNode | undefined = view?.form) =>
 	scope?.querySelector<T>(sel) ?? null;
@@ -212,7 +223,8 @@ function place(instant = false) {
 				const r = card.getBoundingClientRect();
 				spot = spotOf(r, 36, r.width - 36 - 20, 14);
 			}
-			Object.assign(mood, { face: 1, read: 0, look: { x: -0.3, y: 1 } });
+			// Pause: schaut hoch zu dir und wartet.
+			Object.assign(mood, { face: 1, read: 0, look: live?.paused ? { x: 0, y: 0.1 } : { x: -0.3, y: 1 } });
 		}
 	} else {
 		const seat = $('[data-mascot-spot="review"]');
@@ -342,11 +354,24 @@ async function startLive() {
 		return;
 	}
 
-	// Neue Runde: Mitschrift und Zusammenfassung leer, Antworten bleiben.
-	for (const sel of ['[data-contact-points]', '[data-contact-said]', '[data-contact-saying]']) {
-		const el = $(sel);
-		if (el) el.textContent = '';
+	// Weiter erzählen (nach Fertig): Zusammenfassung und Mitschrift bleiben, es geht dort weiter.
+	// Neuer Anfang: beides leer. Antworten bleiben immer.
+	const list = $('[data-contact-points]');
+	const continuing = v.form.dataset.state === 'review' && !!list?.children.length;
+	if (!continuing) {
+		for (const sel of ['[data-contact-points]', '[data-contact-said]']) {
+			const el = $(sel);
+			if (el) el.textContent = '';
+		}
+		inserted = '';
+		insertedCount = 0;
 	}
+	const saying = $('[data-contact-saying]');
+	if (saying) saying.textContent = '';
+	const context = {
+		points: [...(list?.children ?? [])].map((li) => li.textContent?.trim() ?? '').filter(Boolean),
+		said: $('[data-contact-said]')?.textContent ?? '',
+	};
 	setStatus('');
 
 	const audio = new AudioContext();
@@ -363,12 +388,14 @@ async function startLive() {
 		timeout: 0,
 		level: 0,
 		ended: false,
+		paused: false,
+		spent: 0,
 	};
 	live = state;
-	state.session = factory({ stream, level: () => state.level, emit: (e) => live === state && onEvent(e) });
-	state.timeout = window.setTimeout(() => finishLive(), maxRecordSeconds * 1000);
+	state.session = factory({ stream, level: () => (state.paused ? 0 : state.level), emit: (e) => live === state && onEvent(e), context });
+	setPaused(state, false);
 	setState('live');
-	announce('Hört zu. Die Zusammenfassung entsteht beim Sprechen.');
+	announce(continuing ? 'Hört wieder zu. Die Zusammenfassung geht weiter.' : 'Hört zu. Die Zusammenfassung entsteht beim Sprechen.');
 	runLevel(state, analyser);
 }
 
@@ -378,17 +405,26 @@ function runLevel(state: Live, analyser: AnalyserNode) {
 	const time = $('[data-contact-time]', state.view.form);
 	const data = new Uint8Array(analyser.fftSize);
 	const values = bars.map(() => 0);
-	const start = performance.now();
+	let prev = performance.now();
 	let lastBar = 0;
 	let lastMood = 0;
 	const tick = (now: number) => {
 		if (live !== state) return;
+		const dt = (now - prev) / 1000;
+		prev = now;
 		analyser.getByteTimeDomainData(data);
 		let sum = 0;
 		for (const v of data) sum += ((v - 128) / 128) ** 2;
-		const target = Math.min(1, Math.sqrt(sum / data.length) * 5);
+		// Pause: Mikro ist stumm, Pegel fällt auf null, Zeit bleibt stehen.
+		const target = state.paused ? 0 : Math.min(1, Math.sqrt(sum / data.length) * 5);
 		state.level += (target - state.level) * (target > state.level ? 0.5 : 0.12);
-		if (time) time.textContent = formatTime((now - start) / 1000);
+		if (!state.paused) state.spent += dt;
+		if (time) time.textContent = formatTime(state.spent);
+		// Längste Aufnahme erreicht (ohne Pausen gezählt): von selbst fertig.
+		if (state.spent >= maxRecordSeconds) {
+			finishLive();
+			return;
+		}
 		if (now - lastBar > 60) {
 			lastBar = now;
 			values.shift();
@@ -404,6 +440,31 @@ function runLevel(state: Live, analyser: AnalyserNode) {
 	state.frame = requestAnimationFrame(tick);
 }
 
+/** Pause an/aus: Mikro stumm, Sitzung angehalten, Knopf und Maskottchen zeigen es. */
+function setPaused(state: Live, paused: boolean) {
+	state.paused = paused;
+	state.stream.getAudioTracks().forEach((t) => (t.enabled = !paused));
+	if (paused) state.session.pause();
+	else state.session.resume();
+	const form = state.view.form;
+	form.toggleAttribute('data-paused', paused);
+	const btn = $('[data-contact-pause]', form);
+	if (btn) {
+		btn.setAttribute('aria-pressed', String(paused));
+		const label = btn.querySelector('.bar-label');
+		if (label) label.textContent = paused ? 'Weiter' : 'Pause';
+		btn.setAttribute('aria-label', paused ? 'Weiter sprechen' : 'Pause');
+	}
+	place();
+}
+
+function togglePause() {
+	const state = live;
+	if (!state || state.ended) return;
+	setPaused(state, !state.paused);
+	announce(state.paused ? 'Pausiert. Mikro ist stumm.' : 'Hört wieder zu.');
+}
+
 /** Mikro und Pegel frei; die Sitzung macht der Aufrufer zu. */
 function release(state: Live) {
 	state.ended = true;
@@ -413,6 +474,7 @@ function release(state: Live) {
 	state.audio.close().catch(() => {});
 	state.view.form.querySelectorAll<HTMLElement>('[data-contact-level] span').forEach((b) => b.style.removeProperty('--v'));
 	state.view.mascot?.mood({ level: 0 });
+	state.view.form.removeAttribute('data-paused');
 }
 
 /** Fertig (oder Tippen): letzte Ereignisse abwarten, Zusammenfassung wird die Nachricht. */
@@ -432,9 +494,19 @@ async function finishLive(focus = false) {
 	const points = [...form.querySelectorAll('[data-contact-points] li')].map((li) => li.textContent?.trim()).filter(Boolean);
 	const field = form.querySelector<HTMLTextAreaElement>('[data-contact-message]');
 	if (field && points.length) {
-		const text = points.map((p) => `– ${p}`).join('\n');
-		const before = field.value.trimEnd();
-		field.value = before ? `${before}\n${text}` : text;
+		const line = (p: string) => `– ${p}`;
+		const text = points.map(line).join('\n');
+		if (inserted && field.value.includes(inserted)) {
+			// Weiter erzählt, Block unverändert: durch die ganze Zusammenfassung ersetzen.
+			field.value = field.value.replace(inserted, text);
+		} else {
+			// Neu, oder Block inzwischen bearbeitet: nur was noch nicht drin ist, unten dazu.
+			const fresh = inserted ? points.slice(insertedCount).map(line).join('\n') : text;
+			const before = field.value.trimEnd();
+			if (fresh) field.value = before ? `${before}\n${fresh}` : fresh;
+		}
+		inserted = text;
+		insertedCount = points.length;
 	}
 	markFilled(form);
 	if (!points.length && !field?.value.trim()) {
@@ -493,6 +565,8 @@ async function send(form: HTMLFormElement) {
 		});
 		if (!res.ok) throw new Error(`send ${res.status}`);
 		form.reset();
+		inserted = '';
+		insertedCount = 0;
 		markFilled(form);
 		setStatus('Danke, ist angekommen. Wir melden uns per Mail.');
 	} catch {
@@ -541,6 +615,7 @@ onPage((signal) => {
 			if (target.closest('[data-contact-talk]')) startLive();
 			else if (target.closest('[data-contact-done]')) finishLive();
 			else if (target.closest('[data-contact-type]')) finishLive(true);
+			else if (target.closest('[data-contact-pause]')) togglePause();
 		},
 		{ signal },
 	);

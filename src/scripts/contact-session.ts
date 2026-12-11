@@ -10,6 +10,15 @@ export interface LiveSession {
 	stop(): Promise<void>;
 	/** Sofort abbrechen, ohne auf etwas zu warten (Panel zu, Seitenwechsel). */
 	cancel(): void;
+	/** Aufnahme anhalten und weiterlaufen lassen. */
+	pause(): void;
+	resume(): void;
+}
+
+/** Stand bisher, wenn weiter erzählt wird (sonst leer). */
+export interface SessionContext {
+	points: string[];
+	said: string;
 }
 
 export interface SessionInput {
@@ -17,12 +26,13 @@ export interface SessionInput {
 	/** Pegel der Stimme gerade, 0…1. */
 	level: () => number;
 	emit: (event: LiveEvent) => void;
+	context: SessionContext;
 }
 
 export type StartSession = (input: SessionInput) => LiveSession;
 
 /** Eigener Server: Aufnahme in Stücken über den WebSocket, Ereignisse als JSON zurück. */
-const serverSession: StartSession = ({ stream, emit }) => {
+const serverSession: StartSession = ({ stream, emit, context }) => {
 	const ws = new WebSocket(liveUrl!);
 	ws.binaryType = 'arraybuffer';
 	const recorder = new MediaRecorder(stream);
@@ -31,7 +41,12 @@ const serverSession: StartSession = ({ stream, emit }) => {
 	recorder.addEventListener('dataavailable', (e) => {
 		if (e.data.size && ws.readyState === WebSocket.OPEN) ws.send(e.data);
 	});
-	ws.addEventListener('open', () => recorder.start(250));
+	let paused = false;
+	ws.addEventListener('open', () => {
+		ws.send(JSON.stringify({ type: 'context', ...context }));
+		recorder.start(250);
+		if (paused) recorder.pause();
+	});
 	ws.addEventListener('message', (e) => {
 		if (typeof e.data !== 'string') return;
 		const event = JSON.parse(e.data) as LiveEvent | { type: 'done' };
@@ -47,7 +62,16 @@ const serverSession: StartSession = ({ stream, emit }) => {
 	};
 	return {
 		cancel,
+		pause() {
+			paused = true;
+			if (recorder.state === 'recording') recorder.pause();
+		},
+		resume() {
+			paused = false;
+			if (recorder.state === 'paused') recorder.resume();
+		},
 		async stop() {
+			if (recorder.state === 'paused') recorder.resume();
 			if (recorder.state !== 'inactive') recorder.stop();
 			// Letztes Stück noch senden lassen, dann das Ende melden.
 			await new Promise((r) => setTimeout(r, 50));

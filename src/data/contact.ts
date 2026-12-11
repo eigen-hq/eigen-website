@@ -30,9 +30,12 @@ export const contactEmail = 'kontakt@eigen-platform.com';
 export const sendUrl: string | null = null;
 
 /**
- * WebSocket für Sprechen. Die Seite schickt die Aufnahme in Stücken (MediaRecorder, binär),
- * am Ende `{"type":"end"}`. Der Server antwortet mit `LiveEvent`s als JSON und zuletzt mit
- * `{"type":"done"}`. null: nur Demo in der Entwicklung.
+ * WebSocket für Sprechen. Die Seite schickt zuerst `{"type":"context","points":[…],"said":"…"}`
+ * (leer bei neuem Anfang; beim Weiter-Erzählen die Zusammenfassung und Mitschrift bisher, damit
+ * der Server dieselbe Zusammenfassung fortsetzt und `summary` wieder die ganze Liste ist), dann
+ * die Aufnahme in Stücken (MediaRecorder, binär), am Ende `{"type":"end"}`. Pause hält nur die
+ * Aufnahme an (es kommen keine Stücke), der Server muss dafür nichts tun. Der Server antwortet
+ * mit `LiveEvent`s als JSON und zuletzt mit `{"type":"done"}`. null: nur Demo in der Entwicklung.
  */
 export const liveUrl: string | null = null;
 
