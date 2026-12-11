@@ -1,7 +1,7 @@
 ---
 /**
  * Inhalt der Seite „Über uns“ (Panel neben dem Menü, HeroLayout). Kapitel wie im Menü
- * (navigation.ts): Team steht schon, Vision, Kontakt, Partner und Blog sind Platzhalter.
+ * (navigation.ts): Team und Kontakt stehen schon, Vision, Partner und Blog sind Platzhalter.
  *
  * Team: eine Karte je Person (Avatar vor einer Linie, die zur Person passt, Rolle, kurzer Text
  * in Ich-Form, Links), darunter was beide schon gemeinsam gemacht haben. Bewusst kein
@@ -14,6 +14,7 @@ import PanelTitle from '../panel/PanelTitle.astro';
 import { createAvatar } from '@dicebear/core';
 import { notionists } from '@dicebear/collection';
 import TeamStage from '../team/TeamStage.astro';
+import Kontakt from './Kontakt.astro';
 import PlatzhalterKapitel from './PlatzhalterKapitel.astro';
 
 interface Person {
@@ -132,7 +133,7 @@ const mini = (p: Person) =>
 	</Card>
 </article>
 
-<PlatzhalterKapitel id="kontakt" label="Kontakt" page="Über uns" />
+<Kontakt />
 <PlatzhalterKapitel id="partner" label="Partner" page="Über uns" />
 <PlatzhalterKapitel id="blog" label="Blog" page="Über uns" />
 

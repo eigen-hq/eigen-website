@@ -19,6 +19,7 @@
  */
 import Angabe from '../panel/Angabe.astro';
 import PanelTitle from '../panel/PanelTitle.astro';
+import { contactEmail } from '../../data/contact';
 
 /** Wer die Seite betreibt (GmbH): steht im Impressum und als Verantwortlicher im Datenschutz.
  *  Vor der Eintragung ins Handelsregister: Firma mit „i. G.“ (in Gründung), z. B.
@@ -31,7 +32,7 @@ const anbieter = {
 	registernummer: '[HRB 000000]',
 	strasse: '[Straße Hausnummer]',
 	ort: '[PLZ Ort]',
-	email: '[kontakt@eigen-platform.com]',
+	email: `[${contactEmail}]`,
 	telefon: '[Telefonnummer]',
 	/** Nur wenn vorhanden; sonst Zeile im Impressum löschen. */
 	ustId: '[USt-IdNr., falls vorhanden]',
