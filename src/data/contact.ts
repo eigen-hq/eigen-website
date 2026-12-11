@@ -2,7 +2,7 @@
  * Kontakt (Über uns → Kontakt, pages/Kontakt.astro, scripts/contact.ts).
  *
  * Bewusst nur für Anfragen (Umstieg, Angebot, Partnerschaft, Presse), kein Support: Hilfe bei
- * Problemen gehört zur FAQ. Aufgebaut wie ein Sprachmodus (großer Kreis, einfach reden), aber
+ * Problemen hat ein eigenes Kapitel am Ende der FAQ (/faq#support). Aufgebaut wie ein Sprachmodus (großer Kreis, einfach reden), aber
  * kein Agent im Gespräch: Wer hier schreibt, will eine offizielle Anfrage stellen und die
  * Nachricht selbst in der Hand haben. Darum landet Gesprochenes als Text in der Box darunter,
  * man liest es und schickt es selbst ab.

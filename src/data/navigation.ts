@@ -36,7 +36,8 @@ function section(title: string, href: string, labels: string[]): NavSection {
  *  Das Menü öffnet beim mittleren Bereich (Produkt), darum steht er in der Mitte der Liste. */
 export const navigation: NavSection[] = [
 	// Alle häufigen Fragen an einer Stelle, durchsuchbar; Kapitel = Themen aus data/faq.ts.
-	section('FAQ', '/faq', topics.map((t) => t.title)),
+	// Support am Ende: wer nach Fragen und Antworten noch Hilfe braucht (Link auch unter Kontakt).
+	section('FAQ', '/faq', [...topics.map((t) => t.title), 'Support']),
 	// Branchenübliche Stufen (wie Notion, Slack, Vercel, Proton): Einstieg, Einzelne, Teams, Großkunden.
 	// Enterprise vorerst ausgeblendet (tiers.ts); zum Aktivieren nach Business wieder einfügen.
 	section('Preise', '/preise', ['Kostenlos', 'Pro', 'Business', 'Ersparnis']),

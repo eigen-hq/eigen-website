@@ -8,6 +8,7 @@
  */
 import Input from '../Input.astro';
 import PanelTitle from '../panel/PanelTitle.astro';
+import PlatzhalterKapitel from './PlatzhalterKapitel.astro';
 import { faq, topics } from '../../data/faq';
 import { slug } from '../../data/navigation';
 
@@ -63,6 +64,9 @@ const structured = {
 			</article>
 		))
 	}
+
+	<!-- Support: Hilfe bei Problemen, Ziel des Support-Links unter Kontakt (Über uns). -->
+	<PlatzhalterKapitel id="support" label="Support" page="FAQ" />
 
 	<script type="application/ld+json" is:inline set:html={JSON.stringify(structured)} />
 </div>

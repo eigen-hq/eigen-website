@@ -4,7 +4,7 @@
  * Kreis, antippen und erzählen, der Kreis geht mit der Stimme mit. Darunter als Ausweg eine
  * einzeilige Box „Lieber schreiben?“, die beim Hineinklicken aufklappt. Was man gesagt hat,
  * steht danach als Text in dieser Box: lesen, ändern, Mail-Adresse dazu, selbst absenden.
- * Kein Agent, kein Support (Hinweis auf die FAQ). Warum so und was noch fehlt: data/contact.ts.
+ * Kein Agent, kein Support (Link zum Support-Kapitel der FAQ). Warum so und was noch fehlt: data/contact.ts.
  *
  * Datenschutz: eine kleine Zeile ganz unten mit Link zur Erklärung. Art. 13 DSGVO verlangt die
  * Information beim Erheben, der Link in Formularnähe reicht dafür; Einwilligung oder Häkchen
@@ -76,7 +76,7 @@ import { contactEmail } from '../../data/contact';
 	</form>
 
 	<p class="notes">
-		Problem mit Eigen? Schau in die <a href="/faq">FAQ</a>. Direkt: <a href={`mailto:${contactEmail}`}>{contactEmail}</a>{' · '}<a
+		Hilfe bei Eigen? Zum <a href="/faq#support">Support</a>. Direkt: <a href={`mailto:${contactEmail}`}>{contactEmail}</a>{' · '}<a
 			href="/rechtliches#datenschutz">Datenschutz</a>
 	</p>
 </article>
