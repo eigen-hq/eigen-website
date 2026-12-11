@@ -1405,8 +1405,21 @@ const Lead = page ? 'p' : 'h1';
 			}
 			kick();
 		}
-		/** Ganz offen und in Ruhe: Menü zeigt nur die Zeile der Seite und dreht nicht. */
-		const sheetLocked = () => sheetOn() && sheetGoal === 0 && sheetPos < 1 && !sheetDrag;
+		/** Ganz offen und in Ruhe: über dem Sheet steht nur die Zeile der Seite. */
+		const sheetFull = () => sheetOn() && sheetGoal === 0 && sheetPos < 1 && !sheetDrag;
+		/** Zeile über dem ganz offenen Sheet gedreht: Es gibt kein Menü zum Auswählen, also folgt
+		 *  die Seite gleich dem Wort – links ein anderer Bereich (Seitenwechsel), rechts ein anderes
+		 *  Kapitel (Panel scrollt hin). Angedockt bleibt es beim Blättern, Antippen öffnet. */
+		function followRow(w: Wheel, from: number) {
+			const at = clampTarget(w, Math.round(w.target));
+			if (at === from || !sheetFull() || mode !== 'menu') return;
+			const link = w.els[at]?.closest<HTMLAnchorElement>('a.word');
+			const path = link && pathOf(link);
+			if (!path || !panelFor(path)) return;
+			// Bereich zurück auf die offene Seite gedreht: bleibt, wo sie gerade steht.
+			if (w === cats && path === openPanel?.dataset.pagePanel) return;
+			openPage(new URL(link.href));
+		}
 
 		// Ziehen: am Griff (oben) immer; auf dem Inhalt wie bei iOS-Sheets – steht er ganz oben,
 		// zieht Runterziehen (z. B. an der Überschrift) das Sheet mit; liegt das Sheet unten, zieht
@@ -1648,14 +1661,21 @@ const Lead = page ? 'p' : 'h1';
 		let wheelOf: Wheel | null = null;
 		let wheelAt = 0;
 		let wheelPos = 0;
+		let wheelFollow = 0;
+		let followOf: Wheel | null = null; // Reihe und Zeile, bei der das Drehen begann
+		let followFrom = 0;
+		signal.addEventListener('abort', () => clearTimeout(wheelFollow));
 		// Mausrad und Ziehen auf der ganzen Slogan-Fläche (beide Hälften), Klicks und Tasten am Rad.
 		slogan.addEventListener(
 			'wheel',
 			(event) => {
 				event.preventDefault();
-				if (sheetLocked()) return;
 				touch();
 				const w = wheelFor(event);
+				// Über dem ganz offenen Sheet: Seite folgt erst, wenn das Rad (samt Trackpad-Nachlauf) ruht.
+				clearTimeout(wheelFollow);
+				if (w !== followOf) (followOf = w), (followFrom = Math.round(w.target));
+				wheelFollow = window.setTimeout(() => (followRow(w, followFrom), (followOf = null)), 300);
 				const now = performance.now();
 				const pause = now - wheelAt;
 				wheelAt = now;
@@ -1717,7 +1737,6 @@ const Lead = page ? 'p' : 'h1';
 		slogan.addEventListener('pointermove', (event) => {
 			if (dragY === null) return;
 			if (!dragged && Math.abs(dragY - event.clientY) < 5) return;
-			if (sheetLocked()) return;
 			if (!dragged) slogan.setPointerCapture(event.pointerId);
 			dragged = true;
 			touch();
@@ -1747,8 +1766,12 @@ const Lead = page ? 'p' : 'h1';
 			} else {
 				// Kurz vor dem Loslassen noch bewegt: Schwung (bis 3 Zeilen), sonst zur nächsten Zeile.
 				const fresh = event.timeStamp - dragLastT < 80;
-				const fling = fresh && !reduced ? Math.max(-3, Math.min(3, dragVel * 120)) : 0;
+				// Über dem ganz offenen Sheet steht nur eine Zeile: höchstens eine Zeile Schwung,
+				// sonst springt ein schneller Wisch blind über mehrere Seiten.
+				const most = sheetFull() ? 1 : 3;
+				const fling = fresh && !reduced ? Math.max(-most, Math.min(most, dragVel * 120)) : 0;
 				moveTo(w, Math.round(w.target + fling));
+				if (dragged) followRow(w, Math.round(dragStart));
 			}
 		};
 		slogan.addEventListener('pointerup', endDrag);
@@ -2005,7 +2028,8 @@ const Lead = page ? 'p' : 'h1';
 			document.body.dataset.heroStill = '';
 			openPanel.dataset.sheet = 'full';
 			setMode(acctStart >= 0 ? 'account' : 'menu');
-			if (mode === 'menu') menuMix = 1;
+			// setMode ändert mode im Closure; TS hält es hier sonst noch für 'products'.
+			if ((mode as string) === 'menu') menuMix = 1;
 			// Mit Kapitel aufgerufen (/produkt#workspace): gleich dort; das Menü folgt (Scroll-Listener).
 			if (location.hash) scrollerOf(openPanel).scrollTo({ top: chapterTop(openPanel, location.hash), behavior: 'instant' });
 			render(true);
