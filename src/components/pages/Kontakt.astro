@@ -7,8 +7,13 @@
  *            Knöpfe kurz mit Verb, die Frage „Wie können wir helfen?“ steht als Überschrift.
  *  - live:   oben die Zusammenfassung, die Punkt für Punkt entsteht (das Maskottchen schreibt
  *            mit), darunter Antworten aus der FAQ, falls eine Frage dort schon steht, dann die
- *            Mitschrift; ganz unten eine schmale Leiste mit Pegel, Zeit, Tippen und Fertig.
+ *            Mitschrift; ganz unten eine schmale Leiste mit Pegel, Zeit, Pause, Tippen und Fertig.
+ *            Pause macht das Mikro stumm und hält die Zeit an (data-paused am Formular).
  *  - review: Zusammenfassung als Nachricht in der Box, Antworten bleiben stehen, Mail, Senden.
+ *            „Weiter erzählen“ macht dort weiter: Zusammenfassung und Mitschrift gehen weiter,
+ *            der Block in der Nachricht wird ersetzt (bearbeitet: nur neue Punkte dazu).
+ * Beim Tippen liest das Maskottchen mit und reagiert auf Smileys, „!!!“, „?“ usw.
+ * (contact-reactions.ts, erst beim ersten Fokus geladen).
  * Kein Agent, der zurückredet; was rausgeht, liest man selbst. Was noch fehlt: data/contact.ts.
  *
  * Datenschutz: eine kleine Zeile ganz unten mit Link zur Erklärung. Art. 13 DSGVO verlangt die
@@ -56,7 +61,7 @@ const bars = Array.from({ length: 20 });
 				{demo && <span class="tag" title="Beispieltext, folgt nicht dem Gesagten">Demo</span>}
 			</header>
 			<ul class="points" data-contact-points></ul>
-			<p class="points-empty" data-contact-points-empty>Entsteht, während du erzählst …</p>
+			<p class="points-empty">Entsteht, während du erzählst …</p>
 		</section>
 
 		<!-- Antworten aus der FAQ: beim Sprechen und danach. -->
@@ -73,7 +78,7 @@ const bars = Array.from({ length: 20 });
 			</div>
 			<span class="time" data-contact-time aria-hidden="true">0:00</span>
 			<!-- Pause: Mikro stumm, Zeit steht; noch mal drücken geht weiter. -->
-			<button class="bar-btn pause" type="button" data-contact-pause aria-pressed="false" aria-label="Pause">
+			<button class="bar-btn pause" type="button" data-contact-pause aria-label="Pause">
 				<svg class="icon-pause" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
 					<rect x="6.5" y="5" width="3.5" height="14" rx="1.2" fill="currentColor" />
 					<rect x="14" y="5" width="3.5" height="14" rx="1.2" fill="currentColor" />
@@ -310,7 +315,8 @@ const bars = Array.from({ length: 20 });
 	}
 
 	:global(html:not([data-voice])) .talk,
-	:global(html:not([data-voice])) .again {
+	:global(html:not([data-voice])) .again,
+	:global(html:not([data-voice])) .start-text {
 		display: none;
 	}
 

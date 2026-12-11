@@ -12,16 +12,20 @@
  * beim Schließen des Panels und beim Seitenwechsel.
  */
 import { onPage } from './page';
-import { answerFor } from './contact-answers';
+import type { answerFor as AnswerFor } from './contact-answers';
 import { mascot as createMascot, type Mascot, type Mood, type Spot } from './contact-mascot';
-import { Reactor } from './contact-reactions';
+import type GetCaretCoordinates from 'textarea-caret';
+import type { Reactor } from './contact-reactions';
 import { sessionFactory, voiceAvailable, type LiveSession } from './contact-session';
 import { contactEmail, maxRecordSeconds, sendUrl, type LiveEvent } from '../data/contact';
 
 const root = document.documentElement;
 const PANEL = '[data-page-panel="/ueber-uns"]';
 const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-root.toggleAttribute('data-voice', voiceAvailable);
+// Der ClientRouter tauscht beim Seitenwechsel die Attribute von <html>: jedes Mal neu setzen.
+const applyVoice = () => root.toggleAttribute('data-voice', voiceAvailable);
+applyVoice();
+document.addEventListener('astro:after-swap', applyVoice);
 
 type State = 'idle' | 'live' | 'review';
 
@@ -40,14 +44,19 @@ interface Live {
 	audio: AudioContext;
 	session: LiveSession;
 	frame: number;
+	/** Höchstdauer: läuft nur, solange nicht pausiert (auch im Hintergrund-Tab, anders als rAF). */
 	timeout: number;
 	level: number;
 	ended: boolean;
 	/** Angehalten: Mikro stumm, Zeit steht, Sitzung pausiert. */
 	paused: boolean;
-	/** Gesprochene Zeit in Sekunden (ohne Pausen). */
+	/** Gesprochene Zeit in Sekunden bis zur letzten Pause; dazu die Zeit seit `since`. */
 	spent: number;
+	since: number;
 }
+
+/** Gesprochene Zeit gerade (Uhrzeit statt rAF, zählt auch im Hintergrund-Tab richtig). */
+const spentNow = (s: Live) => s.spent + (s.paused ? 0 : (performance.now() - s.since) / 1000);
 
 /** Ein Text, der gerade Zeichen für Zeichen erscheint. */
 interface Job {
@@ -68,6 +77,12 @@ const answered = new Set<string>();
  */
 let inserted = '';
 let insertedCount = 0;
+/** Gerade beim Starten (Mikro-Freigabe offen): verhindert doppeltes Starten. */
+let starting = false;
+/** Antworten aus der FAQ, erst beim ersten Sprechen geladen (bringt die ganze FAQ mit). */
+let answerFor: typeof AnswerFor | null = null;
+/** Schreibmarke messen, mit den Reaktionen nachgeladen; vorher schaut es nur geradeaus. */
+let getCaret: typeof GetCaretCoordinates | null = null;
 
 const $ = <T extends Element = HTMLElement>(sel: string, scope: ParentNode | undefined = view?.form) =>
 	scope?.querySelector<T>(sel) ?? null;
@@ -100,46 +115,34 @@ function markFilled(form: HTMLFormElement) {
 /** Worüber die Maus gerade ist: Erzählen oder Schreiben. */
 let hover: 'talk' | 'write' | null = null;
 
-/** Was getippt wird → Reaktion des Maskottchens (deterministisch, siehe contact-reactions.ts). */
-const reactor = new Reactor();
+/**
+ * Was getippt wird → Reaktion des Maskottchens (deterministisch, siehe contact-reactions.ts).
+ * Erst geladen, wenn jemand ins Feld klickt: die Smiley- und Emoji-Listen kommen sonst auf
+ * jeder Seite mit.
+ */
+let reactor: Reactor | null = null;
+function loadReactor(field: HTMLTextAreaElement) {
+	if (reactor) return reactor.reset(field.value);
+	Promise.all([import('./contact-reactions'), import('textarea-caret')])
+		.then(([{ Reactor }, caret]) => {
+			getCaret ??= caret.default;
+			reactor ??= new Reactor();
+			reactor.reset(field.value);
+		})
+		// Nicht geladen (offline): Tippen geht trotzdem, nur ohne Reaktionen.
+		.catch(() => {});
+}
 /** Letzter Anschlag: nach einer Pause schaut es vom Text hoch zu dir. */
 let typedAt = 0;
 let pauseTimer = 0;
 const PAUSE = 2500;
 
-/** Spiegel-Element zum Messen der Schreibmarke, einmal angelegt, unsichtbar. */
-let mirror: HTMLDivElement | null = null;
-const MIRRORED = [
-	'boxSizing', 'width', 'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft',
-	'borderTopWidth', 'borderRightWidth', 'borderBottomWidth', 'borderLeftWidth',
-	'fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'letterSpacing', 'lineHeight',
-	'textTransform', 'wordSpacing', 'textIndent', 'tabSize',
-] as const;
-
-/**
- * Schreibmarke in Pixeln (Bildschirm): Text bis zur Marke in ein unsichtbares Element mit
- * gleicher Schrift und Breite, Marke als leeres span, dessen Lage gemessen wird.
- */
+/** Schreibmarke in Pixeln (Bildschirm), Mitte der Zeile; gemessen mit textarea-caret. */
 function caretPoint(field: HTMLTextAreaElement) {
-	if (!mirror) {
-		mirror = document.createElement('div');
-		mirror.setAttribute('aria-hidden', 'true');
-		Object.assign(mirror.style, { position: 'absolute', visibility: 'hidden', top: '0', left: '-9999px', whiteSpace: 'pre-wrap', overflowWrap: 'break-word', overflow: 'hidden' });
-		document.body.append(mirror);
-	}
-	const cs = getComputedStyle(field);
-	for (const k of MIRRORED) mirror.style[k] = cs[k];
-	const at = field.selectionEnd ?? field.value.length;
-	mirror.textContent = field.value.slice(0, at);
-	const mark = document.createElement('span');
-	mark.textContent = '\u200b';
-	mirror.append(mark);
+	if (!getCaret) return null;
+	const c = getCaret(field, field.selectionEnd ?? field.value.length);
 	const r = field.getBoundingClientRect();
-	const lineH = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.45;
-	return {
-		x: r.left + mark.offsetLeft - field.scrollLeft,
-		y: r.top + mark.offsetTop - field.scrollTop + lineH / 2,
-	};
+	return { x: r.left + c.left - field.scrollLeft, y: r.top + c.top - field.scrollTop + c.height / 2 };
 }
 
 /**
@@ -147,8 +150,8 @@ function caretPoint(field: HTMLTextAreaElement) {
  * Schreibmarke. look -1…1 je Achse, shift = wie weit es sich hinbewegt (Pixel), turn = Neigung.
  */
 function readLook(field: HTMLTextAreaElement | null, from?: Element | null) {
-	if (!field || !from) return { look: { x: 0, y: 1 }, shift: { x: 0, y: 0 }, turn: 0 };
-	const c = caretPoint(field);
+	const c = field && from ? caretPoint(field) : null;
+	if (!c || !from) return { look: { x: 0, y: 1 }, shift: { x: 0, y: 0 }, turn: 0 };
 	const r = from.getBoundingClientRect();
 	const dx = c.x - (r.left + r.width / 2);
 	const dy = c.y - (r.top + r.height / 2);
@@ -283,7 +286,7 @@ function onEvent(event: LiveEvent) {
 	} else if (event.type === 'final') {
 		const said = $('[data-contact-said]');
 		if (said) said.textContent = `${said.textContent ? `${said.textContent} ` : ''}${event.text}`;
-		const answer = answerFor(event.text, answered);
+		const answer = answerFor?.(event.text, answered);
 		if (answer) onEvent(answer);
 		// Wie ein Chat: die Mitschrift bleibt über der Leiste im Blick.
 		$('.transcript')?.scrollIntoView({ block: 'nearest', behavior: reduce() ? 'auto' : 'smooth' });
@@ -296,8 +299,11 @@ function onEvent(event: LiveEvent) {
 				li = document.createElement('li');
 				list.append(li);
 				enqueue(li, point);
-			} else if (!queue.some((j) => j.el === li) && li.textContent !== point) {
-				li.textContent = point;
+			} else {
+				// Punkt nachträglich geändert: auch wenn er gerade noch getippt wird.
+				const job = queue.find((j) => j.el === li);
+				if (job) job.text = point;
+				else if (li.textContent !== point) li.textContent = point;
 			}
 		});
 	} else if (event.type === 'answer') {
@@ -337,10 +343,20 @@ function setState(state: State) {
 }
 
 async function startLive() {
-	if (!view || live) return;
-	const v = view;
-	const factory = await sessionFactory();
+	// Doppelklick oder Klick, während die Mikro-Freigabe noch offen ist: nur einmal starten.
+	if (!view || live || starting) return;
+	starting = true;
+	try {
+		await beginLive(view);
+	} finally {
+		starting = false;
+	}
+}
+
+async function beginLive(v: View) {
+	const [factory, answers] = await Promise.all([sessionFactory(), import('./contact-answers').catch(() => null)]);
 	if (!factory) return;
+	answerFor ??= answers?.answerFor ?? null;
 	let stream: MediaStream;
 	try {
 		stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -349,7 +365,7 @@ async function startLive() {
 		return;
 	}
 	// Panel inzwischen zu oder Seite gewechselt: gleich wieder freigeben.
-	if (view !== v || !v.form.isConnected || !v.form.closest(`${PANEL}[data-open]`)) {
+	if (view !== v || live || !v.form.isConnected || !v.form.closest(`${PANEL}[data-open]`)) {
 		stream.getTracks().forEach((t) => t.stop());
 		return;
 	}
@@ -379,22 +395,22 @@ async function startLive() {
 	analyser.fftSize = 1024;
 	audio.createMediaStreamSource(stream).connect(analyser);
 
-	const state: Live = {
-		view: v,
+	// Die Sitzung liest Pegel und meldet Ereignisse erst später, dann steht `state` schon.
+	let state!: Live;
+	const session = factory({
 		stream,
-		audio,
-		session: null as unknown as LiveSession,
-		frame: 0,
-		timeout: 0,
-		level: 0,
-		ended: false,
-		paused: false,
-		spent: 0,
-	};
+		context,
+		level: () => (state.paused ? 0 : state.level),
+		emit: (e) => live === state && onEvent(e),
+		fail: () => live === state && failLive(),
+	});
+	state = { view: v, stream, audio, session, frame: 0, timeout: 0, level: 0, ended: false, paused: false, spent: 0, since: performance.now() };
 	live = state;
-	state.session = factory({ stream, level: () => (state.paused ? 0 : state.level), emit: (e) => live === state && onEvent(e), context });
 	setPaused(state, false);
 	setState('live');
+	// Fokus war auf dem Knopf, der jetzt verschwindet: auf „Fertig“ setzen.
+	if (v.form.contains(document.activeElement) || document.activeElement === document.body)
+		$<HTMLButtonElement>('[data-contact-done]', v.form)?.focus({ preventScroll: true });
 	announce(continuing ? 'Hört wieder zu. Die Zusammenfassung geht weiter.' : 'Hört zu. Die Zusammenfassung entsteht beim Sprechen.');
 	runLevel(state, analyser);
 }
@@ -405,26 +421,17 @@ function runLevel(state: Live, analyser: AnalyserNode) {
 	const time = $('[data-contact-time]', state.view.form);
 	const data = new Uint8Array(analyser.fftSize);
 	const values = bars.map(() => 0);
-	let prev = performance.now();
 	let lastBar = 0;
 	let lastMood = 0;
 	const tick = (now: number) => {
 		if (live !== state) return;
-		const dt = (now - prev) / 1000;
-		prev = now;
 		analyser.getByteTimeDomainData(data);
 		let sum = 0;
 		for (const v of data) sum += ((v - 128) / 128) ** 2;
 		// Pause: Mikro ist stumm, Pegel fällt auf null, Zeit bleibt stehen.
 		const target = state.paused ? 0 : Math.min(1, Math.sqrt(sum / data.length) * 5);
 		state.level += (target - state.level) * (target > state.level ? 0.5 : 0.12);
-		if (!state.paused) state.spent += dt;
-		if (time) time.textContent = formatTime(state.spent);
-		// Längste Aufnahme erreicht (ohne Pausen gezählt): von selbst fertig.
-		if (state.spent >= maxRecordSeconds) {
-			finishLive();
-			return;
-		}
+		if (time) time.textContent = formatTime(spentNow(state));
 		if (now - lastBar > 60) {
 			lastBar = now;
 			values.shift();
@@ -442,7 +449,12 @@ function runLevel(state: Live, analyser: AnalyserNode) {
 
 /** Pause an/aus: Mikro stumm, Sitzung angehalten, Knopf und Maskottchen zeigen es. */
 function setPaused(state: Live, paused: boolean) {
+	// Zeit festhalten und die Höchstdauer nur laufen lassen, solange gesprochen wird.
+	state.spent = spentNow(state);
+	state.since = performance.now();
 	state.paused = paused;
+	clearTimeout(state.timeout);
+	if (!paused) state.timeout = window.setTimeout(() => finishLive(), Math.max(0, maxRecordSeconds - state.spent) * 1000);
 	state.stream.getAudioTracks().forEach((t) => (t.enabled = !paused));
 	if (paused) state.session.pause();
 	else state.session.resume();
@@ -450,10 +462,10 @@ function setPaused(state: Live, paused: boolean) {
 	form.toggleAttribute('data-paused', paused);
 	const btn = $('[data-contact-pause]', form);
 	if (btn) {
-		btn.setAttribute('aria-pressed', String(paused));
+		// Name wechselt mit (kein aria-pressed dazu, sonst hieße es „Weiter, gedrückt“).
 		const label = btn.querySelector('.bar-label');
 		if (label) label.textContent = paused ? 'Weiter' : 'Pause';
-		btn.setAttribute('aria-label', paused ? 'Weiter sprechen' : 'Pause');
+		btn.setAttribute('aria-label', paused ? 'Weiter' : 'Pause');
 	}
 	place();
 }
@@ -497,8 +509,9 @@ async function finishLive(focus = false) {
 		const line = (p: string) => `– ${p}`;
 		const text = points.map(line).join('\n');
 		if (inserted && field.value.includes(inserted)) {
-			// Weiter erzählt, Block unverändert: durch die ganze Zusammenfassung ersetzen.
-			field.value = field.value.replace(inserted, text);
+			// Weiter erzählt, Block unverändert: durch die ganze Zusammenfassung ersetzen
+			// (als Funktion, damit „$&“ o. Ä. im Text nicht als Muster gilt).
+			field.value = field.value.replace(inserted, () => text);
 		} else {
 			// Neu, oder Block inzwischen bearbeitet: nur was noch nicht drin ist, unten dazu.
 			const fresh = inserted ? points.slice(insertedCount).map(line).join('\n') : text;
@@ -512,13 +525,25 @@ async function finishLive(focus = false) {
 	if (!points.length && !field?.value.trim()) {
 		setState('idle');
 		setStatus('Noch nichts gehört. Noch mal sprechen oder einfach schreiben.', true);
+		// „Tippen“ gedrückt: trotzdem ins Feld.
+		if (focus) field?.focus();
 		return;
 	}
 	setState('review');
 	requestAnimationFrame(() => markFilled(form));
 	setStatus(points.length ? 'Das ist deine Nachricht. Lies drüber, Mail dazu, dann senden.' : '');
 	announce('Fertig. Die Zusammenfassung steht jetzt als Nachricht in der Box.');
+	// „Tippen“: ins Feld. Sonst Fokus vom verschwundenen „Fertig“ auf „Weiter erzählen“.
 	if (focus) field?.focus();
+	else if (form.contains(document.activeElement) || document.activeElement === document.body)
+		$<HTMLButtonElement>('.again', form)?.focus({ preventScroll: true });
+}
+
+/** Verbindung zum Server weg: abbrechen, Bescheid geben, Schreiben geht weiter. */
+function failLive() {
+	cancelLive();
+	setState('idle');
+	setStatus('Die Verbindung ist abgebrochen. Erzähl es gern noch mal oder schreib uns.', true);
 }
 
 /** Abbrechen ohne Ergebnis (Panel zu, Seitenwechsel): alles frei, zurück zum Start. */
@@ -530,6 +555,17 @@ function cancelLive() {
 	state.session.cancel();
 	flushTyping();
 	state.view.form.dataset.state = 'idle';
+}
+
+/** Zusammenfassung, Mitschrift und Antworten leeren (neue Anfrage). */
+function clearConversation() {
+	for (const sel of ['[data-contact-points]', '[data-contact-said]', '[data-contact-saying]', '[data-contact-answers]']) {
+		const el = $(sel);
+		if (el) el.textContent = '';
+	}
+	answered.clear();
+	inserted = '';
+	insertedCount = 0;
 }
 
 // ---------- Senden ----------
@@ -564,10 +600,11 @@ async function send(form: HTMLFormElement) {
 			body: JSON.stringify(data),
 		});
 		if (!res.ok) throw new Error(`send ${res.status}`);
+		// Gesendet: alles zurück auf Anfang, damit Weiter-Erzählen nicht die alte Anfrage fortsetzt.
 		form.reset();
-		inserted = '';
-		insertedCount = 0;
+		clearConversation();
 		markFilled(form);
+		setState('idle');
 		setStatus('Danke, ist angekommen. Wir melden uns per Mail.');
 	} catch {
 		setStatus(`Senden hat nicht geklappt. Schreib uns gern direkt an ${contactEmail}.`, true);
@@ -583,6 +620,10 @@ function attach() {
 	const form = chapter?.querySelector<HTMLFormElement>('[data-contact-form]');
 	const el = chapter?.querySelector<HTMLElement>('[data-mascot]');
 	if (!chapter || !form) return;
+	// Neues Kapitel (nach Seitenwechsel frisch aus dem Template): Antworten wieder zeigen.
+	answered.clear();
+	inserted = '';
+	insertedCount = 0;
 	const resize = new ResizeObserver(() => place());
 	resize.observe(chapter);
 	view = { chapter, form, mascot: el ? createMascot(el) : null, resize };
@@ -649,7 +690,7 @@ onPage((signal) => {
 			// auf bestimmte Zeichenfolgen („!!!“, „?“, „:)“, „Danke“ …).
 			const field = event.target as HTMLTextAreaElement;
 			if (field.matches('[data-contact-message]') && view?.form === form) {
-				const kind = reactor.next(field.value, field.selectionStart ?? field.value.length, (event as InputEvent).inputType ?? '');
+				const kind = reactor?.next(field.value, field.selectionStart ?? field.value.length, (event as InputEvent).inputType ?? '');
 				if (kind) view.mascot?.react(kind);
 				else view.mascot?.tap();
 				typedAt = performance.now();
@@ -660,16 +701,17 @@ onPage((signal) => {
 		},
 		{ signal },
 	);
-	// Schreibmarke bewegt (Pfeiltasten, Klick): Blick folgt.
-	// Feld bekommt Fokus: Stand übernehmen (auch nach Zusammenfassung oder Senden), ohne Reaktion.
+	// Feld bekommt Fokus: Reaktionen laden, Stand übernehmen (auch nach Zusammenfassung oder
+	// Senden), ohne darauf zu reagieren.
 	document.addEventListener(
 		'focusin',
 		(event) => {
 			const field = event.target as Element | null;
-			if (field?.matches?.('[data-contact-message]')) reactor.reset((field as HTMLTextAreaElement).value);
+			if (field?.matches?.('[data-contact-message]')) loadReactor(field as HTMLTextAreaElement);
 		},
 		{ signal },
 	);
+	// Schreibmarke bewegt (Pfeiltasten, Klick): Blick folgt.
 	document.addEventListener(
 		'selectionchange',
 		() => {

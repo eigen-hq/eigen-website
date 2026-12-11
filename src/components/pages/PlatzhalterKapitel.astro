@@ -13,16 +13,14 @@ interface Props {
 	label: string;
 	/** Titel der Seite, für den Hinweistext. */
 	page: string;
-	/** Farbiger Hinweis wie bei fertigen Kapiteln; ohne ihn steht grau „Kommt bald“. */
-	hint?: string;
 }
 
-const { id, label, page, hint } = Astro.props;
+const { id, label, page } = Astro.props;
 ---
 
 <article class="chapter" id={id} data-chapter>
 	<header class="head">
-		<PanelTitle level={2} title={label} hint={hint ?? 'Kommt bald'} tone={hint ? 'accent' : 'muted'} />
+		<PanelTitle level={2} title={label} hint="Kommt bald" tone="muted" />
 		<p class="text">Platzhalter – hier entsteht der Abschnitt „{label}“ der Seite {page}.</p>
 	</header>
 
@@ -34,7 +32,7 @@ const { id, label, page, hint } = Astro.props;
 </article>
 
 <style>
-	/* Kapitel wie auf der Produkt-Seite: mindestens so hoch wie das Panel. */
+	/* Platzhalter-Kapitel: mindestens so hoch wie das Panel, damit der Sprung dorthin trägt. */
 	.chapter {
 		display: flex;
 		flex-direction: column;

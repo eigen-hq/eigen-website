@@ -5,10 +5,15 @@
  *
  *   Einfügen (≥ 30 Zeichen)        paste      staunt, liest schnell hin und her
  *   viel auf einmal weg (≥ 20)    whoosh     weicht zurück
- *   :) :-) 🙂 😊 😀 ❤️ …            happy      lacht mit (^^-Augen)
- *   :D xD haha hihi lol 😂 😄 …     laugh      lacht laut, wackelt
- *   ;) ;-) 😉                      wink       zwinkert
- *   :( :-( 🙁 😞 😢 …              sad        fühlt mit
+ *   Smileys und Emojis (Pakete emoticon und emoji-emotion, siehe moodOf):
+ *     :D xD :'D 😂 😄 🤣 …          laugh      lacht laut, wackelt
+ *     ;) ;-) ;P 😉 😏 …              wink       zwinkert
+ *     :o :O 😮 😲 😱 …              wow        staunt mit offenem Mund
+ *     🤔                            think      überlegt
+ *     >:( :@ 😡 👿 …                worry      besorgt
+ *     sonst positiv (:) <3 👍 …)   happy      lacht mit (^^-Augen)
+ *     sonst negativ (:( :/ 😢 …)    sad        fühlt mit
+ *   haha hihi hehe lol            laugh
  *   WORT IN GROSSBUCHSTABEN (≥ 4) shout      erschrickt
  *   !!! (und mehr) / !! / !       bang3/2/1  immer mehr Staunen
  *   ?? (und mehr) / ?             ask2/ask   Kopf schief, Braue hoch
@@ -25,6 +30,8 @@
  *   ein Zeichen gelöscht          oops       kurz zusammengekniffen
  *   sonst: Zeichen getippt        (keine; nur Nicken und Blick zur Schreibmarke)
  */
+import { emoticon } from 'emoticon';
+import { emojiEmotion } from 'emoji-emotion';
 import type { Reaction } from './contact-mascot';
 
 const WORDS: [RegExp, Reaction][] = [
@@ -35,17 +42,61 @@ const WORDS: [RegExp, Reaction][] = [
 	[/^(dringend|sofort|asap|eilig|schnellstmöglich|notfall)$/, 'urgent'],
 ];
 
-const HAPPY = /(?::-?\)|:\]|\(:|🙂|😊|😀|😃|☺️?|❤️?|💙|💚|👍|🙌|✨)$/u;
-const LAUGH = /(?::-?D|xD|XD|(?:ha){2,}|(?:hi){2,}|(?:he){2,}|lol|😂|🤣|😄|😆|😁)$/u;
-const WINK = /(?:;-?\)|😉|😜)$/u;
-const SAD = /(?::-?\(|:\/|🙁|😞|😢|😭|☹️?|😕)$/u;
+/** Lachen als Wort (Smileys und Emojis kommen aus den Paketen). */
+const LAUGH_WORD = /(?:^|[^\p{L}])(?:(?:ha){2,}|(?:hi){2,}|(?:he){2,}|lol)$/iu;
+
+/** Emoji-Namen (gemoji) mit eigener Reaktion; alle anderen nach Stimmung (polarity). */
+const BY_NAME: Record<string, Reaction> = {
+	joy: 'laugh', rofl: 'laugh', laughing: 'laugh', smile: 'laugh', grin: 'laugh', grinning: 'laugh', joy_cat: 'laugh',
+	wink: 'wink', smirk: 'wink', stuck_out_tongue_winking_eye: 'wink',
+	open_mouth: 'wow', astonished: 'wow', hushed: 'wow', scream: 'wow', flushed: 'wow',
+	thinking: 'think',
+	angry: 'worry', rage: 'worry', imp: 'worry', fu: 'worry', pouting_cat: 'worry', smiling_imp: 'worry',
+};
+
+/** Emoji → Name und Stimmung (-4 … 4), ohne Variantenzeichen (U+FE0F). */
+const bare = (e: string) => e.replace(/\uFE0F/g, '');
+const EMOJI = new Map(emojiEmotion.map((e) => [bare(e.emoji), e]));
+
+/**
+ * Text-Smileys → Emoji. Ohne die, die mit Buchstabe oder Ziffer anfangen und in normalem Text
+ * vorkommen („Variante B)“, „Schritt 8)“, „Faktor x)“); xD und XD bleiben. Längste zuerst,
+ * damit „>:(“ vor „:(“ greift.
+ */
+const SMILEYS = emoticon
+	.flatMap((e) => e.emoticons.map((text) => ({ text, emoji: e.emoji })))
+	.filter(({ text }) => !/^[\p{L}\p{N}]/u.test(text) || /^[xX]-?D$/.test(text))
+	.sort((a, b) => b.text.length - a.text.length);
+
+/** Stimmung zu einem Emoji: eigene Reaktion nach Name, sonst nach Vorzeichen. */
+function moodOf(emoji: string): Reaction | null {
+	const entry = EMOJI.get(bare(emoji));
+	if (!entry) return null;
+	if (BY_NAME[entry.name]) return BY_NAME[entry.name];
+	if (entry.polarity > 0) return 'happy';
+	if (entry.polarity < 0) return 'sad';
+	return null;
+}
+
+/** Smiley oder Emoji direkt vor der Schreibmarke → Reaktion. */
+function faceAt(head: string): Reaction | null {
+	// Emoji: letztes Schriftzeichen (Graphem), auch mit Hautfarbe oder Variantenzeichen.
+	const last = head.match(/\p{Extended_Pictographic}[\u{1F3FB}-\u{1F3FF}\uFE0F]*$/u)?.[0];
+	if (last) return moodOf(last);
+	// Text-Smiley: am Anfang oder nach Leerzeichen, damit „Uhr 10:30)“ nichts auslöst.
+	for (const { text, emoji } of SMILEYS) {
+		if (head.endsWith(text) && /(?:^|\s)$/.test(head.slice(0, -text.length))) return moodOf(emoji);
+	}
+	if (LAUGH_WORD.test(head)) return 'laugh';
+	return null;
+}
 
 export class Reactor {
 	private last = '';
 	private deletes = 0;
 	private lastDeleteAt = 0;
 
-	/** Feld neu (Laden, Senden, Zusammenfassung eingefügt): ohne Reaktion übernehmen. */
+	/** Stand übernehmen, ohne zu reagieren: bei jedem Fokus aufs Feld (danach zählt nur Getipptes). */
 	reset(value: string) {
 		this.last = value;
 		this.deletes = 0;
@@ -78,10 +129,8 @@ export class Reactor {
 		if (added <= 0) return null;
 		const typed = value.slice(caret - added, caret);
 
-		if (LAUGH.test(head)) return 'laugh';
-		if (HAPPY.test(head)) return 'happy';
-		if (WINK.test(head)) return 'wink';
-		if (SAD.test(head)) return 'sad';
+		const face = faceAt(head);
+		if (face) return face;
 
 		// Großbuchstaben: einmal, beim 4. in Folge.
 		if (/\p{Lu}$/u.test(typed) && /(?:^|[^\p{L}])\p{Lu}{4}$/u.test(head)) return 'shout';

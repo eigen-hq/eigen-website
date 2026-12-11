@@ -14,10 +14,14 @@
   "dependencies": {
     "@fontsource-variable/mona-sans": "^5.3.1",
     "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
-    "astro": "^7.4.14"
+    "astro": "^7.4.14",
+    "emoji-emotion": "^3.0.1",
+    "emoticon": "^4.1.0",
+    "textarea-caret": "^3.1.0"
   },
   "devDependencies": {
     "@dicebear/collection": "^9.4.3",
-    "@dicebear/core": "9.4.3"
+    "@dicebear/core": "9.4.3",
+    "@types/textarea-caret": "^3.0.4"
   }
 }

@@ -26,13 +26,15 @@ export interface SessionInput {
 	/** Pegel der Stimme gerade, 0…1. */
 	level: () => number;
 	emit: (event: LiveEvent) => void;
+	/** Verbindung weg, bevor das Ende kam (nicht nach stop/cancel). */
+	fail: () => void;
 	context: SessionContext;
 }
 
 export type StartSession = (input: SessionInput) => LiveSession;
 
 /** Eigener Server: Aufnahme in Stücken über den WebSocket, Ereignisse als JSON zurück. */
-const serverSession: StartSession = ({ stream, emit, context }) => {
+const serverSession: StartSession = ({ stream, emit, fail, context }) => {
 	const ws = new WebSocket(liveUrl!);
 	ws.binaryType = 'arraybuffer';
 	const recorder = new MediaRecorder(stream);
@@ -42,6 +44,8 @@ const serverSession: StartSession = ({ stream, emit, context }) => {
 		if (e.data.size && ws.readyState === WebSocket.OPEN) ws.send(e.data);
 	});
 	let paused = false;
+	// Ende von uns (stop/cancel) oder vom Server (done): kein Fehler. Sonst Verbindung verloren.
+	let closing = false;
 	ws.addEventListener('open', () => {
 		ws.send(JSON.stringify({ type: 'context', ...context }));
 		recorder.start(250);
@@ -50,12 +54,21 @@ const serverSession: StartSession = ({ stream, emit, context }) => {
 	ws.addEventListener('message', (e) => {
 		if (typeof e.data !== 'string') return;
 		const event = JSON.parse(e.data) as LiveEvent | { type: 'done' };
-		if (event.type === 'done') finished();
-		else emit(event);
+		if (event.type !== 'done') return emit(event);
+		closing = true;
+		finished();
 	});
-	ws.addEventListener('close', () => finished());
-	ws.addEventListener('error', () => finished());
+	const lost = () => {
+		finished();
+		if (closing) return;
+		closing = true;
+		if (recorder.state !== 'inactive') recorder.stop();
+		fail();
+	};
+	ws.addEventListener('close', lost);
+	ws.addEventListener('error', lost);
 	const cancel = () => {
+		closing = true;
 		if (recorder.state !== 'inactive') recorder.stop();
 		ws.close();
 		finished();
@@ -71,6 +84,7 @@ const serverSession: StartSession = ({ stream, emit, context }) => {
 			if (recorder.state === 'paused') recorder.resume();
 		},
 		async stop() {
+			closing = true;
 			if (recorder.state === 'paused') recorder.resume();
 			if (recorder.state !== 'inactive') recorder.stop();
 			// Letztes Stück noch senden lassen, dann das Ende melden.

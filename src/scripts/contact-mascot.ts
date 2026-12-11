@@ -8,7 +8,8 @@
  * So sieht man schon am Gesicht, ob es zuhört oder mitliest. Es fliegt zu dem, was gerade
  * geschrieben wird (Zusammenfassung, Antwort), wippt beim Schreiben, blinzelt, und die Augen
  * gehen mit der Stimme mit. Koordinaten im Zeichen 160 × 160 (Logo-Datei 32 × 32, mal 5).
- * Eine Schleife je Maskottchen, läuft nur, solange es sichtbar ist; stop() beendet sie.
+ * Eine Schleife je Maskottchen, läuft nur, solange es sichtbar ist und sich etwas bewegt; in
+ * Ruhe schläft sie bis zum nächsten Blinzeln. stop() beendet sie.
  */
 import { blink } from './mail-motion';
 
@@ -91,6 +92,8 @@ export const REACTIONS = {
 	laugh: { dur: 1.4, eyeH: 0.32, eyeW: 1.2, eyeY: -4, smile: 44, mouth: 14, hop: 1, shake: 0.6 },
 	/** „;)“: zwinkert zurück. */
 	wink: { dur: 1, eyeL: 0.12, smile: 34, tilt: 6 },
+	/** „:o“, 😮: staunt mit offenem Mund (kleiner, runder Mund). */
+	wow: { dur: 1, eyeH: 1.4, eyeW: 1.05, smile: 50, mouth: -16, hop: 0.5 },
 	/** „:(“: fühlt mit. */
 	sad: { dur: 1.4, smile: -22, eyeH: 0.8, eyeY: 3, tilt: -6 },
 	/** WORT IN GROSSBUCHSTABEN: erschrickt, weicht zurück. */
@@ -164,7 +167,8 @@ export function mascot(el: HTMLElement): Mascot | null {
 	const strokeR = q('stroke-r') as SVGRectElement | null;
 	if (!eyeL || !eyeR || !armL || !armR || !strokeL || !strokeR) return null;
 
-	const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+	const motion = matchMedia('(prefers-reduced-motion: reduce)');
+	let reduce = motion.matches;
 	const target: Spot = { x: 0, y: 0, size: BASE };
 	const m: Mood = { face: 0, look: { x: 0, y: 0 }, level: 0, writing: false, read: 0, turn: 0 };
 	const px = new Follow(0, 8, 0.78);
@@ -188,8 +192,14 @@ export function mascot(el: HTMLElement): Mascot | null {
 	let nextBlink = 1.5;
 	let blinkAt = -1;
 	let visible = true;
+	/** Bilder in Folge ohne Bewegung; ab ein paar davon schläft die Schleife. */
+	let still = 0;
+	let sleepTimer = 0;
+	let sleptAt = 0;
+	const springs = () => [px, py, ps, pose, gx, gy, lv, rd, nod, bounce, tiltF, turnF];
 
 	const draw = () => {
+		reduce = motion.matches;
 		const dt = Math.min(0.05, last ? (performance.now() - last) / 1000 : 0.016);
 		last = performance.now();
 		t += dt;
@@ -273,16 +283,37 @@ export function mascot(el: HTMLElement): Mascot | null {
 		setRect(strokeR, len + h, h, L(5, h / 2, pf), -h / 2, -h / 2);
 	};
 
+	/** Ruhig: keine Reaktion, schreibt nicht, alle Federn stehen (Ziel erreicht, kein Tempo). */
+	const settled = () =>
+		!expr &&
+		!m.writing &&
+		t - blinkAt > 0.3 &&
+		springs().every((f) => Math.abs(f.v) < 0.05) &&
+		Math.abs(px.x - target.x) < 0.2 &&
+		Math.abs(py.x - target.y) < 0.2 &&
+		Math.abs(ps.x - target.size) < 0.2;
+
 	const loop = () => {
 		draw();
-		frame = visible ? requestAnimationFrame(loop) : 0;
+		still = settled() ? still + 1 : 0;
+		if (!visible) frame = 0;
+		else if (still > 10) {
+			// Schlafen bis zum nächsten Blinzeln (nur als Gesicht, sonst bis zum nächsten Anstoß).
+			frame = 0;
+			sleptAt = performance.now();
+			if (m.face > 0.5 && !reduce) sleepTimer = window.setTimeout(wake, Math.max(0, nextBlink - t) * 1000);
+		} else frame = requestAnimationFrame(loop);
 	};
-	const wake = () => {
-		if (!frame && visible) {
-			last = 0;
-			frame = requestAnimationFrame(loop);
-		}
-	};
+	function wake() {
+		clearTimeout(sleepTimer);
+		if (frame || !visible) return;
+		// Verschlafene Zeit nachholen, damit Blinzeln im Takt bleibt.
+		if (sleptAt) t += (performance.now() - sleptAt) / 1000;
+		sleptAt = 0;
+		still = 0;
+		last = 0;
+		frame = requestAnimationFrame(loop);
+	}
 
 	const io = new IntersectionObserver(([entry]) => {
 		visible = entry.isIntersecting;
@@ -319,6 +350,7 @@ export function mascot(el: HTMLElement): Mascot | null {
 			wake();
 		},
 		stop() {
+			clearTimeout(sleepTimer);
 			cancelAnimationFrame(frame);
 			frame = 0;
 			visible = false;
@@ -326,10 +358,3 @@ export function mascot(el: HTMLElement): Mascot | null {
 		},
 	};
 }
-
-/** Kurzer Hüpfer nach oben, wenn etwas fertig ist: einfach das Ziel kurz anheben. */
-export function hop(m: Mascot, spot: Spot) {
-	m.go({ ...spot, y: spot.y - spot.size * 0.35 });
-	setTimeout(() => m.go(spot), 160);
-}
-

@@ -258,3 +258,12 @@ html[data-astro-transition-fallback='new'] :is([data-header] > :not(.brand), [da
 		animation: none !important;
 	}
 }
+
+/* Einblenden (scripts/reveal.ts): in den Ausgangszustand springen, nicht hineingleiten. Sonst
+   liefe der Weg von fertig nach „wait“ sichtbar rückwärts und „play“ kehrte ihn nur um. */
+[data-reveal='wait'],
+[data-reveal='wait'] *,
+[data-reveal='wait'] *::before,
+[data-reveal='wait'] *::after {
+	transition: none !important;
+}

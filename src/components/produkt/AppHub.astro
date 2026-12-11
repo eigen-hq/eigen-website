@@ -21,10 +21,8 @@ const center = { x: 50, y: 50 };
 <figure class="hub" aria-label="Deine Adresse, verbunden mit Apple-Kalender, Outlook, der Mail-App am Handy und Thunderbird">
 	<svg class="lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
 		{
-			apps.map((a, i) => (
-				<g>
-					<path class="wire" d={`M${center.x} ${center.y} L${a.x} ${a.y}`} vector-effect="non-scaling-stroke" />
-				</g>
+			apps.map((a) => (
+				<path class="wire" d={`M${center.x} ${center.y} L${a.x} ${a.y}`} vector-effect="non-scaling-stroke" />
 			))
 		}
 	</svg>

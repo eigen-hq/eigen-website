@@ -9,7 +9,7 @@
  */
 
 // ---------- Kurven ----------
-export function bez(x1: number, y1: number, x2: number, y2: number) {
+function bez(x1: number, y1: number, x2: number, y2: number) {
 	return (t: number) => {
 		if (t <= 0) return 0;
 		if (t >= 1) return 1;
@@ -32,7 +32,7 @@ const lin = (x: number) => x;
 const cl = (x: number) => Math.min(1, Math.max(0, x));
 const L = (a: number, b: number, p: number) => a + (b - a) * p;
 const seg = (t: number, a: number, b: number, e = io) => e(cl((t - a) / (b - a)));
-export function spring(dt: number, w: number, z: number) {
+function spring(dt: number, w: number, z: number) {
 	if (dt <= 0) return 0;
 	const wd = w * Math.sqrt(1 - z * z);
 	return 1 - Math.exp(-z * w * dt) * (Math.cos(wd * dt) + ((z * w) / wd) * Math.sin(wd * dt));

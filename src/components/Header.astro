@@ -11,7 +11,7 @@ const { page = '' } = Astro.props;
 ---
 
 <!--
-	Mitte: das Wort „Menü“ / „Start“ (Mobil-Look: unten mittig, dort als Pfeile auf/ab). Klick oder die Leertaste öffnet das Menü als
+	Mitte: das Wort „Menü“ / „Start“ mit Logo-Balken (Mobil-Look: unten mittig, nur die Balken in runder Glasfläche). Klick oder die Leertaste öffnet das Menü als
 	Wortnavigation im Hero (HeroWords, Modus „menu“); HeroWords verdrahtet beides und setzt aria-expanded.
 	Links neben dem Logo: Trennstrich + aktuelle Ansicht (Start / Menü / Herunterladen / Konto / offene Seite).
 	HeroWords setzt dafür body[data-hero-mode] und den Seitentitel. Wortwechsel dreht immer von
@@ -482,16 +482,15 @@ const { page = '' } = Astro.props;
 			gap: var(--space-3);
 		}
 
-		/* Nur das Wort, unten mittig, weiß übers Foto – wie oben am Desktop.
-		   Polster vergrößert die Tippfläche (≥ 44 px), ohne sichtbar zu sein. */
+		/* Unten mittig: nur die Logo-Balken in einer runden Glasfläche (64 px, reicht als Tippfläche). */
 		.caret {
 			position: fixed;
 			top: auto;
 			/* Eigene Höhe, nicht mittig zu Impressum/Datenschutz: die stehen ganz unten am Rand. */
 			bottom: max(var(--layout-edge), env(safe-area-inset-bottom));
 			/* Runde Glasfläche wie Button glass: zeigt, dass das Zeichen ein Knopf ist. */
-			width: 64px;
-			height: 64px;
+			width: var(--space-16);
+			height: var(--space-16);
 			padding: 0;
 			border-radius: var(--radius-full);
 			background: var(--color-glass-fill);
