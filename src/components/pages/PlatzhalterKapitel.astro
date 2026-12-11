@@ -1,6 +1,6 @@
 ---
 /**
- * Ein Kapitel ohne Inhalt: Titel mit „Kommt bald.“, kurzer Text, graue Vorschau-Karte.
+ * Ein Kapitel ohne Inhalt: Titel mit „Kommt bald“, kurzer Text, graue Vorschau-Karte.
  * Platzhalter.astro baut daraus ganze Seiten, Seiten mit teilweise echtem Inhalt
  * (Produkt) setzen es für die noch fehlenden Kapitel ein.
  */
@@ -20,7 +20,7 @@ const { id, label, page } = Astro.props;
 
 <article class="chapter" id={id} data-chapter>
 	<header class="head">
-		<PanelTitle level={2} title={label} hint="Kommt bald." tone="muted" />
+		<PanelTitle level={2} title={label} hint="Kommt bald" tone="muted" />
 		<p class="text">Platzhalter – hier entsteht der Abschnitt „{label}“ der Seite {page}.</p>
 	</header>
 

@@ -1,0 +1,313 @@
+---
+/**
+ * Inhalt der Seite „Über uns“ (Panel neben dem Menü, HeroLayout). Kapitel wie im Menü
+ * (navigation.ts): Team steht schon, Vision, Kontakt, Partner und Blog sind Platzhalter.
+ *
+ * Team: eine Karte je Person (Avatar vor einer Linie, die zur Person passt, Rolle, kurzer Text
+ * in Ich-Form, Links), darunter was beide schon gemeinsam gemacht haben. Bewusst kein
+ * Lebenslauf und keine Firmennamen: es zählt, was wir können, nicht wo. Keine Fotos: Avatare
+ * aus DiceBear „Notionists“ (CC0 1.0), beim Bauen erzeugt, nichts wird von Dritten geladen.
+ * Stand Dezember 2026.
+ */
+import Card from '../panel/Card.astro';
+import PanelTitle from '../panel/PanelTitle.astro';
+import { createAvatar } from '@dicebear/core';
+import { notionists } from '@dicebear/collection';
+import TeamStage from '../team/TeamStage.astro';
+import PlatzhalterKapitel from './PlatzhalterKapitel.astro';
+
+interface Person {
+	name: string;
+	role: string;
+	text: string;
+	links: { label: string; href: string }[];
+	/** Avatar und Linie (components/team/TeamStage). */
+	stage: Omit<Parameters<typeof TeamStage>[0], 'alt'>;
+}
+
+const team: Person[] = [
+	{
+		name: 'Robert Hofmann',
+		role: 'Mitgründer',
+		text: 'Ich gestalte und baue Software, bei der zählt, wer sie nutzt und was sich damit erreichen lässt, egal ob Mensch oder Agent. Gelernt habe ich das in Web-Projekten für Unternehmen, vom ersten Entwurf bis in den Betrieb.',
+		links: [
+			{ label: 'GitHub', href: 'https://github.com/Root-Bert' },
+			{ label: 'LinkedIn', href: 'https://www.linkedin.com/in/ro-bert-hofmann' },
+			{ label: 'Website', href: 'https://bertro.dev' },
+		],
+		stage: {
+			look: { seed: 'robert', hair: ['hat'], body: ['variant16'], beard: ['variant03'], beardProbability: 100, lips: ['variant25'] },
+			pose: 'handPhone',
+			line: 'pass',
+		},
+	},
+	{
+		name: 'Marcel Heidebrecht',
+		role: 'Mitgründer',
+		text: 'Ich habe Unternehmen auf dem Weg in die Cloud beraten und ihre Infrastruktur betrieben. Heute baue ich KI-Agenten und Werkzeuge, die Arbeit verschwinden lassen, für Menschen genauso wie für andere Agenten.',
+		links: [
+			{ label: 'GitHub', href: 'https://github.com/marcelheidebrecht' },
+			{ label: 'LinkedIn', href: 'https://www.linkedin.com/in/marcel-heidebrecht-a52296212' },
+			{ label: 'Website', href: 'https://marcel-heidebrecht.de' },
+		],
+		stage: {
+			look: { seed: 'marcel', hair: ['hat'], body: ['variant01'], beardProbability: 0, lips: ['variant05'] },
+			pose: 'waveLongArm',
+			line: 'sea',
+			side: 'right',
+		},
+	},
+];
+
+/** Was beide schon zusammen gemacht haben (ohne Namen von Firmen oder Vereinen). */
+const together = [
+	{ what: 'Studium', text: 'Wirtschaftsingenieurwesen in Berlin, beide mit Schwerpunkt IT' },
+	{ what: 'Software', text: 'Web-Apps für Kunden entwickelt, im selben Team' },
+	{ what: 'Beratung', text: 'Projekte für Unternehmen in einer studentischen Beratung' },
+	{ what: 'Eigenbau', text: 'Ein Portal, mit dem sich ein ganzer Verein organisiert' },
+];
+
+/** Kleiner Kopf für „Schon zusammen gemacht“: derselbe Avatar wie auf der Karte. */
+const mini = (p: Person) =>
+	createAvatar(notionists, { ...p.stage.look, glassesProbability: 0, bodyIconProbability: 0, gestureProbability: 0, randomizeIds: true }).toString();
+---
+
+<h1 class="sr-only">Über uns: Vision, Team und Kontakt</h1>
+
+<PlatzhalterKapitel id="vision" label="Vision" page="Über uns" />
+
+<article class="chapter" id="team" data-chapter>
+	<header class="head">
+		<PanelTitle level={2} title="Team" hint="Zwei Entwickler aus Berlin" />
+		<p class="text">
+			Eigen entsteht in Berlin. Platform und Workspace bauen wir von Grund auf selbst, der Code liegt offen auf
+			GitHub.
+		</p>
+	</header>
+
+	{
+		team.map((person) => (
+			<Card as="section" class="person" aria-label={person.name}>
+				<TeamStage {...person.stage} alt={`Gezeichneter Avatar von ${person.name}`} />
+				<div class="person-name">
+					<h3>{person.name}</h3>
+					<span class="muted">{person.role}</span>
+				</div>
+
+				<p class="person-text">{person.text}</p>
+
+				<ul class="links">
+					{person.links.map((l) => (
+						<li>
+							<a href={l.href} target="_blank" rel="noopener">
+								{l.label}
+								<svg viewBox="0 0 256 256" width="12" height="12" aria-hidden="true">
+									<path d="M204,64V168a12,12,0,0,1-24,0V93L72.49,200.49a12,12,0,0,1-17-17L163,76H88a12,12,0,0,1,0-24H192A12,12,0,0,1,204,64Z" />
+								</svg>
+							</a>
+						</li>
+					))}
+				</ul>
+			</Card>
+		))
+	}
+
+	<Card as="section" aria-label="Schon zusammen gemacht">
+		<div class="preview-head">
+			<h3>Schon zusammen gemacht</h3>
+			<span class="pair" aria-hidden="true">
+				{team.map((p) => <span class="mini" set:html={mini(p)} />)}
+			</span>
+		</div>
+		<ul class="together">
+			{
+				together.map((s) => (
+					<li>
+						<span class="together-what">{s.what}</span>
+						<span class="together-text">{s.text}</span>
+					</li>
+				))
+			}
+		</ul>
+	</Card>
+</article>
+
+<PlatzhalterKapitel id="kontakt" label="Kontakt" page="Über uns" />
+<PlatzhalterKapitel id="partner" label="Partner" page="Über uns" />
+<PlatzhalterKapitel id="blog" label="Blog" page="Über uns" />
+
+<style>
+	/* Kapitel wie auf der Produkt-Seite: mindestens so hoch wie das Panel, Fuß unten. */
+	.chapter {
+		display: flex;
+		flex-direction: column;
+		gap: var(--layout-section);
+		min-height: var(--chapter-min, auto);
+		scroll-margin-top: var(--chapter-offset, 0px);
+	}
+
+	/* :global, weil das vorige Kapitel ein Platzhalter aus einer anderen Komponente ist. */
+	:global(.chapter) + .chapter {
+		margin-top: var(--space-16);
+	}
+
+	.head {
+		display: flex;
+		flex-direction: column;
+		gap: var(--layout-inner);
+	}
+
+	.text {
+		max-width: 32em;
+		color: var(--color-text-secondary);
+		font-size: var(--text-16);
+		line-height: 1.3;
+	}
+
+	.muted {
+		color: var(--color-text-tertiary);
+		font-size: var(--text-14);
+		line-height: normal;
+	}
+
+	/* ---------- Person ---------- */
+	/* Ohne graue Fläche: Avatar und Linie stehen frei im Panel.
+	   :global, weil die Klasse an der Card-Komponente hängt. */
+	:global(.card.person) {
+		padding: 0;
+		background: none;
+	}
+
+	.person-name {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+		min-width: 0;
+	}
+
+	.person-name h3,
+	.preview-head h3 {
+		font-size: var(--text-20);
+		font-weight: var(--weight-regular);
+		line-height: normal;
+	}
+
+	.person-text {
+		color: var(--color-text-secondary);
+		font-size: var(--text-16);
+		line-height: 1.3;
+	}
+
+	.links {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-2) var(--space-6);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.links a {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-1);
+		color: var(--color-text-primary);
+		font-size: var(--text-14);
+		line-height: normal;
+		text-decoration: underline;
+		text-decoration-color: transparent;
+		text-underline-offset: 3px;
+		transition: text-decoration-color 300ms ease;
+	}
+
+	.links svg {
+		fill: var(--color-text-tertiary);
+		transition:
+			fill 300ms ease,
+			transform 300ms ease;
+	}
+
+	.links a:hover {
+		text-decoration-color: currentColor;
+	}
+
+	.links a:hover svg {
+		fill: currentColor;
+		transform: translate(1px, -1px);
+	}
+
+	/* ---------- Gemeinsamer Weg ---------- */
+	.preview-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--layout-inner);
+	}
+
+	/* Zwei Köpfe leicht überlappend: steht für beide. */
+	.pair {
+		display: flex;
+	}
+
+	.mini {
+		display: block;
+		width: var(--size-control-m);
+		height: var(--size-control-m);
+		overflow: hidden;
+		border: 2px solid var(--color-bg-muted);
+		border-radius: var(--radius-full);
+		background: var(--color-bg-surface);
+	}
+
+	.mini :global(svg) {
+		display: block;
+		width: 100%;
+		height: 100%;
+	}
+
+	.mini + .mini {
+		margin-left: calc(var(--space-2) * -1);
+	}
+
+	/* Was links, wie rechts; schmal untereinander. */
+	.together {
+		display: flex;
+		flex-direction: column;
+		gap: var(--layout-tight);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		font-size: var(--text-14);
+		line-height: 1.4;
+	}
+
+	.together li {
+		display: grid;
+		grid-template-columns: 6em 1fr;
+		gap: var(--layout-inner);
+	}
+
+	.together-what {
+		font-weight: var(--weight-medium);
+	}
+
+	.together-text {
+		color: var(--color-text-secondary);
+	}
+
+	@media (max-width: 560px) {
+		.together li {
+			grid-template-columns: 1fr;
+			gap: 0;
+		}
+	}
+
+	.sr-only {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
+		white-space: nowrap;
+	}
+</style>

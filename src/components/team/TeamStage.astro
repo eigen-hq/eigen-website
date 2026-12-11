@@ -1,0 +1,228 @@
+---
+/**
+ * Kopf einer Team-Karte: Avatar (DiceBear „Notionists“, CC0 1.0, keine Namensnennung nötig) vor
+ * einer schwarzen Linie, die zur Person passt. Robert: Passstraße mit Kehren über einen Berg.
+ * Marcel: nach einer kleinen Welle eine große, die sich überschlägt. Ein roter Punkt fährt die
+ * Linie ab, bei Marcel den Rücken der Welle hinauf und in die Walze hinein.
+ *
+ * Kommt die Karte ins Bild, zieht sich die Linie von links auf, dann startet der Punkt.
+ * Hover (oder Antippen) dreht den Avatar wie eine Walze zur zweiten Pose: Robert macht ein
+ * Foto, Marcel winkt. Ohne Bewegungswunsch steht alles fertig da.
+ * Die Avatare entstehen beim Bauen (keine Anfrage an DiceBear im Browser).
+ */
+import { createAvatar, type Style, type StyleOptions } from '@dicebear/core';
+import { notionists } from '@dicebear/collection';
+
+type NotionistsOptions = typeof notionists extends Style<infer O> ? O : never;
+export type Look = StyleOptions<NotionistsOptions>;
+
+interface Props {
+	/** Aussehen; seed und alle Teile fest, damit es bei jedem Bau gleich bleibt. */
+	look: NonNullable<Look>;
+	/** Geste der zweiten Pose. */
+	pose: NonNullable<NonNullable<Look>['gesture']>[number];
+	line: 'pass' | 'sea';
+	/** Wo der Avatar steht; rechts wird alles gespiegelt, damit er zur Linie schaut. */
+	side?: 'left' | 'right';
+	/** Beschreibung für Screenreader. */
+	alt: string;
+}
+
+const { look, pose, line, side = 'left', alt } = Astro.props;
+const base = { glassesProbability: 0, bodyIconProbability: 0, randomizeIds: true, ...look };
+const still = createAvatar(notionists, { ...base, gestureProbability: 0 }).toString();
+const moved = createAvatar(notionists, { ...base, gesture: [pose], gestureProbability: 100 }).toString();
+
+// Linien in einer Fläche von 600 × 220. Der Avatar steht links (bis x ≈ 190).
+const paths = {
+	pass: {
+		ghost: 'M150 214 C200 190 240 140 290 96 L350 54 Q364 42 378 54 L420 100 L440 86 Q450 78 458 88 L530 176 C550 200 575 210 600 214',
+		route:
+			'M0 214 L188 214 Q200 214 212 212 L293 196 Q305 194 294 190 L263 180 Q252 176 264 173 L310 159 Q322 156 311 152 L283 142 Q272 138 283 134 L325 122 Q336 118 325 113 L311 105 Q300 100 311 95 L341 79 Q352 74 357 63 L359 59 Q364 48 372 52 Q380 56 388 65 C420 100 470 150 511 178 Q520 186 531 190 L600 212',
+		face: '',
+	},
+	sea: {
+		// Dünn: ferne Welle und Gischt vor der Lippe.
+		ghost: 'M226 164 c14 -5 26 -5 40 0 s26 5 40 0 M534 78 q8 -10 18 -8 M540 94 q8 -6 16 -4',
+		// Kleine Welle, dann der Rücken der großen hinauf, über den Kamm und als Walze nach innen.
+		route:
+			'M0 206 L200 206 C216 206 224 196 238 196 S258 206 272 206 C330 206 360 150 392 108 C412 82 428 60 452 60 C482 60 510 76 520 104 C528 134 512 156 490 156 C470 156 458 140 462 124 C466 108 484 104 494 114 C502 122 498 136 488 136',
+		// Vorderseite unter der Walze hinab ins Tal.
+		face: 'M528 140 C538 178 560 202 600 206',
+	},
+}[line];
+const id = `stage-${line}`;
+---
+
+<div class="stage" data-stage data-side={side} role="img" aria-label={alt}>
+	<svg class="lines" viewBox="0 0 600 220" aria-hidden="true">
+		<path class="ghost" d={paths.ghost} />
+		<path id={id} class="route" d={paths.route} />
+		{paths.face && <path class="route" d={paths.face} />}
+		<circle class="dot" r="6" cx="0" cy="0">
+			<animateMotion dur={line === 'pass' ? '10s' : '12s'} begin="indefinite" repeatCount="indefinite" rotate="auto">
+				<mpath href={`#${id}`} />
+			</animateMotion>
+		</circle>
+	</svg>
+	<button class="avatar" type="button" aria-label="Pose wechseln" aria-pressed="false">
+		<span class="reel">
+			<span class="frame" set:html={still} />
+			<span class="frame" set:html={moved} />
+		</span>
+	</button>
+</div>
+
+<script>
+	const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+	document.querySelectorAll<HTMLElement>('[data-stage]').forEach((stage) => {
+		const dot = stage.querySelector<SVGAnimateMotionElement>('animateMotion');
+		const show = () => {
+			stage.classList.add('is-drawn');
+			if (calm) return;
+			// Punkt startet, wenn die Linie steht.
+			setTimeout(() => dot?.beginElement(), 1400);
+		};
+		if (calm || !('IntersectionObserver' in window)) show();
+		else {
+			const io = new IntersectionObserver((entries) => {
+				if (entries.some((e) => e.isIntersecting)) {
+					io.disconnect();
+					show();
+				}
+			}, { threshold: 0.5 });
+			io.observe(stage);
+		}
+		// Antippen hält die zweite Pose (Touch hat kein Hover).
+		const btn = stage.querySelector<HTMLButtonElement>('.avatar');
+		btn?.addEventListener('click', () => {
+			const on = btn.getAttribute('aria-pressed') !== 'true';
+			btn.setAttribute('aria-pressed', String(on));
+		});
+	});
+</script>
+
+<style>
+	.stage {
+		position: relative;
+		aspect-ratio: 600 / 220;
+	}
+
+	.lines {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		overflow: visible;
+		clip-path: inset(-10% 100% -10% 0);
+		transition: clip-path 1400ms cubic-bezier(0.65, 0, 0.35, 1);
+	}
+
+	.is-drawn .lines {
+		clip-path: inset(-10% -2% -10% 0);
+	}
+
+	.ghost,
+	.route {
+		fill: none;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+
+	.ghost {
+		stroke: var(--color-text-tertiary);
+		stroke-width: 1.5;
+		opacity: 0.6;
+	}
+
+	.route {
+		stroke: var(--color-text-primary);
+		stroke-width: 5;
+	}
+
+
+
+	.dot {
+		fill: var(--color-accent-red);
+		opacity: 0;
+		transition: opacity 400ms ease;
+	}
+
+	.is-drawn .dot {
+		opacity: 1;
+		transition-delay: 1400ms;
+	}
+
+	/* Avatar als Walze: zwei Posen übereinander, sichtbar ist eine. Feste Maße statt
+	   aspect-ratio (das greift an Buttons nicht überall; dann wächst er auf beide Posen):
+	   34 % der Breite sind bei 600 × 220 genau 92,73 % der Höhe, also quadratisch. */
+	.avatar {
+		position: absolute;
+		bottom: 0;
+		left: 0;
+		display: block;
+		width: 34%;
+		height: 92.73%;
+		padding: 0;
+		overflow: hidden;
+		clip-path: inset(0);
+		border: 0;
+		background: none;
+		cursor: pointer;
+	}
+
+	.reel {
+		display: flex;
+		flex-direction: column;
+		height: 200%;
+		transition: transform 700ms cubic-bezier(0.65, 0, 0.35, 1);
+	}
+
+	.frame {
+		display: block;
+		flex: none;
+		height: 50%;
+	}
+
+	.frame :global(svg) {
+		display: block;
+		width: 100%;
+		height: 100%;
+	}
+
+	.avatar[aria-pressed='true'] .reel {
+		transform: translateY(-50%);
+	}
+
+	@media (hover: hover) {
+		.stage:hover .reel {
+			transform: translateY(-50%);
+		}
+	}
+
+	.avatar:focus-visible {
+		outline: 2px solid var(--color-text-primary);
+		outline-offset: 4px;
+		border-radius: var(--radius-sm);
+	}
+
+	/* Rechts: Linie und Avatar gespiegelt (Avatare haben keine Schrift). Der Clip spiegelt mit,
+	   die Linie baut sich also von Marcel aus nach links auf. */
+	[data-side='right'] .lines,
+	[data-side='right'] .frame :global(svg) {
+		transform: scaleX(-1);
+	}
+
+	[data-side='right'] .avatar {
+		right: 0;
+		left: auto;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.lines,
+		.reel,
+		.dot {
+			transition: none;
+		}
+	}
+</style>
