@@ -1,12 +1,12 @@
 ---
 /**
- * Drei Kacheln zu Compliance (Produkt-Seite): wo die Daten liegen, wer Eigen betreibt, welche
- * KI mitliest. Je Kachel eine Akzentfarbe als Fläche, ein großes Wort, ein kurzer Satz.
+ * Zwei Kacheln zu Compliance (Produkt-Seite): wo die Daten liegen und welche KI mitliest.
+ * Kein Selbstbetrieb hier: beworben wird die gehostete Variante (Self-Hosting steht bei Open Source).
+ * Je Kachel eine Akzentfarbe als Fläche, ein großes Wort, ein kurzer Satz.
  * Kein Anbieter und kein Ort im Text (bewusst nur „Deutschland“).
  */
 const tiles = [
 	{ label: 'Standort', word: 'Deutschland', text: 'Rechenzentren in Deutschland, deutsches Recht', color: 'red' },
-	{ label: 'Betrieb', word: 'Dein Server', text: 'Derselbe Code läuft auch bei dir', color: 'blue' },
 	{ label: 'KI', word: 'Deine Wahl', text: 'Du bestimmst, wer mitliest, oder nimmst dein eigenes Modell', color: 'green' },
 ];
 ---
@@ -26,7 +26,7 @@ const tiles = [
 <style>
 	.tiles {
 		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
+		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: var(--space-3);
 		margin: 0;
 		padding: 0;

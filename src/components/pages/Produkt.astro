@@ -15,7 +15,7 @@
  * - Platform, Grün: Team-Tafel mit Avataren (wer darf was, Lena kommt, Jonas geht), Nachtschicht.
  * - Workspace, Blau: Brücke von Platform, die eigene Adresse mit den Apps, die man schon hat.
  * - Agenten, Gold: Bitten an den Assistenten als schwebende Karten.
- * - Compliance, Rot: drei Kacheln (Standort, Betrieb, KI).
+ * - Compliance, Rot: zwei Kacheln (Standort, KI); beworben wird die gehostete Variante.
  */
 import Card from '../panel/Card.astro';
 import Alltag from '../panel/Alltag.astro';
@@ -88,7 +88,7 @@ const momente = [
 	<Bruecke />
 	<AppHub />
 
-	<p class="foot">statt <span>Google Workspace</span> oder <span>Microsoft 365</span></p>
+	<p class="foot"><a href="/preise#ersparnis">Workspace im Vergleich</a></p>
 </article>
 
 <article class="chapter" id="agenten" data-chapter>
@@ -128,13 +128,11 @@ const momente = [
 </section>
 
 <style>
-	/* Jedes Kapitel mindestens so hoch wie das Panel: Kopf, Heute/Mit Eigen und Galerie oben, Vergleich unten. */
+	/* Kapitel folgen direkt aufeinander wie bei Preise (nicht eins pro Panelhöhe), Seite liest sich am Stück. */
 	.chapter {
 		display: flex;
 		flex-direction: column;
-		/* Abstände wie auf Anmelden/Registrieren (AuthPage). */
 		gap: var(--layout-section);
-		min-height: var(--chapter-min, auto);
 		scroll-margin-top: var(--chapter-offset, 0px);
 	}
 
@@ -214,7 +212,6 @@ const momente = [
 	}
 
 	.foot {
-		margin-top: auto;
 		color: var(--color-text-tertiary);
 		font-size: var(--text-14);
 		line-height: normal;
@@ -222,6 +219,12 @@ const momente = [
 
 	.foot span {
 		color: var(--color-text-primary);
+	}
+
+	/* Link wie bei Preise und Open Source: schwarz, unterstrichen. */
+	.foot a {
+		color: var(--color-text-primary);
+		text-underline-offset: 3px;
 	}
 
 	.sr-only {
