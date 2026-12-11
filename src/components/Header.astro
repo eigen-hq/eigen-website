@@ -420,8 +420,17 @@ const { page = '' } = Astro.props;
 		.caret {
 			position: fixed;
 			top: auto;
-			bottom: max(var(--layout-edge), env(safe-area-inset-bottom));
-			padding: var(--space-4) var(--space-6);
+			/* Mitte der Glasfläche auf Höhe von Impressum/Datenschutz. */
+			bottom: calc(max(var(--layout-edge), env(safe-area-inset-bottom)) - 8.5px);
+			/* Runde Glasfläche wie Button glass: zeigt, dass das Zeichen ein Knopf ist. */
+			width: 64px;
+			height: 64px;
+			padding: 0;
+			border-radius: var(--radius-full);
+			background: var(--color-glass-fill);
+			box-shadow: inset 0 0 0 1px var(--color-glass-stroke);
+			backdrop-filter: blur(4px) saturate(1.4);
+			-webkit-backdrop-filter: blur(4px) saturate(1.4);
 			--color-text-primary: var(--color-text-inverse);
 		}
 
