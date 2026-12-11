@@ -2,8 +2,9 @@
 /**
  * Kapitel „Kontakt“ der Seite Über uns, gebaut wie ein Sprachmodus. Drei Ansichten am Formular
  * (data-state), gesteuert von scripts/contact.ts:
- *  - idle:   Maskottchen (das Eigen-Zeichen) in der Mitte, unten gleich groß „Sprechen“ und
- *            „Lieber schreiben?“ (eine Zeile, klappt beim Hineinklicken auf).
+ *  - idle:   Maskottchen (das Eigen-Zeichen) in der Mitte, darunter „Einfach erzählen“ (Mikro)
+ *            und „Lieber schreiben“ (Tastatur; mobil eine Zeile, Desktop gleich groß offen).
+ *            Knöpfe kurz mit Verb, die Frage „Wie können wir helfen?“ steht als Überschrift.
  *  - live:   oben die Zusammenfassung, die Punkt für Punkt entsteht (das Maskottchen schreibt
  *            mit), darunter Antworten aus der FAQ, falls eine Frage dort schon steht, dann die
  *            Mitschrift; ganz unten eine schmale Leiste mit Pegel, Zeit, Tippen und Fertig.
@@ -27,7 +28,7 @@ const bars = Array.from({ length: 20 });
 ---
 
 <article class="chapter" id="kontakt" data-chapter data-contact>
-	<PanelTitle level={2} title="Kontakt" hint="Erzähl uns, worum es geht" />
+	<PanelTitle level={2} title="Kontakt" hint="Wie können wir helfen?" />
 
 	<form class="form" data-contact-form data-state="idle" method="post" novalidate>
 		<!-- ---------- Start ---------- -->
@@ -35,8 +36,8 @@ const bars = Array.from({ length: 20 });
 			<div class="stage">
 				<span class="home" data-mascot-spot="home"></span>
 				<p class="start-text">
-					Erzähl einfach drauflos. Wir schreiben mit, fassen zusammen und beantworten, was schon in den FAQ steht. Am
-					Ende liest du drüber und schickst ab.
+					Wir hören zu, schreiben mit und fassen zusammen. Was schon in den FAQ steht, beantworten wir gleich. Am Ende
+					liest du drüber und schickst ab.
 				</p>
 			</div>
 			<button class="talk" type="button" data-contact-talk>
@@ -44,7 +45,7 @@ const bars = Array.from({ length: 20 });
 					<rect x="9" y="3" width="6" height="11" rx="3" />
 					<path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" />
 				</svg>
-				Sprechen
+				Einfach erzählen
 			</button>
 		</div>
 
@@ -81,7 +82,10 @@ const bars = Array.from({ length: 20 });
 			<button class="bar-btn done" type="button" data-contact-done>Fertig</button>
 		</div>
 
-		<!-- ---------- Schreiben (Start: eine Zeile; Prüfen: offen mit der Zusammenfassung) ---------- -->
+		<!-- ---------- Schreiben ----------
+		     Mobil zu: Pille wie „Einfach erzählen“ mit Tastatur-Zeichen, klappt beim Antippen auf.
+		     Desktop: gleich offen und groß, Tastatur-Zeichen oben links als Hinweis.
+		     Prüfen: offen mit der Zusammenfassung. -->
 		<div class="write" data-view="idle review">
 			<div class="compose">
 				<label class="sr-only" for="contact-message">Deine Nachricht</label>
@@ -90,9 +94,17 @@ const bars = Array.from({ length: 20 });
 					id="contact-message"
 					name="message"
 					rows="1"
-					placeholder="Lieber schreiben?"
 					required
 					data-contact-message></textarea>
+				<!-- Statt Platzhalter: Zeichen plus Text, verschwindet beim Schreiben. -->
+				<span class="write-hint" aria-hidden="true">
+					<svg class="key-icon" viewBox="0 0 24 24" width="20" height="20">
+						<rect x="2.5" y="6" width="19" height="12" rx="2.5" />
+						<path d="M6 10h1M10 10h1M14 10h1M18 10h0.01M8 14h8" />
+					</svg>
+					<span class="hint-short">Lieber schreiben</span>
+					<span class="hint-long">Oder lieber schreiben …</span>
+				</span>
 				<span class="review-spot" data-mascot-spot="review"></span>
 			</div>
 
@@ -232,6 +244,19 @@ const bars = Array.from({ length: 20 });
 	.home {
 		width: 96px;
 		height: 96px;
+	}
+
+	/* Desktop: Box ist groß, darum Bühne und Maskottchen kleiner. */
+	@media (min-width: 821px) {
+		.stage {
+			gap: var(--space-6);
+			min-height: 180px;
+		}
+
+		.home {
+			width: 72px;
+			height: 72px;
+		}
 	}
 
 	.start-text {
@@ -521,7 +546,7 @@ const bars = Array.from({ length: 20 });
 		gap: var(--layout-tight);
 	}
 
-	/* Zu: eine Zeile, so hoch wie „Sprechen“. Auf: Fläche mit mehreren Zeilen. */
+	/* Zu: eine Zeile, so hoch wie „Einfach erzählen“. Auf: Fläche mit mehreren Zeilen. */
 	.compose {
 		position: relative;
 		border: 1px solid transparent;
@@ -546,22 +571,83 @@ const bars = Array.from({ length: 20 });
 		font-family: var(--font-sans);
 		font-size: var(--text-16);
 		line-height: 1.45;
-		text-align: center;
 		resize: none;
 		overflow: hidden;
 		outline: none;
 		transition: min-height var(--dur-medium) var(--vt-ease-out);
 	}
 
-	.message::placeholder {
-		color: var(--color-text-secondary);
-	}
-
 	.form:is(:has(.write:focus-within), [data-filled], [data-state='review']) .message,
 	:global(html:not([data-voice])) .message {
 		min-height: 10em;
 		padding-block: var(--space-4);
-		text-align: left;
+	}
+
+	/* Hinweis im Feld: zu mittig wie „Einfach erzählen“ (Zeichen + Wort), offen oben links. */
+	.write-hint {
+		position: absolute;
+		inset: 0;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: var(--space-2);
+		color: var(--color-text-primary);
+		font-size: var(--text-16);
+		line-height: 1.45;
+		pointer-events: none;
+		transition: opacity var(--dur-short) ease;
+	}
+
+	.key-icon {
+		flex: none;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 1.8;
+		stroke-linecap: round;
+	}
+
+	.hint-long {
+		display: none;
+	}
+
+	.form:is(:has(.message:focus), [data-filled], [data-state='review']) .write-hint {
+		opacity: 0;
+	}
+
+	:global(html:not([data-voice])) .write-hint {
+		inset: var(--space-4) var(--space-6) auto;
+		justify-content: flex-start;
+		color: var(--color-text-secondary);
+	}
+
+	:global(html:not([data-voice])) .hint-short {
+		display: none;
+	}
+
+	:global(html:not([data-voice])) .hint-long {
+		display: inline;
+	}
+
+	/* Desktop: Platz ist da. Box gleich offen und groß, Hinweis oben links wie ein Platzhalter. */
+	@media (min-width: 821px) {
+		.form .message {
+			min-height: 9em;
+			padding-block: var(--space-4);
+		}
+
+		.write-hint {
+			inset: var(--space-4) var(--space-6) auto;
+			justify-content: flex-start;
+			color: var(--color-text-secondary);
+		}
+
+		.hint-short {
+			display: none;
+		}
+
+		.hint-long {
+			display: inline;
+		}
 	}
 
 	/* Platz oben rechts auf der Box: dort sitzt das Maskottchen beim Prüfen. */
