@@ -1,0 +1,143 @@
+---
+/**
+ * Problem und Lösung nebeneinander (Produkt-Seite): links grau, wie es heute läuft, rechts
+ * schwarz, wie es mit Eigen läuft. Erklärt den Nutzen ohne Bildschirmfotos vom Produkt.
+ * Breit zwei Spalten mit Pfeil dazwischen, schmal untereinander. Texte ohne Schlusspunkt,
+ * in Du-Form, je ein kurzer Satz.
+ */
+import ArrowRight from '../../assets/icons/arrow-right.svg';
+
+interface Props {
+	items: { heute: string; eigen: string }[];
+	/** Überschrift für Screenreader, z. B. „Was Workspace löst“. */
+	label: string;
+}
+
+const { items, label } = Astro.props;
+---
+
+<section class="vorher" aria-label={label}>
+	<div class="labels" aria-hidden="true">
+		<span>Heute</span>
+		<span class="eigen">Mit Eigen</span>
+	</div>
+	<ul class="pairs">
+		{
+			items.map((item) => (
+				<li class="pair">
+					<p class="heute">
+						<span class="sr-label">Heute: </span>
+						{item.heute}
+					</p>
+					<ArrowRight class="arrow" width="16" height="16" fill="currentColor" aria-hidden="true" />
+					<p class="mit">
+						<span class="sr-label">Mit Eigen: </span>
+						{item.eigen}
+					</p>
+				</li>
+			))
+		}
+	</ul>
+</section>
+
+<style>
+	.vorher {
+		display: flex;
+		flex-direction: column;
+		gap: var(--layout-tight);
+	}
+
+	/* Spaltenköpfe über den Paaren; auf dem Handy steht das Wort vor jedem Satz (siehe unten). */
+	.labels,
+	.pair {
+		display: grid;
+		grid-template-columns: 1fr var(--size-icon) 1fr;
+		gap: var(--layout-inner);
+		align-items: start;
+	}
+
+	.labels {
+		color: var(--color-text-tertiary);
+		font-size: var(--text-12);
+	}
+
+	.labels span:last-child {
+		grid-column: 3;
+	}
+
+	.labels .eigen {
+		color: var(--color-accent-green);
+	}
+
+	.pairs {
+		display: flex;
+		flex-direction: column;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.pair {
+		padding-block: var(--space-3);
+		border-top: 1px solid var(--color-border-subtle);
+		font-size: var(--text-14);
+		line-height: 1.35;
+	}
+
+	.heute {
+		color: var(--color-text-tertiary);
+	}
+
+	.mit {
+		color: var(--color-text-primary);
+		font-weight: var(--weight-medium);
+	}
+
+	.arrow {
+		margin-top: 1px;
+		color: var(--color-text-tertiary);
+	}
+
+	.sr-label {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
+		white-space: nowrap;
+	}
+
+	/* Schmal: untereinander, das Wort „Heute“ bzw. „Mit Eigen“ steht sichtbar vor dem Satz. */
+	@media (max-width: 560px) {
+		.labels {
+			display: none;
+		}
+
+		.pair {
+			grid-template-columns: 1fr;
+			gap: var(--space-1);
+		}
+
+		.arrow {
+			display: none;
+		}
+
+		.sr-label {
+			position: static;
+			width: auto;
+			height: auto;
+			overflow: visible;
+			clip: auto;
+			font-size: var(--text-12);
+			font-weight: var(--weight-regular);
+		}
+
+		.heute .sr-label {
+			color: var(--color-text-tertiary);
+		}
+
+		.mit .sr-label {
+			color: var(--color-accent-green);
+		}
+	}
+</style>

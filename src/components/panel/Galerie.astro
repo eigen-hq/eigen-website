@@ -1,0 +1,206 @@
+---
+/**
+ * Galerie zum Durchwischen (Produkt-Seite): je Bild ein Moment aus dem Alltag, der den Nutzen
+ * zeigt, keine Oberfläche des Produkts. Vorerst Platzhalter: graue Fläche mit Titel und Satz,
+ * was dort gezeichnet wird (später Szenen im Stil von Über uns: Linien, Avatare, roter Punkt).
+ *
+ * Wischen und Trackpad laufen nativ (Scroll-Snap), das nächste Bild schaut am Rand hervor.
+ * Pfeile darunter blättern, der Zähler folgt dem Bild, das gerade einrastet. Init über onPage,
+ * weil Seiten ohne Neuladen wechseln (scripts/page.ts).
+ */
+import ArrowRight from '../../assets/icons/arrow-right.svg';
+
+interface Props {
+	slides: { title: string; text: string }[];
+	/** Name der Galerie für Screenreader, z. B. „Platform im Alltag“. */
+	label: string;
+}
+
+const { slides, label } = Astro.props;
+---
+
+<section class="galerie" aria-roledescription="Galerie" aria-label={label} data-galerie>
+	<ul class="track" data-track>
+		{
+			slides.map((slide, i) => (
+				<li class="slide" aria-roledescription="Bild" aria-label={`${i + 1} von ${slides.length}: ${slide.title}`}>
+					<div class="scene" aria-hidden="true">
+						<span class="soon">Bild folgt</span>
+					</div>
+					<div class="caption">
+						<h3>{slide.title}</h3>
+						<p>{slide.text}</p>
+					</div>
+				</li>
+			))
+		}
+	</ul>
+
+	<div class="controls">
+		<button class="nav" type="button" data-prev aria-label="Vorheriges Bild" disabled>
+			<ArrowRight class="back" width="16" height="16" fill="currentColor" aria-hidden="true" />
+		</button>
+		<span class="count" aria-live="polite" data-count>1 / {slides.length}</span>
+		<button class="nav" type="button" data-next aria-label="Nächstes Bild">
+			<ArrowRight width="16" height="16" fill="currentColor" aria-hidden="true" />
+		</button>
+	</div>
+</section>
+
+<script>
+	import { onPage } from '../../scripts/page';
+
+	onPage((signal) => {
+		document.querySelectorAll<HTMLElement>('[data-galerie]').forEach((galerie) => {
+			const track = galerie.querySelector<HTMLElement>('[data-track]')!;
+			const slides = Array.from(track.children) as HTMLElement[];
+			const prev = galerie.querySelector<HTMLButtonElement>('[data-prev]')!;
+			const next = galerie.querySelector<HTMLButtonElement>('[data-next]')!;
+			const count = galerie.querySelector<HTMLElement>('[data-count]')!;
+
+			// Stelle eines Bilds in der Spur (offsetLeft zählt ab dem Panel, nicht ab der Spur).
+			const at = (i: number) => slides[i].offsetLeft - slides[0].offsetLeft;
+			// Bild, dessen linke Kante dem Anfang der Spur am nächsten ist.
+			const current = () => {
+				const left = track.scrollLeft;
+				let best = 0;
+				slides.forEach((_, i) => {
+					if (Math.abs(at(i) - left) < Math.abs(at(best) - left)) best = i;
+				});
+				return best;
+			};
+			const atEnd = () => track.scrollLeft + track.clientWidth >= track.scrollWidth - 2;
+			const update = () => {
+				const i = atEnd() ? slides.length - 1 : current();
+				count.textContent = `${i + 1} / ${slides.length}`;
+				prev.disabled = track.scrollLeft <= 2;
+				next.disabled = atEnd();
+			};
+			const go = (step: number) => {
+				const i = Math.max(0, Math.min(slides.length - 1, current() + step));
+				track.scrollTo({ left: at(i), behavior: 'smooth' });
+			};
+
+			prev.addEventListener('click', () => go(-1), { signal });
+			next.addEventListener('click', () => go(1), { signal });
+			track.addEventListener('scroll', update, { signal, passive: true });
+			update();
+		});
+	});
+</script>
+
+<style>
+	.galerie {
+		display: flex;
+		flex-direction: column;
+		gap: var(--layout-inner);
+		/* Spur reicht bis an den Panelrand, damit das nächste Bild sichtbar hervorschaut. */
+		margin-right: calc(-1 * var(--panel-pad, 0px));
+	}
+
+	.track {
+		display: flex;
+		gap: var(--layout-inner);
+		margin: 0;
+		padding: 0 var(--panel-pad, 0px) 0 0;
+		overflow-x: auto;
+		overscroll-behavior-x: contain;
+		scroll-snap-type: x mandatory;
+		scrollbar-width: none;
+		list-style: none;
+	}
+
+	.track::-webkit-scrollbar {
+		display: none;
+	}
+
+	/* Ein Bild ist etwas schmaler als die Spalte: das nächste schaut hervor und lädt zum Wischen ein. */
+	.slide {
+		display: flex;
+		flex: 0 0 82%;
+		flex-direction: column;
+		overflow: hidden;
+		border-radius: var(--radius-lg);
+		background: var(--color-bg-muted);
+		scroll-snap-align: start;
+	}
+
+	.scene {
+		display: grid;
+		place-items: center;
+		aspect-ratio: 4 / 3;
+		/* Platzhalter: feines Punktraster wie ein leeres Zeichenblatt. */
+		background-image: radial-gradient(var(--base-d) 1px, transparent 1px);
+		background-size: 16px 16px;
+	}
+
+	.soon {
+		padding: var(--space-1) var(--space-3);
+		border-radius: var(--radius-full);
+		background: var(--color-bg-surface);
+		color: var(--color-text-tertiary);
+		font-size: var(--text-12);
+	}
+
+	.caption {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-1);
+		padding: var(--space-4) var(--space-6) var(--space-6);
+	}
+
+	.caption h3 {
+		font-size: var(--text-16);
+		font-weight: var(--weight-medium);
+		line-height: 1.3;
+	}
+
+	.caption p {
+		color: var(--color-text-secondary);
+		font-size: var(--text-14);
+		line-height: 1.35;
+	}
+
+	.controls {
+		display: flex;
+		align-items: center;
+		gap: var(--layout-tight);
+	}
+
+	.nav {
+		display: grid;
+		place-items: center;
+		width: var(--size-control-s);
+		height: var(--size-control-s);
+		padding: 0;
+		border: 0;
+		border-radius: var(--radius-full);
+		background: var(--color-bg-muted);
+		color: var(--color-text-primary);
+		cursor: pointer;
+		transition: opacity 200ms ease;
+	}
+
+	.nav:disabled {
+		opacity: 0.35;
+		cursor: default;
+	}
+
+	.back {
+		transform: scaleX(-1);
+	}
+
+	.count {
+		min-width: 3.5em;
+		color: var(--color-text-tertiary);
+		font-size: var(--text-12);
+		font-variant-numeric: tabular-nums;
+		text-align: center;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.track {
+			scroll-behavior: auto;
+		}
+	}
+</style>

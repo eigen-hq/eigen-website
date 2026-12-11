@@ -1,39 +1,82 @@
 ---
 /**
  * Inhalt der Produkt-Seite (Panel neben dem Menü, HeroLayout). Kapitel wie im Menü
- * (navigation.ts): Workspace, Platform und Agenten mit Titel, farbigem Hinweis (wie SignUp),
- * Vorschau-Karte und Fuß mit Vergleich; danach Compliance und Open Source (OpenSource.astro),
- * die Gründe, Eigen zu vertrauen.
+ * (navigation.ts): Workspace, Platform, Agenten und Compliance, danach Open Source
+ * (OpenSource.astro).
  * Zielgruppe: kleine Firmen (5–15 Personen) ohne eigene IT, deren Arbeit ganz digital ist.
  * Darum zuerst, was sie im Alltag nutzen (Workspace), dann wer sich kümmert (Platform), dann
  * die KI ihrer Wahl (Agenten, über den MCP-Server von Eigen; das Wort MCP steht bewusst nicht da).
  * Roter Faden: offen auf jeder Ebene, eigene Apps, eigene Tools, eigenes Modell.
  * Texte beschreiben Eigen, wie es zum Start sein soll; das Produkt entsteht parallel.
+ *
+ * Jedes Kapitel: Titel mit Hinweis, kurzer Text, dann Heute gegen Mit Eigen (Vorher.astro,
+ * welches Problem gelöst wird), dann eine Galerie mit Momenten aus dem Alltag (Galerie.astro,
+ * vorerst Platzhalter), unten der Vergleich. Kein Bildschirmfoto vom Produkt: Zeigen, was
+ * sich ändert, überzeugt mehr als die Oberfläche.
  */
 import Card from '../panel/Card.astro';
+import Galerie from '../panel/Galerie.astro';
 import PanelTitle from '../panel/PanelTitle.astro';
+import Vorher from '../panel/Vorher.astro';
 import OpenSource from './OpenSource.astro';
 
-const apps = [
-	{ initial: 'W', name: 'Workspace', kind: 'Mail, Kalender, Dateien und Chat' },
-	{ initial: 'P', name: 'Passwörter', kind: 'Aus dem Katalog, fürs ganze Team' },
-	{ initial: 'K', name: 'Kunden', kind: 'CRM aus dem Katalog' },
-	{ initial: 'A', name: 'Automatisierung', kind: 'Verbindet deinen Shop mit dem Team' },
-];
+const workspace = {
+	vorher: [
+		{ heute: 'Mail bei Google, Chat bei Slack, Notizen in Notion, Dateien irgendwo dazwischen', eigen: 'Alles an einem Ort, eine Suche findet Mail, Datei und Nachricht' },
+		{ heute: 'Jedes Tool kostet pro Person, jede Einstellung macht alles teurer', eigen: 'Ein Preis für alles, was dein Team braucht' },
+		{ heute: 'Wechseln heißt, alle müssen neue Apps lernen', eigen: 'Apple-Kalender, Outlook und die Mail-App am Handy bleiben' },
+		{ heute: 'Die Adresse endet auf @gmail.com', eigen: 'Jede Adresse unter deiner eigenen Domain' },
+	],
+	galerie: [
+		{ title: 'Eine Adresse, die nach dir aussieht', text: 'hallo@deine-firma.de statt einer Adresse bei Google' },
+		{ title: 'Deine Apps bleiben', text: 'Kalender und Mail am Handy und am Mac verbinden sich mit Eigen' },
+		{ title: 'Viele Abos, eine Rechnung', text: 'Was vorher einzeln kostete, steckt in einem Preis' },
+		{ title: 'Alles wiederfinden', text: 'Eine Suche trifft Mail, Datei und Nachricht zugleich' },
+	],
+};
 
-/** Was der Assistent auf eine Bitte hin in Eigen erledigt (Vorschau im Kapitel Agenten). */
-const steps = [
-	{ initial: 'K', title: 'Konto für Lena', sub: 'Mit Mail-Adresse lena@deine-firma.de' },
-	{ initial: 'Z', title: 'Zugang zu allem', sub: 'Workspace, Passwörter und Kunden' },
-	{ initial: 'C', title: 'Im Kanal Bestellungen', sub: 'Eingeladen, mit Begrüßung' },
-];
+const platform = {
+	vorher: [
+		{ heute: 'Für neue Leute einen Tag lang Konten anlegen und Passwörter verschicken', eigen: 'Ein Konto, und sie haben Zugang zu allem' },
+		{ heute: 'Wer geht, hat Wochen später noch Zugriff', eigen: 'Ein Klick, und der Zugang ist überall weg' },
+		{ heute: 'Backups und Updates macht jemand, wenn er dran denkt', eigen: 'Läuft jede Nacht von selbst' },
+		{ heute: 'Jedes neue Tool bringt ein Abo und ein Passwort mehr', eigen: 'Neue Tools aus dem Katalog, mit demselben Login' },
+	],
+	galerie: [
+		{ title: 'Lena fängt Montag an', text: 'Ein Konto, und alle Türen gehen auf' },
+		{ title: 'Jonas geht', text: 'Ein Klick, und seine Zugänge sind überall weg' },
+		{ title: 'Updates in der Nacht', text: 'Backup fertig, bevor jemand wach ist' },
+		{ title: 'Ein neues Tool', text: 'Aus dem Katalog, der Login ist gleich dabei' },
+	],
+};
 
-const mails = [
-	{ initial: 'V', from: 'Team Vertrieb', subject: 'Angebot für die Bäckerei Krämer', time: '09:41' },
-	{ initial: 'J', from: 'Jonas', subject: 'Notizen vom Montag', time: '09:12' },
-	{ initial: 'B', from: 'Buchhaltung', subject: 'Rechnung März ist raus', time: 'Gestern' },
-	{ initial: 'M', from: 'Mara', subject: 'Fotos vom Sommerfest', time: 'Gestern' },
-];
+const agenten = {
+	vorher: [
+		{ heute: 'Die KI kennt deine Firma nicht, du kopierst alles hinein', eigen: 'Dein Assistent kennt Mails, Dateien und Chat' },
+		{ heute: 'KI kostet in jedem Tool extra', eigen: 'Du nutzt den Assistenten, den du schon hast' },
+		{ heute: 'Ein Anbieter, und du kommst nicht mehr weg', eigen: 'Claude, ChatGPT, Le Chat oder eigenes Modell, wechseln jederzeit' },
+		{ heute: 'Die Sorge, dass die KI etwas kaputt macht', eigen: 'Er sieht nur, was du darfst, und fragt vor dem Löschen' },
+	],
+	galerie: [
+		{ title: '„Fass den Chat von gestern zusammen“', text: 'Das Wichtigste in ein paar Zeilen statt hundert Nachrichten' },
+		{ title: 'Jeder Assistent', text: 'Claude, ChatGPT, Le Chat oder dein eigenes Modell' },
+		{ title: '„Lena fängt Montag an“', text: 'Ein Satz im Chat, und alles ist eingerichtet' },
+		{ title: 'Fragt nach, bevor er löscht', text: 'Heikle Schritte bestätigst du selbst' },
+	],
+};
+
+const compliance = {
+	vorher: [
+		{ heute: 'Daten liegen bei US-Konzernen, unklar, wer mitliest', eigen: 'Rechenzentren in Deutschland, deutsches Recht' },
+		{ heute: 'Wer selbst betreiben will, fängt bei null an', eigen: 'Derselbe Code läuft auch auf deinen Servern' },
+		{ heute: 'Jede KI-Anfrage geht nach draußen', eigen: 'Mit eigenem Modell bleibt alles im Haus' },
+	],
+	galerie: [
+		{ title: 'Daten in Deutschland', text: 'Gespeichert und verarbeitet in deutschen Rechenzentren' },
+		{ title: 'Auf deinem Server', text: 'Derselbe Code, im eigenen Haus' },
+		{ title: 'Die KI bleibt im Haus', text: 'Ein eigenes Modell, nichts geht nach draußen' },
+	],
+};
 ---
 
 <h1 class="sr-only">Produkt: Eigen Workspace, Platform und Agenten</h1>
@@ -48,26 +91,8 @@ const mails = [
 		</p>
 	</header>
 
-	<Card as="section" aria-label="Vorschau: Posteingang">
-		<div class="preview-head">
-			<h3>Posteingang</h3>
-			<span class="muted">3 neu</span>
-		</div>
-		<ul class="rows">
-			{
-				mails.map((mail) => (
-					<li class="row">
-						<span class="badge round">{mail.initial}</span>
-						<span class="row-text">
-							<span class="row-title">{mail.from}</span>
-							<span class="row-sub">{mail.subject}</span>
-						</span>
-						<span class="time">{mail.time}</span>
-					</li>
-				))
-			}
-		</ul>
-	</Card>
+	<Vorher label="Was Workspace löst" items={workspace.vorher} />
+	<Galerie label="Workspace im Alltag" slides={workspace.galerie} />
 
 	<p class="foot">statt <span>Google Workspace</span> oder <span>Microsoft 365</span></p>
 </article>
@@ -82,31 +107,10 @@ const mails = [
 		</p>
 	</header>
 
-	<Card as="section" aria-label="Vorschau: Apps">
-		<div class="preview-head">
-			<h3>Apps</h3>
-			<span class="muted">4 laufen</span>
-		</div>
-		<ul class="rows">
-			{
-				apps.map((app) => (
-					<li class="row">
-						<span class="badge">{app.initial}</span>
-						<span class="row-text">
-							<span class="row-title">{app.name}</span>
-							<span class="row-sub">{app.kind}</span>
-						</span>
-						<span class="status">
-							<span class="dot" aria-hidden="true" />
-							läuft
-						</span>
-					</li>
-				))
-			}
-		</ul>
-	</Card>
+	<Vorher label="Was Platform löst" items={platform.vorher} />
+	<Galerie label="Platform im Alltag" slides={platform.galerie} />
 
-	<!-- Für Entwickler: zweite Ebene unter der Vorschau, kein Hauptargument. -->
+	<!-- Für Entwickler: zweite Ebene, kein Hauptargument. -->
 	<div class="dev">
 		<p class="dev-text">Eigene Apps kommen per Git-Push oder Docker-Image dazu, mit Domain und HTTPS.</p>
 		<Card class="terminal" aria-label="Eigene App im Terminal">
@@ -128,29 +132,8 @@ const mails = [
 		</p>
 	</header>
 
-	<Card as="section" aria-label="Vorschau: Assistent">
-		<div class="preview-head">
-			<h3>„Lena fängt Montag an“</h3>
-			<span class="muted">3 erledigt</span>
-		</div>
-		<ul class="rows">
-			{
-				steps.map((step) => (
-					<li class="row">
-						<span class="badge">{step.initial}</span>
-						<span class="row-text">
-							<span class="row-title">{step.title}</span>
-							<span class="row-sub">{step.sub}</span>
-						</span>
-						<span class="status">
-							<span class="dot" aria-hidden="true" />
-							erledigt
-						</span>
-					</li>
-				))
-			}
-		</ul>
-	</Card>
+	<Vorher label="Was Agenten lösen" items={agenten.vorher} />
+	<Galerie label="Agenten im Alltag" slides={agenten.galerie} />
 
 	<p class="foot">statt <span>Copilot</span> oder <span>Notion AI</span></p>
 </article>
@@ -163,12 +146,15 @@ const mails = [
 			entscheidest du. Mit einem eigenen Modell verlassen sie dein Haus nie.
 		</p>
 	</header>
+
+	<Vorher label="Was Compliance löst" items={compliance.vorher} />
+	<Galerie label="Compliance im Alltag" slides={compliance.galerie} />
 </article>
 
 <OpenSource />
 
 <style>
-	/* Jedes Kapitel mindestens so hoch wie das Panel: Kopf und Karten oben, Vergleich unten. */
+	/* Jedes Kapitel mindestens so hoch wie das Panel: Kopf, Heute/Mit Eigen und Galerie oben, Vergleich unten. */
 	.chapter {
 		display: flex;
 		flex-direction: column;
@@ -231,99 +217,9 @@ const mails = [
 		}
 	}
 
-	.preview-head {
-		display: flex;
-		align-items: baseline;
-		justify-content: space-between;
-		gap: var(--layout-inner);
-	}
-
-	.preview-head h3 {
-		font-size: var(--text-20);
-		font-weight: var(--weight-regular);
-		line-height: normal;
-	}
-
 	.muted {
 		color: var(--color-text-tertiary);
 		font-size: var(--text-14);
-	}
-
-	.rows {
-		display: flex;
-		flex-direction: column;
-		gap: var(--layout-inner);
-		margin: 0;
-		padding: 0;
-		list-style: none;
-	}
-
-	.row {
-		display: flex;
-		align-items: center;
-		gap: var(--layout-inner);
-		min-width: 0;
-	}
-
-	.badge {
-		display: grid;
-		place-items: center;
-		flex: none;
-		width: var(--size-control-s);
-		height: var(--size-control-s);
-		border-radius: var(--radius-sm);
-		background: var(--color-bg-surface);
-		font-size: var(--text-14);
-		font-weight: var(--weight-medium);
-	}
-
-	.badge.round {
-		border-radius: var(--radius-full);
-	}
-
-	.row-text {
-		display: flex;
-		flex: 1;
-		flex-direction: column;
-		gap: 2px;
-		min-width: 0;
-		font-size: var(--text-14);
-		line-height: normal;
-	}
-
-	.row-title,
-	.row-sub {
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-
-	.row-title {
-		font-weight: var(--weight-medium);
-	}
-
-	.row-sub {
-		color: var(--color-text-secondary);
-	}
-
-	.status,
-	.time {
-		flex: none;
-		color: var(--color-text-tertiary);
-		font-size: var(--text-12);
-	}
-
-	.status {
-		display: flex;
-		align-items: center;
-		gap: 6px;
-	}
-
-	.dot {
-		width: 6px;
-		height: 6px;
-		border-radius: var(--radius-full);
-		background: var(--color-accent-green);
 	}
 
 	.foot {
