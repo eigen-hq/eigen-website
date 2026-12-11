@@ -1,0 +1,98 @@
+---
+/**
+ * Sätze aus dem Alltag (Produkt-Seite): was in kleinen Firmen wirklich gesagt wird, und darunter
+ * die Antwort mit Eigen, als kurzer Wortwechsel wie im Chat. Links grau der Satz, rechts schwarz
+ * die Antwort. Zeigt den Nutzen am konkreten Moment statt mit Behauptungen über das Produkt.
+ * Antworten ohne Schlusspunkt, in Du-Form, je ein kurzer Satz; kein „alles an einem Ort“:
+ * Eigen läuft neben anderen Apps, es ersetzt nicht jede.
+ */
+interface Props {
+	items: { satz: string; eigen: string }[];
+	/** Name für Screenreader, z. B. „Platform im Alltag“. */
+	label: string;
+}
+
+const { items, label } = Astro.props;
+---
+
+<section class="alltag" aria-label={label}>
+	<p class="lead">Kennst du das?</p>
+	<ul class="talk">
+		{
+			items.map((item) => (
+				<li class="turn">
+					<p class="satz">
+						<span class="sr-only">Im Team: </span>
+						{item.satz}
+					</p>
+					<p class="eigen">
+						<span class="sr-only">Mit Eigen: </span>
+						{item.eigen}
+					</p>
+				</li>
+			))
+		}
+	</ul>
+</section>
+
+<style>
+	.alltag {
+		display: flex;
+		flex-direction: column;
+		gap: var(--layout-inner);
+	}
+
+	.lead {
+		color: var(--color-text-tertiary);
+		font-size: var(--text-14);
+	}
+
+	.talk {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-6);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.turn {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-2);
+	}
+
+	/* Sprechblasen: die Ecke zur Seite der sprechenden Person ist spitz, wie in Chat-Apps. */
+	.satz,
+	.eigen {
+		max-width: 85%;
+		padding: var(--space-3) var(--space-4);
+		border-radius: 20px;
+		font-size: var(--text-14);
+		line-height: 1.35;
+	}
+
+	.satz {
+		align-self: flex-start;
+		border-bottom-left-radius: var(--space-1);
+		background: var(--color-bg-muted);
+		color: var(--color-text-primary);
+	}
+
+	.eigen {
+		align-self: flex-end;
+		border-bottom-right-radius: var(--space-1);
+		background: var(--color-bg-inverse);
+		color: var(--color-text-inverse);
+		font-weight: var(--weight-medium);
+	}
+
+	.sr-only {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
+		white-space: nowrap;
+	}
+</style>
