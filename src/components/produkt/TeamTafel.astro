@@ -28,7 +28,7 @@ type Row = {
 };
 
 const rows: Row[] = [
-	{ person: 'mara', name: 'Mara', role: 'Geschäftsführung', access: [true, true, true, true], tint: 'yellow' },
+	{ person: 'mara', name: 'Mara', role: 'Chefin', access: [true, true, true, true], tint: 'yellow' },
 	{ person: 'tim', name: 'Tim', role: 'Vertrieb', access: [true, false, true, false], tint: 'blue' },
 	{ person: 'lena', name: 'Lena', role: 'Neu', access: [true, true, true, false], moment: 'kommt', tint: 'green' },
 	{ person: 'jonas', name: 'Jonas', role: 'Geht', access: [false, false, false, false], moment: 'geht', tint: 'muted' },
@@ -58,8 +58,8 @@ const before = [true, true, true, false];
 						<span class="names">
 							<span class="name">{r.name}</span>
 							{!r.moment && <span class="role">{r.role}</span>}
-							{r.moment === 'kommt' && <span class="tag go">{r.role} · startklar</span>}
-							{r.moment === 'geht' && <span class="tag stop">{r.role} · gesperrt</span>}
+							{r.moment === 'kommt' && <span class="tag go"><span class="tag-role">{r.role} · </span>startklar</span>}
+							{r.moment === 'geht' && <span class="tag stop"><span class="tag-role">{r.role} · </span>gesperrt</span>}
 						</span>
 					</span>
 					{tools.map((t, i) => (
@@ -77,7 +77,7 @@ const before = [true, true, true, false];
 			))
 		}
 	</div>
-	<figcaption>Ein Konto pro Person. Wer was darf, steht an einer Stelle</figcaption>
+	<figcaption>„Wer hat eigentlich noch Zugriff auf die Passwörter?“ Steht hier, ein Konto pro Person</figcaption>
 </figure>
 
 <style>
@@ -172,6 +172,7 @@ const before = [true, true, true, false];
 		border-radius: var(--radius-full);
 		font-size: var(--text-12);
 		font-weight: var(--weight-semibold);
+		white-space: nowrap;
 		transition: opacity 400ms ease, translate 400ms ease;
 	}
 
@@ -292,6 +293,11 @@ const before = [true, true, true, false];
 
 		.tag {
 			font-size: 11px;
+		}
+
+		/* Schmal nur „startklar“ bzw. „gesperrt“, damit das Schild auf eine Zeile passt. */
+		.tag-role {
+			display: none;
 		}
 	}
 

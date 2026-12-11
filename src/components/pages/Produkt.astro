@@ -59,6 +59,7 @@ const momente = [
 		</p>
 	</header>
 
+	<p class="zitat">„Lena fängt Montag an. Kannst du ihr alles einrichten?“</p>
 	<TeamTafel />
 	<Nachtschicht />
 
@@ -94,7 +95,8 @@ const momente = [
 	<header class="head">
 		<PanelTitle level={2} title="Agenten" hint="Deine Firma, einen Satz entfernt" />
 		<p class="text">
-			Sag Claude, ChatGPT, Le Chat oder deinem eigenen Modell, was zu tun ist, und Eigen erledigt es. Der Assistent sieht
+			Sag Claude, ChatGPT, Le Chat oder deinem eigenen Modell, was zu tun ist, und Eigen erledigt es. Der Assistent legt
+			ein Konto für die neue Kollegin an, fasst den Chat von gestern zusammen oder findet das Angebot vom März. Er sieht
 			nur, was du sehen darfst, und fragt nach, bevor er etwas löscht.
 		</p>
 	</header>
@@ -200,6 +202,15 @@ const momente = [
 	.muted {
 		color: var(--color-text-tertiary);
 		font-size: var(--text-14);
+	}
+
+	/* Satz aus dem Alltag über der Team-Tafel: groß, in der Leitfarbe von Platform. */
+	.zitat {
+		margin-bottom: calc(-1 * var(--space-4));
+		color: var(--color-accent-green);
+		font-size: var(--text-24);
+		line-height: 1.2;
+		text-wrap: balance;
 	}
 
 	.foot {
