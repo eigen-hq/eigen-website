@@ -296,10 +296,10 @@ const { page = '' } = Astro.props;
 			line-height: 1;
 		}
 
-		/* Kleiner Hinweis über dem Wort: „Zum Menü“ / „Zum Start“, zeigt, wohin der Knopf führt.
+		/* Kleiner Hinweis über dem Wort: „öffnen“ übers Menü, „zurück“ zum Start (offen).
 		   Absolut, damit das Wort selbst auf Höhe der Button-Beschriftungen bleibt. */
 		.keytip::before {
-			content: 'zum';
+			content: 'öffnen';
 			position: absolute;
 			bottom: 100%;
 			left: 50%;
@@ -309,6 +309,10 @@ const { page = '' } = Astro.props;
 			text-transform: none;
 			opacity: 0.7;
 			white-space: nowrap;
+		}
+
+		.caret[aria-expanded='true'] .keytip::before {
+			content: 'zurück';
 		}
 	}
 

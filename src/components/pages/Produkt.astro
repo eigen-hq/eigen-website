@@ -9,8 +9,8 @@
  * Roter Faden: offen auf jeder Ebene, eigene Apps, eigene Tools, eigenes Modell.
  * Texte beschreiben Eigen, wie es zum Start sein soll; das Produkt entsteht parallel.
  *
- * Jedes Kapitel: Titel mit Nutzen als Hinweis, kurzer Text, dann Sätze aus dem Alltag mit der
- * Antwort von Eigen (Alltag.astro), dann eine Galerie mit Momenten aus dem Alltag (Galerie.astro,
+ * Jedes Kapitel: Titel mit Nutzen als Hinweis, kurzer Text, dann Fragen aus dem Alltag als
+ * schwebende Karten mit der Antwort von Eigen in wenigen Wörtern (Alltag.astro), dann eine Galerie mit Momenten aus dem Alltag (Galerie.astro,
  * vorerst Platzhalter), unten der Vergleich. Kein Bildschirmfoto vom Produkt: Der Moment, in dem
  * etwas einfach klappt, überzeugt mehr als die Oberfläche.
  * Kein „alles an einem Ort“: Firmen behalten weitere Apps (Canva, Shopify …), Eigen läuft daneben.
@@ -23,10 +23,10 @@ import OpenSource from './OpenSource.astro';
 
 const workspace = {
 	alltag: [
-		{ satz: 'Kannst du mir die Firmen-Mail aufs iPhone holen?', eigen: 'Läuft in der Mail-App, die schon drauf ist' },
-		{ satz: 'Schick mir den Termin einfach in meinen Kalender', eigen: 'Landet im Apple-Kalender, in Outlook oder wo du sonst schaust' },
-		{ satz: 'Wo lag nochmal das Angebot vom März?', eigen: 'Eine Suche über Mail, Dateien und Chat' },
-		{ satz: 'Canva und Shopify behalten wir aber', eigen: 'Klar, Eigen läuft neben deinen anderen Apps' },
+		{ satz: 'Kannst du mir die Firmen-Mail aufs iPhone holen?', eigen: 'Läuft in der Mail-App' },
+		{ satz: 'Schick mir den Termin in meinen Kalender', eigen: 'Landet im Apple-Kalender' },
+		{ satz: 'Wo lag nochmal das Angebot vom März?', eigen: 'Eine Suche, gefunden' },
+		{ satz: 'Canva und Shopify behalten wir aber', eigen: 'Klar, läuft daneben' },
 	],
 	galerie: [
 		{ title: 'Eine Adresse, die nach dir aussieht', text: 'hallo@deine-firma.de statt einer Adresse bei Google' },
@@ -38,11 +38,11 @@ const workspace = {
 
 const platform = {
 	alltag: [
-		{ satz: 'Lena fängt Montag an. Kannst du ihr alles einrichten?', eigen: 'Ein Konto, und Lena ist startklar' },
-		{ satz: 'Mist, wer hat eigentlich noch Zugriff auf die Passwörter?', eigen: 'Steht an einer Stelle, mit Namen' },
-		{ satz: 'Jonas ist raus. Kommt der noch irgendwo rein?', eigen: 'Ein Klick, und er ist überall raus' },
-		{ satz: 'Hat eigentlich jemand das Update gemacht?', eigen: 'Jede Nacht von selbst, mit Backup davor' },
-		{ satz: 'Wir bräuchten mal ein CRM', eigen: 'Aus dem Katalog, mit eurem Login' },
+		{ satz: 'Lena fängt Montag an. Kannst du ihr alles einrichten?', eigen: 'Startklar mit einem Konto' },
+		{ satz: 'Wer hat eigentlich noch Zugriff auf die Passwörter?', eigen: 'Steht an einer Stelle' },
+		{ satz: 'Jonas ist raus. Kommt der noch irgendwo rein?', eigen: 'Überall raus, ein Klick' },
+		{ satz: 'Hat jemand das Update gemacht?', eigen: 'Jede Nacht, von selbst' },
+		{ satz: 'Wir bräuchten mal ein CRM', eigen: 'Aus dem Katalog' },
 	],
 	galerie: [
 		{ title: 'Lena fängt Montag an', text: 'Ein Konto, und alle Türen gehen auf' },
@@ -54,10 +54,10 @@ const platform = {
 
 const agenten = {
 	alltag: [
-		{ satz: 'Fass mir den Chat von gestern zusammen', eigen: 'Das Wichtigste in ein paar Zeilen' },
-		{ satz: 'Was hat die Bäckerei Krämer letzte Woche geschrieben?', eigen: 'Die Antwort aus Mails und Notizen, mit Quelle' },
-		{ satz: 'Lena fängt Montag an, richte bitte alles ein', eigen: 'Konto, Mail und Zugänge, erledigt' },
-		{ satz: 'Lösch den alten Projektordner', eigen: 'Erst nachfragen, dann löschen' },
+		{ satz: 'Fass mir den Chat von gestern zusammen', eigen: 'In ein paar Zeilen' },
+		{ satz: 'Was hat die Bäckerei Krämer letzte Woche geschrieben?', eigen: 'Aus Mails und Notizen' },
+		{ satz: 'Lena fängt Montag an, richte bitte alles ein', eigen: 'Erledigt' },
+		{ satz: 'Lösch den alten Projektordner', eigen: 'Fragt erst nach' },
 	],
 	galerie: [
 		{ title: '„Fass den Chat von gestern zusammen“', text: 'Das Wichtigste in ein paar Zeilen statt hundert Nachrichten' },
@@ -69,9 +69,9 @@ const agenten = {
 
 const compliance = {
 	alltag: [
-		{ satz: 'Wo liegen eigentlich unsere Daten?', eigen: 'In Rechenzentren in Deutschland' },
-		{ satz: 'Liest da irgendeine KI mit?', eigen: 'Nur die, die du aussuchst, oder deine eigene' },
-		{ satz: 'Und wenn wir das irgendwann selbst betreiben wollen?', eigen: 'Derselbe Code läuft auch auf deinem Server' },
+		{ satz: 'Wo liegen eigentlich unsere Daten?', eigen: 'In Deutschland' },
+		{ satz: 'Liest da irgendeine KI mit?', eigen: 'Nur die, die du wählst' },
+		{ satz: 'Und wenn wir das selbst betreiben wollen?', eigen: 'Gleicher Code, dein Server' },
 	],
 	galerie: [
 		{ title: 'Daten in Deutschland', text: 'Gespeichert und verarbeitet in deutschen Rechenzentren' },
