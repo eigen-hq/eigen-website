@@ -4,18 +4,18 @@
  * Seiten ohne eigenen Inhalt zeigen Platzhalter (pages/Platzhalter.astro): Sie bleiben aus dem
  * Index, bis hier eine Komponente für sie steht – dann zählen sie automatisch mit.
  */
-import Compliance from '../components/pages/Compliance.astro';
 import Faq from '../components/pages/Faq.astro';
 import Preise from '../components/pages/Preise.astro';
 import Produkt from '../components/pages/Produkt.astro';
+import Rechtliches from '../components/pages/Rechtliches.astro';
 import { navigation } from './navigation';
 
 /** Eigener Inhalt je Menü-Seite; die übrigen zeigen vorerst Platzhalter. */
-export const content: Record<string, typeof Produkt> = { '/faq': Faq, '/produkt': Produkt, '/preise': Preise, '/compliance': Compliance };
+export const content: Record<string, typeof Produkt> = { '/faq': Faq, '/produkt': Produkt, '/preise': Preise, '/rechtliches': Rechtliches };
 
 /** Seiten mit Inhalt, in dem noch Angaben fehlen (z. B. Impressum mit Platzhaltern):
  *  bleiben aus dem Index, bis sie hier herausgenommen werden. */
-const drafts = new Set(['/compliance']);
+const drafts = new Set(['/rechtliches']);
 
 /** Seite in Suchergebnissen und Sitemap: im Menü, mit eigenem Inhalt, nicht mehr Entwurf. */
 const indexable = (path: string) => !!content[path] && !drafts.has(path);
@@ -44,19 +44,19 @@ const written: Record<string, Omit<PageMeta, 'index'>> = {
 			'Antworten auf häufige Fragen zu Eigen: was als Person zählt, was in welchem Plan steckt, wie bezahlt wird, Planwechsel und Kündigung. Durchsuchbar.',
 	},
 	'/produkt': {
-		title: 'Produkt: Platform und Workspace – Eigen',
+		title: 'Produkt: Platform, Workspace und Open Source – Eigen',
 		description:
-			'Eigen Platform: Apps per Git-Push, Docker-Image oder aus dem Katalog, mit Domain und HTTPS. Eigen Workspace: Mail mit eigener Domain, Kalender und Kontakte.',
+			'Eigen Platform: Apps per Git-Push, Docker-Image oder aus dem Katalog, mit Domain und HTTPS. Eigen Workspace: Mail mit eigener Domain, Kalender und Kontakte. Open Source unter der AGPL-3.0.',
 	},
 	'/preise': {
 		title: 'Preise: Kostenlos, Pro und Business – Eigen',
 		description:
 			'Eigen kostenlos starten: @eigen-mail Adresse, 100 GB Speicher, Platform und Workspace für bis zu 5 Personen. Mit eigener Domain ab 8 € pro Person.',
 	},
-	'/compliance': {
-		title: 'Compliance: DSGVO, Impressum und Datenschutz – Eigen',
+	'/rechtliches': {
+		title: 'Rechtliches: Impressum, Datenschutz und AGB – Eigen',
 		description:
-			'Impressum und Datenschutzerklärung von Eigen. Die Website setzt keine Cookies, nutzt kein Tracking und lädt nichts von Dritten.',
+			'Impressum, Datenschutzerklärung und AGB von Eigen. Die Website setzt keine Cookies, nutzt kein Tracking und lädt nichts von Dritten.',
 	},
 	'/signin': {
 		title: 'Anmelden – Eigen',

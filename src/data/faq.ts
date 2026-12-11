@@ -1,7 +1,7 @@
 /**
  * Häufige Fragen (Seite FAQ): nach Themen, je Thema ein Kapitel im Menü (navigation.ts liest
  * `topics`). Dazu strukturierte Daten für Suchmaschinen (Faq.astro).
- * Fragen zu Preisen folgen tiers.ts und den AGB (Compliance.astro); ändert sich dort etwas,
+ * Fragen zu Preisen folgen tiers.ts und den AGB (Rechtliches.astro); ändert sich dort etwas,
  * hier nachziehen. Neue Themen (z. B. Konto, Daten) einfach in `topics` ergänzen.
  */
 import { tiers } from './tiers';

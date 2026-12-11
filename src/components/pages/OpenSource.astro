@@ -1,0 +1,126 @@
+---
+/**
+ * Kapitel „Open Source“ der Produkt-Seite (Menü: Produkt, Link „Open Source“): Einleitung mit
+ * Hinweis auf GitHub als Dienst der GitHub, Inc., die GitHub-Box (GitHubRepos) und zwei kurze
+ * Absätze zur Lizenz. Bewusst ohne „kommerziell“: Eigen spricht Teams an, die selbst betreiben,
+ * nicht Anbieter, die das Hosting nachbauen.
+ */
+import GitHubRepos from '../panel/GitHubRepos.astro';
+import PanelTitle from '../panel/PanelTitle.astro';
+
+/** Quellcode auf GitHub (Organisation eigen-hq), beide unter AGPL-3.0-only. Eigen Workspace
+ *  heißt im Repo noch eigen-office; dessen ältere Versionen standen unter EUPL-1.2 und sind
+ *  bewusst nicht erwähnt. */
+const repos = [
+	{
+		name: 'eigen-platform',
+		text: 'Eigen Platform: hostet und betreibt eigene Apps, mit Backup, Updates und Single Sign-on.',
+		url: 'https://github.com/eigen-hq/eigen-platform',
+		language: 'Go',
+		color: '#08872b',
+		license: 'AGPL-3.0',
+	},
+	{
+		name: 'eigen-office',
+		text: 'Eigen Workspace: Mail, Dateien, Dokumente, Präsentationen und Seiten fürs Team.',
+		url: 'https://github.com/eigen-hq/eigen-office',
+		language: 'TypeScript',
+		color: '#583af7',
+		license: 'AGPL-3.0',
+	},
+];
+---
+
+<article class="chapter" id="open-source" data-chapter>
+	<header class="head">
+		<PanelTitle level={2} title="Open Source" hint="Der ganze Code liegt offen." />
+		<p class="text">
+			Eigen Platform und Eigen Workspace sind Open Source unter der <span class="nowrap">AGPL-3.0</span> und
+			lassen sich vollständig selbst betreiben. Der Quellcode liegt öffentlich
+			auf <a href="https://github.com/eigen-hq" target="_blank" rel="noopener">GitHub</a>, einem Dienst der GitHub, Inc.
+		</p>
+	</header>
+
+	<GitHubRepos org="eigen-hq" {repos} />
+
+	<div class="legal-text">
+		<section>
+			<h3>Was die AGPL erlaubt</h3>
+			<p>
+				Nutzen, ändern und auf eigenen Servern betreiben, ohne Lizenzgebühr. Bei Weitergabe oder einer geänderten
+				Fassung, die anderen übers Netz angeboten wird, bleibt deren Quellcode unter derselben Lizenz offen.
+			</p>
+		</section>
+
+		<section>
+			<h3>Kein Lock-in</h3>
+			<p>
+				Eigen Workspace läuft auf Eigen Platform, beide sind vollständig offen. Unser Hosting und eine selbst
+				betriebene Installation nutzen denselben Code. Ein Wechsel zwischen beiden ist jederzeit möglich, Daten und Apps
+				ziehen mit.
+			</p>
+		</section>
+	</div>
+</article>
+
+<style>
+	/* Kapitel wie die übrigen der Produkt-Seite. */
+	.chapter {
+		display: flex;
+		flex-direction: column;
+		gap: var(--layout-section);
+		min-height: var(--chapter-min, auto);
+		scroll-margin-top: var(--chapter-offset, 0px);
+	}
+
+	/* Abstand als margin; :global, weil das vorige Kapitel aus einer anderen Komponente stammt. */
+	:global(.chapter) + .chapter {
+		margin-top: var(--space-16);
+	}
+
+	.head {
+		display: flex;
+		flex-direction: column;
+		gap: var(--layout-inner);
+	}
+
+	.text {
+		max-width: 32em;
+		color: var(--color-text-secondary);
+		font-size: var(--text-16);
+		line-height: 1.3;
+	}
+
+	.text a {
+		color: var(--color-text-primary);
+		text-underline-offset: 3px;
+	}
+
+	.nowrap {
+		white-space: nowrap;
+	}
+
+	/* Lizenz in kurzen Absätzen, Satz wie die Rechtstexte. */
+	.legal-text {
+		display: flex;
+		flex-direction: column;
+		gap: var(--layout-section);
+		max-width: 36em;
+		color: var(--color-text-secondary);
+		font-size: var(--text-14);
+		line-height: 1.5;
+	}
+
+	.legal-text section {
+		display: flex;
+		flex-direction: column;
+		gap: var(--layout-tight);
+	}
+
+	.legal-text h3 {
+		color: var(--color-text-primary);
+		font-size: var(--text-16);
+		font-weight: var(--weight-medium);
+		line-height: normal;
+	}
+</style>

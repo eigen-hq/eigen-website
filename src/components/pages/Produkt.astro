@@ -1,11 +1,14 @@
 ---
 /**
- * Inhalt der Produkt-Seite (Panel neben dem Menü, HeroLayout). Zwei Kapitel, im Menü die
- * Links „Platform“ und „Workspace“ (navigation.ts): Titel mit farbigem Hinweis (wie SignUp),
- * Vorschau-Karte, Fuß mit Vergleich.
+ * Inhalt der Produkt-Seite (Panel neben dem Menü, HeroLayout). Kapitel wie im Menü
+ * (navigation.ts): Platform und Workspace mit Titel, farbigem Hinweis (wie SignUp),
+ * Vorschau-Karte und Fuß mit Vergleich; danach DSGVO (noch Platzhalter) und Open Source
+ * (OpenSource.astro), die Gründe, Eigen zu vertrauen.
  */
 import Card from '../panel/Card.astro';
 import PanelTitle from '../panel/PanelTitle.astro';
+import OpenSource from './OpenSource.astro';
+import PlatzhalterKapitel from './PlatzhalterKapitel.astro';
 
 const apps = [
 	{ initial: 'S', name: 'shop', kind: 'Node.js auf shop.deine-firma.de' },
@@ -97,6 +100,9 @@ const mails = [
 
 	<p class="foot">statt <span>Outlook</span> oder <span>Gmail</span></p>
 </article>
+
+<PlatzhalterKapitel id="dsgvo" label="DSGVO" page="Produkt" />
+<OpenSource />
 
 <style>
 	/* Jedes Kapitel mindestens so hoch wie das Panel: Kopf und Karten oben, Vergleich unten. */

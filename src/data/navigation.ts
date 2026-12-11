@@ -41,15 +41,16 @@ export const navigation: NavSection[] = [
 	// Enterprise vorerst ausgeblendet (tiers.ts); zum Aktivieren nach Business wieder einfügen.
 	section('Preise', '/preise', ['Kostenlos', 'Pro', 'Business', 'Ersparnis']),
 	// Kapitel der Produkt-Seite: das Panel scrollt dorthin.
-	section('Produkt', '/produkt', ['Platform', 'Workspace']),
-	// DSGVO enthält auch die Serverstandorte (Rechenzentrum, Self-Hosting).
-	section('Compliance', '/compliance', ['DSGVO', 'Open Source', 'Impressum', 'Datenschutz', 'AGB']),
+	// DSGVO (mit Serverstandorten: Rechenzentrum, Self-Hosting) und Open Source sind Gründe,
+	// Eigen zu vertrauen, darum stehen sie beim Produkt und nicht bei den Pflichtangaben.
+	section('Produkt', '/produkt', ['Platform', 'Workspace', 'DSGVO', 'Open Source']),
+	section('Rechtliches', '/rechtliches', ['Impressum', 'Datenschutz', 'AGB']),
 	// Blog: Artikel und Vergleiche mit Alternativen (Microsoft 365, Google Workspace, Nextcloud …).
 	section('Über uns', '/ueber-uns', ['Vision', 'Team', 'Kontakt', 'Partner', 'Blog']),
 ];
 
 /** Impressum und Datenschutz: auf dem Foto unten (LegalLinks) und mobil am Ende jeder Seite (PagePanel). */
 export const legalLinks = [
-	{ label: 'Impressum', href: '/compliance#impressum' },
-	{ label: 'Datenschutz', href: '/compliance#datenschutz' },
+	{ label: 'Impressum', href: '/rechtliches#impressum' },
+	{ label: 'Datenschutz', href: '/rechtliches#datenschutz' },
 ];

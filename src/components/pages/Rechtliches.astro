@@ -1,7 +1,7 @@
 ---
 /**
- * Inhalt der Compliance-Seite (Panel neben dem Menü, HeroLayout). Kapitel wie im Menü
- * (navigation.ts): Impressum, Datenschutz und AGB stehen schon, die übrigen sind Platzhalter.
+ * Inhalt der Seite Rechtliches (Panel neben dem Menü, HeroLayout). Kapitel wie im Menü
+ * (navigation.ts): Impressum, Datenschutz und AGB. DSGVO und Open Source stehen unter Produkt.
  * AGB: Entwurf, vor dem Livegang anwaltlich prüfen. Monatlich im Voraus, monatlich kündbar,
  * Zahlung über Stripe, Daten 30 Tage nach Ende, keine Verfügbarkeitszusage ohne Einzelvertrag,
  * Änderungsfrist sechs Wochen, keine Verbraucherschlichtung. Widerrufsbelehrung nach dem
@@ -18,9 +18,7 @@
  * die Datenschutzerklärung erweitert werden.
  */
 import Angabe from '../panel/Angabe.astro';
-import GitHubRepos from '../panel/GitHubRepos.astro';
 import PanelTitle from '../panel/PanelTitle.astro';
-import PlatzhalterKapitel from './PlatzhalterKapitel.astro';
 
 /** Wer die Seite betreibt (GmbH): steht im Impressum und als Verantwortlicher im Datenschutz.
  *  Vor der Eintragung ins Handelsregister: Firma mit „i. G.“ (in Gründung), z. B.
@@ -47,67 +45,12 @@ const hoster = {
 	logTage: '[7]',
 };
 
-/** Quellcode auf GitHub (Organisation eigen-hq), beide unter AGPL-3.0-only. Eigen Workspace
- *  heißt im Repo noch eigen-office; dessen ältere Versionen standen unter EUPL-1.2 und sind
- *  bewusst nicht erwähnt. */
-const repos = [
-	{
-		name: 'eigen-platform',
-		text: 'Eigen Platform: hostet und betreibt eigene Apps, mit Backup, Updates und Single Sign-on.',
-		url: 'https://github.com/eigen-hq/eigen-platform',
-		language: 'Go',
-		color: '#08872b',
-		license: 'AGPL-3.0',
-	},
-	{
-		name: 'eigen-office',
-		text: 'Eigen Workspace: Mail, Dateien, Dokumente, Präsentationen und Seiten fürs Team.',
-		url: 'https://github.com/eigen-hq/eigen-office',
-		language: 'TypeScript',
-		color: '#583af7',
-		license: 'AGPL-3.0',
-	},
-];
-
 /** Aufsichtsbehörde für Datenschutz im Bundesland des Anbieters. */
 const behoerde = '[Datenschutzbehörde des Bundeslands]';
 const stand = 'Dezember 2026';
 ---
 
-<h1 class="sr-only">Compliance: DSGVO, Impressum und Datenschutz</h1>
-
-<PlatzhalterKapitel id="dsgvo" label="DSGVO" page="Compliance" />
-<article class="chapter" id="open-source" data-chapter>
-	<header class="head">
-		<PanelTitle level={2} title="Open Source" hint="Der ganze Code liegt offen." />
-		<p class="text">
-			Eigen Platform und Eigen Workspace sind Open Source unter der <span class="nowrap">AGPL-3.0</span> und
-			lassen sich vollständig selbst betreiben. Der Quellcode liegt öffentlich
-			auf <a href="https://github.com/eigen-hq" target="_blank" rel="noopener">GitHub</a>, einem Dienst der GitHub, Inc.
-		</p>
-	</header>
-
-	<GitHubRepos org="eigen-hq" {repos} />
-
-	<div class="legal-text">
-		<section>
-			<h3>Was die AGPL erlaubt</h3>
-			<p>
-				Nutzen, ändern und auf eigenen Servern betreiben, ohne Lizenzgebühr. Bei Weitergabe oder einer geänderten
-				Fassung, die anderen übers Netz angeboten wird, bleibt deren Quellcode unter derselben Lizenz offen.
-			</p>
-		</section>
-
-		<section>
-			<h3>Kein Lock-in</h3>
-			<p>
-				Eigen Workspace läuft auf Eigen Platform, beide sind vollständig offen. Unser Hosting und eine selbst
-				betriebene Installation nutzen denselben Code. Ein Wechsel zwischen beiden ist jederzeit möglich, Daten und Apps
-				ziehen mit.
-			</p>
-		</section>
-	</div>
-</article>
+<h1 class="sr-only">Rechtliches: Impressum, Datenschutz und AGB</h1>
 
 <article class="chapter" id="impressum" data-chapter>
 	<PanelTitle level={2} title="Impressum" hint="Angaben gemäß § 5 DDG" tone="muted" />
@@ -343,7 +286,7 @@ const stand = 'Dezember 2026';
 				Die Daten in Eigen gehören den Kunden. Der Anbieter verarbeitet sie nur, um die Leistungen zu erbringen. Für
 				Unternehmen, die personenbezogene Daten in Eigen verarbeiten, schließt der Anbieter einen Vertrag zur
 				Auftragsverarbeitung nach Art. 28 DSGVO. Wie der Anbieter selbst mit Daten umgeht, steht unter{' '}
-				<a href="/compliance#datenschutz">Datenschutz</a>.
+				<a href="#datenschutz">Datenschutz</a>.
 			</p>
 		</section>
 
@@ -445,23 +388,6 @@ const stand = 'Dezember 2026';
 		margin-top: var(--space-16);
 	}
 
-	.head {
-		display: flex;
-		flex-direction: column;
-		gap: var(--layout-inner);
-	}
-
-	.text {
-		max-width: 32em;
-		color: var(--color-text-secondary);
-		font-size: var(--text-16);
-		line-height: 1.3;
-	}
-
-	.nowrap {
-		white-space: nowrap;
-	}
-
 	.legal-text {
 		display: flex;
 		flex-direction: column;
@@ -494,8 +420,7 @@ const stand = 'Dezember 2026';
 		padding-left: 1.2em;
 	}
 
-	.legal-text a,
-	.head .text a {
+	.legal-text a {
 		color: var(--color-text-primary);
 		text-underline-offset: 3px;
 	}

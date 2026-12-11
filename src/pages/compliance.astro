@@ -1,6 +1,25 @@
 ---
-import HeroLayout from '../layouts/HeroLayout.astro';
+/**
+ * Alte Adresse: Compliance heißt jetzt Rechtliches, DSGVO und Open Source stehen unter Produkt.
+ * Eine Server-Weiterleitung sieht den Anker nicht, darum leitet das Skript je nach Kapitel um;
+ * ohne Skript führt das Meta-Refresh zu Rechtliches.
+ */
 ---
 
-<!-- Gleiche Seite wie Home, Panel „/compliance“ offen (HeroLayout). -->
-<HeroLayout page="/compliance" />
+<!doctype html>
+<html lang="de">
+	<head>
+		<meta charset="utf-8" />
+		<title>Weiterleitung – Eigen</title>
+		<meta name="robots" content="noindex" />
+		<link rel="canonical" href="/rechtliches" />
+		<meta http-equiv="refresh" content="0; url=/rechtliches" />
+		<script is:inline>
+			var h = location.hash.slice(1);
+			location.replace(h === 'dsgvo' || h === 'open-source' ? '/produkt#' + h : '/rechtliches' + location.hash);
+		</script>
+	</head>
+	<body>
+		<a href="/rechtliches">Weiter zu Rechtliches</a>
+	</body>
+</html>
