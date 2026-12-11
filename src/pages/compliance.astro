@@ -1,6 +1,7 @@
 ---
 /**
- * Alte Adresse: Compliance heißt jetzt Rechtliches, DSGVO und Open Source stehen unter Produkt.
+ * Alte Adresse: Compliance heißt jetzt Rechtliches; das Kapitel Compliance (früher DSGVO) und Open Source
+ * stehen unter Produkt.
  * Eine Server-Weiterleitung sieht den Anker nicht, darum leitet das Skript je nach Kapitel um;
  * ohne Skript führt das Meta-Refresh zu Rechtliches.
  */
@@ -16,7 +17,8 @@
 		<meta http-equiv="refresh" content="0; url=/rechtliches" />
 		<script is:inline>
 			var h = location.hash.slice(1);
-			location.replace(h === 'dsgvo' || h === 'open-source' ? '/produkt#' + h : '/rechtliches' + location.hash);
+			if (h === 'dsgvo') h = 'compliance';
+			location.replace(h === 'compliance' || h === 'open-source' ? '/produkt#' + h : '/rechtliches' + (h ? '#' + h : ''));
 		</script>
 	</head>
 	<body>

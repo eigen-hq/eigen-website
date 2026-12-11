@@ -41,9 +41,10 @@ export const navigation: NavSection[] = [
 	// Enterprise vorerst ausgeblendet (tiers.ts); zum Aktivieren nach Business wieder einfügen.
 	section('Preise', '/preise', ['Kostenlos', 'Pro', 'Business', 'Ersparnis']),
 	// Kapitel der Produkt-Seite: das Panel scrollt dorthin.
-	// DSGVO (mit Serverstandorten: Rechenzentrum, Self-Hosting) und Open Source sind Gründe,
-	// Eigen zu vertrauen, darum stehen sie beim Produkt und nicht bei den Pflichtangaben.
-	section('Produkt', '/produkt', ['Platform', 'Workspace', 'DSGVO', 'Open Source']),
+	// Compliance (DSGVO, Auftragsverarbeitung, Serverstandorte: Rechenzentrum, Self-Hosting) und
+	// Open Source sind Gründe, Eigen zu vertrauen, darum stehen sie beim Produkt und nicht bei
+	// den Pflichtangaben.
+	section('Produkt', '/produkt', ['Platform', 'Workspace', 'Compliance', 'Open Source']),
 	section('Rechtliches', '/rechtliches', ['Impressum', 'Datenschutz', 'AGB']),
 	// Blog: Artikel und Vergleiche mit Alternativen (Microsoft 365, Google Workspace, Nextcloud …).
 	section('Über uns', '/ueber-uns', ['Vision', 'Team', 'Kontakt', 'Partner', 'Blog']),
