@@ -1,7 +1,9 @@
 /**
  * Maskottchen im Kontakt: das Eigen-Zeichen als Gesicht, wie in der Grafik der Warteliste
  * (mail-motion.ts), nur rückwärts: In Ruhe ist es das Logo (zwei Balken, das L), sobald es
- * zuhört, werden die Balken zu Augen und das L zum Lächeln. Es fliegt zu dem, was gerade
+ * zuhört, werden die Balken zu Augen und das L zum Lächeln. Beim Tippen liest es stattdessen:
+ * Augen schmal und konzentriert, Mund gerade, Blick folgt dem Text, nickt bei jedem Anschlag
+ * (tap). So sieht man schon am Gesicht, ob es zuhört oder mitliest. Es fliegt zu dem, was gerade
  * geschrieben wird (Zusammenfassung, Antwort), wippt beim Schreiben, blinzelt, und die Augen
  * gehen mit der Stimme mit. Koordinaten im Zeichen 160 × 160 (Logo-Datei 32 × 32, mal 5).
  * Eine Schleife je Maskottchen, läuft nur, solange es sichtbar ist; stop() beendet sie.
@@ -24,11 +26,15 @@ export interface Mood {
 	level: number;
 	/** Schreibt gerade: wippt, schaut aufs Geschriebene. */
 	writing: boolean;
+	/** 0 hört zu (Lächeln, große Augen), 1 liest mit (schmale Augen, gerader Mund). */
+	read: number;
 }
 
 export interface Mascot {
 	go(spot: Spot, instant?: boolean): void;
 	mood(m: Partial<Mood>): void;
+	/** Ein Tastenanschlag: kurzes Nicken. */
+	tap(): void;
 	stop(): void;
 }
 
@@ -75,7 +81,7 @@ export function mascot(el: HTMLElement): Mascot | null {
 
 	const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 	const target: Spot = { x: 0, y: 0, size: BASE };
-	const m: Mood = { face: 0, look: { x: 0, y: 0 }, level: 0, writing: false };
+	const m: Mood = { face: 0, look: { x: 0, y: 0 }, level: 0, writing: false, read: 0 };
 	const px = new Follow(0, 8, 0.78);
 	const py = new Follow(0, 8, 0.78);
 	const ps = new Follow(BASE, 10, 0.85);
@@ -83,6 +89,8 @@ export function mascot(el: HTMLElement): Mascot | null {
 	const gx = new Follow(0, 14, 0.8);
 	const gy = new Follow(0, 14, 0.8);
 	const lv = new Follow(0, 18, 0.9);
+	const rd = new Follow(0, 12, 0.8);
+	const nod = new Follow(0, 22, 0.35);
 	let placed = false;
 	let frame = 0;
 	let last = 0;
@@ -103,6 +111,8 @@ export function mascot(el: HTMLElement): Mascot | null {
 		const lx = gx.step(m.writing ? -0.4 : m.look.x, dt);
 		const ly = gy.step(m.writing ? 0.7 : m.look.y, dt);
 		const lev = lv.step(m.level, dt);
+		const r = reduce ? m.read : rd.step(m.read, dt);
+		const n = reduce ? 0 : nod.step(0, dt);
 
 		// Flug: neigt sich in die Richtung, streckt sich mit dem Tempo.
 		const speed = Math.hypot(px.v, py.v);
@@ -121,23 +131,25 @@ export function mascot(el: HTMLElement): Mascot | null {
 		const open = reduce ? 1 : blink(t, blinkAt);
 
 		// Augen: Logo-Balken (90 × 40, übereinander) → Augen (26 × 58, nebeneinander).
-		const eyeW = L(90, 26, p);
-		const eyeH = L(40, 58 * (0.15 + 0.85 * open) * (1 + 0.3 * lev), p);
+		// Lesen: breiter und flach (32 × 24), wie zusammengekniffen.
+		const eyeW = L(90, L(26, 32, r), p);
+		const eyeH = L(40, L(58 * (1 + 0.3 * lev), 24, r) * (0.15 + 0.85 * open), p);
 		const ex = 9 * lx * p;
-		const ey = 6 * ly * p;
+		const ey = (6 * ly + L(0, 6, r) + 10 * n) * p;
 		eyeL.setAttribute('transform', `translate(${f2(L(45, 52, p) + ex)} ${f2(L(20, 56, p) + ey)})`);
 		eyeR.setAttribute('transform', `translate(${f2(L(45, 108, p) + ex)} ${f2(L(70, 56, p) + ey)})`);
-		setRect(eyeL, eyeW, eyeH, L(5, 13, p));
-		setRect(eyeR, eyeW, eyeH, L(5, 13, p));
+		setRect(eyeL, eyeW, eyeH, L(5, L(13, 12, r), p));
+		setRect(eyeR, eyeW, eyeH, L(5, L(13, 12, r), p));
 
 		// Mund: das L (Gelenk unten rechts, Arm nach links und nach oben) → Lächeln (V).
+		// Lesen: kurzer gerader Strich, konzentriert.
 		const talk = m.writing && !reduce ? 3 * Math.max(0, Math.sin(t * 9)) : 0;
 		const h = L(40, 15, p);
 		const jx = L(140, 80 + ex * 0.6, p);
-		const jy = L(140, 128 + ey * 0.5 + talk, p);
-		const len = L(80, 30 + 8 * lev, p);
-		armL.setAttribute('transform', `translate(${f2(jx)} ${f2(jy)}) rotate(${f2(L(0, 30, p))})`);
-		armR.setAttribute('transform', `translate(${f2(jx)} ${f2(jy)}) rotate(${f2(L(-90, -30, p))})`);
+		const jy = L(140, L(128, 122, r) + ey * 0.5 + talk, p);
+		const len = L(80, L(30 + 8 * lev, 12, r), p);
+		armL.setAttribute('transform', `translate(${f2(jx)} ${f2(jy)}) rotate(${f2(L(0, L(30, 0, r), p))})`);
+		armR.setAttribute('transform', `translate(${f2(jx)} ${f2(jy)}) rotate(${f2(L(-90, L(-30, 0, r), p))})`);
 		setRect(strokeL, len + h, h, L(5, h / 2, p), -len - h / 2, -h / 2);
 		setRect(strokeR, len + h, h, L(5, h / 2, p), -h / 2, -h / 2);
 	};
@@ -174,6 +186,10 @@ export function mascot(el: HTMLElement): Mascot | null {
 		mood(next) {
 			Object.assign(m, next);
 			if (reduce) pose.set(m.face);
+			wake();
+		},
+		tap() {
+			nod.v += 3;
 			wake();
 		},
 		stop() {

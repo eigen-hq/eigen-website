@@ -85,7 +85,17 @@ function markFilled(form: HTMLFormElement) {
 
 // ---------- Maskottchen: wohin, wie gelaunt ----------
 
-let hover = false;
+/** Worüber die Maus gerade ist: Erzählen oder Schreiben. */
+let hover: 'talk' | 'write' | null = null;
+
+/** Blick beim Mitlesen: folgt der Schreibmarke in der Zeile (-1 links … 1 rechts). */
+function readLook(field: HTMLTextAreaElement | null) {
+	if (!field) return 0;
+	const before = field.value.slice(0, field.selectionStart ?? field.value.length);
+	const col = before.length - before.lastIndexOf('\n') - 1;
+	const cols = Math.max(20, field.clientWidth / (parseFloat(getComputedStyle(field).fontSize) * 0.5));
+	return Math.max(-1, Math.min(1, ((col % cols) / cols) * 2 - 1));
+}
 
 /** Ziel relativ zum Kapitel (dort liegt das Maskottchen absolut). */
 function spotOf(rect: DOMRect, size: number, dx = 0, dy = 0): Spot | null {
@@ -109,11 +119,16 @@ function place(instant = false) {
 	let spot: Spot | null = null;
 	const mood: Partial<Mood> = { level: live?.level ?? 0, writing: false, look: { x: 0, y: 0 } };
 
+	const field = view.form.querySelector<HTMLTextAreaElement>('[data-contact-message]');
 	if (state === 'idle') {
 		const home = $('[data-mascot-spot="home"]');
 		if (home) spot = spotOf(home.getBoundingClientRect(), home.offsetWidth);
-		const busy = hover || !!view.form.querySelector('.write:focus-within');
-		Object.assign(mood, { face: busy ? 1 : 0, look: { x: 0, y: busy ? 1 : 0 } });
+		// Schreiben (Fokus, Text drin oder Maus drüber): liest mit. Erzählen: hört zu.
+		const writing = hover === 'write' || !!view.form.querySelector('.write:focus-within') || !!field?.value.trim();
+		const talking = hover === 'talk';
+		if (writing && hover !== 'talk') Object.assign(mood, { face: 1, read: 1, look: { x: readLook(field) * 0.8, y: 1 } });
+		else if (talking) Object.assign(mood, { face: 1, read: 0, look: { x: 0, y: 1 } });
+		else Object.assign(mood, { face: 0, read: 0 });
 	} else if (state === 'live') {
 		const job = queue[0];
 		if (job?.el.isConnected) {
@@ -123,7 +138,7 @@ function place(instant = false) {
 			const base = view.chapter.getBoundingClientRect();
 			spot = spotOf(r, size, r.width + 4, r.height / 2 - size / 2);
 			if (spot) spot.x = Math.min(spot.x, base.width - size);
-			Object.assign(mood, { face: 1, writing: true });
+			Object.assign(mood, { face: 1, read: 0, writing: true });
 		} else {
 			// Hört zu: oben rechts auf der Zusammenfassung, Blick auf die Mitschrift.
 			const card = $('.summary');
@@ -131,12 +146,13 @@ function place(instant = false) {
 				const r = card.getBoundingClientRect();
 				spot = spotOf(r, 36, r.width - 36 - 20, 14);
 			}
-			Object.assign(mood, { face: 1, look: { x: -0.3, y: 1 } });
+			Object.assign(mood, { face: 1, read: 0, look: { x: -0.3, y: 1 } });
 		}
 	} else {
 		const seat = $('[data-mascot-spot="review"]');
 		if (seat) spot = spotOf(seat.getBoundingClientRect(), seat.offsetWidth);
-		Object.assign(mood, { face: 1, look: { x: -0.5, y: 0.8 } });
+		// Prüfen: liest die Nachricht mit.
+		Object.assign(mood, { face: 1, read: 1, look: { x: field?.matches(':focus') ? readLook(field) : -0.5, y: 0.8 } });
 	}
 	m.mood(mood);
 	if (spot) m.go(spot, instant);
@@ -466,7 +482,8 @@ onPage((signal) => {
 	document.addEventListener(
 		'pointerover',
 		(event) => {
-			const over = !!(event.target as Element | null)?.closest?.('[data-contact] :is(.talk, .compose)');
+			const el = (event.target as Element | null)?.closest?.('[data-contact] :is(.talk, .compose)');
+			const over = el ? (el.matches('.talk') ? 'talk' : 'write') : null;
 			if (over !== hover) {
 				hover = over;
 				place();
@@ -484,7 +501,21 @@ onPage((signal) => {
 		'input',
 		(event) => {
 			const form = (event.target as Element | null)?.closest?.<HTMLFormElement>('[data-contact-form]');
-			if (form) markFilled(form);
+			if (!form) return;
+			markFilled(form);
+			// Tippen in der Nachricht: Maskottchen nickt und schaut zur Schreibmarke.
+			if ((event.target as Element).matches('[data-contact-message]') && view?.form === form) {
+				view.mascot?.tap();
+				place();
+			}
+		},
+		{ signal },
+	);
+	// Schreibmarke bewegt (Pfeiltasten, Klick): Blick folgt.
+	document.addEventListener(
+		'selectionchange',
+		() => {
+			if (view && document.activeElement?.matches('[data-contact-message]')) place();
 		},
 		{ signal },
 	);
