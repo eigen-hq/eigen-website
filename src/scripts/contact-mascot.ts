@@ -28,8 +28,10 @@ export interface Mood {
 	level: number;
 	/** Schreibt gerade: wippt, schaut aufs Geschriebene. */
 	writing: boolean;
-	/** 0 hört zu (Lächeln, große Augen), 1 liest mit (schmale Augen, gerader Mund). */
+	/** 0 hört zu (Lächeln, große Augen), 1 liest mit (etwas kleinere Augen, kleineres Lächeln). */
 	read: number;
+	/** Kopf zur Seite neigen, wohin es schaut (Grad). */
+	turn: number;
 }
 
 /**
@@ -164,7 +166,7 @@ export function mascot(el: HTMLElement): Mascot | null {
 
 	const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 	const target: Spot = { x: 0, y: 0, size: BASE };
-	const m: Mood = { face: 0, look: { x: 0, y: 0 }, level: 0, writing: false, read: 0 };
+	const m: Mood = { face: 0, look: { x: 0, y: 0 }, level: 0, writing: false, read: 0, turn: 0 };
 	const px = new Follow(0, 8, 0.78);
 	const py = new Follow(0, 8, 0.78);
 	const ps = new Follow(BASE, 10, 0.85);
@@ -176,6 +178,7 @@ export function mascot(el: HTMLElement): Mascot | null {
 	const nod = new Follow(0, 22, 0.35);
 	const bounce = new Follow(0, 13, 0.3);
 	const tiltF = new Follow(0, 10, 0.6);
+	const turnF = new Follow(0, 9, 0.75);
 	let expr: Expr | null = null;
 	let exprAt = 0;
 	let placed = false;
@@ -216,7 +219,7 @@ export function mascot(el: HTMLElement): Mascot | null {
 
 		// Flug: neigt sich in die Richtung, streckt sich mit dem Tempo.
 		const speed = Math.hypot(px.v, py.v);
-		const tilt = reduce ? 0 : Math.max(-18, Math.min(18, px.v * 0.04)) + etilt;
+		const tilt = reduce ? 0 : Math.max(-18, Math.min(18, px.v * 0.04)) + etilt + turnF.step(m.turn, dt);
 		const stretch = reduce ? 0 : Math.min(0.18, speed / 4000);
 		const bob = m.writing && !reduce ? Math.sin(t * 16) * 0.06 : 0;
 		const k = (size / BASE) * lean;
@@ -246,8 +249,9 @@ export function mascot(el: HTMLElement): Mascot | null {
 		// Lesen: etwas kleiner (28 × 46), aufmerksam statt müde.
 		const eyeW = L(90, L(26, 28, r) * fx(X.eyeW), pf);
 		const faceH = L(58 * (1 + 0.3 * lev), 46, r) * fx(X.eyeH) * (0.15 + 0.85 * open);
-		const ex = 9 * gxv * pf;
-		const ey = (6 * gyv + L(0, 3, r) + 10 * n + (X.eyeY ?? 0) * e) * pf;
+		// Beim Lesen gehen die Augen weiter zur Seite: man sieht, wohin es schaut.
+		const ex = L(9, 16, r) * gxv * pf;
+		const ey = (L(6, 9, r) * gyv + L(0, 3, r) + 10 * n + (X.eyeY ?? 0) * e) * pf;
 		eyeL.setAttribute('transform', `translate(${f2(L(45, 52, pf) + ex)} ${f2(L(20, 56, pf) + ey)})`);
 		eyeR.setAttribute('transform', `translate(${f2(L(45, 108, pf) + ex)} ${f2(L(70, 56, pf) + ey)})`);
 		const rx = L(5, 13, pf);

@@ -96,18 +96,57 @@ let typedAt = 0;
 let pauseTimer = 0;
 const PAUSE = 2500;
 
+/** Spiegel-Element zum Messen der Schreibmarke, einmal angelegt, unsichtbar. */
+let mirror: HTMLDivElement | null = null;
+const MIRRORED = [
+	'boxSizing', 'width', 'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft',
+	'borderTopWidth', 'borderRightWidth', 'borderBottomWidth', 'borderLeftWidth',
+	'fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'letterSpacing', 'lineHeight',
+	'textTransform', 'wordSpacing', 'textIndent', 'tabSize',
+] as const;
+
 /**
- * Blick beim Mitlesen: folgt der Schreibmarke. x: Spalte in der Zeile (-1 links … 1 rechts),
- * y: Zeile (oben in der Box 0.6, weiter unten bis 1). Umbrüche grob über die Zeichenbreite.
+ * Schreibmarke in Pixeln (Bildschirm): Text bis zur Marke in ein unsichtbares Element mit
+ * gleicher Schrift und Breite, Marke als leeres span, dessen Lage gemessen wird.
  */
-function readLook(field: HTMLTextAreaElement | null) {
-	if (!field) return { x: 0, y: 1 };
-	const head = field.value.slice(0, field.selectionStart ?? field.value.length);
-	const cols = Math.max(20, field.clientWidth / (parseFloat(getComputedStyle(field).fontSize) * 0.5));
-	const lines = head.split('\n');
-	const col = lines[lines.length - 1].length % cols;
-	const row = lines.reduce((n, l, i) => n + (i < lines.length - 1 ? Math.max(1, Math.ceil(l.length / cols)) : Math.floor(l.length / cols)), 0);
-	return { x: Math.max(-1, Math.min(1, (col / cols) * 2 - 1)), y: 0.6 + 0.4 * Math.min(1, row / 6) };
+function caretPoint(field: HTMLTextAreaElement) {
+	if (!mirror) {
+		mirror = document.createElement('div');
+		mirror.setAttribute('aria-hidden', 'true');
+		Object.assign(mirror.style, { position: 'absolute', visibility: 'hidden', top: '0', left: '-9999px', whiteSpace: 'pre-wrap', overflowWrap: 'break-word', overflow: 'hidden' });
+		document.body.append(mirror);
+	}
+	const cs = getComputedStyle(field);
+	for (const k of MIRRORED) mirror.style[k] = cs[k];
+	const at = field.selectionEnd ?? field.value.length;
+	mirror.textContent = field.value.slice(0, at);
+	const mark = document.createElement('span');
+	mark.textContent = '\u200b';
+	mirror.append(mark);
+	const r = field.getBoundingClientRect();
+	const lineH = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.45;
+	return {
+		x: r.left + mark.offsetLeft - field.scrollLeft,
+		y: r.top + mark.offsetTop - field.scrollTop + lineH / 2,
+	};
+}
+
+/**
+ * Blick und Haltung beim Mitlesen: Richtung vom Maskottchen (Mitte von `from`) zur
+ * Schreibmarke. look -1…1 je Achse, shift = wie weit es sich hinbewegt (Pixel), turn = Neigung.
+ */
+function readLook(field: HTMLTextAreaElement | null, from?: Element | null) {
+	if (!field || !from) return { look: { x: 0, y: 1 }, shift: { x: 0, y: 0 }, turn: 0 };
+	const c = caretPoint(field);
+	const r = from.getBoundingClientRect();
+	const dx = c.x - (r.left + r.width / 2);
+	const dy = c.y - (r.top + r.height / 2);
+	const clamp = (v: number, a: number) => Math.max(-a, Math.min(a, v));
+	return {
+		look: { x: clamp(dx / 180, 1), y: clamp(dy / 140, 1) },
+		shift: { x: clamp(dx * 0.35, 90), y: clamp(dy * 0.08, 14) },
+		turn: clamp(dx / 22, 12),
+	};
 }
 
 /** Ziel relativ zum Kapitel (dort liegt das Maskottchen absolut). */
@@ -130,7 +169,7 @@ function place(instant = false) {
 	const state = view.form.dataset.state as State;
 	const m = view.mascot;
 	let spot: Spot | null = null;
-	const mood: Partial<Mood> = { level: live?.level ?? 0, writing: false, look: { x: 0, y: 0 } };
+	const mood: Partial<Mood> = { level: live?.level ?? 0, writing: false, look: { x: 0, y: 0 }, turn: 0 };
 
 	const field = view.form.querySelector<HTMLTextAreaElement>('[data-contact-message]');
 	if (state === 'idle') {
@@ -141,9 +180,18 @@ function place(instant = false) {
 		const talking = hover === 'talk';
 		const paused = !!field?.value.trim() && performance.now() - typedAt > PAUSE;
 		if (writing && hover !== 'talk') {
-			const at = readLook(field);
-			// Pause: schaut hoch zu dir, wartet. Sonst: liest an der Schreibmarke mit.
-			Object.assign(mood, { face: 1, read: 1, look: paused ? { x: 0, y: 0.1 } : { x: at.x * 0.8, y: at.y } });
+			// Liest an der Schreibmarke mit: Augen, Kopf und ganzer Körper gehen hin.
+			// Pause: kommt zurück in die Mitte und schaut hoch zu dir.
+			const focused = !!field && document.activeElement === field;
+			const at = readLook(field, home);
+			if (paused || !focused) Object.assign(mood, { face: 1, read: 1, look: { x: 0, y: paused ? 0.1 : 1 } });
+			else {
+				Object.assign(mood, { face: 1, read: 1, look: at.look, turn: at.turn });
+				if (spot) {
+					spot.x += at.shift.x;
+					spot.y += at.shift.y;
+				}
+			}
 		}
 		else if (talking) Object.assign(mood, { face: 1, read: 0, look: { x: 0, y: 1 } });
 		else Object.assign(mood, { face: 0, read: 0 });
@@ -170,7 +218,8 @@ function place(instant = false) {
 		const seat = $('[data-mascot-spot="review"]');
 		if (seat) spot = spotOf(seat.getBoundingClientRect(), seat.offsetWidth);
 		// Prüfen: liest die Nachricht mit.
-		Object.assign(mood, { face: 1, read: 1, look: field?.matches(':focus') ? readLook(field) : { x: -0.5, y: 0.8 } });
+		const at = field && document.activeElement === field ? readLook(field, seat) : null;
+		Object.assign(mood, { face: 1, read: 1, look: at?.look ?? { x: -0.5, y: 0.8 }, turn: at?.turn ?? 0 });
 	}
 	m.mood(mood);
 	if (spot) m.go(spot, instant);
