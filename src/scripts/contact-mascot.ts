@@ -1,9 +1,11 @@
 /**
  * Maskottchen im Kontakt: das Eigen-Zeichen als Gesicht, wie in der Grafik der Warteliste
  * (mail-motion.ts), nur rückwärts: In Ruhe ist es das Logo (zwei Balken, das L), sobald es
- * zuhört, werden die Balken zu Augen und das L zum Lächeln. Beim Tippen liest es stattdessen:
- * Augen schmal und konzentriert, Mund gerade, Blick folgt dem Text, nickt bei jedem Anschlag
- * (tap). So sieht man schon am Gesicht, ob es zuhört oder mitliest. Es fliegt zu dem, was gerade
+ * zuhört, werden die Balken zu Augen und das L zum Lächeln. Beim Tippen liest es stattdessen
+ * mit: etwas kleinere Augen, leichtes Lächeln, Blick folgt der Schreibmarke, nickt bei jedem
+ * Anschlag (tap). Dazu kurze Reaktionen auf das Getippte (react, siehe REACTIONS und
+ * contact-reactions.ts): staunt bei „!!!“, legt den Kopf schief bei „?“, lacht bei „:)“ usw.
+ * So sieht man schon am Gesicht, ob es zuhört oder mitliest. Es fliegt zu dem, was gerade
  * geschrieben wird (Zusammenfassung, Antwort), wippt beim Schreiben, blinzelt, und die Augen
  * gehen mit der Stimme mit. Koordinaten im Zeichen 160 × 160 (Logo-Datei 32 × 32, mal 5).
  * Eine Schleife je Maskottchen, läuft nur, solange es sichtbar ist; stop() beendet sie.
@@ -30,11 +32,92 @@ export interface Mood {
 	read: number;
 }
 
+/**
+ * Kurze Reaktion: Abweichung vom Grundgesicht, blendet ein, hält, blendet aus (dur Sekunden).
+ * Augen als Faktoren, Mund als Winkel (30 Lächeln, 0 gerade, negativ traurig) und Länge.
+ */
+interface Expr {
+	dur: number;
+	/** Augen breiter/höher (Faktor), links/rechts einzeln (Faktor auf die Höhe). */
+	eyeW?: number;
+	eyeH?: number;
+	eyeL?: number;
+	eyeR?: number;
+	/** Augen hoch (negativ) oder runter, im Zeichen 160 × 160. */
+	eyeY?: number;
+	/** Mundwinkel in Grad (ersetzt den Grundwinkel). */
+	smile?: number;
+	/** Mund länger (+) oder kürzer (−). */
+	mouth?: number;
+	/** Kopf schief (Grad); wobble: hin und her. */
+	tilt?: number;
+	wobble?: boolean;
+	/** Blick (ersetzt den Grundblick). scan: liest hin und her. */
+	look?: { x: number; y: number };
+	scan?: boolean;
+	/** Größe (Faktor): kleiner = weicht zurück. */
+	lean?: number;
+	/** Wird kurz wieder zum Logo. */
+	logo?: boolean;
+	/** Hüpfer (Stärke) und Zittern (Stärke). */
+	hop?: number;
+	shake?: number;
+}
+
+/** Was es kann. Welche Zeichen was auslösen, steht in contact-reactions.ts. */
+export const REACTIONS = {
+	/** Ein Zeichen gelöscht: kurz zusammengekniffen. */
+	oops: { dur: 0.35, eyeH: 0.7 },
+	/** Mehrere gelöscht: Augen zu, Mund gerade, kurzes Kopfschütteln. */
+	erase: { dur: 0.7, eyeH: 0.45, smile: 0, mouth: -6, shake: 0.6 },
+	/** Viel auf einmal weg: weicht zurück, große Augen. */
+	whoosh: { dur: 0.9, eyeH: 1.3, lean: 0.9, smile: 0, hop: 0.6 },
+	/** Neue Zeile: kleines Nicken, Blick springt nach links. */
+	newline: { dur: 0.35, look: { x: -1, y: 1 }, hop: -0.3 },
+	/** „!“, „!!“, „!!!“: immer mehr Staunen und Freude. */
+	bang1: { dur: 0.45, eyeH: 1.15, hop: 0.6 },
+	bang2: { dur: 0.7, eyeH: 1.3, smile: 34, mouth: 4, hop: 1 },
+	bang3: { dur: 1, eyeH: 1.45, eyeW: 1.1, smile: 40, mouth: 10, hop: 1.4, shake: 0.8 },
+	/** „?“: Kopf schief, eine Braue hoch, schaut nach oben. „??“ mehr. */
+	ask: { dur: 1.1, tilt: 12, eyeL: 0.85, eyeR: 1.2, look: { x: 0.3, y: -0.4 } },
+	ask2: { dur: 1.3, tilt: 18, eyeL: 0.75, eyeR: 1.3, look: { x: 0.5, y: -0.7 }, smile: 8 },
+	/** „...“: überlegt, schaut nach oben rechts. */
+	think: { dur: 1.5, look: { x: 0.9, y: -0.9 }, smile: 4, mouth: -10, eyeH: 0.9 },
+	/** „:)“ und freundliche Emojis: lacht mit (^^-Augen). */
+	happy: { dur: 1.3, eyeH: 0.38, eyeW: 1.15, eyeY: -4, smile: 38, mouth: 8, hop: 0.6 },
+	/** „:D“, „haha“, „😂“: lacht laut. */
+	laugh: { dur: 1.4, eyeH: 0.32, eyeW: 1.2, eyeY: -4, smile: 44, mouth: 14, hop: 1, shake: 0.6 },
+	/** „;)“: zwinkert zurück. */
+	wink: { dur: 1, eyeL: 0.12, smile: 34, tilt: 6 },
+	/** „:(“: fühlt mit. */
+	sad: { dur: 1.4, smile: -22, eyeH: 0.8, eyeY: 3, tilt: -6 },
+	/** WORT IN GROSSBUCHSTABEN: erschrickt, weicht zurück. */
+	shout: { dur: 0.8, eyeH: 1.35, eyeW: 0.8, smile: -6, mouth: -8, lean: 0.88, shake: 0.5 },
+	/** „Hallo“, „Moin“ …: winkt mit dem ganzen Kopf. */
+	hello: { dur: 1.1, smile: 36, mouth: 6, tilt: 10, wobble: true, hop: 0.8 },
+	/** „Danke“: freut sich. */
+	thanks: { dur: 1.3, eyeH: 0.38, eyeW: 1.15, eyeY: -4, smile: 40, mouth: 8, hop: 1 },
+	/** „Eigen“: zeigt kurz, wer es eigentlich ist (wird zum Logo). */
+	proud: { dur: 0.8, logo: true },
+	/** „Fehler“, „Problem“, „Bug“ …: besorgt. */
+	worry: { dur: 1.3, smile: -12, tilt: -8, eyeH: 0.9, eyeY: 2 },
+	/** „dringend“, „sofort“, „asap“: hellwach. */
+	urgent: { dur: 0.8, eyeH: 1.25, eyeW: 1.05, smile: 0, shake: 0.7 },
+	/** Viel eingefügt: staunt und liest schnell hin und her. */
+	paste: { dur: 1.8, eyeH: 1.3, lean: 0.92, scan: true, smile: 10, hop: 0.6 },
+	/** Lange Nachricht (je 300 Zeichen): anerkennendes Nicken. */
+	milestone: { dur: 0.9, eyeH: 1.15, smile: 34, hop: -0.6 },
+} satisfies Record<string, Expr>;
+
+export type Reaction = keyof typeof REACTIONS;
+
 export interface Mascot {
 	go(spot: Spot, instant?: boolean): void;
 	mood(m: Partial<Mood>): void;
 	/** Ein Tastenanschlag: kurzes Nicken. */
 	tap(): void;
+	/** Kurze Reaktion auf das Getippte. */
+	react(name: Reaction): void;
 	stop(): void;
 }
 
@@ -91,6 +174,10 @@ export function mascot(el: HTMLElement): Mascot | null {
 	const lv = new Follow(0, 18, 0.9);
 	const rd = new Follow(0, 12, 0.8);
 	const nod = new Follow(0, 22, 0.35);
+	const bounce = new Follow(0, 13, 0.3);
+	const tiltF = new Follow(0, 10, 0.6);
+	let expr: Expr | null = null;
+	let exprAt = 0;
 	let placed = false;
 	let frame = 0;
 	let last = 0;
@@ -114,14 +201,30 @@ export function mascot(el: HTMLElement): Mascot | null {
 		const r = reduce ? m.read : rd.step(m.read, dt);
 		const n = reduce ? 0 : nod.step(0, dt);
 
+		// Reaktion: blendet schnell ein, hält, blendet aus.
+		const age = t - exprAt;
+		if (expr && age > expr.dur) expr = null;
+		const e = !expr ? 0 : age < 0.08 ? age / 0.08 : age < expr.dur * 0.6 ? 1 : 1 - (age - expr.dur * 0.6) / (expr.dur * 0.4);
+		const X = expr ?? { dur: 1 };
+		const fx = (v: number | undefined, base = 1) => L(base, v ?? base, e);
+		const hopY = reduce ? 0 : bounce.step(0, dt);
+		const shake = reduce || !X.shake ? 0 : Math.sin(age * 42) * 3 * X.shake * e;
+		const wob = X.wobble && !reduce ? Math.sin(age * 11) : 1;
+		const etilt = reduce ? 0 : tiltF.step((X.tilt ?? 0) * e * wob, dt);
+		const lean = fx(X.lean);
+		const pf = X.logo ? p * (1 - Math.sin(Math.PI * Math.min(1, age / X.dur))) : p;
+
 		// Flug: neigt sich in die Richtung, streckt sich mit dem Tempo.
 		const speed = Math.hypot(px.v, py.v);
-		const tilt = reduce ? 0 : Math.max(-18, Math.min(18, px.v * 0.04));
+		const tilt = reduce ? 0 : Math.max(-18, Math.min(18, px.v * 0.04)) + etilt;
 		const stretch = reduce ? 0 : Math.min(0.18, speed / 4000);
 		const bob = m.writing && !reduce ? Math.sin(t * 16) * 0.06 : 0;
+		const k = (size / BASE) * lean;
+		// Zurückweichen/Hüpfen um die Mitte, nicht um die Ecke oben links.
+		const cx = (size / 2) * (1 - lean);
 		el.style.transform =
-			`translate(${f2(x)}px, ${f2(y + bob * size)}px) rotate(${f2(tilt)}deg) ` +
-			`scale(${f2((size / BASE) * (1 - stretch / 2) * 1000) / 1000}, ${f2((size / BASE) * (1 + stretch) * 1000) / 1000})`;
+			`translate(${f2(x + cx + shake * (size / BASE))}px, ${f2(y + cx + bob * size + hopY * (size / BASE))}px) rotate(${f2(tilt)}deg) ` +
+			`scale(${f2(k * (1 - stretch / 2) * 1000) / 1000}, ${f2(k * (1 + stretch) * 1000) / 1000})`;
 
 		// Blinzeln nur als Gesicht, alle paar Sekunden.
 		if (t > nextBlink) {
@@ -130,28 +233,40 @@ export function mascot(el: HTMLElement): Mascot | null {
 		}
 		const open = reduce ? 1 : blink(t, blinkAt);
 
+		// Blick: Grundblick, bei Reaktion ersetzt; scan liest schnell hin und her.
+		let gxv = lx;
+		let gyv = ly;
+		if (X.look) {
+			gxv = L(lx, X.look.x, e);
+			gyv = L(ly, X.look.y, e);
+		}
+		if (X.scan && !reduce) gxv = L(gxv, Math.sin(age * 9), e);
+
 		// Augen: Logo-Balken (90 × 40, übereinander) → Augen (26 × 58, nebeneinander).
-		// Lesen: breiter und flach (32 × 24), wie zusammengekniffen.
-		const eyeW = L(90, L(26, 32, r), p);
-		const eyeH = L(40, L(58 * (1 + 0.3 * lev), 24, r) * (0.15 + 0.85 * open), p);
-		const ex = 9 * lx * p;
-		const ey = (6 * ly + L(0, 6, r) + 10 * n) * p;
-		eyeL.setAttribute('transform', `translate(${f2(L(45, 52, p) + ex)} ${f2(L(20, 56, p) + ey)})`);
-		eyeR.setAttribute('transform', `translate(${f2(L(45, 108, p) + ex)} ${f2(L(70, 56, p) + ey)})`);
-		setRect(eyeL, eyeW, eyeH, L(5, L(13, 12, r), p));
-		setRect(eyeR, eyeW, eyeH, L(5, L(13, 12, r), p));
+		// Lesen: etwas kleiner (28 × 46), aufmerksam statt müde.
+		const eyeW = L(90, L(26, 28, r) * fx(X.eyeW), pf);
+		const faceH = L(58 * (1 + 0.3 * lev), 46, r) * fx(X.eyeH) * (0.15 + 0.85 * open);
+		const ex = 9 * gxv * pf;
+		const ey = (6 * gyv + L(0, 3, r) + 10 * n + (X.eyeY ?? 0) * e) * pf;
+		eyeL.setAttribute('transform', `translate(${f2(L(45, 52, pf) + ex)} ${f2(L(20, 56, pf) + ey)})`);
+		eyeR.setAttribute('transform', `translate(${f2(L(45, 108, pf) + ex)} ${f2(L(70, 56, pf) + ey)})`);
+		const rx = L(5, 13, pf);
+		setRect(eyeL, eyeW, L(40, faceH * fx(X.eyeL), pf), rx);
+		setRect(eyeR, eyeW, L(40, faceH * fx(X.eyeR), pf), rx);
 
 		// Mund: das L (Gelenk unten rechts, Arm nach links und nach oben) → Lächeln (V).
-		// Lesen: kurzer gerader Strich, konzentriert.
+		// Lesen: kleineres Lächeln. Negativer Winkel: traurig (Gelenk oben).
 		const talk = m.writing && !reduce ? 3 * Math.max(0, Math.sin(t * 9)) : 0;
-		const h = L(40, 15, p);
-		const jx = L(140, 80 + ex * 0.6, p);
-		const jy = L(140, L(128, 122, r) + ey * 0.5 + talk, p);
-		const len = L(80, L(30 + 8 * lev, 12, r), p);
-		armL.setAttribute('transform', `translate(${f2(jx)} ${f2(jy)}) rotate(${f2(L(0, L(30, 0, r), p))})`);
-		armR.setAttribute('transform', `translate(${f2(jx)} ${f2(jy)}) rotate(${f2(L(-90, L(-30, 0, r), p))})`);
-		setRect(strokeL, len + h, h, L(5, h / 2, p), -len - h / 2, -h / 2);
-		setRect(strokeR, len + h, h, L(5, h / 2, p), -h / 2, -h / 2);
+		const h = L(40, 15, pf);
+		const base = L(30, 18, r);
+		const angle = L(base, X.smile ?? base, e);
+		const jx = L(140, 80 + ex * 0.6, pf);
+		const jy = L(140, L(128, 125, r) + ey * 0.5 + talk - Math.min(0, angle) * 0.25, pf);
+		const len = L(80, Math.max(6, L(30 + 8 * lev, 22, r) + (X.mouth ?? 0) * e), pf);
+		armL.setAttribute('transform', `translate(${f2(jx)} ${f2(jy)}) rotate(${f2(L(0, angle, pf))})`);
+		armR.setAttribute('transform', `translate(${f2(jx)} ${f2(jy)}) rotate(${f2(L(-90, -angle, pf))})`);
+		setRect(strokeL, len + h, h, L(5, h / 2, pf), -len - h / 2, -h / 2);
+		setRect(strokeR, len + h, h, L(5, h / 2, pf), -h / 2, -h / 2);
 	};
 
 	const loop = () => {
@@ -190,6 +305,13 @@ export function mascot(el: HTMLElement): Mascot | null {
 		},
 		tap() {
 			nod.v += 3;
+			wake();
+		},
+		react(name) {
+			expr = REACTIONS[name];
+			exprAt = t;
+			// Hüpfen: Stoß nach oben (positiv) oder unten (negativ, Nicken).
+			if (expr.hop && !reduce) bounce.v -= expr.hop * 260;
 			wake();
 		},
 		stop() {

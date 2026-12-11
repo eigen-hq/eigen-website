@@ -14,6 +14,7 @@
 import { onPage } from './page';
 import { answerFor } from './contact-answers';
 import { mascot as createMascot, type Mascot, type Mood, type Spot } from './contact-mascot';
+import { Reactor } from './contact-reactions';
 import { sessionFactory, voiceAvailable, type LiveSession } from './contact-session';
 import { contactEmail, maxRecordSeconds, sendUrl, type LiveEvent } from '../data/contact';
 
@@ -88,13 +89,25 @@ function markFilled(form: HTMLFormElement) {
 /** Worüber die Maus gerade ist: Erzählen oder Schreiben. */
 let hover: 'talk' | 'write' | null = null;
 
-/** Blick beim Mitlesen: folgt der Schreibmarke in der Zeile (-1 links … 1 rechts). */
+/** Was getippt wird → Reaktion des Maskottchens (deterministisch, siehe contact-reactions.ts). */
+const reactor = new Reactor();
+/** Letzter Anschlag: nach einer Pause schaut es vom Text hoch zu dir. */
+let typedAt = 0;
+let pauseTimer = 0;
+const PAUSE = 2500;
+
+/**
+ * Blick beim Mitlesen: folgt der Schreibmarke. x: Spalte in der Zeile (-1 links … 1 rechts),
+ * y: Zeile (oben in der Box 0.6, weiter unten bis 1). Umbrüche grob über die Zeichenbreite.
+ */
 function readLook(field: HTMLTextAreaElement | null) {
-	if (!field) return 0;
-	const before = field.value.slice(0, field.selectionStart ?? field.value.length);
-	const col = before.length - before.lastIndexOf('\n') - 1;
+	if (!field) return { x: 0, y: 1 };
+	const head = field.value.slice(0, field.selectionStart ?? field.value.length);
 	const cols = Math.max(20, field.clientWidth / (parseFloat(getComputedStyle(field).fontSize) * 0.5));
-	return Math.max(-1, Math.min(1, ((col % cols) / cols) * 2 - 1));
+	const lines = head.split('\n');
+	const col = lines[lines.length - 1].length % cols;
+	const row = lines.reduce((n, l, i) => n + (i < lines.length - 1 ? Math.max(1, Math.ceil(l.length / cols)) : Math.floor(l.length / cols)), 0);
+	return { x: Math.max(-1, Math.min(1, (col / cols) * 2 - 1)), y: 0.6 + 0.4 * Math.min(1, row / 6) };
 }
 
 /** Ziel relativ zum Kapitel (dort liegt das Maskottchen absolut). */
@@ -126,7 +139,12 @@ function place(instant = false) {
 		// Schreiben (Fokus, Text drin oder Maus drüber): liest mit. Erzählen: hört zu.
 		const writing = hover === 'write' || !!view.form.querySelector('.write:focus-within') || !!field?.value.trim();
 		const talking = hover === 'talk';
-		if (writing && hover !== 'talk') Object.assign(mood, { face: 1, read: 1, look: { x: readLook(field) * 0.8, y: 1 } });
+		const paused = !!field?.value.trim() && performance.now() - typedAt > PAUSE;
+		if (writing && hover !== 'talk') {
+			const at = readLook(field);
+			// Pause: schaut hoch zu dir, wartet. Sonst: liest an der Schreibmarke mit.
+			Object.assign(mood, { face: 1, read: 1, look: paused ? { x: 0, y: 0.1 } : { x: at.x * 0.8, y: at.y } });
+		}
 		else if (talking) Object.assign(mood, { face: 1, read: 0, look: { x: 0, y: 1 } });
 		else Object.assign(mood, { face: 0, read: 0 });
 	} else if (state === 'live') {
@@ -152,7 +170,7 @@ function place(instant = false) {
 		const seat = $('[data-mascot-spot="review"]');
 		if (seat) spot = spotOf(seat.getBoundingClientRect(), seat.offsetWidth);
 		// Prüfen: liest die Nachricht mit.
-		Object.assign(mood, { face: 1, read: 1, look: { x: field?.matches(':focus') ? readLook(field) : -0.5, y: 0.8 } });
+		Object.assign(mood, { face: 1, read: 1, look: field?.matches(':focus') ? readLook(field) : { x: -0.5, y: 0.8 } });
 	}
 	m.mood(mood);
 	if (spot) m.go(spot, instant);
@@ -503,15 +521,31 @@ onPage((signal) => {
 			const form = (event.target as Element | null)?.closest?.<HTMLFormElement>('[data-contact-form]');
 			if (!form) return;
 			markFilled(form);
-			// Tippen in der Nachricht: Maskottchen nickt und schaut zur Schreibmarke.
-			if ((event.target as Element).matches('[data-contact-message]') && view?.form === form) {
-				view.mascot?.tap();
+			// Tippen in der Nachricht: Maskottchen nickt, schaut zur Schreibmarke und reagiert
+			// auf bestimmte Zeichenfolgen („!!!“, „?“, „:)“, „Danke“ …).
+			const field = event.target as HTMLTextAreaElement;
+			if (field.matches('[data-contact-message]') && view?.form === form) {
+				const kind = reactor.next(field.value, field.selectionStart ?? field.value.length, (event as InputEvent).inputType ?? '');
+				if (kind) view.mascot?.react(kind);
+				else view.mascot?.tap();
+				typedAt = performance.now();
+				clearTimeout(pauseTimer);
+				pauseTimer = window.setTimeout(() => place(), PAUSE + 50);
 				place();
 			}
 		},
 		{ signal },
 	);
 	// Schreibmarke bewegt (Pfeiltasten, Klick): Blick folgt.
+	// Feld bekommt Fokus: Stand übernehmen (auch nach Zusammenfassung oder Senden), ohne Reaktion.
+	document.addEventListener(
+		'focusin',
+		(event) => {
+			const field = event.target as Element | null;
+			if (field?.matches?.('[data-contact-message]')) reactor.reset((field as HTMLTextAreaElement).value);
+		},
+		{ signal },
+	);
 	document.addEventListener(
 		'selectionchange',
 		() => {
