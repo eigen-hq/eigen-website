@@ -49,11 +49,15 @@ const { page = '' } = Astro.props;
 			<span class="swap-item" data-swap-key="closed">Menü</span>
 			<span class="swap-item" data-swap-key="open">Start</span>
 		</span>
-		<!-- Mobil statt des Worts: Pfeile auf und ab wie ein Auswahlrad (das Menü ist eins).
-		     Offen drehen beide um, zeigen zueinander: Menü zuklappen. -->
-		<svg class="menu-icon" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
-			<path class="chev chev-up" d="M7 9.5 12 4.5l5 5" />
-			<path class="chev chev-down" d="M7 14.5l5 5 5-5" />
+		<!-- Mobil statt des Worts: Balken wie im Logo, gespiegelt wie die Ansicht, zu der der Knopf führt.
+		     Zu (Ziel Menü): links rechtsbündig kurz über lang (Bereiche), rechts linksbündig lang über kurz
+		     (Kapitel). Offen (Ziel Start): links nur der lange Balken („Dein Eigen“), rechts kurz, lang,
+		     kurz (Produkte). Dafür gleitet nur der kurze Balken oben von links nach rechts. -->
+		<svg class="menu-icon" viewBox="0 0 24 24" width="30" height="30" aria-hidden="true">
+			<rect class="bar-move" x="6" y="4.5" width="5" height="4" rx="1" />
+			<rect x="2" y="10" width="9" height="4" rx="1" />
+			<rect x="13" y="10" width="9" height="4" rx="1" />
+			<rect x="13" y="15.5" width="5" height="4" rx="1" />
 		</svg>
 	</button>
 
@@ -301,24 +305,18 @@ const { page = '' } = Astro.props;
 	/* Pfeil-Icon: nur im Mobil-Look (unten), am Desktop steht das Wort. */
 	.menu-icon {
 		display: none;
-		fill: none;
-		stroke: var(--color-text-primary);
-		stroke-width: 2;
-		stroke-linecap: round;
-		stroke-linejoin: round;
+		fill: var(--color-text-primary);
 		overflow: visible;
 		transition: scale var(--dur-short) cubic-bezier(0.34, 1.56, 0.64, 1);
 	}
 
-	/* Jeder Pfeil dreht um seine eigene Mitte. */
-	.chev {
-		transform-box: fill-box;
-		transform-origin: center;
-		transition: rotate var(--dur-short) var(--ease);
+	/* Kurzer Balken oben: links (Menü) ↔ rechts (Start), 7 Einheiten = Breite links + Lücke − Balken. */
+	.bar-move {
+		transition: translate var(--dur-short) var(--ease);
 	}
 
-	.caret[aria-expanded='true'] .chev {
-		rotate: 180deg;
+	.caret[aria-expanded='true'] .bar-move {
+		translate: 7px 0;
 	}
 
 	.caret:active .menu-icon {
@@ -454,7 +452,7 @@ const { page = '' } = Astro.props;
 	@media (prefers-reduced-motion: reduce) {
 		.keytip,
 		.menu-icon,
-		.chev,
+		.bar-move,
 		.crumb-bar,
 		.swap-item,
 		.auth {
