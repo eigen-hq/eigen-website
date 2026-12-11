@@ -44,11 +44,22 @@ const { page = '' } = Astro.props;
 		aria-keyshortcuts="Space"
 		data-menu-toggle
 	>
+		<!-- Desktop: das Balken-Zeichen (siehe unten) in zwei Hälften, das Wort steht dazwischen.
+		     Der kurze Balken oben wechselt die Seite, blendet aber statt quer übers Wort zu gleiten. -->
+		<svg class="half half-left" viewBox="0 0 12 24" width="16" height="32" aria-hidden="true">
+			<rect class="half-top" x="6" y="4.5" width="5" height="4" rx="1" />
+			<rect x="2" y="10" width="9" height="4" rx="1" />
+		</svg>
 		<!-- Überall dasselbe Wort: zu „Menü“, offen „Start“ (zurück zu „Dein Eigen“). -->
 		<span class="keytip bar-label" aria-hidden="true" data-swap>
 			<span class="swap-item" data-swap-key="closed">Menü</span>
 			<span class="swap-item" data-swap-key="open">Start</span>
 		</span>
+		<svg class="half half-right" viewBox="12 0 12 24" width="16" height="32" aria-hidden="true">
+			<rect class="half-top" x="13" y="4.5" width="5" height="4" rx="1" />
+			<rect x="13" y="10" width="9" height="4" rx="1" />
+			<rect x="13" y="15.5" width="5" height="4" rx="1" />
+		</svg>
 		<!-- Mobil statt des Worts: Balken wie im Logo, gespiegelt wie die Ansicht, zu der der Knopf führt.
 		     Zu (Ziel Menü): links rechtsbündig kurz über lang (Bereiche), rechts linksbündig lang über kurz
 		     (Kapitel). Offen (Ziel Start): links nur der lange Balken („Dein Eigen“), rechts kurz, lang,
@@ -302,7 +313,47 @@ const { page = '' } = Astro.props;
 		border-radius: 2px;
 	}
 
-	/* Pfeil-Icon: nur im Mobil-Look (unten), am Desktop steht das Wort. */
+	/* Desktop: Balkenhälften links und rechts vom Wort. Ziel Menü: kurzer Balken links oben,
+	   Ziel Start: rechts oben. Er rückt dabei zum Wort hin weg bzw. vom Wort her herein. */
+	.half {
+		flex: none;
+		fill: var(--color-text-primary);
+		overflow: visible;
+	}
+
+	.half-left {
+		margin-right: var(--space-3);
+	}
+
+	.half-right {
+		margin-left: var(--space-3);
+	}
+
+	.half-top {
+		transition:
+			opacity var(--dur-short) var(--ease),
+			translate var(--dur-short) var(--ease);
+	}
+
+	.half-right .half-top,
+	.caret[aria-expanded='true'] .half-left .half-top {
+		opacity: 0;
+	}
+
+	.half-right .half-top {
+		translate: -4px 0;
+	}
+
+	.caret[aria-expanded='true'] .half-left .half-top {
+		translate: 4px 0;
+	}
+
+	.caret[aria-expanded='true'] .half-right .half-top {
+		opacity: 1;
+		translate: 0 0;
+	}
+
+	/* Balken-Icon: nur im Mobil-Look (unten), am Desktop steht das Wort zwischen den Hälften. */
 	.menu-icon {
 		display: none;
 		fill: var(--color-text-primary);
@@ -434,7 +485,8 @@ const { page = '' } = Astro.props;
 			--color-text-primary: var(--color-text-inverse);
 		}
 
-		.keytip {
+		.keytip,
+		.half {
 			display: none;
 		}
 
@@ -462,6 +514,7 @@ const { page = '' } = Astro.props;
 		.keytip,
 		.menu-icon,
 		.bar-move,
+		.half-top,
 		.crumb-bar,
 		.swap-item,
 		.auth {
