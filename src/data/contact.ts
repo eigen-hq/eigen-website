@@ -2,9 +2,10 @@
  * Kontakt (Über uns → Kontakt, pages/Kontakt.astro, scripts/contact.ts).
  *
  * Bewusst nur für Anfragen (Umstieg, Angebot, Partnerschaft, Presse), kein Support: Hilfe bei
- * Problemen gehört zur FAQ. Kein Agent im Gespräch: Wer hier schreibt, will eine offizielle
- * Anfrage stellen und die Nachricht selbst in der Hand haben. Darum landet Gesprochenes als Text
- * im Feld, man liest es und schickt es selbst ab.
+ * Problemen gehört zur FAQ. Aufgebaut wie ein Sprachmodus (großer Kreis, einfach reden), aber
+ * kein Agent im Gespräch: Wer hier schreibt, will eine offizielle Anfrage stellen und die
+ * Nachricht selbst in der Hand haben. Darum landet Gesprochenes als Text in der Box darunter,
+ * man liest es und schickt es selbst ab.
  *
  * Noch kein Backend. Solange `sendUrl` fehlt, öffnet „Senden“ das Mailprogramm mit der fertigen
  * Nachricht (deckt die Datenschutzerklärung unter „Kontakt per E-Mail“ schon ab). Solange
@@ -21,7 +22,7 @@
 /** Adresse für Anfragen. Noch nicht eingerichtet: im Impressum darum noch als offene Angabe. */
 export const contactEmail = 'kontakt@eigen-platform.com';
 
-/** POST JSON { name, email, message } → 2xx. null: Mailprogramm öffnen. */
+/** POST JSON { email, message } → 2xx. null: Mailprogramm öffnen. */
 export const sendUrl: string | null = null;
 
 /** POST multipart (Feld „audio“) → JSON { text }: Gesprochenes als aufgeräumter Text. */

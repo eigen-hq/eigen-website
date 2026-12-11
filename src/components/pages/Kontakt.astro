@@ -1,90 +1,88 @@
 ---
 /**
- * Kapitel „Kontakt“ der Seite Über uns: Anfrage schreiben oder einsprechen. Was man sagt, wird
- * Text im selben Feld, man liest es, ändert es bei Bedarf und schickt es selbst ab. Kein Agent,
- * kein Support (Hinweis auf die FAQ). Warum so und was noch fehlt: data/contact.ts.
+ * Kapitel „Kontakt“ der Seite Über uns, gebaut wie ein Sprachmodus: In der Mitte ein großer
+ * Kreis, antippen und erzählen, der Kreis geht mit der Stimme mit. Darunter als Ausweg eine
+ * einzeilige Box „Lieber schreiben?“, die beim Hineinklicken aufklappt. Was man gesagt hat,
+ * steht danach als Text in dieser Box: lesen, ändern, Mail-Adresse dazu, selbst absenden.
+ * Kein Agent, kein Support (Hinweis auf die FAQ). Warum so und was noch fehlt: data/contact.ts.
+ *
+ * Datenschutz: eine kleine Zeile ganz unten mit Link zur Erklärung. Art. 13 DSGVO verlangt die
+ * Information beim Erheben, der Link in Formularnähe reicht dafür; Einwilligung oder Häkchen
+ * braucht es nicht (Rechtsgrundlage Anfrage bzw. berechtigtes Interesse, Rechtliches).
+ *
  * Aufnahme, Umwandeln und Senden steuert scripts/contact.ts (Skripte im <template> des Panels
- * liefen nie, PagePanel). Das Mikro erscheint nur, wenn es nutzbar ist (html[data-voice]).
+ * liefen nie, PagePanel). Zustand am Formular: data-state (idle, recording, transcribing),
+ * data-filled (Text in der Box). Der Kreis erscheint nur, wenn Sprechen geht (html[data-voice]);
+ * sonst steht die Box gleich offen.
  */
 import Button from '../Button.astro';
 import Input from '../Input.astro';
 import PanelTitle from '../panel/PanelTitle.astro';
 import { contactEmail } from '../../data/contact';
-
-/** Balken der Pegelanzeige beim Sprechen. */
-const bars = Array.from({ length: 48 });
 ---
 
 <article class="chapter" id="kontakt" data-chapter>
-	<header class="head">
-		<PanelTitle level={2} title="Kontakt" hint="Schreib uns oder sprich einfach" />
-		<p class="text">
-			Fragen zu Eigen, zum Umstieg, zu einem Angebot oder einer Partnerschaft? Schreib uns, oder tipp aufs Mikro und
-			erzähl. Wir machen daraus Text, du liest drüber und schickst ab.
-		</p>
-	</header>
+	<PanelTitle level={2} title="Kontakt" hint="Erzähl uns, worum es geht" />
 
 	<form class="form" data-contact-form data-state="idle" method="post" novalidate>
-		<div class="compose">
-			<label class="sr-only" for="contact-message">Deine Nachricht</label>
-			<textarea
-				class="message"
-				id="contact-message"
-				name="message"
-				rows="6"
-				placeholder="Worum geht es?"
-				required
-				data-contact-message></textarea>
-
-			<div class="compose-bar">
-				<!-- Ruhe: Hinweis und Mikro. Aufnahme: Pegel, Zeit, Fertig. Umwandeln: Hinweis. -->
-				<p class="compose-hint" data-show="idle">Lieber sprechen? Tipp aufs Mikro.</p>
-				<div class="level" data-show="recording" aria-hidden="true">
-					{bars.map(() => <span class="level-bar" />)}
-				</div>
-				<p class="compose-hint" data-show="transcribing">Wird zu Text …</p>
-				<span class="time" data-show="recording" data-contact-time>0:00</span>
-
-				<button class="mic" type="button" data-contact-mic aria-label="Nachricht einsprechen">
-					<svg class="mic-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+		<!-- Sprechen: Kreis, darunter was gerade passiert. -->
+		<div class="voice">
+			<button class="orb" type="button" data-contact-mic aria-label="Sprechen" aria-describedby="contact-caption">
+				<span class="orb-halo" aria-hidden="true"></span>
+				<span class="orb-core" aria-hidden="true">
+					<svg class="mic-icon" viewBox="0 0 24 24" width="32" height="32">
 						<rect x="9" y="3" width="6" height="11" rx="3" />
 						<path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" />
 					</svg>
-					<svg class="stop-icon" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+					<svg class="stop-icon" viewBox="0 0 24 24" width="24" height="24">
 						<rect x="5" y="5" width="14" height="14" rx="3" />
 					</svg>
-				</button>
+				</span>
+			</button>
+
+			<div class="caption" id="contact-caption" aria-live="polite">
+				<p class="caption-main" data-show="idle">Antippen und einfach losreden</p>
+				<p class="caption-sub" data-show="idle">Wir machen Text daraus, du liest drüber und schickst ab</p>
+				<p class="caption-main" data-show="recording">Hört zu <span class="time" data-contact-time>0:00</span></p>
+				<p class="caption-sub" data-show="recording">Noch mal antippen, wenn du fertig bist</p>
+				<p class="caption-main" data-show="transcribing">Wird zu Text …</p>
 			</div>
 		</div>
 
-		<div class="fields">
-			<div class="field">
-				<label class="sr-only" for="contact-name">Name</label>
-				<Input id="contact-name" name="name" placeholder="Name (optional)" autocomplete="name" />
+		<!-- Schreiben: eine Zeile, klappt beim Hineinklicken auf. Mail und Senden erst dann. -->
+		<div class="write">
+			<div class="compose">
+				<label class="sr-only" for="contact-message">Deine Nachricht</label>
+				<textarea
+					class="message"
+					id="contact-message"
+					name="message"
+					rows="1"
+					placeholder="Lieber schreiben?"
+					required
+					data-contact-message></textarea>
 			</div>
-			<div class="field">
-				<label class="sr-only" for="contact-email">Mail-Adresse</label>
-				<Input id="contact-email" type="email" name="email" placeholder="name@company.com" autocomplete="email" required />
-			</div>
-		</div>
 
-		<div class="send">
-			<Button variant="primary" size="m" type="submit">Senden</Button>
-			<p class="status" role="status" aria-live="polite" data-contact-status></p>
+			<div class="reply">
+				<div class="reply-inner">
+					<label class="sr-only" for="contact-email">Mail-Adresse für die Antwort</label>
+					<Input id="contact-email" type="email" name="email" placeholder="Deine Mail für die Antwort" autocomplete="email" required />
+					<Button variant="primary" size="m" type="submit">Senden</Button>
+				</div>
+			</div>
+
+			<p class="status" role="status" data-contact-status></p>
 		</div>
 	</form>
 
-	<div class="notes">
-		<p>Hilfe bei einem Problem mit Eigen? Die meisten Antworten stehen in den <a href="/faq">FAQ</a>.</p>
-		<p>
-			Lieber direkt per Mail: <a href={`mailto:${contactEmail}`}>{contactEmail}</a>. Wie wir mit deiner Nachricht
-			umgehen, steht im <a href="/rechtliches#datenschutz">Datenschutz</a>.
-		</p>
-	</div>
+	<p class="notes">
+		Problem mit Eigen? Schau in die <a href="/faq">FAQ</a>. Direkt: <a href={`mailto:${contactEmail}`}>{contactEmail}</a>{' · '}<a
+			href="/rechtliches#datenschutz">Datenschutz</a>
+	</p>
 </article>
 
 <style>
-	/* Kapitel wie auf der Produkt-Seite: mindestens so hoch wie das Panel. */
+	/* Kapitel mindestens so hoch wie das Panel: Kreis in der Mitte, Box und Hinweis unten. */
 	.chapter {
 		display: flex;
 		flex-direction: column;
@@ -95,19 +93,6 @@ const bars = Array.from({ length: 48 });
 
 	:global(.chapter) + .chapter {
 		margin-top: var(--space-16);
-	}
-
-	.head {
-		display: flex;
-		flex-direction: column;
-		gap: var(--layout-inner);
-	}
-
-	.text {
-		max-width: 32em;
-		color: var(--color-text-secondary);
-		font-size: var(--text-16);
-		line-height: 1.3;
 	}
 
 	.sr-only {
@@ -121,129 +106,70 @@ const bars = Array.from({ length: 48 });
 
 	.form {
 		display: flex;
-		flex-direction: column;
-		gap: var(--layout-inner);
-	}
-
-	/* ---------- Nachricht mit Mikro ---------- */
-	/* Graue Fläche wie Input, Feld und Leiste darin; Rand nur bei Tastatur-Fokus. */
-	.compose {
-		display: flex;
-		flex-direction: column;
-		border: 1px solid transparent;
-		border-radius: var(--space-6);
-		background: var(--color-bg-muted);
-		transition: border-color var(--dur-short) ease;
-	}
-
-	.compose:has(.message:focus-visible) {
-		border-color: var(--color-text-tertiary);
-	}
-
-	.message {
-		display: block;
-		width: 100%;
-		min-height: 9em;
-		padding: var(--space-4) var(--space-4) var(--space-2);
-		border: 0;
-		background: none;
-		color: var(--color-text-primary);
-		font-family: var(--font-sans);
-		font-size: var(--text-14);
-		line-height: 1.45;
-		resize: none;
-		outline: none;
-		transition: opacity var(--dur-short) ease;
-	}
-
-	.message::placeholder {
-		color: var(--color-text-tertiary);
-	}
-
-	/* Beim Sprechen und Umwandeln ruht das Feld. */
-	.form:not([data-state='idle']) .message {
-		opacity: 0.4;
-	}
-
-	.compose-bar {
-		display: flex;
-		align-items: center;
-		gap: var(--layout-inner);
-		min-height: var(--size-control-m);
-		padding: 0 var(--space-2) var(--space-2) var(--space-4);
-	}
-
-	.compose-hint {
 		flex: 1;
-		min-width: 0;
-		color: var(--color-text-tertiary);
-		font-size: var(--text-12);
-		line-height: normal;
+		flex-direction: column;
+		gap: var(--layout-section);
 	}
 
-	/* Je Zustand nur seine Teile. */
+	/* Je Zustand nur seine Zeilen. */
 	.form:not([data-state='idle']) [data-show='idle'],
 	.form:not([data-state='recording']) [data-show='recording'],
 	.form:not([data-state='transcribing']) [data-show='transcribing'] {
 		display: none;
 	}
 
-	/* Ohne nutzbares Mikro (Browser, fertige Seite ohne Transkription): Leiste nur als Rand. */
-	:global(html:not([data-voice])) .compose-bar {
-		min-height: var(--space-2);
-		padding: 0;
+	/* ---------- Sprechen ---------- */
+	.voice {
+		--orb: 144px;
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: var(--space-8);
+		min-height: calc(var(--orb) * 2.4);
+		text-align: center;
 	}
 
-	:global(html:not([data-voice])) .compose-bar > * {
+	/* Ohne nutzbares Mikro: kein Kreis, nur Schreiben. */
+	:global(html:not([data-voice])) .voice {
 		display: none;
 	}
 
-	/* Pegel: Balken laufen von rechts nach links durch (scripts/contact.ts setzt --v je Balken). */
-	.level {
-		display: flex;
-		flex: 1;
-		align-items: center;
-		gap: 3px;
-		height: var(--space-6);
-		min-width: 0;
-		overflow: hidden;
-	}
-
-	.level-bar {
-		flex: 1;
-		max-width: 4px;
-		height: 100%;
-		border-radius: var(--radius-full);
-		background: var(--color-text-primary);
-		transform: scaleY(max(0.12, var(--v, 0)));
-		transition: transform 80ms linear;
-	}
-
-	.time {
-		color: var(--color-text-secondary);
-		font-size: var(--text-12);
-		font-variant-numeric: tabular-nums;
-		line-height: normal;
-	}
-
-	/* Mikro: rund wie der Pfeil-Knopf der Warteliste. Aufnahme: rot mit Stopp. */
-	.mic {
+	.orb {
+		position: relative;
 		display: grid;
-		flex: none;
 		place-items: center;
-		width: var(--size-control-m);
-		height: var(--size-control-m);
-		margin-left: auto;
+		width: var(--orb);
+		height: var(--orb);
 		padding: 0;
 		border: 0;
 		border-radius: var(--radius-full);
-		background: var(--color-bg-inverse);
-		color: var(--color-text-inverse);
+		background: none;
 		cursor: pointer;
-		transition: background-color var(--dur-short) ease;
+		-webkit-tap-highlight-color: transparent;
 	}
 
-	.mic > svg {
+	.orb > * {
+		grid-area: 1 / 1;
+	}
+
+	/* --v: Pegel der Stimme 0…1 (scripts/contact.ts), Kreis und Hof gehen mit. */
+	.orb-core {
+		display: grid;
+		place-items: center;
+		width: 100%;
+		height: 100%;
+		border-radius: inherit;
+		background: var(--color-bg-inverse);
+		color: var(--color-text-inverse);
+		transform: scale(calc(1 + var(--v, 0) * 0.12));
+		transition:
+			transform 90ms linear,
+			background-color var(--dur-short) ease;
+	}
+
+	.orb-core > svg {
 		grid-area: 1 / 1;
 		transition:
 			opacity var(--dur-short) ease,
@@ -253,7 +179,7 @@ const bars = Array.from({ length: 48 });
 	.mic-icon {
 		fill: none;
 		stroke: currentColor;
-		stroke-width: 2;
+		stroke-width: 1.6;
 		stroke-linecap: round;
 	}
 
@@ -268,8 +194,41 @@ const bars = Array.from({ length: 48 });
 		transform: scale(0.6);
 	}
 
-	.form[data-state='recording'] .mic {
-		background: var(--color-accent-red);
+	/* Hof: ruhig ein leichter Atem, beim Sprechen weiter je lauter. */
+	.orb-halo {
+		width: 100%;
+		height: 100%;
+		border-radius: inherit;
+		background: var(--color-bg-muted);
+		transform: scale(1.18);
+		animation: orb-breathe 3.2s ease-in-out infinite;
+	}
+
+	@keyframes orb-breathe {
+		50% {
+			transform: scale(1.28);
+		}
+	}
+
+	@media (hover: hover) {
+		.form[data-state='idle'] .orb:hover .orb-core {
+			transform: scale(1.04);
+		}
+	}
+
+	/* Aufnahme: Kreis in den Akzent-Farben, die durchlaufen; Hof folgt der Stimme. */
+	.form[data-state='recording'] .orb-core,
+	.form[data-state='transcribing'] .orb-core {
+		background: var(--gradient-accent-loop-on-dark);
+		background-size: 300% 100%;
+		animation: accent-shimmer var(--accent-shimmer-time) linear infinite;
+	}
+
+	.form[data-state='recording'] .orb-halo {
+		background: var(--color-bg-muted);
+		animation: none;
+		transform: scale(calc(1.12 + var(--v, 0) * 0.5));
+		transition: transform 90ms linear;
 	}
 
 	.form[data-state='recording'] .mic-icon {
@@ -282,34 +241,147 @@ const bars = Array.from({ length: 48 });
 		transform: none;
 	}
 
-	.form[data-state='transcribing'] .mic {
-		opacity: 0.4;
+	/* Umwandeln: Kreis atmet schneller, nichts zu drücken. */
+	.form[data-state='transcribing'] .orb {
 		cursor: progress;
 	}
 
-	.mic:focus-visible {
+	.form[data-state='transcribing'] .orb-core {
+		animation:
+			accent-shimmer var(--accent-shimmer-time) linear infinite,
+			orb-think 1.2s ease-in-out infinite;
+	}
+
+	.form[data-state='transcribing'] .mic-icon {
+		opacity: 0.4;
+	}
+
+	@keyframes orb-think {
+		50% {
+			transform: scale(0.94);
+		}
+	}
+
+	.orb:focus-visible {
 		outline: 2px solid var(--color-text-primary);
-		outline-offset: 2px;
+		outline-offset: calc(var(--orb) * 0.18 + 4px);
 	}
 
-	/* ---------- Name, Mail, Senden ---------- */
-	.fields {
+	.caption {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-1);
+		min-height: 3em;
+	}
+
+	.caption-main {
+		font-size: var(--text-16);
+		line-height: normal;
+	}
+
+	.caption-sub {
+		color: var(--color-text-tertiary);
+		font-size: var(--text-14);
+		line-height: normal;
+	}
+
+	.time {
+		color: var(--color-text-tertiary);
+		font-variant-numeric: tabular-nums;
+	}
+
+	/* ---------- Schreiben ---------- */
+	.write {
+		display: flex;
+		flex-direction: column;
+		gap: var(--layout-tight);
+	}
+
+	/* Zu: eine Zeile wie Input (Pille, 40 hoch). Auf: Fläche mit runden Ecken, mehrere Zeilen. */
+	.compose {
+		border: 1px solid transparent;
+		border-radius: calc(var(--size-control-m) / 2);
+		background: var(--color-bg-muted);
+		transition: border-color var(--dur-short) ease;
+	}
+
+	.compose:has(.message:focus-visible) {
+		border-color: var(--color-text-tertiary);
+	}
+
+	.message {
+		display: block;
+		width: 100%;
+		height: calc(var(--size-control-m) - 2px);
+		min-height: calc(var(--size-control-m) - 2px);
+		padding: calc((var(--size-control-m) - 2px - 1.45em) / 2) var(--space-4);
+		border: 0;
+		background: none;
+		color: var(--color-text-primary);
+		font-family: var(--font-sans);
+		font-size: var(--text-14);
+		line-height: 1.45;
+		resize: none;
+		outline: none;
+		transition:
+			min-height var(--dur-medium) var(--vt-ease-out),
+			opacity var(--dur-short) ease;
+	}
+
+	.message::placeholder {
+		color: var(--color-text-tertiary);
+	}
+
+	.form:is(:has(.write:focus-within), [data-filled]) .message,
+	:global(html:not([data-voice])) .message {
+		min-height: 9em;
+		padding-block: var(--space-3);
+	}
+
+	/* Beim Sprechen ruht die Box. */
+	.form:not([data-state='idle']) .write {
+		opacity: 0.4;
+		pointer-events: none;
+	}
+
+	/* Mail und Senden klappen mit auf (0fr → 1fr, ohne feste Höhe). */
+	.reply {
 		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: var(--layout-inner);
+		grid-template-rows: 0fr;
+		opacity: 0;
+		transition:
+			grid-template-rows var(--dur-medium) var(--vt-ease-out),
+			opacity var(--dur-short) ease;
 	}
 
-	.field {
-		display: flex;
+	.form:is(:has(.write:focus-within), [data-filled]) .reply,
+	:global(html:not([data-voice])) .reply {
+		grid-template-rows: 1fr;
+		opacity: 1;
 	}
 
-	.send {
+	.reply-inner {
 		display: flex;
-		align-items: center;
-		gap: var(--layout-inner);
+		gap: var(--layout-tight);
+		min-height: 0;
+		overflow: hidden;
+		/* Platz für den Fokus-Rand, der sonst abgeschnitten würde. */
+		padding: 3px;
+		margin: -3px;
+	}
+
+	/* Zugeklappt nicht per Tab erreichbar. */
+	.form:not(:has(.write:focus-within)):not([data-filled]) .reply-inner {
+		visibility: hidden;
+		transition: visibility 0s linear var(--dur-medium);
+	}
+
+	:global(html:not([data-voice])) .reply-inner {
+		visibility: visible;
 	}
 
 	.status {
+		padding-inline: var(--space-4);
 		font-size: var(--text-12);
 		line-height: 1.4;
 		color: var(--color-text-secondary);
@@ -323,18 +395,15 @@ const bars = Array.from({ length: 48 });
 		color: #c62828;
 	}
 
+	/* Hinweise: eine kleine Zeile ganz unten. */
 	.notes {
-		display: flex;
-		flex-direction: column;
-		gap: var(--layout-tight);
-		color: var(--color-text-secondary);
-		font-size: var(--text-14);
-		line-height: 1.4;
+		color: var(--color-text-tertiary);
+		font-size: var(--text-12);
+		line-height: 1.5;
 	}
 
 	.notes a {
-		color: var(--color-text-primary);
-		font-weight: var(--weight-medium);
+		color: var(--color-text-secondary);
 		text-underline-offset: 3px;
 		overflow-wrap: anywhere;
 	}
@@ -347,14 +416,15 @@ const bars = Array.from({ length: 48 });
 	}
 
 	@media (max-width: 560px) {
-		.fields {
-			grid-template-columns: 1fr;
+		.voice {
+			--orb: 120px;
 		}
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.level-bar {
-			transition: none;
+		.orb-halo,
+		.form[data-state] .orb-core {
+			animation: none;
 		}
 	}
 </style>

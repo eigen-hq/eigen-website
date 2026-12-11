@@ -61,32 +61,31 @@ async function transcribe(blob: Blob): Promise<string> {
 	return 'Hallo, wir sind ein Team aus acht Leuten und nutzen gerade Google Workspace und Slack. Wir überlegen, auf Eigen umzusteigen, und hätten gern ein kurzes Gespräch dazu, wie der Umzug von Mail und Kalender abläuft. (Beispieltext aus der Entwicklung, keine echte Umwandlung.)';
 }
 
-/** Pegel: neuer Wert rechts, die übrigen rücken nach links. */
+/** Pegel der Stimme als --v (0…1) am Kreis, geglättet, dazu die Zeit. */
 function runLevel(rec: Recording, analyser: AnalyserNode) {
-	const bars = [...rec.form.querySelectorAll<HTMLElement>('.level-bar')];
+	const orb = rec.form.querySelector<HTMLElement>('[data-contact-mic]');
 	const time = rec.form.querySelector<HTMLElement>('[data-contact-time]');
 	const data = new Uint8Array(analyser.fftSize);
-	const values = bars.map(() => 0);
 	const start = performance.now();
-	let last = 0;
+	let level = 0;
 	const tick = (now: number) => {
 		if (current !== rec) return;
 		if (time) time.textContent = formatTime((now - start) / 1000);
-		// Etwa 16 Werte pro Sekunde: ruhig genug zum Mitlesen.
-		if (now - last > 60) {
-			last = now;
-			analyser.getByteTimeDomainData(data);
-			let sum = 0;
-			for (const v of data) sum += ((v - 128) / 128) ** 2;
-			const rms = Math.sqrt(sum / data.length);
-			values.shift();
-			values.push(Math.min(1, rms * 4));
-			bars.forEach((bar, i) => bar.style.setProperty('--v', values[i].toFixed(3)));
-		}
+		analyser.getByteTimeDomainData(data);
+		let sum = 0;
+		for (const v of data) sum += ((v - 128) / 128) ** 2;
+		const target = Math.min(1, Math.sqrt(sum / data.length) * 5);
+		// Schnell hoch, langsam runter: wirkt wie Sprechen, nicht wie Flackern.
+		level += (target - level) * (target > level ? 0.5 : 0.12);
+		orb?.style.setProperty('--v', level.toFixed(3));
 		rec.frame = requestAnimationFrame(tick);
 	};
 	rec.frame = requestAnimationFrame(tick);
 }
+
+/** Text in der Box: bleibt aufgeklappt, auch ohne Fokus. */
+const markFilled = (form: HTMLFormElement) =>
+	form.toggleAttribute('data-filled', !!form.querySelector<HTMLTextAreaElement>('[data-contact-message]')?.value.trim());
 
 async function startRecording(form: HTMLFormElement) {
 	let stream: MediaStream;
@@ -129,8 +128,9 @@ function stopRecording(discard = false) {
 	clearTimeout(rec.timeout);
 	rec.stream.getTracks().forEach((t) => t.stop());
 	rec.audio.close().catch(() => {});
-	rec.form.querySelectorAll<HTMLElement>('.level-bar').forEach((bar) => bar.style.removeProperty('--v'));
-	rec.form.querySelector<HTMLElement>('[data-contact-mic]')?.setAttribute('aria-label', 'Nachricht einsprechen');
+	const orb = rec.form.querySelector<HTMLElement>('[data-contact-mic]');
+	orb?.style.removeProperty('--v');
+	orb?.setAttribute('aria-label', 'Sprechen');
 	if (rec.recorder.state !== 'inactive') rec.recorder.stop();
 	else finish(rec);
 }
@@ -149,7 +149,8 @@ async function finish(rec: Recording) {
 		if (field && text) {
 			const before = field.value.trimEnd();
 			field.value = before ? `${before}\n\n${text}` : text;
-			setStatus(form, 'Lies kurz drüber, dann senden.');
+			markFilled(form);
+			setStatus(form, 'Das hast du gesagt. Lies kurz drüber, Mail dazu, dann senden.');
 		} else {
 			setStatus(form, 'Nichts verstanden. Noch mal sprechen oder schreiben.', true);
 		}
@@ -157,15 +158,14 @@ async function finish(rec: Recording) {
 		setStatus(form, 'Umwandeln hat nicht geklappt. Noch mal sprechen oder schreiben.', true);
 	}
 	setState(form, 'idle');
-	field?.focus({ preventScroll: true });
-	if (field) field.selectionStart = field.selectionEnd = field.value.length;
+	// Kein Fokus ins Feld: auf dem Handy ginge sonst die Tastatur auf und verdeckte den Text.
+	field?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
 
 /** Prüfen und senden: eigener Server, sonst das Mailprogramm mit der fertigen Nachricht. */
 async function send(form: HTMLFormElement) {
 	const message = form.querySelector<HTMLTextAreaElement>('[data-contact-message]');
 	const email = form.querySelector<HTMLInputElement>('input[name="email"]');
-	const name = form.querySelector<HTMLInputElement>('input[name="name"]');
 	if (!message || !email) return;
 	if (!message.value.trim()) {
 		setStatus(form, 'Bitte schreib oder sprich zuerst deine Nachricht.', true);
@@ -177,12 +177,11 @@ async function send(form: HTMLFormElement) {
 		email.focus();
 		return;
 	}
-	const data = { name: name?.value.trim() ?? '', email: email.value.trim(), message: message.value.trim() };
+	const data = { email: email.value.trim(), message: message.value.trim() };
 
 	if (!sendUrl) {
-		const subject = data.name ? `Anfrage von ${data.name}` : 'Anfrage';
-		const body = `${data.message}\n\n${data.name || ''}\n${data.email}`.trim();
-		location.href = `mailto:${contactEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+		const body = `${data.message}\n\n${data.email}`;
+		location.href = `mailto:${contactEmail}?subject=${encodeURIComponent('Anfrage')}&body=${encodeURIComponent(body)}`;
 		setStatus(form, 'Dein Mailprogramm öffnet sich mit der Nachricht. Dort nur noch absenden.');
 		return;
 	}
@@ -195,6 +194,7 @@ async function send(form: HTMLFormElement) {
 		});
 		if (!res.ok) throw new Error(`send ${res.status}`);
 		form.reset();
+		markFilled(form);
 		setStatus(form, 'Danke, ist angekommen. Wir melden uns per Mail.');
 	} catch {
 		setStatus(form, `Senden hat nicht geklappt. Schreib uns gern direkt an ${contactEmail}.`, true);
@@ -210,6 +210,15 @@ onPage((signal) => {
 			if (!form) return;
 			if (form.dataset.state === 'recording') stopRecording();
 			else if (form.dataset.state === 'idle' && !current) startRecording(form);
+		},
+		{ signal },
+	);
+
+	document.addEventListener(
+		'input',
+		(event) => {
+			const form = (event.target as Element | null)?.closest?.<HTMLFormElement>('[data-contact-form]');
+			if (form) markFilled(form);
 		},
 		{ signal },
 	);
