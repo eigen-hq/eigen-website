@@ -1,0 +1,74 @@
+---
+/**
+ * Gezeichnete Person für die Produkt-Seite (DiceBear „Notionists“, CC0 1.0, wie bei Über uns).
+ * Feste Besetzung, damit dieselbe Person überall gleich aussieht: Lena (neu), Jonas (geht),
+ * Mara (Geschäftsführung), Tim (Vertrieb). Keine Mütze: die tragen Robert und Marcel auf
+ * Über uns, so verwechselt niemand die Besetzung mit dem Team.
+ * Entsteht beim Bauen, im Browser wird nichts von DiceBear geladen.
+ */
+import { createAvatar } from '@dicebear/core';
+import { notionists } from '@dicebear/collection';
+
+export type Person = 'lena' | 'jonas' | 'mara' | 'tim';
+
+/** Aussehen je Person: Haare, Mund, Kleidung fest gewählt. */
+const cast = {
+	lena: { hair: ['variant47'], lips: ['variant16'], body: ['variant21'], beardProbability: 0 },
+	jonas: { hair: ['variant10'], lips: ['variant05'], body: ['variant09'], beard: ['variant05'], beardProbability: 100 },
+	mara: { hair: ['variant58'], lips: ['variant22'], body: ['variant14'], beardProbability: 0 },
+	tim: { hair: ['variant21'], lips: ['variant10'], body: ['variant03'], beardProbability: 0 },
+} as const;
+
+interface Props {
+	person: Person;
+	/** Kreis dahinter in einer Akzentfarbe (Fläche aus tokens.css). */
+	tint?: 'green' | 'blue' | 'yellow' | 'red' | 'muted';
+	class?: string;
+}
+
+const { person, tint = 'muted', class: className } = Astro.props;
+const svg = createAvatar(notionists, {
+	seed: person,
+	...(cast[person] as object),
+	glassesProbability: 0,
+	bodyIconProbability: 0,
+	gestureProbability: 0,
+	randomizeIds: true,
+}).toString();
+---
+
+<span class:list={['avatar', `tint-${tint}`, className]} aria-hidden="true" set:html={svg} />
+
+<style>
+	.avatar {
+		display: block;
+		flex: none;
+		overflow: hidden;
+		width: var(--avatar, var(--size-control-m));
+		height: var(--avatar, var(--size-control-m));
+		border-radius: var(--radius-full);
+		background: var(--color-bg-muted);
+	}
+
+	.avatar :global(svg) {
+		display: block;
+		width: 100%;
+		height: 100%;
+	}
+
+	.tint-green {
+		background: var(--color-tint-green);
+	}
+
+	.tint-blue {
+		background: var(--color-tint-blue);
+	}
+
+	.tint-yellow {
+		background: var(--color-tint-yellow);
+	}
+
+	.tint-red {
+		background: var(--color-tint-red);
+	}
+</style>

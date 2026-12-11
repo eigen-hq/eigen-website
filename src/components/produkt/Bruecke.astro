@@ -1,0 +1,87 @@
+---
+/**
+ * Brücke zwischen Platform und Workspace (Produkt-Seite): zwei Schilder, dazwischen eine Linie,
+ * über die der rote Punkt fährt. Zeigt, dass beide zusammengehören: Workspace läuft auf
+ * Platform, mit denselben Konten und demselben Login.
+ */
+---
+
+<div class="bruecke">
+	<div class="link" aria-hidden="true">
+		<span class="pill platform">Platform</span>
+		<span class="line"><span class="dot"></span></span>
+		<span class="pill workspace">Workspace</span>
+	</div>
+	<p>Workspace läuft auf Platform: dieselben Konten, derselbe Login</p>
+</div>
+
+<style>
+	.bruecke {
+		display: flex;
+		flex-direction: column;
+		gap: var(--layout-tight);
+	}
+
+	.link {
+		display: flex;
+		align-items: center;
+		gap: var(--space-2);
+	}
+
+	.pill {
+		flex: none;
+		padding: var(--space-1) var(--space-3);
+		border-radius: var(--radius-full);
+		font-size: var(--text-14);
+		font-weight: var(--weight-medium);
+	}
+
+	.platform {
+		background: var(--color-tint-green);
+		color: var(--color-accent-green);
+	}
+
+	.workspace {
+		background: var(--color-tint-blue);
+		color: var(--color-accent-blue);
+	}
+
+	.line {
+		position: relative;
+		flex: 1;
+		max-width: 10rem;
+		height: 2px;
+		border-radius: var(--radius-full);
+		background: linear-gradient(90deg, var(--color-accent-green), var(--color-accent-blue));
+	}
+
+	.dot {
+		position: absolute;
+		top: 50%;
+		left: 0;
+		width: 8px;
+		height: 8px;
+		border-radius: var(--radius-full);
+		background: var(--color-accent-red);
+		transform: translate(-50%, -50%);
+		animation: ride 2.4s cubic-bezier(0.65, 0, 0.35, 1) infinite alternate;
+	}
+
+	@keyframes ride {
+		to {
+			left: 100%;
+		}
+	}
+
+	p {
+		color: var(--color-text-secondary);
+		font-size: var(--text-14);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.dot {
+			animation: none;
+			left: 50%;
+		}
+	}
+</style>

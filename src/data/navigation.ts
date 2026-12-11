@@ -41,12 +41,12 @@ export const navigation: NavSection[] = [
 	// Branchenübliche Stufen (wie Notion, Slack, Vercel, Proton): Einstieg, Einzelne, Teams, Großkunden.
 	// Enterprise vorerst ausgeblendet (tiers.ts); zum Aktivieren nach Business wieder einfügen.
 	section('Preise', '/preise', ['Kostenlos', 'Pro', 'Business', 'Ersparnis']),
-	// Kapitel der Produkt-Seite: das Panel scrollt dorthin. Zuerst, was kleine Firmen im Alltag
-	// nutzen (Workspace), dann wer sich kümmert (Platform), dann die KI ihrer Wahl (Agenten).
+	// Kapitel der Produkt-Seite: das Panel scrollt dorthin. Zuerst wer sich kümmert (Platform,
+	// stärkster Moment für kleine Firmen), dann Workspace, das darauf läuft, dann die KI (Agenten).
 	// Compliance (DSGVO, Auftragsverarbeitung, Serverstandorte: Rechenzentrum, Self-Hosting) und
 	// Open Source sind Gründe, Eigen zu vertrauen, darum stehen sie beim Produkt und nicht bei
 	// den Pflichtangaben.
-	section('Produkt', '/produkt', ['Workspace', 'Platform', 'Agenten', 'Compliance', 'Open Source']),
+	section('Produkt', '/produkt', ['Platform', 'Workspace', 'Agenten', 'Compliance', 'Open Source']),
 	section('Rechtliches', '/rechtliches', ['Impressum', 'Datenschutz', 'AGB']),
 	// Blog: Artikel und Vergleiche mit Alternativen (Microsoft 365, Google Workspace, Nextcloud …).
 	section('Über uns', '/ueber-uns', ['Vision', 'Team', 'Kontakt', 'Partner', 'Blog']),

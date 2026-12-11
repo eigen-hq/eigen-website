@@ -1,0 +1,160 @@
+---
+/**
+ * Nachtschicht (Produkt-Seite, Platform): dunkle Karte mit Mond, Uhrzeit und drei Haken.
+ * Erzählt, dass Backups und Updates laufen, während alle schlafen. Beim ersten Blick gehen die
+ * Haken nacheinander an (scripts/reveal.ts); ohne Skript stehen sie gleich da.
+ */
+const jobs = ['Backup', 'Updates', 'Zertifikate'];
+---
+
+<section class="nacht" data-reveal aria-label="Jede Nacht: Backup, Updates und Zertifikate">
+	<div class="sky" aria-hidden="true">
+		<span class="moon"></span>
+		<span class="star s1"></span>
+		<span class="star s2"></span>
+		<span class="star s3"></span>
+	</div>
+	<div class="when">
+		<span class="time">03:00</span>
+		<span class="what">Während alle schlafen</span>
+	</div>
+	<ul class="jobs">
+		{
+			jobs.map((job, i) => (
+				<li style={`--d: ${400 + i * 350}ms`}>
+					<span class="tick" aria-hidden="true" />
+					{job}
+				</li>
+			))
+		}
+	</ul>
+</section>
+
+<style>
+	.nacht {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr);
+		gap: var(--space-4) var(--space-6);
+		align-items: center;
+		padding: var(--space-6);
+		border-radius: var(--radius-lg);
+		background: var(--color-bg-inverse);
+		color: var(--color-text-inverse);
+	}
+
+	.sky {
+		position: relative;
+		grid-row: span 2;
+		width: var(--size-control-l);
+		height: var(--size-control-l);
+	}
+
+	/* Sichel: Kreis, dessen Schatten den Mond bildet. */
+	.moon {
+		position: absolute;
+		inset: 6px 6px 6px 2px;
+		border-radius: var(--radius-full);
+		box-shadow: inset -9px -3px 0 0 var(--color-accent-yellow-on-dark);
+		rotate: -20deg;
+	}
+
+	.star {
+		position: absolute;
+		width: 3px;
+		height: 3px;
+		border-radius: var(--radius-full);
+		background: var(--color-text-inverse);
+		animation: twinkle 3s ease-in-out infinite;
+	}
+
+	.s1 {
+		top: 2px;
+		right: 0;
+	}
+
+	.s2 {
+		right: 10px;
+		bottom: 0;
+		animation-delay: -1s;
+	}
+
+	.s3 {
+		top: 14px;
+		right: -8px;
+		animation-delay: -2s;
+	}
+
+	@keyframes twinkle {
+		50% {
+			opacity: 0.2;
+		}
+	}
+
+	.when {
+		display: flex;
+		align-items: baseline;
+		gap: var(--space-3);
+		flex-wrap: wrap;
+	}
+
+	.time {
+		font-size: var(--text-24);
+		font-weight: var(--weight-medium);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.what {
+		color: rgb(255 255 255 / 0.6);
+		font-size: var(--text-14);
+	}
+
+	.jobs {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-2);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.jobs li {
+		display: flex;
+		align-items: center;
+		gap: var(--space-2);
+		padding: var(--space-1) var(--space-3);
+		border-radius: var(--radius-full);
+		background: var(--color-glass-fill);
+		font-size: var(--text-14);
+		transition: opacity 400ms ease;
+		transition-delay: var(--d);
+	}
+
+	.tick {
+		width: 10px;
+		height: 6px;
+		margin-top: -3px;
+		border-bottom: 2px solid var(--color-accent-green-on-dark);
+		border-left: 2px solid var(--color-accent-green-on-dark);
+		rotate: -45deg;
+		transition: scale 400ms cubic-bezier(0.34, 1.6, 0.64, 1);
+		transition-delay: var(--d);
+	}
+
+	[data-reveal='wait'] .jobs li {
+		opacity: 0.35;
+	}
+
+	[data-reveal='wait'] .tick {
+		scale: 0;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.star {
+			animation: none;
+		}
+	}
+</style>
+
+<script>
+	import '../../scripts/reveal';
+</script>

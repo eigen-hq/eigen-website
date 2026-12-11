@@ -1,0 +1,310 @@
+---
+/**
+ * Team-Tafel (Produkt-Seite, Platform): wer im Team welche Tools nutzen darf, auf einen Blick.
+ * Zeilen = Personen mit Avatar, Spalten = Tools aus Eigen, je in einer Akzentfarbe.
+ * Erzählt zwei Momente: Lena fängt an (ihre Punkte gehen nacheinander an, „Neu · startklar“), Jonas
+ * geht (seine Punkte gehen aus, er wird grau, „Geht · gesperrt“). Ohne Skript und ohne Bewegungswunsch
+ * steht der Endzustand da; sonst spielt es beim ersten Blick ab (scripts/reveal.ts).
+ * Nur Tools in Eigen: was außerhalb läuft (Canva, Shopify …), regelt Eigen nicht.
+ */
+import Avatar, { type Person } from './Avatar.astro';
+
+const tools = [
+	{ label: 'Work­space', color: 'green' },
+	{ label: 'Pass­wörter', color: 'blue' },
+	{ label: 'Kunden', color: 'yellow' },
+	{ label: 'Abläufe', color: 'red' },
+] as const;
+
+type Row = {
+	person: Person;
+	name: string;
+	role: string;
+	/** Zugang je Tool (Reihenfolge wie tools). */
+	access: boolean[];
+	/** Lena kommt dazu, Jonas geht: eigene Bewegung und Schild. */
+	moment?: 'kommt' | 'geht';
+	tint: 'green' | 'blue' | 'yellow' | 'red' | 'muted';
+};
+
+const rows: Row[] = [
+	{ person: 'mara', name: 'Mara', role: 'Geschäftsführung', access: [true, true, true, true], tint: 'yellow' },
+	{ person: 'tim', name: 'Tim', role: 'Vertrieb', access: [true, false, true, false], tint: 'blue' },
+	{ person: 'lena', name: 'Lena', role: 'Neu', access: [true, true, true, false], moment: 'kommt', tint: 'green' },
+	{ person: 'jonas', name: 'Jonas', role: 'Geht', access: [false, false, false, false], moment: 'geht', tint: 'muted' },
+];
+/** Jonas hatte vorher dieselben Zugänge wie Lena jetzt; sie gehen beim Abspielen aus. */
+const before = [true, true, true, false];
+---
+
+<figure class="tafel" data-reveal aria-label="Team-Tafel: wer welche Tools nutzen darf">
+	<div class="grid" role="table">
+		<div class="row head" role="row">
+			<span class="who" role="columnheader"><span class="sr-only">Person</span></span>
+			{
+				tools.map((t) => (
+					<span class="tool" role="columnheader" style={`--c: var(--color-accent-${t.color})`}>
+						<span class="swatch" aria-hidden="true" />
+						{t.label}
+					</span>
+				))
+			}
+		</div>
+		{
+			rows.map((r) => (
+				<div class:list={['row', r.moment && `is-${r.moment}`]} role="row">
+					<span class="who" role="rowheader">
+						<Avatar person={r.person} tint={r.tint} class="face" />
+						<span class="names">
+							<span class="name">{r.name}</span>
+							{!r.moment && <span class="role">{r.role}</span>}
+							{r.moment === 'kommt' && <span class="tag go">{r.role} · startklar</span>}
+							{r.moment === 'geht' && <span class="tag stop">{r.role} · gesperrt</span>}
+						</span>
+					</span>
+					{tools.map((t, i) => (
+						<span
+							class="cell"
+							role="cell"
+							style={`--c: var(--color-accent-${t.color}); --d: ${i * 120}ms`}
+							data-on={r.access[i] ? '' : undefined}
+							data-was={r.moment === 'geht' && before[i] ? '' : undefined}
+						>
+							<span class="sr-only">{r.access[i] ? 'Zugang' : 'kein Zugang'}</span>
+						</span>
+					))}
+				</div>
+			))
+		}
+	</div>
+	<figcaption>Ein Konto pro Person. Wer was darf, steht an einer Stelle</figcaption>
+</figure>
+
+<style>
+	.tafel {
+		display: flex;
+		flex-direction: column;
+		gap: var(--layout-inner);
+		margin: 0;
+		padding: var(--space-6);
+		border-radius: var(--radius-lg);
+		background: var(--color-bg-muted);
+	}
+
+	.grid {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-1);
+	}
+
+	.row {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) repeat(4, 3.5rem);
+		gap: var(--space-2);
+		align-items: center;
+		padding: var(--space-2);
+		border-radius: var(--radius-md);
+	}
+
+	.row:not(.head) {
+		background: var(--color-bg-surface);
+	}
+
+	.head {
+		padding-block: 0;
+	}
+
+	.tool {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: var(--space-1);
+		color: var(--color-text-secondary);
+		font-size: var(--text-12);
+		line-height: 1.15;
+		text-align: center;
+		hyphens: manual;
+	}
+
+	.swatch {
+		width: 8px;
+		height: 8px;
+		border-radius: var(--radius-full);
+		background: var(--c);
+	}
+
+	.who {
+		display: flex;
+		align-items: center;
+		gap: var(--space-3);
+		min-width: 0;
+	}
+
+	.who :global(.face) {
+		--avatar: var(--size-control-m);
+		transition: filter 600ms ease, opacity 600ms ease;
+	}
+
+	.names {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+		line-height: 1.2;
+	}
+
+	.name {
+		font-size: var(--text-14);
+		font-weight: var(--weight-medium);
+	}
+
+	.role {
+		overflow: hidden;
+		color: var(--color-text-tertiary);
+		font-size: var(--text-12);
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.tag {
+		align-self: flex-start;
+		margin-top: 2px;
+		padding: 1px var(--space-2);
+		border-radius: var(--radius-full);
+		font-size: var(--text-12);
+		font-weight: var(--weight-semibold);
+		transition: opacity 400ms ease, translate 400ms ease;
+	}
+
+	.go {
+		background: var(--color-tint-green);
+		color: var(--color-accent-green);
+	}
+
+	.stop {
+		background: var(--color-tint-red);
+		color: var(--color-accent-red);
+	}
+
+	/* Zelle: Ring immer, Punkt in der Farbe des Tools, wenn Zugang besteht. */
+	.cell {
+		position: relative;
+		justify-self: center;
+		width: 18px;
+		height: 18px;
+		border: 1.5px solid var(--base-e);
+		border-radius: var(--radius-full);
+	}
+
+	.cell::after {
+		content: '';
+		position: absolute;
+		inset: 2px;
+		border-radius: var(--radius-full);
+		background: var(--c);
+		scale: 0;
+		transition: scale 450ms cubic-bezier(0.34, 1.6, 0.64, 1);
+		transition-delay: var(--d);
+	}
+
+	.cell[data-on]::after {
+		scale: 1;
+	}
+
+	/* Jonas: grau, er ist raus. */
+	.is-geht :global(.face) {
+		filter: grayscale(1);
+		opacity: 0.5;
+	}
+
+	.is-geht .name {
+		color: var(--color-text-tertiary);
+	}
+
+	figcaption {
+		color: var(--color-text-tertiary);
+		font-size: var(--text-14);
+	}
+
+	/* Ausgangszustand vor dem Abspielen: Lena ohne Punkte, Jonas noch mit seinen, keine Schilder. */
+	[data-reveal='wait'] .is-kommt .cell::after {
+		scale: 0;
+	}
+
+	[data-reveal='wait'] .is-geht .cell[data-was]::after {
+		scale: 1;
+		transition: none;
+	}
+
+	[data-reveal='wait'] .is-geht :global(.face) {
+		filter: none;
+		opacity: 1;
+	}
+
+	[data-reveal='wait'] .tag {
+		opacity: 0;
+		translate: 0 4px;
+	}
+
+	/* Beim Abspielen: erst Lena, dann Jonas. */
+	[data-reveal='play'] .is-kommt .cell::after {
+		transition-delay: calc(300ms + var(--d));
+	}
+
+	[data-reveal='play'] .is-kommt .tag {
+		transition-delay: 900ms;
+	}
+
+	[data-reveal='play'] .is-geht .cell::after {
+		transition: scale 300ms ease-in;
+		transition-delay: calc(1500ms + var(--d));
+	}
+
+	[data-reveal='play'] .is-geht :global(.face) {
+		transition-delay: 1900ms;
+	}
+
+	[data-reveal='play'] .is-geht .tag {
+		transition-delay: 2100ms;
+	}
+
+	/* Schmal: Rolle und Schilder kleiner, Spalten enger. */
+	@media (max-width: 560px) {
+		.tafel {
+			padding: var(--space-3);
+		}
+
+		.row {
+			grid-template-columns: minmax(0, 1fr) repeat(4, 2.75rem);
+			gap: var(--space-1);
+		}
+
+		.tool {
+			font-size: 11px;
+		}
+
+		.who {
+			gap: var(--space-2);
+		}
+
+		.who :global(.face) {
+			--avatar: var(--size-control-s);
+		}
+
+		.tag {
+			font-size: 11px;
+		}
+	}
+
+	.sr-only {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
+		white-space: nowrap;
+	}
+</style>
+
+<script>
+	import '../../scripts/reveal';
+</script>

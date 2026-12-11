@@ -1,0 +1,68 @@
+---
+/**
+ * Drei Kacheln zu Compliance (Produkt-Seite): wo die Daten liegen, wer Eigen betreibt, welche
+ * KI mitliest. Je Kachel eine Akzentfarbe als Fläche, ein großes Wort, ein kurzer Satz.
+ * Kein Anbieter und kein Ort im Text (bewusst nur „Deutschland“).
+ */
+const tiles = [
+	{ label: 'Standort', word: 'Deutschland', text: 'Rechenzentren in Deutschland, deutsches Recht', color: 'red' },
+	{ label: 'Betrieb', word: 'Dein Server', text: 'Derselbe Code läuft auch bei dir', color: 'blue' },
+	{ label: 'KI', word: 'Deine Wahl', text: 'Du bestimmst, wer mitliest, oder nimmst dein eigenes Modell', color: 'green' },
+];
+---
+
+<ul class="tiles">
+	{
+		tiles.map((t) => (
+			<li class="tile" style={`--tint: var(--color-tint-${t.color}); --c: var(--color-accent-${t.color})`}>
+				<span class="label">{t.label}</span>
+				<span class="word">{t.word}</span>
+				<span class="text">{t.text}</span>
+			</li>
+		))
+	}
+</ul>
+
+<style>
+	.tiles {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: var(--space-3);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.tile {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-1);
+		padding: var(--space-4);
+		border-radius: var(--radius-md);
+		background: var(--tint);
+	}
+
+	.label {
+		color: var(--c);
+		font-size: var(--text-12);
+		font-weight: var(--weight-semibold);
+	}
+
+	.word {
+		font-size: var(--text-20);
+		font-weight: var(--weight-medium);
+		line-height: 1.15;
+	}
+
+	.text {
+		color: var(--color-text-secondary);
+		font-size: var(--text-14);
+		line-height: 1.3;
+	}
+
+	@media (max-width: 560px) {
+		.tiles {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>

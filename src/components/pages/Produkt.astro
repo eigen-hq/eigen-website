@@ -1,116 +1,66 @@
 ---
 /**
  * Inhalt der Produkt-Seite (Panel neben dem Menü, HeroLayout). Kapitel wie im Menü
- * (navigation.ts): Workspace, Platform, Agenten und Compliance, danach Open Source
- * (OpenSource.astro).
+ * (navigation.ts): Platform, Workspace, Agenten und Compliance, danach Open Source
+ * (OpenSource.astro) und ganz am Ende eine Galerie (vorerst Platzhalter).
  * Zielgruppe: kleine Firmen (5–15 Personen) ohne eigene IT, deren Arbeit ganz digital ist.
- * Darum zuerst, was sie im Alltag nutzen (Workspace), dann wer sich kümmert (Platform), dann
- * die KI ihrer Wahl (Agenten, über den MCP-Server von Eigen; das Wort MCP steht bewusst nicht da).
- * Roter Faden: offen auf jeder Ebene, eigene Apps, eigene Tools, eigenes Modell.
+ * Platform zuerst: „Lena fängt Montag an“ ist der stärkste Moment (Konten, Zugänge, Updates
+ * ohne IT-Abteilung). Dann die Brücke zu Workspace, das darauf läuft, dann die KI der Wahl
+ * (Agenten, über den MCP-Server von Eigen; das Wort MCP steht bewusst nicht da).
+ * Roter Faden: offen auf jeder Ebene. Kein „alles an einem Ort“: Firmen behalten weitere Apps
+ * (Canva, Shopify …), Eigen läuft daneben.
  * Texte beschreiben Eigen, wie es zum Start sein soll; das Produkt entsteht parallel.
  *
- * Jedes Kapitel: Titel mit Nutzen als Hinweis, kurzer Text, dann Fragen aus dem Alltag als
- * schwebende Karten mit der Antwort von Eigen in wenigen Wörtern (Alltag.astro), dann eine Galerie mit Momenten aus dem Alltag (Galerie.astro,
- * vorerst Platzhalter), unten der Vergleich. Kein Bildschirmfoto vom Produkt: Der Moment, in dem
- * etwas einfach klappt, überzeugt mehr als die Oberfläche.
- * Kein „alles an einem Ort“: Firmen behalten weitere Apps (Canva, Shopify …), Eigen läuft daneben.
+ * Jedes Kapitel hat seine eigene Darstellung und Leitfarbe, keine Bildschirmfotos vom Produkt:
+ * - Platform, Grün: Team-Tafel mit Avataren (wer darf was, Lena kommt, Jonas geht), Nachtschicht.
+ * - Workspace, Blau: Brücke von Platform, die eigene Adresse mit den Apps, die man schon hat.
+ * - Agenten, Gold: Bitten an den Assistenten als schwebende Karten.
+ * - Compliance, Rot: drei Kacheln (Standort, Betrieb, KI).
  */
 import Card from '../panel/Card.astro';
 import Alltag from '../panel/Alltag.astro';
 import Galerie from '../panel/Galerie.astro';
 import PanelTitle from '../panel/PanelTitle.astro';
+import AppHub from '../produkt/AppHub.astro';
+import Assistenten from '../produkt/Assistenten.astro';
+import Bruecke from '../produkt/Bruecke.astro';
+import Nachtschicht from '../produkt/Nachtschicht.astro';
+import Standorte from '../produkt/Standorte.astro';
+import TeamTafel from '../produkt/TeamTafel.astro';
 import OpenSource from './OpenSource.astro';
 
-const workspace = {
-	alltag: [
-		{ satz: 'Kannst du mir die Firmen-Mail aufs iPhone holen?', eigen: 'Läuft in der Mail-App' },
-		{ satz: 'Schick mir den Termin in meinen Kalender', eigen: 'Landet im Apple-Kalender' },
-		{ satz: 'Wo lag nochmal das Angebot vom März?', eigen: 'Eine Suche, gefunden' },
-		{ satz: 'Canva und Shopify behalten wir aber', eigen: 'Klar, läuft daneben' },
-	],
-	galerie: [
-		{ title: 'Eine Adresse, die nach dir aussieht', text: 'hallo@deine-firma.de statt einer Adresse bei Google' },
-		{ title: 'Deine Apps bleiben', text: 'Kalender und Mail am Handy und am Mac verbinden sich mit Eigen' },
-		{ title: 'Weniger Abos', text: 'Mail, Kalender, Dateien und Chat in einem Preis' },
-		{ title: 'Das Angebot vom März', text: 'Eine Suche über Mail, Dateien und Chat' },
-	],
-};
+/** Bitten an den Assistenten, Antwort von Eigen in wenigen Wörtern. */
+const bitten = [
+	{ satz: 'Fass mir den Chat von gestern zusammen', eigen: 'In ein paar Zeilen' },
+	{ satz: 'Was hat die Bäckerei Krämer letzte Woche geschrieben?', eigen: 'Aus Mails und Notizen' },
+	{ satz: 'Lena fängt Montag an, richte bitte alles ein', eigen: 'Erledigt' },
+	{ satz: 'Lösch den alten Projektordner', eigen: 'Fragt erst nach' },
+];
 
-const platform = {
-	alltag: [
-		{ satz: 'Lena fängt Montag an. Kannst du ihr alles einrichten?', eigen: 'Startklar mit einem Konto' },
-		{ satz: 'Wer hat eigentlich noch Zugriff auf die Passwörter?', eigen: 'Steht an einer Stelle' },
-		{ satz: 'Jonas ist raus. Kommt der noch irgendwo rein?', eigen: 'Überall raus, ein Klick' },
-		{ satz: 'Hat jemand das Update gemacht?', eigen: 'Jede Nacht, von selbst' },
-		{ satz: 'Wir bräuchten mal ein CRM', eigen: 'Aus dem Katalog' },
-	],
-	galerie: [
-		{ title: 'Lena fängt Montag an', text: 'Ein Konto, und alle Türen gehen auf' },
-		{ title: 'Jonas geht', text: 'Ein Klick, und seine Zugänge sind überall weg' },
-		{ title: 'Updates in der Nacht', text: 'Backup fertig, bevor jemand wach ist' },
-		{ title: 'Ein neues Tool', text: 'Aus dem Katalog, der Login ist gleich dabei' },
-	],
-};
-
-const agenten = {
-	alltag: [
-		{ satz: 'Fass mir den Chat von gestern zusammen', eigen: 'In ein paar Zeilen' },
-		{ satz: 'Was hat die Bäckerei Krämer letzte Woche geschrieben?', eigen: 'Aus Mails und Notizen' },
-		{ satz: 'Lena fängt Montag an, richte bitte alles ein', eigen: 'Erledigt' },
-		{ satz: 'Lösch den alten Projektordner', eigen: 'Fragt erst nach' },
-	],
-	galerie: [
-		{ title: '„Fass den Chat von gestern zusammen“', text: 'Das Wichtigste in ein paar Zeilen statt hundert Nachrichten' },
-		{ title: 'Jeder Assistent', text: 'Claude, ChatGPT, Le Chat oder dein eigenes Modell' },
-		{ title: '„Lena fängt Montag an“', text: 'Ein Satz im Chat, und alles ist eingerichtet' },
-		{ title: 'Fragt nach, bevor er löscht', text: 'Heikle Schritte bestätigst du selbst' },
-	],
-};
-
-const compliance = {
-	alltag: [
-		{ satz: 'Wo liegen eigentlich unsere Daten?', eigen: 'In Deutschland' },
-		{ satz: 'Liest da irgendeine KI mit?', eigen: 'Nur die, die du wählst' },
-		{ satz: 'Und wenn wir das selbst betreiben wollen?', eigen: 'Gleicher Code, dein Server' },
-	],
-	galerie: [
-		{ title: 'Daten in Deutschland', text: 'Gespeichert und verarbeitet in deutschen Rechenzentren' },
-		{ title: 'Auf deinem Server', text: 'Derselbe Code, im eigenen Haus' },
-		{ title: 'Die KI bleibt im Haus', text: 'Ein eigenes Modell, nichts geht nach draußen' },
-	],
-};
+/** Galerie am Ende: die stärksten Momente, vorerst Platzhalter. */
+const momente = [
+	{ title: 'Lena fängt Montag an', text: 'Ein Konto, und alle Türen gehen auf' },
+	{ title: 'Updates in der Nacht', text: 'Backup fertig, bevor jemand wach ist' },
+	{ title: 'Deine Apps bleiben', text: 'Kalender und Mail am Handy und am Mac verbinden sich mit Eigen' },
+	{ title: '„Fass den Chat von gestern zusammen“', text: 'Das Wichtigste in ein paar Zeilen' },
+	{ title: 'Daten in Deutschland', text: 'Gespeichert und verarbeitet in deutschen Rechenzentren' },
+];
 ---
 
-<h1 class="sr-only">Produkt: Eigen Workspace, Platform und Agenten</h1>
-
-<article class="chapter" id="workspace" data-chapter>
-	<header class="head">
-		<PanelTitle level={2} title="Eigen Workspace" hint="Läuft in den Apps, die du schon hast" />
-		<p class="text">
-			Mail, Kalender, Dateien, Dokumente und Chat für dein ganzes Team, unter deiner eigenen Domain. Eigen setzt auf
-			offene Standards: Wer lieber mit dem Apple-Kalender, mit Outlook oder der Mail-App am Handy arbeitet, verbindet sie
-			einfach.
-		</p>
-	</header>
-
-	<Alltag label="Workspace im Alltag" items={workspace.alltag} />
-	<Galerie label="Bilder: Workspace" slides={workspace.galerie} />
-
-	<p class="foot">statt <span>Google Workspace</span> oder <span>Microsoft 365</span></p>
-</article>
+<h1 class="sr-only">Produkt: Eigen Platform, Workspace und Agenten</h1>
 
 <article class="chapter" id="platform" data-chapter>
 	<header class="head">
 		<PanelTitle level={2} title="Eigen Platform" hint="Deine IT, ohne IT-Abteilung" />
 		<p class="text">
 			Eigen übernimmt, was sonst jemand nebenbei erledigt: Konten, Zugänge, Backups und Updates. Neue Leute sind mit
-			einem Konto startklar, und wer geht, ist mit einem Klick überall raus. Mailserver, Domain und weitere Tools
-			aus dem Katalog laufen hier, mit demselben Login.
+			einem Konto startklar, und wer geht, verliert mit einem Klick jeden Zugang in Eigen. Mailserver, Domain und weitere
+			Tools aus dem Katalog laufen hier, mit demselben Login.
 		</p>
 	</header>
 
-	<Alltag label="Platform im Alltag" items={platform.alltag} />
-	<Galerie label="Bilder: Platform" slides={platform.galerie} />
+	<TeamTafel />
+	<Nachtschicht />
 
 	<!-- Für Entwickler: zweite Ebene, kein Hauptargument. -->
 	<div class="dev">
@@ -124,18 +74,34 @@ const compliance = {
 	<p class="foot">statt <span>IT-Dienstleister</span> oder <span>Passwort-Liste</span></p>
 </article>
 
+<article class="chapter" id="workspace" data-chapter>
+	<header class="head">
+		<PanelTitle level={2} title="Eigen Workspace" hint="Läuft in den Apps, die du schon hast" />
+		<p class="text">
+			Mail, Kalender, Dateien, Dokumente und Chat für dein ganzes Team, unter deiner eigenen Domain. Eigen setzt auf
+			offene Standards: Wer lieber mit dem Apple-Kalender, mit Outlook oder der Mail-App am Handy arbeitet, verbindet sie
+			einfach.
+		</p>
+	</header>
+
+	<Bruecke />
+	<AppHub />
+
+	<p class="foot">statt <span>Google Workspace</span> oder <span>Microsoft 365</span></p>
+</article>
+
 <article class="chapter" id="agenten" data-chapter>
 	<header class="head">
 		<PanelTitle level={2} title="Agenten" hint="Deine Firma, einen Satz entfernt" />
 		<p class="text">
-			Sag Claude, ChatGPT, Le Chat oder deinem eigenen Modell, was zu tun ist, und Eigen erledigt es. Der Assistent legt
-			ein Konto für die neue Kollegin an, fasst den Chat von gestern zusammen oder findet das Angebot vom März. Er sieht
+			Sag Claude, ChatGPT, Le Chat oder deinem eigenen Modell, was zu tun ist, und Eigen erledigt es. Der Assistent sieht
 			nur, was du sehen darfst, und fragt nach, bevor er etwas löscht.
 		</p>
 	</header>
 
-	<Alltag label="Agenten im Alltag" items={agenten.alltag} />
-	<Galerie label="Bilder: Agenten" slides={agenten.galerie} />
+	<Assistenten>
+		<Alltag label="Bitten an den Assistenten" items={bitten} />
+	</Assistenten>
 
 	<p class="foot">statt <span>Copilot</span> oder <span>Notion AI</span></p>
 </article>
@@ -149,11 +115,15 @@ const compliance = {
 		</p>
 	</header>
 
-	<Alltag label="Compliance im Alltag" items={compliance.alltag} />
-	<Galerie label="Bilder: Compliance" slides={compliance.galerie} />
+	<Standorte />
 </article>
 
 <OpenSource />
+
+<section class="momente">
+	<PanelTitle level={2} title="Eigen im Alltag" hint="Momente, in denen es einfach klappt" tone="muted" />
+	<Galerie label="Bilder: Eigen im Alltag" slides={momente} />
+</section>
 
 <style>
 	/* Jedes Kapitel mindestens so hoch wie das Panel: Kopf, Heute/Mit Eigen und Galerie oben, Vergleich unten. */
@@ -168,6 +138,14 @@ const compliance = {
 
 	/* Abstand als margin: Sprung zum Kapitel landet an seinem Kopf (offsetTop ohne margin). */
 	.chapter + .chapter {
+		margin-top: var(--space-16);
+	}
+
+	/* Galerie ganz am Ende, nach Open Source; kein eigenes Kapitel im Menü. */
+	.momente {
+		display: flex;
+		flex-direction: column;
+		gap: var(--layout-section);
 		margin-top: var(--space-16);
 	}
 

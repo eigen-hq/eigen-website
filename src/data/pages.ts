@@ -45,9 +45,9 @@ const written: Record<string, Omit<PageMeta, 'index'>> = {
 			'Antworten auf häufige Fragen zu Eigen: was als Person zählt, was in welchem Plan steckt, wie bezahlt wird, Planwechsel und Kündigung. Durchsuchbar.',
 	},
 	'/produkt': {
-		title: 'Produkt: Workspace, Platform und Agenten – Eigen',
+		title: 'Produkt: Platform, Workspace und Agenten – Eigen',
 		description:
-			'Mail, Kalender, Dateien und Chat unter eigener Domain, Konten und Updates an einer Stelle, gesteuert mit der KI deiner Wahl. Open Source, Daten in Deutschland.',
+			'Konten, Zugänge und Updates ohne IT-Abteilung, Mail und Kalender unter eigener Domain in den Apps, die du schon hast, gesteuert mit der KI deiner Wahl. Open Source.',
 	},
 	'/preise': {
 		title: 'Preise: Kostenlos, Pro und Business – Eigen',

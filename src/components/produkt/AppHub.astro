@@ -1,0 +1,167 @@
+---
+/**
+ * Adresse und Apps (Produkt-Seite, Workspace): in der Mitte die eigene Adresse mit dem
+ * Eigen-Zeichen, ringsum die Apps, die das Team schon nutzt, mit Linien verbunden. Über die
+ * Linien laufen rote Punkte wie Post, die ankommt. Botschaft: Workspace läuft in den Apps,
+ * die du schon hast. Keine fremden Logos, nur Namen.
+ * Linien in einer Fläche von 100 × 100, gestreckt auf die Bühne (preserveAspectRatio none,
+ * Strichbreite bleibt gleich); Chips und Punkte stehen an denselben Stellen in Prozent.
+ */
+import LogoMark from '../../assets/logo-mark.svg';
+
+const apps = [
+	{ name: 'Apple-Kalender', x: 25, y: 16 },
+	{ name: 'Outlook', x: 76, y: 22 },
+	{ name: 'Mail-App am Handy', x: 24, y: 82 },
+	{ name: 'Thunderbird', x: 77, y: 78 },
+];
+const center = { x: 50, y: 50 };
+---
+
+<figure class="hub" aria-label="Deine Adresse, verbunden mit Apple-Kalender, Outlook, der Mail-App am Handy und Thunderbird">
+	<svg class="lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+		{
+			apps.map((a, i) => (
+				<g>
+					<path class="wire" d={`M${center.x} ${center.y} L${a.x} ${a.y}`} vector-effect="non-scaling-stroke" />
+				</g>
+			))
+		}
+	</svg>
+
+	{
+		apps.map((a, i) => (
+			<span class="post" aria-hidden="true" style={`--x: ${a.x}%; --y: ${a.y}%; animation-delay: ${i * -0.9}s`} />
+		))
+	}
+
+	<div class="you">
+		<LogoMark class="mark" width="20" height="20" fill="currentColor" aria-hidden="true" />
+		<span class="address">hallo@deine-firma.de</span>
+	</div>
+
+	{
+		apps.map((a) => (
+			<span class="app" style={`left: ${a.x}%; top: ${a.y}%`}>
+				{a.name}
+			</span>
+		))
+	}
+</figure>
+
+<style>
+	.hub {
+		position: relative;
+		margin: 0;
+		aspect-ratio: 16 / 10;
+		overflow: hidden;
+		border-radius: var(--radius-lg);
+		background: var(--color-tint-blue);
+	}
+
+	.lines {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+	}
+
+	.wire {
+		fill: none;
+		stroke: var(--color-accent-blue);
+		stroke-width: 1.5;
+		stroke-opacity: 0.35;
+	}
+
+	/* Punkt läuft von der App zur Adresse, wie Post, die ankommt (unter Adresse und Chips). */
+	.post {
+		position: absolute;
+		width: 8px;
+		height: 8px;
+		border-radius: var(--radius-full);
+		background: var(--color-accent-red);
+		transform: translate(-50%, -50%);
+		animation: travel 3.6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+	}
+
+	@keyframes travel {
+		0% {
+			left: var(--x);
+			top: var(--y);
+			opacity: 0;
+		}
+		15%,
+		80% {
+			opacity: 1;
+		}
+		100% {
+			left: 50%;
+			top: 50%;
+			opacity: 0;
+		}
+	}
+
+	.you {
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		display: flex;
+		align-items: center;
+		gap: var(--space-2);
+		padding: var(--space-3) var(--space-4);
+		border-radius: var(--radius-full);
+		background: var(--color-bg-inverse);
+		color: var(--color-text-inverse);
+		box-shadow: var(--shadow-float);
+		transform: translate(-50%, -50%);
+		white-space: nowrap;
+	}
+
+	.mark {
+		flex: none;
+	}
+
+	.address {
+		font-size: var(--text-14);
+		font-weight: var(--weight-medium);
+	}
+
+	.app {
+		position: absolute;
+		padding: var(--space-2) var(--space-3);
+		border-radius: var(--radius-full);
+		background: var(--color-bg-surface);
+		box-shadow: var(--shadow-float);
+		font-size: var(--text-14);
+		transform: translate(-50%, -50%);
+		white-space: nowrap;
+	}
+
+	/* Schmal: höhere Bühne, kleinere Chips, damit nichts über den Rand ragt. */
+	@media (max-width: 560px) {
+		.hub {
+			aspect-ratio: 1 / 1;
+		}
+
+		.app,
+		.address {
+			font-size: var(--text-12);
+		}
+
+		.app {
+			max-width: 44%;
+			white-space: normal;
+			text-align: center;
+		}
+
+		.you {
+			padding: var(--space-2) var(--space-3);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.post {
+			display: none;
+		}
+	}
+</style>
