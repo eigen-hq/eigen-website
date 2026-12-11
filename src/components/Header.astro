@@ -46,7 +46,7 @@ const { page = '' } = Astro.props;
 	>
 		<!-- Desktop: das Balken-Zeichen (siehe unten) in zwei Hälften, das Wort steht dazwischen.
 		     Der kurze Balken oben wechselt die Seite, blendet aber statt quer übers Wort zu gleiten. -->
-		<svg class="half half-left" viewBox="0 0 12 24" width="16" height="32" aria-hidden="true">
+		<svg class="half half-left" viewBox="0 0 12 24" width="20" height="40" aria-hidden="true">
 			<rect class="half-top" x="6" y="4.5" width="5" height="4" rx="1" />
 			<rect x="2" y="10" width="9" height="4" rx="1" />
 		</svg>
@@ -55,7 +55,7 @@ const { page = '' } = Astro.props;
 			<span class="swap-item" data-swap-key="closed">Menü</span>
 			<span class="swap-item" data-swap-key="open">Start</span>
 		</span>
-		<svg class="half half-right" viewBox="12 0 12 24" width="16" height="32" aria-hidden="true">
+		<svg class="half half-right" viewBox="12 0 12 24" width="20" height="40" aria-hidden="true">
 			<rect class="half-top" x="13" y="4.5" width="5" height="4" rx="1" />
 			<rect x="13" y="10" width="9" height="4" rx="1" />
 			<rect x="13" y="15.5" width="5" height="4" rx="1" />
@@ -292,7 +292,23 @@ const { page = '' } = Astro.props;
 		}
 
 		.keytip {
+			position: relative;
 			line-height: 1;
+		}
+
+		/* Kleiner Hinweis über dem Wort: „Zum Menü“ / „Zum Start“, zeigt, wohin der Knopf führt.
+		   Absolut, damit das Wort selbst auf Höhe der Button-Beschriftungen bleibt. */
+		.keytip::before {
+			content: 'Zum';
+			position: absolute;
+			bottom: 100%;
+			left: 50%;
+			translate: -50% -4px;
+			padding-left: 0.2em;
+			font-size: 10px;
+			letter-spacing: 0.2em;
+			opacity: 0.7;
+			white-space: nowrap;
 		}
 	}
 
