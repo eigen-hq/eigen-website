@@ -1,20 +1,31 @@
 ---
 /**
  * Inhalt der Produkt-Seite (Panel neben dem Menü, HeroLayout). Kapitel wie im Menü
- * (navigation.ts): Platform und Workspace mit Titel, farbigem Hinweis (wie SignUp),
- * Vorschau-Karte und Fuß mit Vergleich; danach Compliance (noch Platzhalter) und Open Source
- * (OpenSource.astro), die Gründe, Eigen zu vertrauen.
+ * (navigation.ts): Workspace, Platform und Agenten mit Titel, farbigem Hinweis (wie SignUp),
+ * Vorschau-Karte und Fuß mit Vergleich; danach Compliance und Open Source (OpenSource.astro),
+ * die Gründe, Eigen zu vertrauen.
+ * Zielgruppe: kleine Firmen (5–15 Personen) ohne eigene IT, deren Arbeit ganz digital ist.
+ * Darum zuerst, was sie im Alltag nutzen (Workspace), dann wer sich kümmert (Platform), dann
+ * die KI ihrer Wahl (Agenten, über den MCP-Server von Eigen; das Wort MCP steht bewusst nicht da).
+ * Roter Faden: offen auf jeder Ebene, eigene Apps, eigene Tools, eigenes Modell.
+ * Texte beschreiben Eigen, wie es zum Start sein soll; das Produkt entsteht parallel.
  */
 import Card from '../panel/Card.astro';
 import PanelTitle from '../panel/PanelTitle.astro';
 import OpenSource from './OpenSource.astro';
-import PlatzhalterKapitel from './PlatzhalterKapitel.astro';
 
 const apps = [
-	{ initial: 'S', name: 'shop', kind: 'Node.js auf shop.deine-firma.de' },
-	{ initial: 'P', name: 'postgres', kind: 'Datenbank, täglich gesichert' },
-	{ initial: 'W', name: 'workspace', kind: 'Eigen Workspace: Mail, Dateien, Chat' },
-	{ initial: 'N', name: 'n8n', kind: 'Automatisierung aus dem Katalog' },
+	{ initial: 'W', name: 'Workspace', kind: 'Mail, Kalender, Dateien und Chat' },
+	{ initial: 'P', name: 'Passwörter', kind: 'Aus dem Katalog, fürs ganze Team' },
+	{ initial: 'K', name: 'Kunden', kind: 'CRM aus dem Katalog' },
+	{ initial: 'A', name: 'Automatisierung', kind: 'Verbindet deinen Shop mit dem Team' },
+];
+
+/** Was der Assistent auf eine Bitte hin in Eigen erledigt (Vorschau im Kapitel Agenten). */
+const steps = [
+	{ initial: 'K', title: 'Konto für Lena', sub: 'Mit Mail-Adresse lena@deine-firma.de' },
+	{ initial: 'Z', title: 'Zugang zu allem', sub: 'Workspace, Passwörter und Kunden' },
+	{ initial: 'C', title: 'Im Kanal Bestellungen', sub: 'Eingeladen, mit Begrüßung' },
 ];
 
 const mails = [
@@ -25,21 +36,51 @@ const mails = [
 ];
 ---
 
-<h1 class="sr-only">Produkt: Eigen Platform und Workspace</h1>
+<h1 class="sr-only">Produkt: Eigen Workspace, Platform und Agenten</h1>
 
-<article class="chapter" id="platform" data-chapter>
+<article class="chapter" id="workspace" data-chapter>
 	<header class="head">
-		<PanelTitle level={2} title="Eigen Platform" hint="Deine Apps, auf deinem Server" />
+		<PanelTitle level={2} title="Eigen Workspace" hint="Alles fürs Team an einem Ort" />
 		<p class="text">
-			Ein Befehl installiert Eigen. Danach deployst du per Git-Push, Docker-Image oder aus dem Katalog – Domain und HTTPS
-			inklusive.
+			Mail, Kalender, Dateien, Dokumente und Chat für dein ganzes Team, unter deiner eigenen Domain. Eigen setzt auf
+			offene Standards: Wer lieber mit dem Apple-Kalender, mit Outlook oder der Mail-App am Handy arbeitet, verbindet sie
+			einfach.
 		</p>
 	</header>
 
-	<Card class="terminal" aria-label="Installation im Terminal">
-		<code>$ curl -fsSL https://get.eigen-platform.com | bash</code>
-		<code class="muted">✓ Eigen läuft auf eigen.deine-firma.de</code>
+	<Card as="section" aria-label="Vorschau: Posteingang">
+		<div class="preview-head">
+			<h3>Posteingang</h3>
+			<span class="muted">3 neu</span>
+		</div>
+		<ul class="rows">
+			{
+				mails.map((mail) => (
+					<li class="row">
+						<span class="badge round">{mail.initial}</span>
+						<span class="row-text">
+							<span class="row-title">{mail.from}</span>
+							<span class="row-sub">{mail.subject}</span>
+						</span>
+						<span class="time">{mail.time}</span>
+					</li>
+				))
+			}
+		</ul>
 	</Card>
+
+	<p class="foot">statt <span>Google Workspace</span> oder <span>Microsoft 365</span></p>
+</article>
+
+<article class="chapter" id="platform" data-chapter>
+	<header class="head">
+		<PanelTitle level={2} title="Eigen Platform" hint="Deine IT, ohne IT-Abteilung" />
+		<p class="text">
+			Eigen übernimmt, was sonst jemand nebenbei erledigt: Konten, Zugänge, Backups und Updates. Neue Leute bekommen mit
+			einem Konto Zugang zu allem, und wer geht, ist mit einem Klick überall raus. Mailserver, Domain und weitere Tools
+			aus dem Katalog laufen hier, alle mit demselben Login.
+		</p>
+	</header>
 
 	<Card as="section" aria-label="Vorschau: Apps">
 		<div class="preview-head">
@@ -65,43 +106,65 @@ const mails = [
 		</ul>
 	</Card>
 
-	<p class="foot">statt <span>Heroku</span> oder <span>Coolify</span></p>
+	<!-- Für Entwickler: zweite Ebene unter der Vorschau, kein Hauptargument. -->
+	<div class="dev">
+		<p class="dev-text">Eigene Apps kommen per Git-Push oder Docker-Image dazu, mit Domain und HTTPS.</p>
+		<Card class="terminal" aria-label="Eigene App im Terminal">
+			<code>$ git push eigen main</code>
+			<code class="muted">✓ Läuft auf shop.deine-firma.de</code>
+		</Card>
+	</div>
+
+	<p class="foot">statt <span>IT-Dienstleister</span> oder <span>Passwort-Liste</span></p>
 </article>
 
-<article class="chapter" id="workspace" data-chapter>
+<article class="chapter" id="agenten" data-chapter>
 	<header class="head">
-		<PanelTitle level={2} title="Eigen Workspace" hint="Deine Mail, auf deinem Server" />
+		<PanelTitle level={2} title="Agenten" hint="Mit der KI deiner Wahl" />
 		<p class="text">
-			Eigene Adresse mit deiner Domain, Postfächer fürs ganze Team, Kalender und Kontakte gleich dabei. Läuft bei dir –
-			oder bei uns in Deutschland.
+			Sag Claude, ChatGPT, Le Chat oder deinem eigenen Modell, was zu tun ist, und Eigen erledigt es. Der Assistent legt
+			ein Konto für die neue Kollegin an, fasst den Chat von gestern zusammen oder findet das Angebot vom März. Er sieht
+			nur, was du sehen darfst, und fragt nach, bevor er etwas löscht.
 		</p>
 	</header>
 
-	<Card as="section" aria-label="Vorschau: Posteingang">
+	<Card as="section" aria-label="Vorschau: Assistent">
 		<div class="preview-head">
-			<h3>Posteingang</h3>
-			<span class="muted">3 neu</span>
+			<h3>„Lena fängt Montag an“</h3>
+			<span class="muted">3 erledigt</span>
 		</div>
 		<ul class="rows">
 			{
-				mails.map((mail) => (
+				steps.map((step) => (
 					<li class="row">
-						<span class="badge round">{mail.initial}</span>
+						<span class="badge">{step.initial}</span>
 						<span class="row-text">
-							<span class="row-title">{mail.from}</span>
-							<span class="row-sub">{mail.subject}</span>
+							<span class="row-title">{step.title}</span>
+							<span class="row-sub">{step.sub}</span>
 						</span>
-						<span class="time">{mail.time}</span>
+						<span class="status">
+							<span class="dot" aria-hidden="true" />
+							erledigt
+						</span>
 					</li>
 				))
 			}
 		</ul>
 	</Card>
 
-	<p class="foot">statt <span>Outlook</span> oder <span>Gmail</span></p>
+	<p class="foot">statt <span>Copilot</span> oder <span>Notion AI</span></p>
 </article>
 
-<PlatzhalterKapitel id="compliance" label="Compliance" hint="Deine Daten, nach deutschem Recht" page="Produkt" />
+<article class="chapter" id="compliance" data-chapter>
+	<header class="head">
+		<PanelTitle level={2} title="Compliance" hint="Deine Daten, nach deutschem Recht" />
+		<p class="text">
+			Eigen läuft in Rechenzentren in Deutschland oder auf deinen eigenen Servern. Welche KI deine Daten sieht,
+			entscheidest du. Mit einem eigenen Modell verlassen sie dein Haus nie.
+		</p>
+	</header>
+</article>
+
 <OpenSource />
 
 <style>
@@ -130,6 +193,20 @@ const mails = [
 		max-width: 32em;
 		color: var(--color-text-secondary);
 		font-size: var(--text-16);
+		line-height: 1.3;
+	}
+
+	/* Entwickler-Zeile: kleiner und leiser als der Kapiteltext, Terminal gleich darunter. */
+	.dev {
+		display: flex;
+		flex-direction: column;
+		gap: var(--layout-inner);
+	}
+
+	.dev-text {
+		max-width: 32em;
+		color: var(--color-text-tertiary);
+		font-size: var(--text-14);
 		line-height: 1.3;
 	}
 
