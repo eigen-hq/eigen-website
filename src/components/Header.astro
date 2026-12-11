@@ -420,8 +420,8 @@ const { page = '' } = Astro.props;
 		.caret {
 			position: fixed;
 			top: auto;
-			/* Mitte der Glasfläche auf Höhe von Impressum/Datenschutz. */
-			bottom: calc(max(var(--layout-edge), env(safe-area-inset-bottom)) - 8.5px);
+			/* Eigene Höhe, nicht mittig zu Impressum/Datenschutz: die stehen ganz unten am Rand. */
+			bottom: max(var(--layout-edge), env(safe-area-inset-bottom));
 			/* Runde Glasfläche wie Button glass: zeigt, dass das Zeichen ein Knopf ist. */
 			width: 64px;
 			height: 64px;
