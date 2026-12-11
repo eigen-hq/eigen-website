@@ -296,14 +296,14 @@ const { page = '' } = Astro.props;
 			line-height: 1;
 		}
 
-		/* Kleiner Hinweis über dem Wort: „öffnen“, in beiden Zuständen.
+		/* Kleiner Hinweis unter dem Wort: „öffnen“, in beiden Zuständen.
 		   Absolut, damit das Wort selbst auf Höhe der Button-Beschriftungen bleibt. */
 		.keytip::before {
 			content: 'öffnen';
 			position: absolute;
-			bottom: 100%;
+			top: 100%;
 			left: 50%;
-			translate: -50% -3px;
+			translate: -50% 3px;
 			font-size: 10px;
 			letter-spacing: normal;
 			text-transform: none;
