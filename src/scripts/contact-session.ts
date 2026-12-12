@@ -1,7 +1,7 @@
 /**
  * Sprechen (Kontakt): eine Sitzung nimmt das Mikro und liefert LiveEvents (data/contact.ts).
- * Mit eigenem Server über `liveUrl`, sonst in der Entwicklung die Demo (contact-demo.ts, wird
- * nur unter import.meta.env.DEV geladen und landet so nicht im Build).
+ * Mit eigenem Server über `liveUrl`, sonst überall (lokal und live) die Demo (contact-demo.ts,
+ * erst beim Start geladen).
  */
 import { liveUrl, type LiveEvent } from '../data/contact';
 
@@ -99,10 +99,9 @@ const serverSession: StartSession = ({ stream, emit, fail, context }) => {
 /** Sitzung je nach Umgebung; null, wenn Sprechen hier nicht geht. */
 export async function sessionFactory(): Promise<StartSession | null> {
 	if (liveUrl) return serverSession;
-	if (import.meta.env.DEV) return (await import('./contact-demo')).demoSession;
-	return null;
+	return (await import('./contact-demo')).demoSession;
 }
 
-/** Ob Sprechen angeboten wird (Server oder Entwicklung, Browser mit Mikro). */
+/** Ob Sprechen angeboten wird: Browser mit Mikro (ohne Server als Demo). */
 export const voiceAvailable =
-	(!!liveUrl || import.meta.env.DEV) && !!navigator.mediaDevices?.getUserMedia && typeof MediaRecorder !== 'undefined';
+	!!navigator.mediaDevices?.getUserMedia && typeof MediaRecorder !== 'undefined';

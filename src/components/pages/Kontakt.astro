@@ -27,8 +27,8 @@ import Input from '../Input.astro';
 import PanelTitle from '../panel/PanelTitle.astro';
 import { contactEmail, liveUrl } from '../../data/contact';
 
-/** Demo-Hinweis, solange kein Server mitschreibt (nur in astro dev sichtbar). */
-const demo = import.meta.env.DEV && !liveUrl;
+/** Demo-Hinweis, solange kein Server mitschreibt (lokal und live gleich). */
+const demo = !liveUrl;
 const bars = Array.from({ length: 20 });
 ---
 

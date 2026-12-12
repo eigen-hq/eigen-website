@@ -11,10 +11,10 @@
  *
  * Noch kein Backend. Solange `sendUrl` fehlt, öffnet „Senden“ das Mailprogramm mit der fertigen
  * Nachricht (deckt die Datenschutzerklärung unter „Kontakt per E-Mail“ schon ab). Solange
- * `liveUrl` fehlt, gibt es Sprechen nur in der Entwicklung (astro dev) als Demo: Der Text folgt
- * einem festen Beispiel und läuft nur weiter, während man spricht; er gibt nicht wieder, was
- * man wirklich sagt (scripts/contact-demo.ts, kommt nicht in den Build). Auf der fertigen Seite
- * ist Sprechen ohne `liveUrl` ausgeblendet.
+ * `liveUrl` fehlt, ist Sprechen eine Demo, lokal und live gleich (mit Hinweis „Demo“): Der Text
+ * folgt einem festen Beispiel und läuft nur weiter, während man spricht; er gibt nicht wieder,
+ * was man wirklich sagt (scripts/contact-demo.ts). Das Mikro misst dabei nur den Pegel im
+ * Browser, es wird nichts aufgenommen oder verschickt.
  *
  * Mitschrift und Zusammenfassung nur auf eigenem Server (Spracherkennung und Sprachmodell bei
  * uns in Deutschland), nie über die Spracherkennung des Browsers: Chrome und Safari schicken die
@@ -35,7 +35,7 @@ export const sendUrl: string | null = null;
  * der Server dieselbe Zusammenfassung fortsetzt und `summary` wieder die ganze Liste ist), dann
  * die Aufnahme in Stücken (MediaRecorder, binär), am Ende `{"type":"end"}`. Pause hält nur die
  * Aufnahme an (es kommen keine Stücke), der Server muss dafür nichts tun. Der Server antwortet
- * mit `LiveEvent`s als JSON und zuletzt mit `{"type":"done"}`. null: nur Demo in der Entwicklung.
+ * mit `LiveEvent`s als JSON und zuletzt mit `{"type":"done"}`. null: Demo (lokal und live).
  */
 export const liveUrl: string | null = null;
 

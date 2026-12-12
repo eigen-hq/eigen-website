@@ -1,7 +1,8 @@
 /**
- * Demo fürs Sprechen (Kontakt), nur in der Entwicklung (contact-session.ts lädt sie unter
- * import.meta.env.DEV, im Build fehlt sie). Ein festes Beispiel, Wort für Wort: läuft nur
- * weiter, solange das Mikro Stimme hört, und gibt NICHT wieder, was wirklich gesagt wird.
+ * Demo fürs Sprechen (Kontakt), solange kein Server da ist, lokal wie live (die Seite zeigt
+ * dazu „Demo“). Das Mikro dient nur dem Pegel, nichts verlässt den Browser. Ein festes
+ * Beispiel, Wort für Wort: läuft nur weiter, solange das Mikro Stimme hört, und gibt NICHT
+ * wieder, was wirklich gesagt wird.
  * Nach jedem Satz wächst die Zusammenfassung um ihren Punkt, so wie es der Server später tut.
  */
 import type { StartSession } from './contact-session';
