@@ -2,8 +2,8 @@
 /**
  * Team-Tafel (Produkt-Seite, Platform): wer im Team welche Tools nutzen darf, auf einen Blick.
  * Zeilen = Personen mit Avatar, Spalten = Tools aus Eigen, je in einer Akzentfarbe.
- * Erzählt zwei Momente: Lena fängt an (ihre Punkte gehen nacheinander an, „Neu · startklar“), Jonas
- * geht (seine Punkte gehen aus, er wird grau, „Geht · gesperrt“). Ohne Skript und ohne Bewegungswunsch
+ * Erzählt zwei Momente: Lena fängt an (ihre Punkte gehen nacheinander an, „Neu, startklar“), Jonas
+ * geht (seine Punkte gehen aus, er wird grau, „Geht, gesperrt“). Ohne Skript und ohne Bewegungswunsch
  * steht der Endzustand da; sonst spielt es beim ersten Blick ab (scripts/reveal.ts).
  * Nur Tools in Eigen: was außerhalb läuft (Canva, Shopify …), regelt Eigen nicht.
  */
@@ -58,8 +58,8 @@ const before = [true, true, true, false];
 						<span class="names">
 							<span class="name">{r.name}</span>
 							{!r.moment && <span class="role">{r.role}</span>}
-							{r.moment === 'kommt' && <span class="tag go"><span class="tag-role">{r.role} · </span>startklar</span>}
-							{r.moment === 'geht' && <span class="tag stop"><span class="tag-role">{r.role} · </span>gesperrt</span>}
+							{r.moment === 'kommt' && <span class="tag go"><span class="tag-role">{r.role}, </span>startklar</span>}
+							{r.moment === 'geht' && <span class="tag stop"><span class="tag-role">{r.role}, </span>gesperrt</span>}
 						</span>
 					</span>
 					{tools.map((t, i) => (
