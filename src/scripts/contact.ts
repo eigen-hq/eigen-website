@@ -348,6 +348,10 @@ async function startLive() {
 	starting = true;
 	try {
 		await beginLive(view);
+	} catch (error) {
+		// Nicht stumm scheitern (z. B. Modul lädt nicht, Audio geht nicht): sagen, was geht.
+		console.error(error);
+		setStatus('Sprechen ließ sich gerade nicht starten. Schreib uns einfach.', true);
 	} finally {
 		starting = false;
 	}
