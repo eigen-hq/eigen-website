@@ -5,9 +5,11 @@
  * mit: etwas kleinere Augen, leichtes Lächeln, Blick folgt der Schreibmarke, nickt bei jedem
  * Anschlag (tap). Dazu kurze Reaktionen auf das Getippte (react, siehe REACTIONS und
  * contact-reactions.ts): staunt bei „!!!“, legt den Kopf schief bei „?“, lacht bei „:)“ usw.
- * So sieht man schon am Gesicht, ob es zuhört oder mitliest. Es fliegt zu dem, was gerade
- * geschrieben wird (Zusammenfassung, Antwort), wippt beim Schreiben, blinzelt, und die Augen
- * gehen mit der Stimme mit. Koordinaten im Zeichen 160 × 160 (Logo-Datei 32 × 32, mal 5).
+ * So sieht man schon am Gesicht, ob es zuhört oder mitliest. Beim Sprechen sitzt es fest oben
+ * rechts an der Zusammenfassung und hält einen Block (pad); schreibt es mit (writing), fährt
+ * der Stift über den Block und Zeilen entstehen. Antworten aus den FAQ bringt es selbst: Es
+ * trägt eine kleine Karte (carry) hin und legt sie ab. Es blinzelt, und die Augen gehen mit
+ * der Stimme mit. Koordinaten im Zeichen 160 × 160 (Logo-Datei 32 × 32, mal 5).
  * Eine Schleife je Maskottchen, läuft nur, solange es sichtbar ist und sich etwas bewegt; in
  * Ruhe schläft sie bis zum nächsten Blinzeln. stop() beendet sie.
  */
@@ -27,8 +29,12 @@ export interface Mood {
 	look: { x: number; y: number };
 	/** Pegel der Stimme 0…1 (Augen gehen mit). */
 	level: number;
-	/** Schreibt gerade: wippt, schaut aufs Geschriebene. */
+	/** Schreibt gerade: Stift fährt über den Block, schaut darauf, wippt. */
 	writing: boolean;
+	/** Hält den Block (beim Sprechen). */
+	pad: boolean;
+	/** Trägt eine Karte (bringt eine Antwort). */
+	carry: boolean;
 	/** 0 hört zu (Lächeln, große Augen), 1 liest mit (etwas kleinere Augen, kleineres Lächeln). */
 	read: number;
 	/** Kopf zur Seite neigen, wohin es schaut (Grad). */
@@ -112,6 +118,8 @@ export const REACTIONS = {
 	paste: { dur: 1.8, eyeH: 1.3, lean: 0.92, scan: true, smile: 10, hop: 0.6 },
 	/** Lange Nachricht (je 300 Zeichen): anerkennendes Nicken. */
 	milestone: { dur: 0.9, eyeH: 1.15, smile: 34, hop: -0.6 },
+	/** Antwort abgelegt: „bitte schön“, freut sich kurz. */
+	deliver: { dur: 0.9, eyeH: 0.45, eyeW: 1.1, eyeY: -3, smile: 38, mouth: 6, hop: 0.5 },
 } satisfies Record<string, Expr>;
 
 export type Reaction = keyof typeof REACTIONS;
@@ -166,11 +174,16 @@ export function mascot(el: HTMLElement): Mascot | null {
 	const strokeL = q('stroke-l') as SVGRectElement | null;
 	const strokeR = q('stroke-r') as SVGRectElement | null;
 	if (!eyeL || !eyeR || !armL || !armR || !strokeL || !strokeR) return null;
+	// Block, Stift und Karte: Zubehör, fehlt es, geht alles andere trotzdem.
+	const pad = q('pad');
+	const pen = q('pen');
+	const lines = [0, 1, 2].map((i) => q(`line-${i}`) as SVGRectElement | null);
+	const card = q('card');
 
 	const motion = matchMedia('(prefers-reduced-motion: reduce)');
 	let reduce = motion.matches;
 	const target: Spot = { x: 0, y: 0, size: BASE };
-	const m: Mood = { face: 0, look: { x: 0, y: 0 }, level: 0, writing: false, read: 0, turn: 0 };
+	const m: Mood = { face: 0, look: { x: 0, y: 0 }, level: 0, writing: false, pad: false, carry: false, read: 0, turn: 0 };
 	const px = new Follow(0, 8, 0.78);
 	const py = new Follow(0, 8, 0.78);
 	const ps = new Follow(BASE, 10, 0.85);
@@ -183,6 +196,10 @@ export function mascot(el: HTMLElement): Mascot | null {
 	const bounce = new Follow(0, 13, 0.3);
 	const tiltF = new Follow(0, 10, 0.6);
 	const turnF = new Follow(0, 9, 0.75);
+	const padF = new Follow(0, 12, 0.8);
+	const cardF = new Follow(0, 14, 0.75);
+	/** Fortschritt auf dem Block: 0…3 Zeilen, dann kurz Pause, dann neue Seite. */
+	let written = 0;
 	let expr: Expr | null = null;
 	let exprAt = 0;
 	let tapAt = -1;
@@ -197,7 +214,7 @@ export function mascot(el: HTMLElement): Mascot | null {
 	let still = 0;
 	let sleepTimer = 0;
 	let sleptAt = 0;
-	const springs = () => [px, py, ps, pose, gx, gy, lv, rd, nod, bounce, tiltF, turnF];
+	const springs = () => [px, py, ps, pose, gx, gy, lv, rd, nod, bounce, tiltF, turnF, padF, cardF];
 
 	const draw = () => {
 		reduce = motion.matches;
@@ -209,8 +226,9 @@ export function mascot(el: HTMLElement): Mascot | null {
 		const y = reduce ? py.x : py.step(target.y, dt);
 		const size = reduce ? ps.x : ps.step(target.size, dt);
 		const p = reduce ? m.face : pose.step(m.face, dt);
-		const lx = gx.step(m.writing ? -0.4 : m.look.x, dt);
-		const ly = gy.step(m.writing ? 0.7 : m.look.y, dt);
+		// Schreibt: schaut links runter auf den Block.
+		const lx = gx.step(m.writing ? -0.85 : m.look.x, dt);
+		const ly = gy.step(m.writing ? 0.45 : m.look.y, dt);
 		const lev = lv.step(m.level, dt);
 		const r = reduce ? m.read : rd.step(m.read, dt);
 		const n = reduce ? 0 : nod.step(0, dt);
@@ -232,7 +250,7 @@ export function mascot(el: HTMLElement): Mascot | null {
 		const speed = Math.hypot(px.v, py.v);
 		const tilt = reduce ? 0 : Math.max(-18, Math.min(18, px.v * 0.04)) + etilt + turnF.step(m.turn, dt);
 		const stretch = reduce ? 0 : Math.min(0.18, speed / 4000);
-		const bob = m.writing && !reduce ? Math.sin(t * 16) * 0.06 : 0;
+		const bob = m.writing && !reduce ? Math.sin(t * 16) * 0.025 : 0;
 		const k = (size / BASE) * lean;
 		// Zurückweichen/Hüpfen um die Mitte, nicht um die Ecke oben links.
 		const cx = (size / 2) * (1 - lean);
@@ -282,6 +300,32 @@ export function mascot(el: HTMLElement): Mascot | null {
 		armR.setAttribute('transform', `translate(${f2(jx)} ${f2(jy)}) rotate(${f2(L(-90, -angle, pf))})`);
 		setRect(strokeL, len + h, h, L(5, h / 2, pf), -len - h / 2, -h / 2);
 		setRect(strokeR, len + h, h, L(5, h / 2, pf), -h / 2, -h / 2);
+
+		// Block links neben dem Gesicht: wächst aus der Hand (Mitte rechts), Stift schreibt Zeilen.
+		const pv = reduce ? (m.pad ? 1 : 0) : padF.step(m.pad ? 1 : 0, dt);
+		if (pad) {
+			pad.setAttribute('opacity', String(f2(Math.min(1, pv * 1.4))));
+			pad.setAttribute('transform', `translate(-16 104) scale(${f2(Math.max(0.001, pv))}) translate(16 -104)`);
+		}
+		if (m.writing && !reduce) written = (written + dt * 1.3) % 3.8;
+		const widths = [56, 48, 34];
+		const shown = reduce ? [56, 48, 34] : widths.map((w, i) => Math.max(0, Math.min(w, (written - i) * w)));
+		lines.forEach((line, i) => line?.setAttribute('width', String(f2(shown[i]))));
+		if (pen) {
+			// Spitze am Ende der Zeile, die gerade entsteht; zittert beim Schreiben, ruht sonst schräg.
+			const row = Math.min(2, Math.floor(written));
+			const tipX = -86 + shown[row];
+			const tipY = 88 + row * 20 + (m.writing && !reduce ? Math.sin(t * 34) * 3 : -10);
+			const lift = written > 3 ? -14 : 0;
+			pen.setAttribute('transform', `translate(${f2(tipX)} ${f2(tipY + lift)}) rotate(${m.writing ? 24 : 34})`);
+		}
+
+		// Karte unter dem Gesicht, wie in den Armen getragen.
+		const cv = reduce ? (m.carry ? 1 : 0) : cardF.step(m.carry ? 1 : 0, dt);
+		if (card) {
+			card.setAttribute('opacity', String(f2(Math.min(1, cv * 1.4))));
+			card.setAttribute('transform', `translate(80 150) scale(${f2(Math.max(0.001, cv))}) translate(-80 -150)`);
+		}
 	};
 
 	/** Ruhig: keine Reaktion, schreibt nicht, alle Federn stehen (Ziel erreicht, kein Tempo). */
@@ -292,7 +336,9 @@ export function mascot(el: HTMLElement): Mascot | null {
 		springs().every((f) => Math.abs(f.v) < 0.05) &&
 		Math.abs(px.x - target.x) < 0.2 &&
 		Math.abs(py.x - target.y) < 0.2 &&
-		Math.abs(ps.x - target.size) < 0.2;
+		Math.abs(ps.x - target.size) < 0.2 &&
+		Math.abs(padF.x - (m.pad ? 1 : 0)) < 0.01 &&
+		Math.abs(cardF.x - (m.carry ? 1 : 0)) < 0.01;
 
 	const loop = () => {
 		draw();

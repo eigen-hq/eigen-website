@@ -83,6 +83,11 @@ let message = '';
 let summary: string[] = [];
 /** Neue Fassung angekündigt: einmal ins Feld, auch wenn Punkte und Nachricht zugleich kommen. */
 let draftQueued = false;
+/** Antwort, die das Maskottchen gerade bringt (carry: hält die Karte noch). */
+let errand: { el: HTMLElement; carry: boolean } | null = null;
+/** Antworten der Reihe nach bringen; neue Zählung bricht offene Gänge ab (Fertig, Abbruch). */
+let errands: Promise<void> = Promise.resolve();
+let errandRun = 0;
 /** Gerade beim Starten (Mikro-Freigabe offen): verhindert doppeltes Starten. */
 let starting = false;
 /** Antworten aus der FAQ, erst beim ersten Sprechen geladen (bringt die ganze FAQ mit). */
@@ -183,20 +188,12 @@ function spotOf(rect: DOMRect, size: number, dx = 0, dy = 0): Spot | null {
 	return { x: rect.left - base.left + dx, y: rect.top - base.top + dy, size };
 }
 
-/** Ende des Textes in einem Element (letzte Zeile), für die Schreibmarke. */
-function caretRect(el: HTMLElement) {
-	const range = document.createRange();
-	range.selectNodeContents(el);
-	const rects = range.getClientRects();
-	return rects.length ? rects[rects.length - 1] : el.getBoundingClientRect();
-}
-
 function place(instant = false) {
 	if (!view?.mascot) return;
 	const state = view.form.dataset.state as State;
 	const m = view.mascot;
 	let spot: Spot | null = null;
-	const mood: Partial<Mood> = { level: live?.level ?? 0, writing: false, look: { x: 0, y: 0 }, turn: 0 };
+	const mood: Partial<Mood> = { level: live?.level ?? 0, writing: false, pad: false, carry: false, look: { x: 0, y: 0 }, turn: 0 };
 
 	const field = view.form.querySelector<HTMLTextAreaElement>('[data-contact-message]');
 	if (state === 'idle') {
@@ -223,24 +220,22 @@ function place(instant = false) {
 		else if (talking) Object.assign(mood, { face: 1, read: 0, look: { x: 0, y: 1 } });
 		else Object.assign(mood, { face: 0, read: 0 });
 	} else if (state === 'live') {
-		const job = queue[0];
-		if (job?.el.isConnected) {
-			// Schreibt: sitzt am Ende der Zeile, die gerade entsteht.
-			const r = caretRect(job.el);
-			const size = 28;
-			const base = view.chapter.getBoundingClientRect();
-			spot = spotOf(r, size, r.width + 4, r.height / 2 - size / 2);
-			if (spot) spot.x = Math.min(spot.x, base.width - size);
-			Object.assign(mood, { face: 1, read: 0, writing: true });
+		if (errand?.el.isConnected) {
+			// Bringt eine Antwort: fliegt mit der Karte oben rechts an ihren Platz, legt sie ab.
+			const r = errand.el.getBoundingClientRect();
+			spot = spotOf(r, 40, r.width - 40 - 14, -22);
+			Object.assign(mood, { face: 1, read: 0, carry: errand.carry, look: { x: -0.2, y: 0.8 } });
 		} else {
-			// Hört zu: oben rechts auf der Zusammenfassung, Blick auf die Mitschrift.
+			// Sitzt fest oben rechts an der Zusammenfassung, mit dem Block in der Hand. Schreibt es
+			// gerade einen Punkt, fährt der Stift; sonst hört es zu und schaut auf die Mitschrift.
 			const card = $('.summary');
 			if (card) {
 				const r = card.getBoundingClientRect();
-				spot = spotOf(r, 36, r.width - 36 - 20, 14);
+				spot = spotOf(r, 48, r.width - 48 - 16, -20);
 			}
+			const writing = !!queue[0]?.el.isConnected;
 			// Pause: schaut hoch zu dir und wartet.
-			Object.assign(mood, { face: 1, read: 0, look: live?.paused ? { x: 0, y: 0.1 } : { x: -0.3, y: 1 } });
+			Object.assign(mood, { face: 1, read: 0, pad: true, writing, look: live?.paused ? { x: 0, y: 0.1 } : { x: -0.3, y: 1 } });
 		}
 	} else {
 		const seat = $('[data-mascot-spot="review"]');
@@ -287,6 +282,43 @@ function flushTyping() {
 	queue = [];
 	clearInterval(typing);
 	typing = 0;
+}
+
+// ---------- Antworten bringen ----------
+
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/** Karte erscheinen lassen: geht von oben rechts auf, wo das Maskottchen sie ablegt. */
+function reveal(card: HTMLElement) {
+	if (!card.classList.contains('is-waiting')) return;
+	card.classList.remove('is-waiting');
+	card.classList.add('is-arriving');
+}
+
+/** Hinfliegen mit der Karte, ablegen, kurz freuen, zurück an den Platz. */
+async function bring(card: HTMLElement, run: number) {
+	if (run !== errandRun || !card.isConnected) return;
+	if (!view?.mascot || reduce()) return reveal(card);
+	errand = { el: card, carry: true };
+	place();
+	await wait(650);
+	if (run !== errandRun) return;
+	reveal(card);
+	errand = { el: card, carry: false };
+	view?.mascot?.react('deliver');
+	place();
+	await wait(700);
+	if (run !== errandRun) return;
+	errand = null;
+	place();
+}
+
+/** Alle offenen Antworten gleich zeigen, Maskottchen zurück (Fertig, Abbruch, Seitenwechsel). */
+function flushErrands() {
+	errandRun++;
+	errand = null;
+	errands = Promise.resolve();
+	view?.form.querySelectorAll<HTMLElement>('.answer.is-waiting').forEach(reveal);
 }
 
 // ---------- Nachricht im Feld ----------
@@ -414,9 +446,13 @@ function onEvent(event: LiveEvent) {
 		link.href = event.href ?? '/faq';
 		link.textContent = 'FAQ';
 		src.append(link);
+		a.textContent = event.answer;
 		card.append(q, a, src);
+		// Steht schon an ihrem Platz, aber unsichtbar: Das Maskottchen bringt sie hin.
+		card.classList.add('is-waiting');
 		box.append(card);
-		enqueue(a, event.answer);
+		const run = errandRun;
+		errands = errands.then(() => bring(card, run));
 		announce(`Antwort aus den FAQ zu: ${event.question}`);
 	}
 }
@@ -598,6 +634,7 @@ async function finishLive(focus = false) {
 	if (live !== state) return;
 	live = null;
 	flushTyping();
+	flushErrands();
 
 	// Die Nachricht steht schon im Feld (wächst beim Sprechen mit); letzte Fassung nachziehen.
 	applyDraft();
@@ -637,6 +674,7 @@ function cancelLive() {
 	release(state);
 	state.session.cancel();
 	flushTyping();
+	flushErrands();
 	state.view.form.dataset.state = 'idle';
 	syncSend(state.view.form);
 }
