@@ -77,6 +77,8 @@ const answered = new Set<string>();
  */
 let inserted = '';
 let insertedCount = 0;
+/** Ausformulierte Nachricht aus der Sitzung (LiveEvent `message`); leer: Punkte stattdessen. */
+let message = '';
 /** Gerade beim Starten (Mikro-Freigabe offen): verhindert doppeltes Starten. */
 let starting = false;
 /** Antworten aus der FAQ, erst beim ersten Sprechen geladen (bringt die ganze FAQ mit). */
@@ -306,6 +308,8 @@ function onEvent(event: LiveEvent) {
 				else if (li.textContent !== point) li.textContent = point;
 			}
 		});
+	} else if (event.type === 'message') {
+		message = event.text;
 	} else if (event.type === 'answer') {
 		if (answered.has(event.question)) return;
 		answered.add(event.question);
@@ -385,12 +389,14 @@ async function beginLive(v: View) {
 		}
 		inserted = '';
 		insertedCount = 0;
+		message = '';
 	}
 	const saying = $('[data-contact-saying]');
 	if (saying) saying.textContent = '';
 	const context = {
 		points: [...(list?.children ?? [])].map((li) => li.textContent?.trim() ?? '').filter(Boolean),
 		said: $('[data-contact-said]')?.textContent ?? '',
+		message,
 	};
 	setStatus('');
 
@@ -511,16 +517,18 @@ async function finishLive(focus = false) {
 	const field = form.querySelector<HTMLTextAreaElement>('[data-contact-message]');
 	if (field && points.length) {
 		const line = (p: string) => `– ${p}`;
-		const text = points.map(line).join('\n');
+		// Ausformuliert, wenn die Sitzung eine Nachricht geschickt hat; sonst die Punkte.
+		const text = message.trim() || points.map(line).join('\n');
 		if (inserted && field.value.includes(inserted)) {
 			// Weiter erzählt, Block unverändert: durch die ganze Zusammenfassung ersetzen
 			// (als Funktion, damit „$&“ o. Ä. im Text nicht als Muster gilt).
 			field.value = field.value.replace(inserted, () => text);
 		} else {
-			// Neu, oder Block inzwischen bearbeitet: nur was noch nicht drin ist, unten dazu.
+			// Neu, oder Block inzwischen bearbeitet: nur was noch nicht drin ist, unten dazu
+			// (die eigene Fassung bleibt, neue Punkte kommen als Aufzählung darunter).
 			const fresh = inserted ? points.slice(insertedCount).map(line).join('\n') : text;
 			const before = field.value.trimEnd();
-			if (fresh) field.value = before ? `${before}\n${fresh}` : fresh;
+			if (fresh) field.value = before ? `${before}\n\n${fresh}` : fresh;
 		}
 		inserted = text;
 		insertedCount = points.length;
@@ -536,7 +544,7 @@ async function finishLive(focus = false) {
 	setState('review');
 	requestAnimationFrame(() => markFilled(form));
 	setStatus(points.length ? 'Das ist deine Nachricht. Lies drüber, Mail dazu, dann senden.' : '');
-	announce('Fertig. Die Zusammenfassung steht jetzt als Nachricht in der Box.');
+	announce('Fertig. Deine Nachricht steht ausformuliert in der Box.');
 	// „Tippen“: ins Feld. Sonst Fokus vom verschwundenen „Fertig“ auf „Weiter erzählen“.
 	if (focus) field?.focus();
 	else if (form.contains(document.activeElement) || document.activeElement === document.body)
@@ -570,6 +578,7 @@ function clearConversation() {
 	answered.clear();
 	inserted = '';
 	insertedCount = 0;
+	message = '';
 }
 
 // ---------- Senden ----------

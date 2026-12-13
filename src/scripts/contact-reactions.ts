@@ -15,9 +15,9 @@
  *     sonst negativ (:( :/ 😢 …)    sad        fühlt mit
  *   haha hihi hehe lol            laugh
  *   WORT IN GROSSBUCHSTABEN (≥ 4) shout      erschrickt
- *   !!! (und mehr) / !! / !       bang3/2/1  immer mehr Staunen
- *   ?? (und mehr) / ?             ask2/ask   Kopf schief, Braue hoch
- *   ... oder …                    think      überlegt, schaut nach oben
+ *   !!! / !! / !                  bang3/2/1  immer mehr Staunen (ab dem 4. nichts mehr)
+ *   ?? / ?                        ask2/ask   Kopf schief, Braue hoch (ab dem 3. nichts mehr)
+ *   ... oder …                    think      überlegt, schaut nach oben (nicht bei jedem Punkt mehr)
  *   Wort fertig (Leerzeichen/Satzzeichen danach):
  *     hallo hi hey moin servus …  hello      winkt mit dem Kopf
  *     danke merci thx …           thanks     freut sich
@@ -29,6 +29,10 @@
  *   mehrere gelöscht / 4. Löschen in Folge   erase   Augen zu, Kopfschütteln
  *   ein Zeichen gelöscht          oops       kurz zusammengekniffen
  *   sonst: Zeichen getippt        (keine; nur Nicken und Blick zur Schreibmarke)
+ *
+ * Gehaltene Taste (Löschen, „!“, Großbuchstaben …): jede Reaktion höchstens einmal je Folge,
+ * sonst startet sie bei jedem Tastenanschlag neu und das Maskottchen zittert. Löschen in Folge
+ * (Abstand < 600 ms): oops am Anfang, erase einmal beim 4., dazwischen und danach nichts.
  */
 import { emoticon } from 'emoticon';
 import { emojiEmotion } from 'emoji-emotion';
@@ -121,8 +125,9 @@ export class Reactor {
 			}
 			this.deletes = now - this.lastDeleteAt < 600 ? this.deletes + 1 : 1;
 			this.lastDeleteAt = now;
-			if (removed > 1 || this.deletes === 4) return 'erase';
-			return 'oops';
+			if (this.deletes === 4) return 'erase';
+			if (this.deletes > 1) return null;
+			return removed > 1 ? 'erase' : 'oops';
 		}
 		this.deletes = 0;
 
@@ -142,11 +147,11 @@ export class Reactor {
 
 		// Wort mit „!“ dahinter („Hallo!“, „Danke!!“): das Wort zählt mehr als ein einzelnes „!“.
 		if (word && bangs <= 1) return word;
-		if (bangs >= 3) return 'bang3';
+		if (bangs === 3) return 'bang3';
 		if (bangs === 2) return 'bang2';
-		if (asks >= 2) return 'ask2';
+		if (asks === 2) return 'ask2';
 		if (asks === 1) return 'ask';
-		if (/(?:\.\.\.|…)$/.test(head)) return 'think';
+		if (/(?:(?:^|[^.])\.\.\.|(?:^|[^…])…)$/.test(head)) return 'think';
 		if (bangs === 1) return 'bang1';
 		if (word) return word;
 

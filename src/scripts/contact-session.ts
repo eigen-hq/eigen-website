@@ -19,6 +19,8 @@ export interface LiveSession {
 export interface SessionContext {
 	points: string[];
 	said: string;
+	/** Ausformulierte Nachricht bisher (LiveEvent `message`), beim neuen Anfang leer. */
+	message: string;
 }
 
 export interface SessionInput {

@@ -185,6 +185,7 @@ export function mascot(el: HTMLElement): Mascot | null {
 	const turnF = new Follow(0, 9, 0.75);
 	let expr: Expr | null = null;
 	let exprAt = 0;
+	let tapAt = -1;
 	let placed = false;
 	let frame = 0;
 	let last = 0;
@@ -339,14 +340,26 @@ export function mascot(el: HTMLElement): Mascot | null {
 			wake();
 		},
 		tap() {
-			nod.v += 3;
+			// Gehaltene Taste (30 Anschläge pro Sekunde): höchstens alle 120 ms nicken, nicht zittern.
+			if (t - tapAt < 0.12) return;
+			tapAt = t;
+			nod.v = Math.min(nod.v + 3, 3);
 			wake();
 		},
 		react(name) {
-			expr = REACTIONS[name];
-			exprAt = t;
-			// Hüpfen: Stoß nach oben (positiv) oder unten (negativ, Nicken).
-			if (expr.hop && !reduce) bounce.v -= expr.hop * 260;
+			const next = REACTIONS[name];
+			const age = t - exprAt;
+			// Dieselbe Reaktion läuft noch: nicht neu starten, nur halten (sonst springt sie zurück).
+			if (expr === next && age < next.dur) {
+				exprAt = t - Math.min(age, 0.08);
+				return;
+			}
+			// Andere Reaktion mitten in einer laufenden: dort weiter, wo die Einblendung steht.
+			const shown = !expr ? 0 : age < 0.08 ? age / 0.08 : age < expr.dur * 0.6 ? 1 : Math.max(0, 1 - (age - expr.dur * 0.6) / (expr.dur * 0.4));
+			expr = next;
+			exprAt = t - shown * 0.08;
+			// Hüpfen: Stoß nach oben (positiv) oder unten (negativ, Nicken); nur aus der Ruhe.
+			if (expr.hop && !reduce && Math.abs(bounce.v) < 80) bounce.v -= expr.hop * 260;
 			wake();
 		},
 		stop() {

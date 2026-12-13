@@ -30,9 +30,9 @@ export const contactEmail = 'kontakt@eigen-platform.com';
 export const sendUrl: string | null = null;
 
 /**
- * WebSocket für Sprechen. Die Seite schickt zuerst `{"type":"context","points":[…],"said":"…"}`
+ * WebSocket für Sprechen. Die Seite schickt zuerst `{"type":"context","points":[…],"said":"…","message":"…"}`
  * (leer bei neuem Anfang; beim Weiter-Erzählen die Zusammenfassung und Mitschrift bisher, damit
- * der Server dieselbe Zusammenfassung fortsetzt und `summary` wieder die ganze Liste ist), dann
+ * der Server dieselbe Zusammenfassung und Nachricht fortsetzt und `summary` wieder die ganze Liste ist), dann
  * die Aufnahme in Stücken (MediaRecorder, binär), am Ende `{"type":"end"}`. Pause hält nur die
  * Aufnahme an (es kommen keine Stücke), der Server muss dafür nichts tun. Der Server antwortet
  * mit `LiveEvent`s als JSON und zuletzt mit `{"type":"done"}`. null: Demo (lokal und live).
@@ -48,7 +48,13 @@ export type LiveEvent =
 	/** Zusammenfassung bisher, ganz (Punkte in Reihenfolge, neue kommen hinten dazu). */
 	| { type: 'summary'; points: string[] }
 	/** Antwort auf eine Frage; ohne Server nur aus der FAQ (scripts/contact-answers.ts). */
-	| { type: 'answer'; question: string; answer: string; href?: string };
+	| { type: 'answer'; question: string; answer: string; href?: string }
+	/**
+	 * Nachricht bisher, ausformuliert und ganz (ersetzt die vorige): flüssiger Text mit Anrede
+	 * und Gruß, gern mit Aufzählung für Fragen oder Wünsche, nicht wörtlich das Gesagte. Steht
+	 * nach Fertig bzw. Tippen in der Box. Ohne sie landen dort die Punkte der Zusammenfassung.
+	 */
+	| { type: 'message'; text: string };
 
 /** Längste Aufnahme in Sekunden, danach hört das Mikro von selbst auf. */
 export const maxRecordSeconds = 180;

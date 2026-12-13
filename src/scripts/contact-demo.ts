@@ -7,24 +7,75 @@
  */
 import type { StartSession } from './contact-session';
 
-/** Satz und der Punkt, den er zur Zusammenfassung beiträgt. */
-const script: { said: string; point: string }[] = [
-	{ said: 'Hallo, wir sind eine kleine Agentur aus Leipzig, acht Leute.', point: 'Agentur aus Leipzig, 8 Personen' },
+/**
+ * Satz, sein Punkt für die Zusammenfassung und wie er in der ausformulierten Nachricht steht:
+ * `text` als Satz im Fließtext, `ask` als Frage in der Aufzählung.
+ */
+const script: { said: string; point: string; text?: string; ask?: string }[] = [
+	{
+		said: 'Hallo, wir sind eine kleine Agentur aus Leipzig, acht Leute.',
+		point: 'Agentur aus Leipzig, 8 Personen',
+		text: 'wir sind eine kleine Agentur aus Leipzig mit acht Leuten.',
+	},
 	{
 		said: 'Im Moment laufen Mail und Kalender über Google Workspace, dazu nutzen wir Slack.',
 		point: 'Heute: Google Workspace für Mail und Kalender, dazu Slack',
+		text: 'Mail und Kalender laufen bei uns gerade über Google Workspace, für den Austausch im Team nutzen wir Slack.',
 	},
-	{ said: 'Wir überlegen, das alles zu Eigen umzuziehen.', point: 'Wollen komplett zu Eigen wechseln' },
+	{
+		said: 'Wir überlegen, das alles zu Eigen umzuziehen.',
+		point: 'Wollen komplett zu Eigen wechseln',
+		text: 'Wir überlegen, das alles zu Eigen umzuziehen.',
+	},
 	{
 		said: 'Was zählt bei euch eigentlich als Person, also zahlen wir auch für unsere Freelancer?',
 		point: 'Frage: Zählen Freelancer als Person?',
+		ask: 'Zählen Freelancer bei euch als Person, zahlen wir also auch für sie?',
 	},
-	{ said: 'Und wie wird bezahlt, geht das auch per Lastschrift?', point: 'Frage: Bezahlung per Lastschrift?' },
+	{
+		said: 'Und wie wird bezahlt, geht das auch per Lastschrift?',
+		point: 'Frage: Bezahlung per Lastschrift?',
+		ask: 'Können wir per Lastschrift bezahlen?',
+	},
 	{
 		said: 'Am liebsten würden wir im Januar umsteigen und hätten gern vorher ein kurzes Gespräch.',
 		point: 'Wunsch: Umstieg im Januar, vorher kurzes Gespräch',
+		text: 'Am liebsten würden wir im Januar umsteigen. Vorher hätten wir gern ein kurzes Gespräch mit euch.',
 	},
 ];
+
+/**
+ * Nachricht aus den ersten `n` Sätzen, wie sie der Server ausformulieren würde: Anrede,
+ * Fließtext in Absätzen, Fragen gesammelt als Aufzählung, Gruß.
+ */
+function messageFor(n: number) {
+	const parts = script.slice(0, n);
+	if (!parts.length) return '';
+	const blocks: string[] = [];
+	let para: string[] = [];
+	let asks: string[] = [];
+	const flushPara = () => {
+		if (para.length) blocks.push(para.join(' '));
+		para = [];
+	};
+	const flushAsks = () => {
+		if (asks.length) blocks.push(`${asks.length === 1 ? 'Dazu eine Frage:' : 'Dazu ein paar Fragen:'}\n${asks.map((a) => `– ${a}`).join('\n')}`);
+		asks = [];
+	};
+	for (const s of parts) {
+		if (s.ask) {
+			flushPara();
+			asks.push(s.ask);
+		} else if (s.text) {
+			flushAsks();
+			para.push(s.text);
+		}
+	}
+	flushPara();
+	flushAsks();
+	// Der erste Satz beginnt klein: Er setzt die Anrede „Hallo,“ fort.
+	return `Hallo,\n\n${blocks.join('\n\n')}\n\nViele Grüße`;
+}
 
 /** Ab diesem Pegel zählt es als Sprechen. */
 const VOICE = 0.06;
@@ -47,6 +98,7 @@ export const demoSession: StartSession = ({ level, emit, context }) => {
 		points.push(s.point);
 		emit({ type: 'summary', points: [...points] });
 		sentence++;
+		emit({ type: 'message', text: messageFor(sentence) });
 		word = 0;
 	};
 
