@@ -14,14 +14,14 @@
  * Jedes Kapitel hat seine eigene Darstellung und Leitfarbe, keine Bildschirmfotos vom Produkt:
  * - Platform, Grün: Fragen aus dem IT-Alltag mit Antwort, kompakte Team-Tafel mit Avataren (wer darf was, Lena kommt, Jonas geht). Backups und
  *   Updates nur als Satz im Text: Grundausstattung, kein Feature zum Vorzeigen.
- * - Workspace, Blau: die Apps von Eigen (Icons wechseln durch), Brücke von Platform, die eigene Adresse mit den Apps, die man schon hat.
+ * - Workspace, Blau: die Apps von Eigen (seitlich scrollbar), Brücke von Platform, ein Projekt über alle Apps hinweg (Mail, Folien, Penpot aus dem Katalog, Call), am Ende fasst der Assistent zusammen, was offen ist.
  * - Agenten, Gold: Bitten an den Assistenten als schwebende Karten.
  * - Compliance, Rot: zwei Kacheln (Standort, KI); beworben wird die gehostete Variante.
  */
 import Alltag from '../panel/Alltag.astro';
 import Galerie from '../panel/Galerie.astro';
 import PanelTitle from '../panel/PanelTitle.astro';
-import AppHub from '../produkt/AppHub.astro';
+import Zusammenspiel from '../produkt/Zusammenspiel.astro';
 import AppKatalog from '../produkt/AppKatalog.astro';
 import AppReihe from '../produkt/AppReihe.astro';
 import ItAlltag from '../produkt/ItAlltag.astro';
@@ -84,7 +84,7 @@ const momente = [
 
 	<AppReihe />
 	<Bruecke />
-	<AppHub />
+	<Zusammenspiel />
 
 	<p class="foot"><a href="/preise#ersparnis">Workspace im Vergleich</a></p>
 </article>
