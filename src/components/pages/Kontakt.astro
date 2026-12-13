@@ -104,7 +104,7 @@ const bars = Array.from({ length: 20 });
 				<div class="reply-inner">
 					<label class="sr-only" for="contact-email">Mail-Adresse für die Antwort</label>
 					<Input id="contact-email" type="email" name="email" placeholder="Mail für die Antwort" autocomplete="email" required />
-					<button class="send" type="submit">Senden</button>
+					<button class="send" type="submit" disabled>Senden</button>
 				</div>
 			</div>
 
@@ -716,39 +716,24 @@ const bars = Array.from({ length: 20 });
 		pointer-events: none;
 	}
 
-	/* Mail und Senden klappen mit auf (0fr → 1fr, ohne feste Höhe). */
-	.reply {
-		display: grid;
-		grid-template-rows: 0fr;
-		opacity: 0;
-		transition:
-			grid-template-rows var(--dur-medium) var(--vt-ease-out),
-			opacity var(--dur-short) ease;
-	}
-
-	.form:not([data-state='live']):is(:has(.write:focus-within), [data-filled], [data-state='review']) .reply,
-	:global(html:not([data-voice])) .reply {
-		grid-template-rows: 1fr;
-		opacity: 1;
-	}
-
+	/* Mail und Senden stehen immer da. Solange keine Nachricht drinsteht, ausgegraut (die Mail
+	   lässt sich trotzdem schon eintragen); Senden geht erst mit Nachricht und nicht beim Sprechen. */
 	.reply-inner {
 		display: flex;
 		gap: var(--layout-tight);
-		min-height: 0;
-		overflow: hidden;
-		padding: 3px;
-		margin: -3px;
 	}
 
-	.form:not(:has(.write:focus-within)):not([data-filled]):not([data-state='review']) .reply-inner,
-	.form[data-state='live'] .reply-inner {
-		visibility: hidden;
-		transition: visibility 0s linear var(--dur-medium);
+	.reply-inner :global(input) {
+		transition: opacity var(--dur-short) ease;
 	}
 
-	:global(html:not([data-voice])) .reply-inner {
-		visibility: visible;
+	.form:not([data-filled]) .reply-inner :global(input:not(:focus)) {
+		opacity: 0.45;
+	}
+
+	.send:disabled {
+		opacity: 0.3;
+		cursor: default;
 	}
 
 	.send {

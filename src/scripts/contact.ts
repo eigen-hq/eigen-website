@@ -106,11 +106,18 @@ const announce = (text: string) => {
 	if (el) el.textContent = text;
 };
 
-/** Box offen halten, solange Text drin ist, und mit dem Text mitwachsen lassen. */
+/** Senden erst mit Nachricht, beim Sprechen nicht (dort erst Fertig). */
+function syncSend(form: HTMLFormElement) {
+	const send = form.querySelector<HTMLButtonElement>('.send');
+	if (send) send.disabled = !form.hasAttribute('data-filled') || form.dataset.state === 'live';
+}
+
+/** Feld mit dem Text mitwachsen lassen; Mail und Senden aus dem Grau holen, sobald Text drin ist. */
 function markFilled(form: HTMLFormElement) {
 	const field = form.querySelector<HTMLTextAreaElement>('[data-contact-message]');
 	const filled = !!field?.value.trim();
 	form.toggleAttribute('data-filled', filled);
+	syncSend(form);
 	if (!field) return;
 	field.style.height = '';
 	if (filled) field.style.height = `${field.scrollHeight + 2}px`;
@@ -419,6 +426,7 @@ function onEvent(event: LiveEvent) {
 function setState(state: State) {
 	if (!view) return;
 	view.form.dataset.state = state;
+	syncSend(view.form);
 	// Erst nach dem Umbau messen, dann noch einmal nach dem Hereinblenden.
 	requestAnimationFrame(() => place());
 	setTimeout(() => place(), 520);
@@ -630,6 +638,7 @@ function cancelLive() {
 	state.session.cancel();
 	flushTyping();
 	state.view.form.dataset.state = 'idle';
+	syncSend(state.view.form);
 }
 
 /** Zusammenfassung, Mitschrift und Antworten leeren (neue Anfrage). */
@@ -706,6 +715,8 @@ function attach() {
 	const resize = new ResizeObserver(() => place());
 	resize.observe(chapter);
 	view = { chapter, form, mascot: el ? createMascot(el) : null, resize };
+	// Steht schon Text drin (Browser hat ihn behalten): Senden gleich frei.
+	markFilled(form);
 	requestAnimationFrame(() => place(true));
 }
 
