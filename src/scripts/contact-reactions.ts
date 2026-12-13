@@ -30,6 +30,9 @@
  *   ein Zeichen gelöscht          oops       kurz zusammengekniffen
  *   sonst: Zeichen getippt        (keine; nur Nicken und Blick zur Schreibmarke)
  *
+ * Beim Sprechen (heard): je fertigem Satz höchstens eine Reaktion, dieselben Wörter und
+ * Zeichen wie beim Tippen: Gruß am Anfang, danke, Sorge, Eile, Lachen, „?“, „!“, „Eigen“.
+ *
  * Gehaltene Taste (Löschen, „!“, Großbuchstaben …): jede Reaktion höchstens einmal je Folge,
  * sonst startet sie bei jedem Tastenanschlag neu und das Maskottchen zittert. Löschen in Folge
  * (Abstand < 600 ms): oops am Anfang, erase einmal beim 4., dazwischen und danach nichts.
@@ -173,4 +176,28 @@ function completedWord(head: string) {
 	const low = (w: string) => w.toLowerCase();
 	if (two && WORDS.some(([re]) => re.test(low(two)))) return low(two);
 	return low(one);
+}
+
+/**
+ * Reaktion auf einen gesprochenen Satz (Mitschrift, ein fertiger Satz). Wie beim Tippen, nur
+ * auf den ganzen Satz: ein Gruß zählt nur am Anfang, sonst gewinnt das Wichtigere (Dank und
+ * Sorge vor Frage und Ausruf, „Eigen“ zuletzt).
+ */
+export function heard(sentence: string): Reaction | null {
+	const words = sentence.toLowerCase().match(/\p{L}+/gu) ?? [];
+	const kind = (w: string) => WORDS.find(([re]) => re.test(w))?.[1] ?? null;
+	// Zwei-Wort-Grüße („guten Tag“) zusammen prüfen.
+	if (kind(words[0] ?? '') === 'hello' || kind((words[0] ?? '') + (words[1] ?? '')) === 'hello') return 'hello';
+	const found = new Set(words.map(kind));
+	for (let i = 0; i + 1 < words.length; i++) found.add(kind(words[i] + words[i + 1]));
+	if (found.has('thanks')) return 'thanks';
+	if (found.has('worry')) return 'worry';
+	if (found.has('urgent')) return 'urgent';
+	if (words.some((w) => /^(?:(?:ha){2,}|(?:hi){2,}|(?:he){2,}|lol)$/.test(w))) return 'laugh';
+	const end = sentence.trim();
+	if (/\?{2,}$/.test(end)) return 'ask2';
+	if (/\?$/.test(end)) return 'ask';
+	if (/!$/.test(end)) return 'bang1';
+	if (found.has('proud')) return 'proud';
+	return null;
 }

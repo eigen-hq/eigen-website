@@ -166,25 +166,6 @@ const bars = Array.from({ length: 20 });
 	<!-- Maskottchen: das Zeichen als Gesicht (scripts/contact-mascot.ts). -->
 	<div class="mascot" data-mascot aria-hidden="true">
 		<svg viewBox="0 0 160 160" width="64" height="64">
-			<!-- Block mit Stift: hält es beim Sprechen, schreibt darauf mit. -->
-			<g data-ms="pad" opacity="0">
-				<rect class="paper" x="-100" y="54" width="84" height="100" rx="10"></rect>
-				<rect x="-100" y="54" width="84" height="16" rx="6"></rect>
-				<rect data-ms="line-0" x="-86" y="86" width="0" height="7" rx="3.5"></rect>
-				<rect data-ms="line-1" x="-86" y="106" width="0" height="7" rx="3.5"></rect>
-				<rect data-ms="line-2" x="-86" y="126" width="0" height="7" rx="3.5"></rect>
-				<g data-ms="pen">
-					<rect x="-5" y="-62" width="11" height="52" rx="4"></rect>
-					<path d="M-5 -14 L6 -14 L0.5 0 Z"></path>
-				</g>
-			</g>
-			<!-- Karte: bringt damit eine Antwort. -->
-			<g data-ms="card" opacity="0">
-				<rect class="paper" x="14" y="146" width="132" height="76" rx="14"></rect>
-				<rect x="32" y="166" width="70" height="8" rx="4" opacity="0.45"></rect>
-				<rect x="32" y="184" width="96" height="8" rx="4"></rect>
-				<rect x="32" y="200" width="64" height="8" rx="4"></rect>
-			</g>
 			<rect data-ms="eye-l"></rect>
 			<rect data-ms="eye-r"></rect>
 			<g data-ms="arm-l"><rect data-ms="stroke-l"></rect></g>
@@ -269,15 +250,7 @@ const bars = Array.from({ length: 20 });
 
 	.mascot svg {
 		display: block;
-		overflow: visible;
 		fill: currentColor;
-	}
-
-	/* Papier von Block und Karte: hell mit Rand, damit es auf jedem Grund steht. */
-	.mascot .paper {
-		fill: var(--color-bg-surface);
-		stroke: currentColor;
-		stroke-width: 7;
 	}
 
 	/* ---------- Start ---------- */
@@ -379,8 +352,8 @@ const bars = Array.from({ length: 20 });
 		display: flex;
 		align-items: center;
 		gap: var(--layout-tight);
-		/* Platz rechts oben fürs Maskottchen mit seinem Block. */
-		padding-right: 100px;
+		/* Platz rechts oben fürs Maskottchen. */
+		padding-right: 64px;
 	}
 
 	.summary-head h3 {

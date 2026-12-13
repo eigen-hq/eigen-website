@@ -15,7 +15,7 @@ import { onPage } from './page';
 import type { answerFor as AnswerFor } from './contact-answers';
 import { mascot as createMascot, type Mascot, type Mood, type Spot } from './contact-mascot';
 import type GetCaretCoordinates from 'textarea-caret';
-import type { Reactor } from './contact-reactions';
+import type { Reactor, heard as Heard } from './contact-reactions';
 import { sessionFactory, voiceAvailable, type LiveSession } from './contact-session';
 import { contactEmail, maxRecordSeconds, sendUrl, type LiveEvent } from '../data/contact';
 
@@ -83,8 +83,8 @@ let message = '';
 let summary: string[] = [];
 /** Neue Fassung angekündigt: einmal ins Feld, auch wenn Punkte und Nachricht zugleich kommen. */
 let draftQueued = false;
-/** Antwort, die das Maskottchen gerade bringt (carry: hält die Karte noch). */
-let errand: { el: HTMLElement; carry: boolean } | null = null;
+/** Antwort, die das Maskottchen gerade bringt. */
+let errand: { el: HTMLElement } | null = null;
 /** Antworten der Reihe nach bringen; neue Zählung bricht offene Gänge ab (Fertig, Abbruch). */
 let errands: Promise<void> = Promise.resolve();
 let errandRun = 0;
@@ -139,16 +139,26 @@ let hover: 'talk' | 'write' | null = null;
  * jeder Seite mit.
  */
 let reactor: Reactor | null = null;
+/** Dasselbe fürs Gesprochene: je fertigem Satz höchstens eine Reaktion. */
+let heard: typeof Heard | null = null;
+let reactions: Promise<void> | null = null;
+/** Reaktionen laden (erster Fokus aufs Feld oder erstes Sprechen). */
+function loadReactions() {
+	reactions ??= Promise.all([import('./contact-reactions'), import('textarea-caret')])
+		.then(([mod, caret]) => {
+			getCaret ??= caret.default;
+			reactor ??= new mod.Reactor();
+			heard ??= mod.heard;
+		})
+		// Nicht geladen (offline): Tippen und Sprechen gehen trotzdem, nur ohne Reaktionen.
+		.catch(() => {
+			reactions = null;
+		});
+	return reactions;
+}
 function loadReactor(field: HTMLTextAreaElement) {
 	if (reactor) return reactor.reset(field.value);
-	Promise.all([import('./contact-reactions'), import('textarea-caret')])
-		.then(([{ Reactor }, caret]) => {
-			getCaret ??= caret.default;
-			reactor ??= new Reactor();
-			reactor.reset(field.value);
-		})
-		// Nicht geladen (offline): Tippen geht trotzdem, nur ohne Reaktionen.
-		.catch(() => {});
+	loadReactions()?.then(() => reactor?.reset(field.value));
 }
 /** Letzter Anschlag: nach einer Pause schaut es vom Text hoch zu dir. */
 let typedAt = 0;
@@ -193,7 +203,7 @@ function place(instant = false) {
 	const state = view.form.dataset.state as State;
 	const m = view.mascot;
 	let spot: Spot | null = null;
-	const mood: Partial<Mood> = { level: live?.level ?? 0, writing: false, pad: false, carry: false, look: { x: 0, y: 0 }, turn: 0 };
+	const mood: Partial<Mood> = { level: live?.level ?? 0, writing: false, look: { x: 0, y: 0 }, turn: 0 };
 
 	const field = view.form.querySelector<HTMLTextAreaElement>('[data-contact-message]');
 	if (state === 'idle') {
@@ -221,13 +231,13 @@ function place(instant = false) {
 		else Object.assign(mood, { face: 0, read: 0 });
 	} else if (state === 'live') {
 		if (errand?.el.isConnected) {
-			// Bringt eine Antwort: fliegt mit der Karte oben rechts an ihren Platz, legt sie ab.
+			// Bringt eine Antwort: fliegt oben rechts an ihren Platz, dort geht sie auf.
 			const r = errand.el.getBoundingClientRect();
 			spot = spotOf(r, 40, r.width - 40 - 14, -22);
-			Object.assign(mood, { face: 1, read: 0, carry: errand.carry, look: { x: -0.2, y: 0.8 } });
+			Object.assign(mood, { face: 1, read: 0, look: { x: -0.2, y: 0.8 } });
 		} else {
-			// Sitzt fest oben rechts an der Zusammenfassung, mit dem Block in der Hand. Schreibt es
-			// gerade einen Punkt, fährt der Stift; sonst hört es zu und schaut auf die Mitschrift.
+			// Sitzt fest oben rechts an der Zusammenfassung. Entsteht gerade ein Punkt, wippt es und
+			// schaut darauf; sonst hört es zu und schaut auf die Mitschrift.
 			const card = $('.summary');
 			if (card) {
 				const r = card.getBoundingClientRect();
@@ -235,7 +245,7 @@ function place(instant = false) {
 			}
 			const writing = !!queue[0]?.el.isConnected;
 			// Pause: schaut hoch zu dir und wartet.
-			Object.assign(mood, { face: 1, read: 0, pad: true, writing, look: live?.paused ? { x: 0, y: 0.1 } : { x: -0.3, y: 1 } });
+			Object.assign(mood, { face: 1, read: 0, writing, look: live?.paused ? { x: 0, y: 0.1 } : { x: -0.3, y: 1 } });
 		}
 	} else {
 		const seat = $('[data-mascot-spot="review"]');
@@ -295,16 +305,15 @@ function reveal(card: HTMLElement) {
 	card.classList.add('is-arriving');
 }
 
-/** Hinfliegen mit der Karte, ablegen, kurz freuen, zurück an den Platz. */
+/** Hinfliegen, Antwort aufgehen lassen, kurz freuen, zurück an den Platz. */
 async function bring(card: HTMLElement, run: number) {
 	if (run !== errandRun || !card.isConnected) return;
 	if (!view?.mascot || reduce()) return reveal(card);
-	errand = { el: card, carry: true };
+	errand = { el: card };
 	place();
 	await wait(650);
 	if (run !== errandRun) return;
 	reveal(card);
-	errand = { el: card, carry: false };
 	view?.mascot?.react('deliver');
 	place();
 	await wait(700);
@@ -400,6 +409,9 @@ function onEvent(event: LiveEvent) {
 	} else if (event.type === 'final') {
 		const said = $('[data-contact-said]');
 		if (said) said.textContent = `${said.textContent ? `${said.textContent} ` : ''}${event.text}`;
+		// Reagiert aufs Gesagte wie aufs Getippte (Gruß, Frage, Dank …).
+		const kind = heard?.(event.text);
+		if (kind) view.mascot?.react(kind);
 		const answer = answerFor?.(event.text, answered);
 		if (answer) onEvent(answer);
 		// Wie ein Chat: die Mitschrift bleibt über der Leiste im Blick.
@@ -487,6 +499,7 @@ async function beginLive(v: View) {
 	const [factory, answers] = await Promise.all([sessionFactory(), import('./contact-answers').catch(() => null)]);
 	if (!factory) return;
 	answerFor ??= answers?.answerFor ?? null;
+	loadReactions();
 	let stream: MediaStream;
 	try {
 		stream = await navigator.mediaDevices.getUserMedia({ audio: true });
