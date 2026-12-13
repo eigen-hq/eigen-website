@@ -9,12 +9,10 @@ import AuthPage from './AuthPage.astro';
 import AuthOptions from '../AuthOptions.astro';
 import Button from '../Button.astro';
 import PanelTitle from '../panel/PanelTitle.astro';
-import mailbox from '../../assets/signup/mailbox.svg';
-import folderOpen from '../../assets/signup/folder-open.svg';
-import appWindow from '../../assets/signup/app-window.svg';
-import buildingOffice from '../../assets/signup/building-office.svg';
 import TierDetails from '../TierDetails.astro';
 import LogoMark from '../../assets/logo-mark.svg';
+import IconItem from '../icons/IconItem.astro';
+import IconList from '../icons/IconList.astro';
 import { signupPlans } from '../../data/tiers';
 
 const planIds = signupPlans.map((t) => t.id);
@@ -41,24 +39,12 @@ const planCss = planIds
 			</Button>
 		</div>
 
-		<ul class="benefits">
-			<li>
-				<img src={mailbox.src} width="24" height="24" alt="" />
-				<span><em>@eigen-mail</em> Adresse</span>
-			</li>
-			<li>
-				<img src={folderOpen.src} width="24" height="24" alt="" />
-				<span>100 GB Speicher für den Workspace</span>
-			</li>
-			<li>
-				<img src={appWindow.src} width="24" height="24" alt="" />
-				<span>Ergänze deine eigenen Programme</span>
-			</li>
-			<li>
-				<img src={buildingOffice.src} width="24" height="24" alt="" />
-				<span>Inklusive Eigen Workspace <span class="sep">|</span> <span class="muted">Cloud, Meetings, Office, Messages</span></span>
-			</li>
-		</ul>
+		<IconList>
+			<IconItem icon="mailbox"><em>@eigen-mail</em> Adresse</IconItem>
+			<IconItem icon="folder-open">100 GB Speicher für den Workspace</IconItem>
+			<IconItem icon="app-window">Ergänze deine eigenen Programme</IconItem>
+			<IconItem icon="building-office">Inklusive Eigen Workspace <span class="sep">|</span> <span class="muted">Cloud, Meetings, Office, Messages</span></IconItem>
+		</IconList>
 	</div>
 
 	{
@@ -99,26 +85,6 @@ const planCss = planIds
 		flex: 1;
 	}
 
-	.benefits {
-		display: flex;
-		flex-direction: column;
-		gap: var(--layout-tight);
-		padding: 0;
-		list-style: none;
-		font-size: var(--text-16);
-		line-height: normal;
-	}
-
-	.benefits li {
-		display: flex;
-		align-items: center;
-		gap: var(--layout-inner);
-	}
-
-	.benefits img {
-		flex: none;
-	}
-
 	.muted {
 		color: var(--color-text-secondary);
 	}
@@ -155,10 +121,6 @@ const planCss = planIds
 
 		.offer-head > :global(.btn) {
 			width: 100%;
-		}
-
-		.benefits li {
-			align-items: flex-start;
 		}
 	}
 </style>

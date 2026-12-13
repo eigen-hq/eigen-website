@@ -4,16 +4,16 @@ import AuthPage from './AuthPage.astro';
 import AuthOptions from '../AuthOptions.astro';
 import Button from '../Button.astro';
 import PanelTitle from '../panel/PanelTitle.astro';
-import Fingerprint from '../../assets/icons/fingerprint.svg';
+import Icon from '../icons/Icon.astro';
 ---
 
 <AuthPage title="Anmelden" alt={{ text: 'Noch kein Konto?', label: 'Registrieren', href: '/signup' }}>
-	<PanelTitle title="Anmelden" hint="Willkommen zurück bei Eigen" tone="muted" level={2} />
+	<PanelTitle title="Anmelden" hint="Willkommen zurück bei Eigen" level={2} />
 
 	<!-- Passkey zuerst: schnellster und sicherster Weg, ohne Passwort. -->
 	<div class="passkey">
 		<Button variant="primary" size="l" block data-passkey>
-			<Fingerprint slot="icon" aria-hidden="true" />
+			<Icon slot="icon" name="fingerprint" size={16} />
 			Mit Passkey anmelden
 		</Button>
 		<p class="passkey-status" role="status" data-passkey-status></p>

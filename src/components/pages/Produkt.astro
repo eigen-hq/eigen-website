@@ -12,19 +12,21 @@
  * Texte beschreiben Eigen, wie es zum Start sein soll; das Produkt entsteht parallel.
  *
  * Jedes Kapitel hat seine eigene Darstellung und Leitfarbe, keine Bildschirmfotos vom Produkt:
- * - Platform, Grün: Team-Tafel mit Avataren (wer darf was, Lena kommt, Jonas geht), Nachtschicht.
- * - Workspace, Blau: Brücke von Platform, die eigene Adresse mit den Apps, die man schon hat.
+ * - Platform, Grün: Fragen aus dem IT-Alltag mit Antwort, kompakte Team-Tafel mit Avataren (wer darf was, Lena kommt, Jonas geht). Backups und
+ *   Updates nur als Satz im Text: Grundausstattung, kein Feature zum Vorzeigen.
+ * - Workspace, Blau: die Apps von Eigen (Icons wechseln durch), Brücke von Platform, die eigene Adresse mit den Apps, die man schon hat.
  * - Agenten, Gold: Bitten an den Assistenten als schwebende Karten.
  * - Compliance, Rot: zwei Kacheln (Standort, KI); beworben wird die gehostete Variante.
  */
-import Card from '../panel/Card.astro';
 import Alltag from '../panel/Alltag.astro';
 import Galerie from '../panel/Galerie.astro';
 import PanelTitle from '../panel/PanelTitle.astro';
 import AppHub from '../produkt/AppHub.astro';
+import AppKatalog from '../produkt/AppKatalog.astro';
+import AppReihe from '../produkt/AppReihe.astro';
+import ItAlltag from '../produkt/ItAlltag.astro';
 import Assistenten from '../produkt/Assistenten.astro';
 import Bruecke from '../produkt/Bruecke.astro';
-import Nachtschicht from '../produkt/Nachtschicht.astro';
 import Standorte from '../produkt/Standorte.astro';
 import TeamTafel from '../produkt/TeamTafel.astro';
 import OpenSource from './OpenSource.astro';
@@ -54,25 +56,20 @@ const momente = [
 		<PanelTitle level={2} title="Eigen Platform" hint="Deine IT, ohne IT-Abteilung" />
 		<p class="text">
 			Eigen übernimmt, was sonst jemand nebenbei erledigt: Konten, Zugänge, Backups und Updates. Neue Leute sind mit
-			einem Konto startklar, und wer geht, verliert mit einem Klick jeden Zugang in Eigen. Mailserver, Domain und weitere
-			Tools aus dem Katalog laufen hier, mit demselben Login.
+			einem Konto startklar, und wer geht, verliert mit einem Klick jeden Zugang in Eigen. Mailserver, Domain und
+			tausende Open-Source-Apps aus dem Katalog laufen hier, mit demselben Login.
 		</p>
 	</header>
 
-	<p class="zitat">„Lena fängt Montag an. Kannst du ihr alles einrichten?“</p>
+	<ItAlltag />
 	<TeamTafel />
-	<Nachtschicht />
 
-	<!-- Für Entwickler: zweite Ebene, kein Hauptargument. -->
-	<div class="dev">
+	<div class="katalog">
+		<AppKatalog />
+		<!-- Für Entwickler: zweite Ebene, nur ein Satz unter dem Katalog. -->
 		<p class="dev-text">Eigene Apps kommen per Git-Push oder Docker-Image dazu, mit Domain und HTTPS.</p>
-		<Card class="terminal" aria-label="Eigene App im Terminal">
-			<code>$ git push eigen main</code>
-			<code class="muted">✓ Läuft auf shop.deine-firma.de</code>
-		</Card>
 	</div>
 
-	<p class="foot">statt <span>IT-Dienstleister</span> oder <span>Passwort-Liste</span></p>
 </article>
 
 <article class="chapter" id="workspace" data-chapter>
@@ -85,6 +82,7 @@ const momente = [
 		</p>
 	</header>
 
+	<AppReihe />
 	<Bruecke />
 	<AppHub />
 
@@ -105,7 +103,6 @@ const momente = [
 		<Alltag label="Bitten an den Assistenten" items={bitten} />
 	</Assistenten>
 
-	<p class="foot">statt <span>Copilot</span> oder <span>Notion AI</span></p>
 </article>
 
 <article class="chapter" id="compliance" data-chapter>
@@ -161,8 +158,8 @@ const momente = [
 		line-height: 1.3;
 	}
 
-	/* Entwickler-Zeile: kleiner und leiser als der Kapiteltext, Terminal gleich darunter. */
-	.dev {
+	/* Katalog, darunter leise die Zeile für Entwickler. */
+	.katalog {
 		display: flex;
 		flex-direction: column;
 		gap: var(--layout-inner);
@@ -175,49 +172,11 @@ const momente = [
 		line-height: 1.3;
 	}
 
-	/* Terminal: zwei Zeilen eng beieinander wie in einer Konsole. */
-	.chapter .terminal {
-		gap: var(--space-2);
-		overflow-x: auto;
-	}
-
-	.terminal code {
-		font-family: ui-monospace, 'SF Mono', Menlo, monospace;
-		font-size: 13px;
-		line-height: 20px;
-		white-space: nowrap;
-	}
-
-	/* Schmal: Befehl bricht um statt abgeschnitten zu werden. */
-	@media (max-width: 820px) {
-		.terminal code {
-			white-space: normal;
-			overflow-wrap: anywhere;
-		}
-	}
-
-	.muted {
-		color: var(--color-text-tertiary);
-		font-size: var(--text-14);
-	}
-
 	/* Satz aus dem Alltag über der Team-Tafel: groß, in der Leitfarbe von Platform. */
-	.zitat {
-		margin-bottom: calc(-1 * var(--space-4));
-		color: var(--color-accent-green);
-		font-size: var(--text-24);
-		line-height: 1.2;
-		text-wrap: balance;
-	}
-
 	.foot {
 		color: var(--color-text-tertiary);
 		font-size: var(--text-14);
 		line-height: normal;
-	}
-
-	.foot span {
-		color: var(--color-text-primary);
 	}
 
 	/* Link wie bei Preise und Open Source: schwarz, unterstrichen. */

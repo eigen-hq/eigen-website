@@ -10,7 +10,7 @@ import Button from '../Button.astro';
 import Input from '../Input.astro';
 import MailMotion from '../MailMotion.astro';
 import PanelTitle from '../panel/PanelTitle.astro';
-import ArrowRight from '../../assets/icons/arrow-right.svg';
+import Icon from '../icons/Icon.astro';
 import { signupPlans } from '../../data/tiers';
 
 // Kostenlos ist der Standard (kein data-plan), dazu die Pläne aus der Preisseite.
@@ -45,7 +45,7 @@ const plans = [{ id: '', title: 'Kostenlos' }, ...signupPlans.map((t) => ({ id: 
 					<!-- Desktop „Eintragen“, schmal nur der Pfeil. -->
 					<Button class="submit" variant="primary" size="m" type="submit" aria-label="Eintragen">
 						<span class="submit-text">Eintragen</span>
-						<ArrowRight class="submit-icon" width="18" height="18" fill="currentColor" aria-hidden="true" />
+						<Icon class="submit-icon" name="arrow-right" size={18} />
 					</Button>
 				</div>
 				<p class="status" role="status" data-waitlist-status></p>

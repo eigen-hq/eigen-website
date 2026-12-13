@@ -1,0 +1,46 @@
+---
+/**
+ * Liste mit Icons, frei ohne Box (wie die Vorteile auf Preise). Einträge sind IconItem.
+ * spaced: mehr Abstand, für Einträge mit Stichwort und Satz (Vision, Geschichte).
+ * alternate: abwechselnd links- und rechtsbündig (jeder zweite Eintrag mit Icon rechts).
+ */
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = HTMLAttributes<'ul'> & {
+	spaced?: boolean;
+	alternate?: boolean;
+};
+
+const { spaced = false, alternate = false, class: className, ...rest } = Astro.props;
+---
+
+<ul class:list={['icon-list', { spaced, alternate }, className]} {...rest}><slot /></ul>
+
+<style>
+	.icon-list {
+		display: flex;
+		flex-direction: column;
+		gap: var(--layout-tight);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		font-size: var(--text-16);
+		line-height: normal;
+	}
+
+	.spaced {
+		gap: var(--layout-inner);
+		line-height: 1.3;
+	}
+
+	/* Jeder zweite Eintrag gespiegelt: Icon rechts, Text rechtsbündig. :global, weil die
+	   Einträge aus IconItem kommen. */
+	.alternate > :global(li:nth-child(even)) {
+		flex-direction: row-reverse;
+		text-align: right;
+	}
+
+	.alternate > :global(li:nth-child(even) .body) {
+		align-items: flex-end;
+	}
+</style>

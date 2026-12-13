@@ -1,8 +1,9 @@
 /**
  * Kontakt (Über uns → Kontakt, pages/Kontakt.astro, scripts/contact*.ts).
  *
- * Bewusst nur für Anfragen (Umstieg, Angebot, Partnerschaft, Presse), kein Support: Hilfe bei
- * Problemen hat ein eigenes Kapitel am Ende der FAQ (/faq#support).
+ * Für Anfragen (Umstieg, Angebot, Partnerschaft, Presse) und Hilfe mit einem bestehenden Konto;
+ * ein eigenes Support-Kapitel gibt es nicht. Hilfe bei selbst betriebenen Installationen läuft
+ * über GitHub (Hinweis unter Produkt, Open Source).
  *
  * Aufgebaut wie ein Sprachmodus: Man erzählt einfach, die Seite schreibt live mit, fasst Schritt
  * für Schritt zusammen und beantwortet Fragen, die schon in der FAQ stehen (nur deren Wortlaut,
@@ -23,10 +24,24 @@
  * Sprachaufnahme und Zusammenfassung ergänzen.
  */
 
+/**
+ * Worum es geht: Knöpfe unter der Überschrift, eins wählbar, freiwillig. Geht mit der Nachricht
+ * raus (Betreff im Mailprogramm, `topic` beim Senden). Übliche Einteilung auf Kontaktseiten:
+ * Vertrieb, Support, Partner, Presse, Rest. Links mit data-contact-topic="<id>" wählen vor.
+ */
+export const contactTopics = [
+	{ id: 'umstieg', label: 'Umstieg' },
+	{ id: 'angebot', label: 'Angebot' },
+	{ id: 'konto', label: 'Hilfe zum Konto' },
+	{ id: 'partner', label: 'Partner werden' },
+	{ id: 'presse', label: 'Presse' },
+	{ id: 'sonstiges', label: 'Sonstiges' },
+] as const;
+
 /** Adresse für Anfragen. Noch nicht eingerichtet: im Impressum darum noch als offene Angabe. */
 export const contactEmail = 'kontakt@eigen-platform.com';
 
-/** POST JSON { email, message } → 2xx. null: Mailprogramm öffnen. */
+/** POST JSON { email, message, topic? } → 2xx. null: Mailprogramm öffnen. */
 export const sendUrl: string | null = null;
 
 /**

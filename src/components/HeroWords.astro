@@ -20,12 +20,17 @@
  */
 import type { DownloadPlatform } from '../data/downloads';
 import type { NavSection } from '../data/navigation';
-import downloadIcon from '../assets/icons/download.svg?url';
-import openIcon from '../assets/icons/arrow-up-right.svg?url';
+import { iconSrc } from './icons/icons';
+
+const downloadIcon = iconSrc('download');
+const openIcon = iconSrc('arrow-up-right');
 
 interface Props {
 	lead?: string;
 	words: string[];
+	/** Je Wort ein Ziel (Seite mit Kapitel oder Abschnitt): Klick aufs Wort in der Mitte, Tippen
+	 *  oder Enter öffnet es als Panel wie ein Menülink. */
+	hrefs?: string[];
 	start?: number;
 	downloads?: DownloadPlatform[];
 	menu?: NavSection[];
@@ -43,7 +48,7 @@ interface Props {
 	page?: string;
 }
 
-const { lead = 'Dein Eigen', words, start = 0, downloads = [], menu = [], account, page } = Astro.props;
+const { lead = 'Dein Eigen', words, hrefs = [], start = 0, downloads = [], menu = [], account, page } = Astro.props;
 // Liste verdoppeln: so liegen die Wortsprünge am Ende des Rads im unsichtbaren Bereich.
 const items = [...words, ...words];
 
@@ -100,7 +105,7 @@ const Lead = page ? 'p' : 'h1';
 		aria-label="Produkte durchblättern"
 	>
 		<span class="track track-products" data-track="products" aria-hidden="true">
-			{items.map((word, i) => <span class="word" data-vt="word" style={initial[i]}>{word}</span>)}
+			{items.map((word, i) => <span class="word" data-vt="word" data-href={hrefs[i % words.length]} style={initial[i]}>{word}</span>)}
 		</span>
 		{
 			downloads.length > 0 && (
@@ -549,6 +554,11 @@ const Lead = page ? 'p' : 'h1';
 		backface-visibility: hidden;
 	}
 
+	/* Produktwort in der Mitte führt zu seiner Stelle (data-href): zeigt sich als klickbar. */
+	.track-products .word[data-href][data-active] {
+		cursor: pointer;
+	}
+
 	span.word[data-dl-word][data-active] {
 		cursor: default;
 	}
@@ -921,8 +931,6 @@ const Lead = page ? 'p' : 'h1';
 		let leadGap = 0; // Abstand Bereiche ↔ Mitte (= margin-right von „Dein Eigen“)
 		let menuScale = 1; // < 1, wenn die längste Menüzeile nicht ins Fenster passt
 		// Breiten der Menüzeile links/rechts der Mitte (bereits verkleinert), für das Mittig-Halten.
-		let menuLeft = 0;
-		let menuRight = 0;
 		// Unverkleinerte Breiten links/rechts der Mitte: Menü und Konto (je eigene Reihe).
 		let menuL = 0;
 		let menuR = 0;
@@ -975,8 +983,6 @@ const Lead = page ? 'p' : 'h1';
 			// Mobil: Block mittig im Fenster → beide Seiten zusammen.
 			const room = slogan.offsetWidth * 0.96;
 			menuScale = Math.min(1, wide.matches ? room / 2 / (Math.max(left, right) || 1) : room / (left + right || 1));
-			menuLeft = left * menuScale;
-			menuRight = right * menuScale;
 			menuL = left;
 			menuR = right;
 			acctL = Math.max(0, ...Array.from(acctLead?.querySelectorAll<HTMLElement>('.word') ?? [], (el) => el.offsetWidth)) + leadGap;
@@ -1712,6 +1718,16 @@ const Lead = page ? 'p' : 'h1';
 		let dragLastY = 0;
 		let dragLastT = 0;
 		let tapOpened = false;
+		/** Produktwort in der Mitte: seine Stelle öffnen (data-href, HeroLayout). false: kein Ziel. */
+		function openProduct() {
+			const href = products.els[activeIndex(products)]?.dataset.href;
+			if (!href) return false;
+			const url = new URL(href, location.href);
+			if (!panelFor(url.pathname)) return false;
+			touch();
+			openPage(url, true, false);
+			return true;
+		}
 		function tapOpen(word: HTMLElement) {
 			const link = word.closest('a.word') as HTMLAnchorElement | null;
 			const path = link && pathOf(link);
@@ -1754,6 +1770,8 @@ const Lead = page ? 'p' : 'h1';
 			dragY = null;
 			const w = dragWheel;
 			if (!dragged && pressed >= 0) {
+				// Produktwort in der Mitte: öffnet seine Stelle (Seite mit Kapitel), wie ein Menülink.
+				if (w === products && mode === 'products' && pressedActive && openProduct()) return;
 				// Finger: iOS schickt nach einem Tap auf ein Nachbarwort oft keinen Click (das Wort
 				// dreht sich weg bzw. der erste Tap gilt als Hover). Darum öffnet ein echter Tap die
 				// Seite schon hier; Ziehen (dragged) öffnet nie.
@@ -1869,6 +1887,7 @@ const Lead = page ? 'p' : 'h1';
 		// Tastatur
 		root.addEventListener('keydown', (event) => {
 			if (event.key === 'Escape' && mode === 'download') return setMode('products');
+			if (mode === 'products' && event.key === 'Enter' && openProduct()) return void event.preventDefault();
 			if (mode === 'menu') {
 				if (event.key === 'ArrowRight') menuCol = menuWheelOf(menuCol + 1) ? menuCol + 1 : menuCol;
 				else if (event.key === 'ArrowLeft') menuCol = Math.max(0, menuCol - 1);

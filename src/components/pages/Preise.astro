@@ -29,14 +29,10 @@
 import Angabe from '../panel/Angabe.astro';
 import Button from '../Button.astro';
 import PanelTitle from '../panel/PanelTitle.astro';
-import mailbox from '../../assets/signup/mailbox.svg';
-import folderOpen from '../../assets/signup/folder-open.svg';
-import appWindow from '../../assets/signup/app-window.svg';
-import buildingOffice from '../../assets/signup/building-office.svg';
-import shieldCheck from '../../assets/pricing/shield-check.svg';
-import userCircle from '../../assets/pricing/user-circle.svg';
+import IconItem from '../icons/IconItem.astro';
+import IconList from '../icons/IconList.astro';
 import LogoMark from '../../assets/logo-mark.svg';
-import ArrowRight from '../../assets/icons/arrow-right.svg';
+import Icon from '../icons/Icon.astro';
 import TierDetails from '../TierDetails.astro';
 import { tiers } from '../../data/tiers';
 import { PAID, TEAM, monthText, paidText, peopleText, saving, savingPlans, savingText } from '../../data/savings';
@@ -110,7 +106,7 @@ const structured = {
 	<div class="offer-head">
 		<PanelTitle class="offer-title" title="Kostenlos" hint="Sofort loslegen, ohne Risiko" level={2} />
 		<Button variant="primary" size="l" href="/signup">
-			Kostenlos <ArrowRight class="arrow" width="16" height="16" fill="currentColor" aria-hidden="true" />
+			Kostenlos <Icon class="arrow" name="arrow-right" size={16} />
 		</Button>
 	</div>
 
@@ -119,32 +115,14 @@ const structured = {
 		<span class="unit">pro Person / Monat</span>
 	</p>
 
-	<ul class="benefits">
-		<li>
-			<img src={mailbox.src} width="24" height="24" alt="" />
-			<span><em>@eigen-mail</em> Adresse</span>
-		</li>
-		<li>
-			<img src={folderOpen.src} width="24" height="24" alt="" />
-			<span>100 GB Speicher für den Workspace</span>
-		</li>
-		<li>
-			<img src={buildingOffice.src} width="24" height="24" alt="" />
-			<span>Platform und Workspace für bis zu 5 Personen</span>
-		</li>
-		<li>
-			<img src={appWindow.src} width="24" height="24" alt="" />
-			<span>Leistung für 2–4 Apps und Services</span>
-		</li>
-		<li>
-			<img src={userCircle.src} width="24" height="24" alt="" />
-			<span>Login mit Rollen und Rechten</span>
-		</li>
-		<li>
-			<img src={shieldCheck.src} width="24" height="24" alt="" />
-			<span>Backups, Updates und Ops-Agent</span>
-		</li>
-	</ul>
+	<IconList>
+		<IconItem icon="mailbox"><em>@eigen-mail</em> Adresse</IconItem>
+		<IconItem icon="folder-open">100 GB Speicher für den Workspace</IconItem>
+		<IconItem icon="building-office">Platform und Workspace für bis zu 5 Personen</IconItem>
+		<IconItem icon="app-window">Leistung für 2–4 Apps und Services</IconItem>
+		<IconItem icon="user-circle">Login mit Rollen und Rechten</IconItem>
+		<IconItem icon="shield-check">Backups, Updates und Ops-Agent</IconItem>
+	</IconList>
 </article>
 
 {
@@ -153,7 +131,7 @@ const structured = {
 			<div class="offer-head">
 				<PanelTitle class="offer-title" title={tier.title} hint={tier.hint} level={2} />
 				<Button variant="primary" size="l" href={tier.action.href}>
-					{tier.action.label} <ArrowRight class="arrow" width="16" height="16" fill="currentColor" aria-hidden="true" />
+					{tier.action.label} <Icon class="arrow" name="arrow-right" size={16} />
 				</Button>
 			</div>
 
@@ -376,24 +354,6 @@ const structured = {
 		white-space: nowrap;
 	}
 
-	.benefits {
-		display: flex;
-		flex-direction: column;
-		gap: var(--layout-tight);
-		margin: 0;
-		padding: 0;
-		list-style: none;
-		font-size: var(--text-16);
-		line-height: normal;
-	}
-
-	.benefits li {
-		display: flex;
-		align-items: center;
-		gap: var(--layout-inner);
-	}
-
-	.benefits img,
 	.check {
 		flex: none;
 	}
@@ -766,10 +726,6 @@ const structured = {
 			order: 1;
 			width: 100%;
 			margin-top: var(--layout-tight);
-		}
-
-		.benefits li {
-			align-items: flex-start;
 		}
 
 		/* Schmal: Spalte Eigen enger, Einheiten dürfen umbrechen, Summen etwas kleiner. */

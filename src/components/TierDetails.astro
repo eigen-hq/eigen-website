@@ -5,23 +5,19 @@
  */
 import Angabe from './panel/Angabe.astro';
 import { euro, parts, type BenefitIcon, type Tier } from '../data/tiers';
-import folderOpen from '../assets/signup/folder-open.svg';
-import appWindow from '../assets/signup/app-window.svg';
-import buildingOffice from '../assets/signup/building-office.svg';
-import globe from '../assets/pricing/globe.svg';
-import hardDrives from '../assets/pricing/hard-drives.svg';
-import treeStructure from '../assets/pricing/tree-structure.svg';
-import signpost from '../assets/pricing/signpost.svg';
+import IconItem from './icons/IconItem.astro';
+import IconList from './icons/IconList.astro';
+import type { IconName } from './icons/icons';
 
 /** Gleiche Symbole wie bei Kostenlos (Speicher, Apps, Workspace), dazu eigene für den Rest. */
-const icons: Record<BenefitIcon, ImageMetadata> = {
-	domain: globe,
-	storage: folderOpen,
-	apps: appWindow,
-	workspace: buildingOffice,
-	servers: hardDrives,
-	cluster: treeStructure,
-	migration: signpost,
+const icons: Record<BenefitIcon, IconName> = {
+	domain: 'globe',
+	storage: 'folder-open',
+	apps: 'app-window',
+	workspace: 'building-office',
+	servers: 'hard-drives',
+	cluster: 'tree-structure',
+	migration: 'signpost',
 };
 
 interface Props {
@@ -61,16 +57,15 @@ const { tier } = Astro.props;
 </div>
 
 {tier.base && <p class="lead">Alles aus {tier.base}, dazu:</p>}
-<ul class="benefits">
+<IconList>
 	{
 		tier.benefits.map((benefit) => (
-			<li>
-				<img src={icons[benefit.icon].src} width="24" height="24" alt="" />
-				<span>{parts(benefit.text).map((p) => (p.startsWith('[') ? <Angabe value={p} /> : p))}</span>
-			</li>
+			<IconItem icon={icons[benefit.icon]}>
+				{parts(benefit.text).map((p) => (p.startsWith('[') ? <Angabe value={p} /> : p))}
+			</IconItem>
 		))
 	}
-</ul>
+</IconList>
 
 <style>
 	.price {
@@ -114,32 +109,5 @@ const { tier } = Astro.props;
 	.lead {
 		margin: var(--layout-tight) 0 0;
 		line-height: normal;
-	}
-
-	.benefits {
-		display: flex;
-		flex-direction: column;
-		gap: var(--layout-tight);
-		margin: 0;
-		padding: 0;
-		list-style: none;
-		font-size: var(--text-16);
-		line-height: normal;
-	}
-
-	.benefits li {
-		display: flex;
-		align-items: center;
-		gap: var(--layout-inner);
-	}
-
-	.benefits img {
-		flex: none;
-	}
-
-	@media (max-width: 820px) {
-		.benefits li {
-			align-items: flex-start;
-		}
 	}
 </style>

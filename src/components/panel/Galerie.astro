@@ -8,7 +8,7 @@
  * Pfeile darunter blättern, der Zähler folgt dem Bild, das gerade einrastet. Init über onPage,
  * weil Seiten ohne Neuladen wechseln (scripts/page.ts).
  */
-import ArrowRight from '../../assets/icons/arrow-right.svg';
+import Icon from '../icons/Icon.astro';
 
 interface Props {
 	slides: { title: string; text: string }[];
@@ -38,11 +38,11 @@ const { slides, label } = Astro.props;
 
 	<div class="controls">
 		<button class="nav" type="button" data-prev aria-label="Vorheriges Bild" disabled>
-			<ArrowRight class="back" width="16" height="16" fill="currentColor" aria-hidden="true" />
+			<Icon class="back" name="arrow-right" size={16} />
 		</button>
 		<span class="count" aria-live="polite" data-count>1 / {slides.length}</span>
 		<button class="nav" type="button" data-next aria-label="Nächstes Bild">
-			<ArrowRight width="16" height="16" fill="currentColor" aria-hidden="true" />
+			<Icon name="arrow-right" size={16} />
 		</button>
 	</div>
 </section>

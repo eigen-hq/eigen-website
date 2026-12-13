@@ -8,6 +8,7 @@ export default defineConfig({
 	devToolbar: { enabled: false },
 	// Seiten beim Überfahren eines Links vorladen → Seitenwechsel startet sofort.
 	prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
-	// Alte Adressen: Vergleiche sind jetzt Artikel im Blog (Über uns), Fragen stehen in der FAQ.
-	redirects: { '/vergleiche': '/ueber-uns#blog', '/warum-eigen': '/faq', '/ratgeber': '/faq', '/hilfe': '/faq', '/mehr': '/faq' },
+	// Alte Adressen: Vergleiche kommen später als Artikel in den Blog (Über uns, vorerst ausgeblendet),
+	// Fragen stehen in der FAQ.
+	redirects: { '/vergleiche': '/ueber-uns', '/warum-eigen': '/faq', '/ratgeber': '/faq', '/hilfe': '/faq', '/mehr': '/faq' },
 });

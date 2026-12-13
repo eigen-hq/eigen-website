@@ -18,7 +18,7 @@ const apps = [
 const center = { x: 50, y: 50 };
 ---
 
-<figure class="hub" aria-label="Deine Adresse, verbunden mit Apple-Kalender, Outlook, der Mail-App am Handy und Thunderbird">
+<figure class="hub" id="mail" aria-label="Deine Adresse, verbunden mit Apple-Kalender, Outlook, der Mail-App am Handy und Thunderbird">
 	<svg class="lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
 		{
 			apps.map((a) => (
@@ -48,8 +48,10 @@ const center = { x: 50, y: 50 };
 </figure>
 
 <style>
+	/* Ziel von „Mail“ im Wort-Rad (HeroLayout): /produkt#mail. */
 	.hub {
 		position: relative;
+		scroll-margin-top: calc(var(--chapter-offset, 0px) + var(--space-6));
 		margin: 0;
 		aspect-ratio: 16 / 10;
 		overflow: hidden;

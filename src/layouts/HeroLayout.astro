@@ -31,7 +31,18 @@ interface Props {
 }
 
 const { page } = Astro.props;
-const words = ['Code', 'Agent', 'Platform', 'Workspace', 'Cloud', 'Mail', 'Management'];
+// Wörter im Rad; Klick aufs Wort in der Mitte öffnet die passende Stelle (Kapitel oder Abschnitt).
+const wordLinks = [
+	{ word: 'Code', href: '/produkt#open-source' },
+	{ word: 'Agent', href: '/produkt#agenten' },
+	{ word: 'Platform', href: '/produkt#platform' },
+	{ word: 'Workspace', href: '/produkt#workspace' },
+	{ word: 'Cloud', href: '/produkt#apps' },
+	{ word: 'Mail', href: '/produkt#mail' },
+	{ word: 'Management', href: '/produkt#verwaltung' },
+];
+const words = wordLinks.map((w) => w.word);
+const wordHrefs = wordLinks.map((w) => w.href);
 // Eine Seite je Bereich im Menü, Pfad und Titel von dort (navigation.ts). Eigener Inhalt steht
 // in pages.ts, die übrigen zeigen vorerst Platzhalter.
 const pages = navigation.map((section) => ({
@@ -63,7 +74,7 @@ const meta = current ? metaFor(current.path, current.title) : home;
 	<Header page={current?.title} />
 	<main class="hero" data-hero data-home-title={home.title}>
 		<HeroBackground />
-		<HeroWords words={words} start={2} downloads={downloads} menu={navigation} account={account} page={current?.path}>
+		<HeroWords words={words} hrefs={wordHrefs} start={2} downloads={downloads} menu={navigation} account={account} page={current?.path}>
 			<!-- In der Download-Auswahl steht hier „Zurück“ (einziger Weg zurück außer Esc). -->
 			<button type="button" class="dl-toggle" data-download-toggle aria-label="Herunterladen">
 				<span class="dl-toggle-label" data-dl-label="open" aria-hidden="true">Herunterladen</span>
@@ -95,6 +106,7 @@ const meta = current ? metaFor(current.path, current.title) : home;
 	import '../scripts/waitlist';
 	import '../scripts/contact';
 	import '../scripts/galerie';
+	import '../scripts/timeline';
 	import '../scripts/reveal';
 	import '../scripts/keyboard';
 	import '../scripts/plan';

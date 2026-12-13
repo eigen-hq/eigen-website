@@ -2,7 +2,8 @@
 /**
  * Team-Tafel (Produkt-Seite, Platform): wer im Team welche Tools nutzen darf, auf einen Blick.
  * Zeilen = Personen mit Avatar, Spalten = Tools aus Eigen, je in einer Akzentfarbe.
- * Erzählt zwei Momente: Lena fängt an (ihre Punkte gehen nacheinander an, „Neu, startklar“), Jonas
+ * Kompakt (Mara als Bestand, dann die zwei Momente), die Fragen aus dem Alltag stehen davor
+ * (ItAlltag.astro). Erzählt zwei Momente: Lena fängt an (ihre Punkte gehen nacheinander an, „Neu, startklar“), Jonas
  * geht (seine Punkte gehen aus, er wird grau, „Geht, gesperrt“). Ohne Skript und ohne Bewegungswunsch
  * steht der Endzustand da; sonst spielt es beim ersten Blick ab (scripts/reveal.ts).
  * Nur Tools in Eigen: was außerhalb läuft (Canva, Shopify …), regelt Eigen nicht.
@@ -29,7 +30,6 @@ type Row = {
 
 const rows: Row[] = [
 	{ person: 'mara', name: 'Mara', role: 'Chefin', access: [true, true, true, true], tint: 'yellow' },
-	{ person: 'tim', name: 'Tim', role: 'Vertrieb', access: [true, false, true, false], tint: 'blue' },
 	{ person: 'lena', name: 'Lena', role: 'Neu', access: [true, true, true, false], moment: 'kommt', tint: 'green' },
 	{ person: 'jonas', name: 'Jonas', role: 'Geht', access: [false, false, false, false], moment: 'geht', tint: 'muted' },
 ];
@@ -77,7 +77,7 @@ const before = [true, true, true, false];
 			))
 		}
 	</div>
-	<figcaption>„Wer hat eigentlich noch Zugriff auf die Passwörter?“ Steht hier, ein Konto pro Person</figcaption>
+	<figcaption>Ein Konto pro Person, jeder Zugang auf einen Blick</figcaption>
 </figure>
 
 <style>
@@ -86,7 +86,7 @@ const before = [true, true, true, false];
 		flex-direction: column;
 		gap: var(--layout-inner);
 		margin: 0;
-		padding: var(--space-6);
+		padding: var(--space-4);
 		border-radius: var(--radius-lg);
 		background: var(--color-bg-muted);
 	}

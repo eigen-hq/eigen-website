@@ -36,8 +36,7 @@ function section(title: string, href: string, labels: string[]): NavSection {
  *  Das Menü öffnet beim mittleren Bereich (Produkt), darum steht er in der Mitte der Liste. */
 export const navigation: NavSection[] = [
 	// Alle häufigen Fragen an einer Stelle, durchsuchbar; Kapitel = Themen aus data/faq.ts.
-	// Support am Ende: wer nach Fragen und Antworten noch Hilfe braucht (Link auch unter Kontakt).
-	section('FAQ', '/faq', [...topics.map((t) => t.title), 'Support']),
+	section('FAQ', '/faq', topics.map((t) => t.title)),
 	// Branchenübliche Stufen (wie Notion, Slack, Vercel, Proton): Einstieg, Einzelne, Teams, Großkunden.
 	// Enterprise vorerst ausgeblendet (tiers.ts); zum Aktivieren nach Business wieder einfügen.
 	section('Preise', '/preise', ['Kostenlos', 'Pro', 'Business', 'Ersparnis']),
@@ -48,8 +47,9 @@ export const navigation: NavSection[] = [
 	// den Pflichtangaben.
 	section('Produkt', '/produkt', ['Platform', 'Workspace', 'Agenten', 'Compliance', 'Open Source']),
 	section('Rechtliches', '/rechtliches', ['Impressum', 'Datenschutz', 'AGB']),
-	// Blog: Artikel und Vergleiche mit Alternativen (Microsoft 365, Google Workspace, Nextcloud …).
-	section('Über uns', '/ueber-uns', ['Vision', 'Team', 'Kontakt', 'Partner', 'Blog']),
+	// Blog (Artikel und Vergleiche mit Microsoft 365, Google Workspace, Nextcloud …) vorerst
+	// ausgeblendet: zum Aktivieren 'Blog' hinten anfügen und in UeberUns.astro das Kapitel einkommentieren.
+	section('Über uns', '/ueber-uns', ['Vision', 'Team', 'Kontakt', 'Partner']),
 ];
 
 /** Impressum und Datenschutz: auf dem Foto unten (LegalLinks) und mobil am Ende jeder Seite (PagePanel). */

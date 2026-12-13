@@ -11,7 +11,8 @@ const { page = '' } = Astro.props;
 ---
 
 <!--
-	Mitte: das Wort „Menü“ / „Start“ mit Logo-Balken (Mobil-Look: unten mittig, nur die Balken in runder Glasfläche). Klick oder die Leertaste öffnet das Menü als
+	Mitte: nur das Balken-Zeichen, es zeigt die Ansicht, die gerade da ist (Start oder Menü). Mobil unten
+	mittig in runder Glasfläche. Klick oder die Leertaste öffnet das Menü als
 	Wortnavigation im Hero (HeroWords, Modus „menu“); HeroWords verdrahtet beides und setzt aria-expanded.
 	Links neben dem Logo: Trennstrich + aktuelle Ansicht (Start / Menü / Herunterladen / Konto / offene Seite).
 	HeroWords setzt dafür body[data-hero-mode] und den Seitentitel. Wortwechsel dreht immer von
@@ -44,26 +45,10 @@ const { page = '' } = Astro.props;
 		aria-keyshortcuts="Space"
 		data-menu-toggle
 	>
-		<!-- Desktop: das Balken-Zeichen (siehe unten) in zwei Hälften, das Wort steht dazwischen.
-		     Der kurze Balken oben wechselt die Seite, blendet aber statt quer übers Wort zu gleiten. -->
-		<svg class="half half-left" viewBox="0 0 12 24" width="20" height="40" aria-hidden="true">
-			<rect class="half-top" x="6" y="4.5" width="5" height="4" rx="1" />
-			<rect x="2" y="10" width="9" height="4" rx="1" />
-		</svg>
-		<!-- Überall dasselbe Wort: zu „Menü“, offen „Start“ (zurück zu „Dein Eigen“). -->
-		<span class="keytip bar-label" aria-hidden="true" data-swap>
-			<span class="swap-item" data-swap-key="closed">Menü</span>
-			<span class="swap-item" data-swap-key="open">Start</span>
-		</span>
-		<svg class="half half-right" viewBox="12 0 12 24" width="20" height="40" aria-hidden="true">
-			<rect class="half-top" x="13" y="4.5" width="5" height="4" rx="1" />
-			<rect x="13" y="10" width="9" height="4" rx="1" />
-			<rect x="13" y="15.5" width="5" height="4" rx="1" />
-		</svg>
-		<!-- Mobil statt des Worts: Balken wie im Logo, gespiegelt wie die Ansicht, zu der der Knopf führt.
-		     Zu (Ziel Menü): links rechtsbündig kurz über lang (Bereiche), rechts linksbündig lang über kurz
-		     (Kapitel). Offen (Ziel Start): links nur der lange Balken („Dein Eigen“), rechts kurz, lang,
-		     kurz (Produkte). Dafür gleitet nur der kurze Balken oben von links nach rechts. -->
+		<!-- Balken wie im Logo, gespiegelt wie die Ansicht, die gerade da ist.
+		     Start („Dein Eigen“, Menü zu): links nur der lange Balken, rechts kurz, lang, kurz (Produkte).
+		     Menü (offen): links rechtsbündig kurz über lang (Bereiche), rechts linksbündig lang über kurz
+		     (Kapitel). Dafür gleitet nur der kurze Balken oben zwischen rechts und links. -->
 		<svg class="menu-icon" viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
 			<rect class="bar-move" x="6" y="4.5" width="5" height="4" rx="1" />
 			<rect x="2" y="10" width="9" height="4" rx="1" />
@@ -123,22 +108,18 @@ const { page = '' } = Astro.props;
 			}
 			return slot;
 		};
-		const bar = document.querySelector<HTMLElement>('.bar-label[data-swap]');
-		const caret = document.querySelector<HTMLElement>('[data-menu-toggle]');
 		// Beim Laden ohne Bewegung an den Platz (Ansicht steht erst, wenn HeroWords sie gesetzt hat).
 		let first = true;
 		const update = () => {
 			const mode = document.body.dataset.heroMode;
 			const instant = first || document.body.hasAttribute('data-hero-still');
 			if (crumb) swap(crumb, mode === 'page' ? pageKey() : mode, instant);
-			if (bar) swap(bar, caret?.getAttribute('aria-expanded') === 'true' ? 'open' : 'closed', instant);
 			if (mode) first = false;
 		};
 		update();
 		const observer = new MutationObserver(update);
 		observer.observe(document.body, { attributes: true, attributeFilter: ['data-hero-mode'] });
 		if (source) observer.observe(source, { childList: true, characterData: true, subtree: true });
-		if (caret) observer.observe(caret, { attributes: true, attributeFilter: ['aria-expanded'] });
 		signal.addEventListener('abort', () => observer.disconnect());
 	});
 </script>
@@ -216,7 +197,7 @@ const { page = '' } = Astro.props;
 		scale: 1 1;
 	}
 
-	/* Wortwechsel (Ansicht neben dem Logo, „Menü“/„Start“ unten am Handy): alle Wörter liegen
+	/* Wortwechsel (Ansicht neben dem Logo): alle Wörter liegen
 	   übereinander. Wie eine Walze, nie rückwärts: das alte wird eine Zeile nach oben geschoben,
 	   das neue hängt direkt darunter und rückt im selben Zug nach, Blenden laufen mit der
 	   Bewegung (wie im Hero, HeroWords). Zustände setzt das Script. */
@@ -241,7 +222,7 @@ const { page = '' } = Astro.props;
 		translate: 0 -100%;
 	}
 
-	/* ---------- Tastenhinweis (KeyTip) ---------- */
+	/* ---------- Menü-Knopf (Balken-Zeichen) ---------- */
 
 	/* Waagerecht mittig, oben bündig mit der Oberkante der Header-Zeile (Logo, Buttons). */
 	.caret {
@@ -261,129 +242,39 @@ const { page = '' } = Astro.props;
 		--color-text-primary: var(--color-text-inverse);
 	}
 
-	/* Schlichtes Wort in Versalien. Polster links gleicht den Buchstabenabstand nach dem letzten
-	   Zeichen aus, so steht das Wort selbst mittig. */
-	.keytip {
-		display: block;
-		padding-left: 0.12em;
-		color: var(--color-text-primary);
-		font-family: var(--font-sans);
-		font-size: var(--text-20);
-		font-weight: var(--weight-regular);
-		line-height: normal;
-		letter-spacing: 0.12em;
-		text-transform: uppercase;
-		/* Loslassen: federt zurück (leichtes Überschwingen). */
-		transition: scale var(--dur-short) cubic-bezier(0.34, 1.56, 0.64, 1);
-	}
-
-	/* Wie eine Taste: beim Antippen/Klicken kurz kleiner, dann wieder groß. */
-	.caret:active .keytip {
-		scale: 0.86;
-		transition-duration: 90ms;
-		transition-timing-function: ease-out;
-	}
-
-	/* Desktop: Knopf so hoch wie die Header-Zeile (Logo, Konto-Buttons), das Wort steht mittig darin,
-	   auf einer Höhe mit den Button-Beschriftungen. */
+	/* Desktop: so hoch wie die Header-Zeile (Logo, Konto-Buttons), das Zeichen steht mittig darin. */
 	@media (min-width: 801px) {
 		.caret {
 			height: 32px;
 		}
-
-		.keytip {
-			position: relative;
-			line-height: 1;
-		}
-
-		/* Kleiner Hinweis unter dem Wort: „öffnen“, in beiden Zuständen.
-		   Absolut, damit das Wort selbst auf Höhe der Button-Beschriftungen bleibt. */
-		.keytip::before {
-			content: 'öffnen';
-			position: absolute;
-			top: 100%;
-			left: 50%;
-			translate: -50% 3px;
-			font-size: 10px;
-			letter-spacing: normal;
-			text-transform: none;
-			opacity: 0.7;
-			white-space: nowrap;
-		}
-	}
-
-	/* „Menü“ / „Start“ übereinander, Wechsel wie die Ansicht neben dem Logo. */
-	.bar-label {
-		display: grid;
-		justify-items: center;
 	}
 
 	.caret:focus-visible {
 		outline: none;
 	}
 
-	.caret:focus-visible .keytip,
 	.caret:focus-visible .menu-icon {
 		outline: 2px solid var(--color-text-primary);
 		outline-offset: 4px;
 		border-radius: 2px;
 	}
 
-	/* Desktop: Balkenhälften links und rechts vom Wort. Ziel Menü: kurzer Balken links oben,
-	   Ziel Start: rechts oben. Er rückt dabei zum Wort hin weg bzw. vom Wort her herein. */
-	.half {
-		flex: none;
-		fill: var(--color-text-primary);
-		overflow: visible;
-	}
-
-	.half-left {
-		margin-right: var(--space-3);
-	}
-
-	.half-right {
-		margin-left: var(--space-3);
-	}
-
-	.half-top {
-		transition:
-			opacity var(--dur-short) var(--ease),
-			translate var(--dur-short) var(--ease);
-	}
-
-	.half-right .half-top,
-	.caret[aria-expanded='true'] .half-left .half-top {
-		opacity: 0;
-	}
-
-	.half-right .half-top {
-		translate: -4px 0;
-	}
-
-	.caret[aria-expanded='true'] .half-left .half-top {
-		translate: 4px 0;
-	}
-
-	.caret[aria-expanded='true'] .half-right .half-top {
-		opacity: 1;
-		translate: 0 0;
-	}
-
-	/* Balken-Icon: nur im Mobil-Look (unten), am Desktop steht das Wort zwischen den Hälften. */
 	.menu-icon {
-		display: none;
+		display: block;
 		fill: var(--color-text-primary);
 		overflow: visible;
 		transition: scale var(--dur-short) cubic-bezier(0.34, 1.56, 0.64, 1);
 	}
 
-	/* Kurzer Balken oben: links (Menü) ↔ rechts (Start), 7 Einheiten = Breite links + Lücke − Balken. */
+	/* Kurzer Balken oben: rechts (Start, Menü zu) ↔ links (Menü offen),
+	   7 Einheiten = Breite links + Lücke − Balken. */
 	.bar-move {
+		translate: 7px 0;
 		transition: translate var(--dur-short) var(--ease);
 	}
 
 	.caret[aria-expanded='true'] .bar-move {
-		translate: 7px 0;
+		translate: 0 0;
 	}
 
 	.caret:active .menu-icon {
@@ -472,8 +363,8 @@ const { page = '' } = Astro.props;
 		}
 	}
 
-	/* Mobil-Look, auch für schmale Desktop-Fenster (sonst stößt das Wort an die Buttons):
-	   Logo links, Konto-Buttons rechts, „Menü“ / „Start“ als Wort unten mittig (Daumen) – dort, wo am
+	/* Mobil-Look, auch für schmale Desktop-Fenster: Logo links, Konto-Buttons rechts, das Zeichen
+	   unten mittig (Daumen) – dort, wo am
 	   Desktop der Install-Befehl steht (der entfällt mobil, CopyCommand). */
 	@media (max-width: 800px) {
 		.header {
@@ -500,15 +391,6 @@ const { page = '' } = Astro.props;
 			--color-text-primary: var(--color-text-inverse);
 		}
 
-		.keytip,
-		.half {
-			display: none;
-		}
-
-		.menu-icon {
-			display: block;
-		}
-
 	}
 
 	/* Handy im Dunkel-Modus: oben schwarzer Verlauf (HeroBackground) → Logo weiß. */
@@ -526,10 +408,8 @@ const { page = '' } = Astro.props;
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.keytip,
 		.menu-icon,
 		.bar-move,
-		.half-top,
 		.crumb-bar,
 		.swap-item,
 		.auth {

@@ -1,6 +1,6 @@
 ---
 import Button from './Button.astro';
-import copyIcon from '../assets/icons/copy.svg';
+import Icon from './icons/Icon.astro';
 
 interface Props {
 	command: string;
@@ -14,7 +14,7 @@ const { command } = Astro.props;
 <div class="copy" data-copy-root>
 	<Button variant="inverse" size="s" shimmer data-copy={command} aria-label={`Befehl kopieren: ${command}`}>
 		<Fragment slot="icon">
-			<img class="icon-copy" src={copyIcon.src} width="16" height="16" alt="" />
+			<Icon class="icon-copy" name="copy" size={16} />
 			<svg class="icon-done" width="16" height="16" viewBox="0 0 16 16" fill="none">
 				<path d="M3 8.5 6.5 12 13 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
 			</svg>

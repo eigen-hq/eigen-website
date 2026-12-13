@@ -228,7 +228,8 @@ function place(instant = false) {
 			}
 		}
 		else if (talking) Object.assign(mood, { face: 1, read: 0, look: { x: 0, y: 1 } });
-		else Object.assign(mood, { face: 0, read: 0 });
+		// In Ruhe: schon als Gesicht (gedreht), schaut freundlich hoch.
+		else Object.assign(mood, { face: 1, read: 0, look: { x: 0, y: 0.1 } });
 	} else if (state === 'live') {
 		if (errand?.el.isConnected) {
 			// Bringt eine Antwort: fliegt oben rechts an ihren Platz, dort geht sie auf.
@@ -721,11 +722,13 @@ async function send(form: HTMLFormElement) {
 		email.focus();
 		return;
 	}
-	const data = { email: email.value.trim(), message: message.value.trim() };
+	const topic = form.querySelector<HTMLInputElement>('input[name="topic"]:checked')?.value;
+	const data = { email: email.value.trim(), message: message.value.trim(), ...(topic ? { topic } : {}) };
 
 	if (!sendUrl) {
 		const body = `${data.message}\n\n${data.email}`;
-		location.href = `mailto:${contactEmail}?subject=${encodeURIComponent('Anfrage')}&body=${encodeURIComponent(body)}`;
+		const subject = topic ? `Anfrage: ${topic}` : 'Anfrage';
+		location.href = `mailto:${contactEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 		setStatus('Dein Mailprogramm öffnet sich mit der Nachricht. Dort nur noch absenden.');
 		return;
 	}
@@ -793,6 +796,12 @@ onPage((signal) => {
 		'click',
 		(event) => {
 			const target = event.target as Element | null;
+			// Link irgendwo auf der Seite (z. B. „Partner werden“): Thema im Formular vorwählen.
+			const pick = target?.closest?.<HTMLElement>('[data-contact-topic]');
+			if (pick && view) {
+				const radio = view.form.querySelector<HTMLInputElement>(`input[name="topic"][data-topic="${pick.dataset.contactTopic}"]`);
+				if (radio) radio.checked = true;
+			}
 			if (!view || !target?.closest?.('[data-contact-form]')) return;
 			if (target.closest('[data-contact-talk]')) startLive();
 			else if (target.closest('[data-contact-done]')) finishLive();

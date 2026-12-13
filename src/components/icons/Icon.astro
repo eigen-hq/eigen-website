@@ -1,0 +1,56 @@
+---
+/**
+ * Ein Icon aus icons.ts, inline als SVG (Farbe folgt currentColor). Standard 24 px wie auf Preise.
+ * Ohne label nur Schmuck (aria-hidden), mit label eine Grafik mit Namen.
+ * tone: eine der Akzentfarben, sonst Textfarbe.
+ */
+import { icons, type IconName, type IconTone } from './icons';
+
+type Props = Omit<astroHTML.JSX.SVGAttributes, 'name'> & {
+	name: IconName;
+	size?: number;
+	label?: string;
+	tone?: IconTone;
+};
+
+/** rest: Klassen und Attribute der Seite (auch ihr Scope für scoped styles, slot …). */
+const { name, size = 24, label, tone, class: className, ...rest } = Astro.props;
+const Svg = icons[name];
+---
+
+<Svg
+	class:list={['eigen-icon', className]}
+	data-tone={tone}
+	width={size}
+	height={size}
+	role={label ? 'img' : undefined}
+	aria-label={label}
+	aria-hidden={label ? undefined : 'true'}
+	focusable="false"
+	{...rest}
+/>
+
+<!-- Global, weil die Klasse am SVG-Bauteil hängt (Astro scopt nur HTML-Elemente). -->
+<style is:global>
+	/* Kein display: Im Text bleibt das Icon inline (Pfeil im Button), in Listen ist es Flex-Kind. */
+	.eigen-icon {
+		flex: none;
+		transition: color 300ms ease;
+	}
+
+	.eigen-icon[data-tone='green'] {
+		color: var(--color-accent-green);
+	}
+
+	.eigen-icon[data-tone='blue'] {
+		color: var(--color-accent-blue);
+	}
+
+	.eigen-icon[data-tone='yellow'] {
+		color: var(--color-accent-yellow);
+	}
+
+	.eigen-icon[data-tone='red'] {
+		color: var(--color-accent-red);
+	}
+</style>

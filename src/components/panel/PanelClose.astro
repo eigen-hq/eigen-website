@@ -5,7 +5,7 @@
  * Panel beim Schließen fährt, und fährt mit ihm. Auf dem Handy ersetzt ihn der Griff (PanelGrab). Maße: --panel-* in tokens.css.
  */
 import type { HTMLAttributes } from 'astro/types';
-import arrow from '../../assets/icons/arrow-right.svg';
+import Icon from '../icons/Icon.astro';
 
 type Props = HTMLAttributes<'a'> & {
 	href?: string;
@@ -16,7 +16,7 @@ const { href = '/', label = 'Schließen', class: className, ...rest } = Astro.pr
 ---
 
 <a class:list={['panel-close', className]} href={href} aria-label={label} {...rest}>
-	<img src={arrow.src} width="24" height="24" alt="" />
+	<Icon name="arrow-right" />
 </a>
 
 <style>
@@ -30,6 +30,7 @@ const { href = '/', label = 'Schließen', class: className, ...rest } = Astro.pr
 		width: var(--size-control-s);
 		height: var(--size-control-s);
 		border-radius: var(--radius-full);
+		color: var(--color-text-primary);
 	}
 
 	.panel-close:focus-visible {
