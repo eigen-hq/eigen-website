@@ -71,14 +71,18 @@ let queue: Job[] = [];
 let typing = 0;
 const answered = new Set<string>();
 /**
- * Was zuletzt aus der Zusammenfassung in die Nachricht kam. Beim Weiter-Erzählen wird genau
- * dieser Block durch die längere Zusammenfassung ersetzt; hat jemand ihn inzwischen geändert,
- * kommen nur die neuen Punkte unten dazu.
+ * Fassung der Sitzung, die zuletzt ins Feld kam (so, wie die Sitzung sie geschickt hat). Kommt
+ * eine neue, wird nur der Unterschied ins Feld übertragen: Eigene Änderungen bleiben stehen.
  */
 let inserted = '';
+/** Wie viele Punkte die Zusammenfassung da hatte (Notlösung: nur neue Punkte unten dazu). */
 let insertedCount = 0;
 /** Ausformulierte Nachricht aus der Sitzung (LiveEvent `message`); leer: Punkte stattdessen. */
 let message = '';
+/** Zusammenfassung bisher (aus `summary`, nicht aus der Liste, die noch getippt wird). */
+let summary: string[] = [];
+/** Neue Fassung angekündigt: einmal ins Feld, auch wenn Punkte und Nachricht zugleich kommen. */
+let draftQueued = false;
 /** Gerade beim Starten (Mikro-Freigabe offen): verhindert doppeltes Starten. */
 let starting = false;
 /** Antworten aus der FAQ, erst beim ersten Sprechen geladen (bringt die ganze FAQ mit). */
@@ -278,6 +282,75 @@ function flushTyping() {
 	typing = 0;
 }
 
+// ---------- Nachricht im Feld ----------
+
+const bullet = (p: string) => `– ${p}`;
+
+/**
+ * Unterschied zweier Fassungen der Sitzung (`from` → `to`) im Feld nachziehen, auch wenn darin
+ * schon geändert wurde: die geänderte Stelle samt etwas Text davor und/oder danach im Feld
+ * suchen (eindeutig) und nur dort ersetzen. Schreibmarke und Auswahl bleiben ('preserve').
+ */
+function patchField(field: HTMLTextAreaElement, from: string, to: string) {
+	let p = 0;
+	while (p < from.length && p < to.length && from[p] === to[p]) p++;
+	let s = 0;
+	while (s < from.length - p && s < to.length - p && from[from.length - 1 - s] === to[to.length - 1 - s]) s++;
+	const removed = from.slice(p, from.length - s);
+	const added = to.slice(p, to.length - s);
+	// Erst mit Text davor und danach, dann nur mit einer Seite (falls genau dort geändert wurde).
+	const tries: [number, number][] = [[40, 40], [16, 16], [6, 6], [0, 40], [0, 16], [40, 0], [16, 0]];
+	for (const [kb, ka] of tries) {
+		const before = from.slice(Math.max(0, p - kb), p);
+		const after = from.slice(from.length - s, from.length - s + ka);
+		const needle = before + removed + after;
+		if (!needle) continue;
+		const at = field.value.indexOf(needle);
+		if (at < 0 || field.value.indexOf(needle, at + 1) >= 0) continue;
+		const start = at + before.length;
+		field.setRangeText(added, start, start + removed.length, 'preserve');
+		return true;
+	}
+	return false;
+}
+
+/** Neueste Fassung der Sitzung ins Feld (ausformuliert, sonst die Punkte). */
+function applyDraft() {
+	draftQueued = false;
+	const field = $<HTMLTextAreaElement>('[data-contact-message]');
+	if (!view || !field) return;
+	const draft = message.trim() || summary.map(bullet).join('\n');
+	if (!draft || draft === inserted) return;
+	const value = field.value;
+	if (!inserted) {
+		// Erste Fassung: ins leere Feld, sonst unter das schon Geschriebene.
+		const end = value.trimEnd().length;
+		field.setRangeText(end ? `\n\n${draft}` : draft, end, value.length, 'preserve');
+	} else if (value.includes(inserted)) {
+		// Nichts daran geändert: ganz ersetzen.
+		const at = value.indexOf(inserted);
+		field.setRangeText(draft, at, at + inserted.length, 'preserve');
+	} else if (!patchField(field, inserted, draft)) {
+		// Zu viel umgeschrieben, die Stelle ist nicht mehr zu finden: neue Punkte unten dazu.
+		const fresh = summary.slice(insertedCount).map(bullet).join('\n');
+		const end = field.value.trimEnd().length;
+		if (fresh) field.setRangeText(`\n\n${fresh}`, end, field.value.length, 'preserve');
+	}
+	inserted = draft;
+	insertedCount = summary.length;
+	markFilled(view.form);
+	// Feld scrollt (Desktop, lange Nachricht): ohne Fokus mitlaufen lassen, damit Neues zu sehen ist.
+	if (document.activeElement !== field) field.scrollTop = field.scrollHeight;
+	// Reaktionen: der neue Text ist nicht getippt, darauf nicht reagieren.
+	reactor?.reset(field.value);
+}
+
+function queueDraft() {
+	if (draftQueued) return;
+	draftQueued = true;
+	queueMicrotask(applyDraft);
+}
+
 // ---------- Ereignisse der Sitzung ----------
 
 function onEvent(event: LiveEvent) {
@@ -293,6 +366,8 @@ function onEvent(event: LiveEvent) {
 		// Wie ein Chat: die Mitschrift bleibt über der Leiste im Blick.
 		$('.transcript')?.scrollIntoView({ block: 'nearest', behavior: reduce() ? 'auto' : 'smooth' });
 	} else if (event.type === 'summary') {
+		summary = [...event.points];
+		queueDraft();
 		const list = $('[data-contact-points]');
 		if (!list) return;
 		event.points.forEach((point, k) => {
@@ -310,6 +385,7 @@ function onEvent(event: LiveEvent) {
 		});
 	} else if (event.type === 'message') {
 		message = event.text;
+		queueDraft();
 	} else if (event.type === 'note') {
 		setStatus(event.text);
 	} else if (event.type === 'answer') {
@@ -392,11 +468,12 @@ async function beginLive(v: View) {
 		inserted = '';
 		insertedCount = 0;
 		message = '';
+		summary = [];
 	}
 	const saying = $('[data-contact-saying]');
 	if (saying) saying.textContent = '';
 	const context = {
-		points: [...(list?.children ?? [])].map((li) => li.textContent?.trim() ?? '').filter(Boolean),
+		points: continuing ? [...summary] : [],
 		said: $('[data-contact-said]')?.textContent ?? '',
 		message,
 	};
@@ -514,27 +591,11 @@ async function finishLive(focus = false) {
 	live = null;
 	flushTyping();
 
+	// Die Nachricht steht schon im Feld (wächst beim Sprechen mit); letzte Fassung nachziehen.
+	applyDraft();
 	const form = state.view.form;
-	const points = [...form.querySelectorAll('[data-contact-points] li')].map((li) => li.textContent?.trim()).filter(Boolean);
+	const points = summary;
 	const field = form.querySelector<HTMLTextAreaElement>('[data-contact-message]');
-	if (field && points.length) {
-		const line = (p: string) => `– ${p}`;
-		// Ausformuliert, wenn die Sitzung eine Nachricht geschickt hat; sonst die Punkte.
-		const text = message.trim() || points.map(line).join('\n');
-		if (inserted && field.value.includes(inserted)) {
-			// Weiter erzählt, Block unverändert: durch die ganze Zusammenfassung ersetzen
-			// (als Funktion, damit „$&“ o. Ä. im Text nicht als Muster gilt).
-			field.value = field.value.replace(inserted, () => text);
-		} else {
-			// Neu, oder Block inzwischen bearbeitet: nur was noch nicht drin ist, unten dazu
-			// (die eigene Fassung bleibt, neue Punkte kommen als Aufzählung darunter).
-			const fresh = inserted ? points.slice(insertedCount).map(line).join('\n') : text;
-			const before = field.value.trimEnd();
-			if (fresh) field.value = before ? `${before}\n\n${fresh}` : fresh;
-		}
-		inserted = text;
-		insertedCount = points.length;
-	}
 	markFilled(form);
 	if (!points.length && !field?.value.trim()) {
 		setState('idle');
@@ -546,7 +607,7 @@ async function finishLive(focus = false) {
 	setState('review');
 	requestAnimationFrame(() => markFilled(form));
 	setStatus(points.length ? 'Das ist deine Nachricht. Lies drüber, Mail dazu, dann senden.' : '');
-	announce('Fertig. Deine Nachricht steht ausformuliert in der Box.');
+	announce('Fertig. Deine Nachricht steht im Feld, lies drüber.');
 	// „Tippen“: ins Feld. Sonst Fokus vom verschwundenen „Fertig“ auf „Weiter erzählen“.
 	if (focus) field?.focus();
 	else if (form.contains(document.activeElement) || document.activeElement === document.body)
@@ -581,6 +642,7 @@ function clearConversation() {
 	inserted = '';
 	insertedCount = 0;
 	message = '';
+	summary = [];
 }
 
 // ---------- Senden ----------
@@ -639,6 +701,8 @@ function attach() {
 	answered.clear();
 	inserted = '';
 	insertedCount = 0;
+	message = '';
+	summary = [];
 	const resize = new ResizeObserver(() => place());
 	resize.observe(chapter);
 	view = { chapter, form, mascot: el ? createMascot(el) : null, resize };

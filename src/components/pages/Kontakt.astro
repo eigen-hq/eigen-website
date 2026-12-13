@@ -6,12 +6,16 @@
  *            und „Lieber schreiben“ (Tastatur; mobil eine Zeile, Desktop gleich groß offen).
  *            Knöpfe kurz mit Verb, die Frage „Wie können wir helfen?“ steht als Überschrift.
  *  - live:   oben die Zusammenfassung, die Punkt für Punkt entsteht (das Maskottchen schreibt
- *            mit), darunter Antworten aus der FAQ, falls eine Frage dort schon steht, dann die
- *            Mitschrift; ganz unten eine schmale Leiste mit Pegel, Zeit, Pause, Tippen und Fertig.
+ *            mit), darunter Antworten aus der FAQ, falls eine Frage dort schon steht, dann das
+ *            Nachrichtenfeld, in dem die ausformulierte Nachricht mitwächst (jederzeit
+ *            änderbar, Änderungen bleiben), darunter klein die Mitschrift; ganz unten eine
+ *            schmale Leiste mit Pegel, Zeit, Pause, Tippen und Fertig.
  *            Pause macht das Mikro stumm und hält die Zeit an (data-paused am Formular).
- *  - review: Zusammenfassung als Nachricht in der Box, Antworten bleiben stehen, Mail, Senden.
- *            „Weiter erzählen“ macht dort weiter: Zusammenfassung und Mitschrift gehen weiter,
- *            der Block in der Nachricht wird ersetzt (bearbeitet: nur neue Punkte dazu).
+ *  - review: dasselbe Feld mit der Nachricht, Antworten bleiben stehen, Mail, Senden.
+ *            „Weiter erzählen“ macht dort weiter: Zusammenfassung, Mitschrift und Nachricht gehen
+ *            weiter, eigene Änderungen bleiben.
+ * Das Nachrichtenfeld hat keine Box: Es sieht beim Schreiben aus wie beim Sprechen, damit klar
+ * ist, dass es dasselbe Feld ist.
  * Beim Tippen liest das Maskottchen mit und reagiert auf Smileys, „!!!“, „?“ usw.
  * (contact-reactions.ts, erst beim ersten Fokus geladen).
  * Kein Agent, der zurückredet; was rausgeht, liest man selbst. Was noch fehlt: data/contact.ts.
@@ -21,7 +25,7 @@
  * es nicht (Rechtsgrundlage Anfrage bzw. berechtigtes Interesse, Rechtliches).
  *
  * Skripte im <template> des Panels liefen nie (PagePanel), darum alles in scripts/contact.ts.
- * Sprechen nur, wenn es geht (html[data-voice]); sonst steht die Box gleich offen.
+ * Sprechen nur, wenn es geht (html[data-voice]); sonst steht das Feld gleich offen.
  */
 import Input from '../Input.astro';
 import PanelTitle from '../panel/PanelTitle.astro';
@@ -67,7 +71,58 @@ const bars = Array.from({ length: 20 });
 		<!-- Antworten aus der FAQ: beim Sprechen und danach. -->
 		<div class="answers" data-view="live review" data-contact-answers></div>
 
-		<!-- Mitschrift: Wort für Wort, darum nicht für Screenreader angesagt. -->
+		<!-- ---------- Nachricht ----------
+		     Ein Feld für alles, ohne Box: Text steht wie die Mitschrift direkt auf der Fläche.
+		     Start: Tastatur-Zeichen und „Oder lieber schreiben …“ als Hinweis (mobil mittig, eine
+		     Zeile hoch, klappt beim Antippen auf). Beim Sprechen wächst hier die ausformulierte
+		     Nachricht mit, man kann jederzeit darin korrigieren. Prüfen: dasselbe Feld, Mail, Senden. -->
+		<div class="write" data-view="idle live review">
+			<div class="compose">
+				<label class="sr-only" for="contact-message">Deine Nachricht</label>
+				<textarea
+					class="message"
+					id="contact-message"
+					name="message"
+					rows="1"
+					required
+					data-contact-message></textarea>
+				<!-- Statt Platzhalter: Zeichen plus Text, verschwindet beim Schreiben. -->
+				<span class="write-hint" aria-hidden="true">
+					<svg class="key-icon" viewBox="0 0 24 24" width="20" height="20">
+						<rect x="2.5" y="6" width="19" height="12" rx="2.5" />
+						<path d="M6 10h1M10 10h1M14 10h1M18 10h0.01M8 14h8" />
+					</svg>
+					<span class="hint-short">Lieber schreiben</span>
+					<span class="hint-long">Oder lieber schreiben …</span>
+				</span>
+				<!-- Beim Sprechen, solange noch nichts drinsteht. -->
+				<span class="live-hint" aria-hidden="true">Hier entsteht deine Nachricht. Du kannst jederzeit darin ändern.</span>
+				<span class="review-spot" data-mascot-spot="review"></span>
+			</div>
+
+			<div class="reply">
+				<div class="reply-inner">
+					<label class="sr-only" for="contact-email">Mail-Adresse für die Antwort</label>
+					<Input id="contact-email" type="email" name="email" placeholder="Mail für die Antwort" autocomplete="email" required />
+					<button class="send" type="submit">Senden</button>
+				</div>
+			</div>
+
+			<div class="after">
+				<p class="status" role="status" data-contact-status></p>
+				<!-- Nach Fertig: einfach weiter erzählen, die Zusammenfassung geht weiter. -->
+				<button class="again" type="button" data-contact-talk>
+					<svg class="mic-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+						<rect x="9" y="3" width="6" height="11" rx="3" />
+						<path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" />
+					</svg>
+					Weiter erzählen
+				</button>
+			</div>
+		</div>
+
+		<!-- Mitschrift: klein als Live-Zeile unter der Nachricht. Wort für Wort, darum nicht für
+		     Screenreader angesagt. -->
 		<div class="transcript" data-view="live" aria-hidden="true">
 			<p><span class="said" data-contact-said></span> <span class="saying" data-contact-saying></span></p>
 		</div>
@@ -97,53 +152,6 @@ const bars = Array.from({ length: 20 });
 				<span class="bar-label">Tippen</span>
 			</button>
 			<button class="bar-btn done" type="button" data-contact-done>Fertig</button>
-		</div>
-
-		<!-- ---------- Schreiben ----------
-		     Mobil zu: Pille wie „Einfach erzählen“ mit Tastatur-Zeichen, klappt beim Antippen auf.
-		     Desktop: gleich offen und groß, Tastatur-Zeichen oben links als Hinweis.
-		     Prüfen: offen mit der Zusammenfassung. -->
-		<div class="write" data-view="idle review">
-			<div class="compose">
-				<label class="sr-only" for="contact-message">Deine Nachricht</label>
-				<textarea
-					class="message"
-					id="contact-message"
-					name="message"
-					rows="1"
-					required
-					data-contact-message></textarea>
-				<!-- Statt Platzhalter: Zeichen plus Text, verschwindet beim Schreiben. -->
-				<span class="write-hint" aria-hidden="true">
-					<svg class="key-icon" viewBox="0 0 24 24" width="20" height="20">
-						<rect x="2.5" y="6" width="19" height="12" rx="2.5" />
-						<path d="M6 10h1M10 10h1M14 10h1M18 10h0.01M8 14h8" />
-					</svg>
-					<span class="hint-short">Lieber schreiben</span>
-					<span class="hint-long">Oder lieber schreiben …</span>
-				</span>
-				<span class="review-spot" data-mascot-spot="review"></span>
-			</div>
-
-			<div class="reply">
-				<div class="reply-inner">
-					<label class="sr-only" for="contact-email">Mail-Adresse für die Antwort</label>
-					<Input id="contact-email" type="email" name="email" placeholder="Mail für die Antwort" autocomplete="email" required />
-					<button class="send" type="submit">Senden</button>
-				</div>
-			</div>
-
-			<div class="after">
-				<p class="status" role="status" data-contact-status></p>
-				<!-- Nach Fertig: einfach weiter erzählen, die Zusammenfassung geht weiter. -->
-				<button class="again" type="button" data-contact-talk>
-					<svg class="mic-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-						<rect x="9" y="3" width="6" height="11" rx="3" />
-						<path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" />
-					</svg>
-					Weiter erzählen
-				</button>
-			</div>
 		</div>
 
 		<!-- Ansagen für Screenreader: nur Wechsel, keine Wörter. -->
@@ -445,19 +453,19 @@ const bars = Array.from({ length: 20 });
 	}
 
 	/* ---------- Mitschrift ---------- */
-	/* Fester Ausschnitt, zeigt das Ende; oben blendet Älteres aus. */
+	/* Klein unter der Nachricht: zwei Zeilen, zeigt das Ende; oben blendet Älteres aus. */
 	.transcript {
 		flex-direction: column;
 		justify-content: flex-end;
-		min-height: 5.6em;
-		max-height: 9.8em;
+		min-height: 3em;
+		max-height: 3em;
 		overflow: hidden;
 		/* Beim Mitscrollen nicht unter der Leiste verschwinden. */
 		scroll-margin-bottom: calc(var(--size-control-m) + var(--space-12));
-		font-size: var(--text-20);
-		line-height: 1.4;
-		-webkit-mask-image: linear-gradient(to bottom, transparent, #000 2.8em);
-		mask-image: linear-gradient(to bottom, transparent, #000 2.8em);
+		font-size: var(--text-14);
+		line-height: 1.5;
+		-webkit-mask-image: linear-gradient(to bottom, transparent, #000 1.4em);
+		mask-image: linear-gradient(to bottom, transparent, #000 1.4em);
 	}
 
 	.said {
@@ -570,41 +578,57 @@ const bars = Array.from({ length: 20 });
 		gap: var(--layout-tight);
 	}
 
-	/* Zu: eine Zeile, so hoch wie „Einfach erzählen“. Auf: Fläche mit mehreren Zeilen. */
+	/* Keine Box: Der Text steht direkt auf der Fläche, groß wie früher die Mitschrift.
+	   Zu (mobil): eine Zeile, so hoch wie „Einfach erzählen“. Auf: mehrere Zeilen. */
 	.compose {
 		position: relative;
-		border: 1px solid transparent;
-		border-radius: calc(var(--size-control-l) / 2);
-		background: var(--color-bg-muted);
-		transition: border-color var(--dur-short) ease;
-	}
-
-	.compose:has(.message:focus-visible) {
-		border-color: var(--color-text-tertiary);
 	}
 
 	.message {
 		display: block;
 		width: 100%;
-		min-height: calc(var(--size-control-l) - 2px);
-		height: calc(var(--size-control-l) - 2px);
-		padding: calc((var(--size-control-l) - 2px - 1.45em) / 2) var(--space-6);
+		min-height: var(--size-control-l);
+		height: var(--size-control-l);
+		padding: 0;
 		border: 0;
 		background: none;
 		color: var(--color-text-primary);
+		caret-color: var(--color-text-primary);
 		font-family: var(--font-sans);
-		font-size: var(--text-16);
-		line-height: 1.45;
+		font-size: var(--text-20);
+		line-height: 1.4;
 		resize: none;
 		overflow: hidden;
 		outline: none;
 		transition: min-height var(--dur-medium) var(--vt-ease-out);
 	}
 
-	.form:is(:has(.write:focus-within), [data-filled], [data-state='review']) .message,
+	.form:not([data-state='live']):is(:has(.write:focus-within), [data-filled], [data-state='review']) .message,
 	:global(html:not([data-voice])) .message {
-		min-height: 10em;
-		padding-block: var(--space-4);
+		min-height: 7em;
+	}
+
+	/* Beim Sprechen: so hoch wie der Text, leer eine Zeile mit Hinweis. */
+	.form[data-state='live'] .message {
+		min-height: 1.4em;
+	}
+
+	.live-hint {
+		position: absolute;
+		inset: 0 0 auto;
+		display: none;
+		color: var(--color-text-tertiary);
+		font-size: var(--text-20);
+		line-height: 1.4;
+		pointer-events: none;
+	}
+
+	.form[data-state='live']:not([data-filled]):not(:has(.message:focus)) .live-hint {
+		display: block;
+	}
+
+	.form[data-state='live'] .write-hint {
+		display: none;
 	}
 
 	/* Hinweis im Feld: zu mittig wie „Einfach erzählen“ (Zeichen + Wort), offen oben links. */
@@ -617,7 +641,7 @@ const bars = Array.from({ length: 20 });
 		gap: var(--space-2);
 		color: var(--color-text-primary);
 		font-size: var(--text-16);
-		line-height: 1.45;
+		line-height: 1.4;
 		pointer-events: none;
 		transition: opacity var(--dur-short) ease;
 	}
@@ -639,9 +663,10 @@ const bars = Array.from({ length: 20 });
 	}
 
 	:global(html:not([data-voice])) .write-hint {
-		inset: var(--space-4) var(--space-6) auto;
+		inset: 0 0 auto;
 		justify-content: flex-start;
-		color: var(--color-text-secondary);
+		color: var(--color-text-tertiary);
+		font-size: var(--text-20);
 	}
 
 	:global(html:not([data-voice])) .hint-short {
@@ -652,17 +677,24 @@ const bars = Array.from({ length: 20 });
 		display: inline;
 	}
 
-	/* Desktop: Platz ist da. Box gleich offen und groß, Hinweis oben links wie ein Platzhalter. */
+	/* Desktop: Platz ist da. Feld gleich offen, Hinweis oben links wie ein Platzhalter. */
 	@media (min-width: 821px) {
+		.form:not([data-state='live']) .message {
+			min-height: 7em;
+		}
+
+		/* Lange Nachricht: Feld wächst bis zu einer festen Höhe, danach scrollt es in sich. */
 		.form .message {
-			min-height: 9em;
-			padding-block: var(--space-4);
+			max-height: min(55vh, 18em);
+			overflow-y: auto;
+			scrollbar-width: thin;
 		}
 
 		.write-hint {
-			inset: var(--space-4) var(--space-6) auto;
+			inset: 0 0 auto;
 			justify-content: flex-start;
-			color: var(--color-text-secondary);
+			color: var(--color-text-tertiary);
+			font-size: var(--text-20);
 		}
 
 		.hint-short {
@@ -694,7 +726,7 @@ const bars = Array.from({ length: 20 });
 			opacity var(--dur-short) ease;
 	}
 
-	.form:is(:has(.write:focus-within), [data-filled], [data-state='review']) .reply,
+	.form:not([data-state='live']):is(:has(.write:focus-within), [data-filled], [data-state='review']) .reply,
 	:global(html:not([data-voice])) .reply {
 		grid-template-rows: 1fr;
 		opacity: 1;
@@ -709,7 +741,8 @@ const bars = Array.from({ length: 20 });
 		margin: -3px;
 	}
 
-	.form:not(:has(.write:focus-within)):not([data-filled]):not([data-state='review']) .reply-inner {
+	.form:not(:has(.write:focus-within)):not([data-filled]):not([data-state='review']) .reply-inner,
+	.form[data-state='live'] .reply-inner {
 		visibility: hidden;
 		transition: visibility 0s linear var(--dur-medium);
 	}
@@ -840,7 +873,9 @@ const bars = Array.from({ length: 20 });
 	}
 
 	@media (max-width: 560px) {
-		.transcript {
+		.compose .message,
+		.write-hint,
+		.live-hint {
 			font-size: var(--text-16);
 		}
 
