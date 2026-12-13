@@ -54,7 +54,9 @@ export type LiveEvent =
 	 * und Gruß, gern mit Aufzählung für Fragen oder Wünsche, nicht wörtlich das Gesagte. Steht
 	 * nach Fertig bzw. Tippen in der Box. Ohne sie landen dort die Punkte der Zusammenfassung.
 	 */
-	| { type: 'message'; text: string };
+	| { type: 'message'; text: string }
+	/** Hinweis an die Person, steht in der Statuszeile (z. B. dass das Demo-Beispiel zu Ende ist). */
+	| { type: 'note'; text: string };
 
 /** Längste Aufnahme in Sekunden, danach hört das Mikro von selbst auf. */
 export const maxRecordSeconds = 180;

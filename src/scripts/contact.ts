@@ -310,6 +310,8 @@ function onEvent(event: LiveEvent) {
 		});
 	} else if (event.type === 'message') {
 		message = event.text;
+	} else if (event.type === 'note') {
+		setStatus(event.text);
 	} else if (event.type === 'answer') {
 		if (answered.has(event.question)) return;
 		answered.add(event.question);

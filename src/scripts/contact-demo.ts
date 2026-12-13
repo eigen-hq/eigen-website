@@ -42,7 +42,26 @@ const script: { said: string; point: string; text?: string; ask?: string }[] = [
 		point: 'Wunsch: Umstieg im Januar, vorher kurzes Gespräch',
 		text: 'Am liebsten würden wir im Januar umsteigen. Vorher hätten wir gern ein kurzes Gespräch mit euch.',
 	},
+	// Nachträge, meist erst beim Weiter-Erzählen erreicht.
+	{
+		said: 'Ach ja, in unseren Postfächern liegen ungefähr zehn Jahre Mails, die müssten mit.',
+		point: 'Alte Mails (etwa 10 Jahre) sollen mit umziehen',
+		text: 'In unseren Postfächern liegen rund zehn Jahre Mails, die sollen mit umziehen.',
+	},
+	{
+		said: 'Unsere Domain würden wir gern behalten.',
+		point: 'Eigene Domain soll bleiben',
+		text: 'Unsere Domain würden wir gern behalten.',
+	},
+	{
+		said: 'Gibt es eigentlich auch eine kleine Einführung fürs Team?',
+		point: 'Frage: Einführung fürs Team?',
+		ask: 'Gibt es eine kleine Einführung fürs Team?',
+	},
 ];
+
+/** Steht da, wenn weiter gesprochen wird, das Beispiel aber schon ganz erzählt ist. */
+const END = 'Das Demo-Beispiel ist hier zu Ende. Mit Fertig steht deine Nachricht in der Box.';
 
 /**
  * Nachricht aus den ersten `n` Sätzen, wie sie der Server ausformulieren würde: Anrede,
@@ -89,6 +108,7 @@ export const demoSession: StartSession = ({ level, emit, context }) => {
 	let budget = 0;
 	let last = performance.now();
 	let paused = false;
+	let ended = false;
 	const points: string[] = [...context.points];
 
 	const finishSentence = () => {
@@ -106,7 +126,13 @@ export const demoSession: StartSession = ({ level, emit, context }) => {
 		const now = performance.now();
 		const dt = (now - last) / 1000;
 		last = now;
-		if (paused || sentence >= script.length || level() < VOICE) return;
+		if (paused || level() < VOICE) return;
+		// Beispiel schon ganz erzählt (z. B. nach Weiter erzählen): sagen statt stumm bleiben.
+		if (sentence >= script.length) {
+			if (!ended) emit({ type: 'note', text: END });
+			ended = true;
+			return;
+		}
 		budget += dt * WPS;
 		const words = script[sentence].said.split(' ');
 		let moved = false;
