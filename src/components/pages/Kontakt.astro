@@ -708,7 +708,24 @@ const bars = Array.from({ length: 20 });
 		.form .message {
 			max-height: min(55vh, 18em);
 			overflow-y: auto;
+			/* Nur der Balken, keine Schiene dahinter. */
 			scrollbar-width: thin;
+			scrollbar-color: var(--color-text-tertiary) transparent;
+		}
+
+		/* Safari (kennt scrollbar-color nicht): dasselbe über die alten Pseudo-Elemente. */
+		.form .message::-webkit-scrollbar {
+			width: 6px;
+			background: transparent;
+		}
+
+		.form .message::-webkit-scrollbar-track {
+			background: transparent;
+		}
+
+		.form .message::-webkit-scrollbar-thumb {
+			border-radius: var(--radius-full);
+			background: var(--color-text-tertiary);
 		}
 
 		.write-hint {
