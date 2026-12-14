@@ -3,6 +3,7 @@
  * Kapitel der Developer-Seite, gebaut wie ein Kapitel im Panel der Website (PanelTitle): Überschrift,
  * darunter eine Zeile in der Farbe des Kapitels (der eine Akzent je Kapitel), dann kurzer Text.
  * Daneben ein Bild (Slot „visual“), darunter auf Wunsch eine kurze Liste (Slot „list“).
+ * title: Teile in *Sternchen* stehen fett.
  * flip: Bild links, Text rechts (abwechselnd, damit nicht alles gleich steht).
  */
 interface Props {
@@ -14,11 +15,13 @@ interface Props {
 }
 
 const { id, title, hint, tone, flip = false } = Astro.props;
+/** *Wörter* im Titel stehen fett, der Rest dünn daneben (wie „Dein Eigen“ auf der Website). */
+const parts = title.split('*').map((text, i) => ({ text, bold: i % 2 === 1 }));
 ---
 
 <section class:list={['chapter', { flip }]} id={id} aria-labelledby={`${id}-title`} style={`--tone: var(--color-accent-${tone}-on-dark)`}>
 	<div class="text" data-reveal>
-		<h2 id={`${id}-title`}>{title}</h2>
+		<h2 id={`${id}-title`}>{parts.map((p) => (p.bold ? <strong>{p.text}</strong> : p.text))}</h2>
 		<p class="hint">{hint}</p>
 		<div class="body"><slot /></div>
 	</div>
@@ -44,9 +47,11 @@ const { id, title, hint, tone, flip = false } = Astro.props;
 		align-items: center;
 		column-gap: var(--space-24);
 		row-gap: var(--space-16);
-		max-width: calc(1200px + 2 * var(--layout-edge));
+		max-width: calc(1200px + 2 * var(--panel-pad));
 		margin: 0 auto;
-		padding: var(--space-32) var(--layout-edge) 0;
+		padding: var(--space-32) var(--panel-pad) 0;
+		/* Sprung aus dem Menü: Überschrift nicht unter der festen Kopfzeile. */
+		scroll-margin-top: var(--space-12);
 	}
 
 	.flip {
@@ -78,6 +83,10 @@ const { id, title, hint, tone, flip = false } = Astro.props;
 		line-height: 1.2;
 		letter-spacing: -0.01em;
 		text-wrap: balance;
+	}
+
+	strong {
+		font-weight: var(--weight-bold);
 	}
 
 	.hint {

@@ -7,7 +7,7 @@
  * Gebaut wie die Website, nur dunkel und technischer:
  * – Hero: das Titelbild der Website als Pixelbild (scripts/pixels.ts), darauf Satz, Befehl und das
  *   Manifest in einer Glaskarte.
- * – Darüber schiebt sich der Inhalt wie das Panel der Website (runde Ecken oben).
+ * – Darunter der Inhalt mit den Maßen des Website-Panels, aber eckig (global.css).
  * – Fünf Kapitel, je eine Idee und ein Bild (components/visuals), Überschrift mit einer farbigen
  *   Zeile darunter wie im Panel. Was nicht trägt, steht in einer kurzen Liste oder in den Docs.
  *
@@ -38,6 +38,8 @@ const github = 'https://github.com/eigen-hq/eigen-platform';
 const docs = `${github}/tree/main/docs`;
 /** Titelbild der Website: wird ohnehin in grobe Pixel zerlegt, eine kleine Fassung reicht. */
 const heroPixels = await getImage({ src: heroPhoto, width: 480, format: 'webp' });
+// Scharfes Foto für den Anfang des Intros, danach zerfällt es in Pixel (scripts/pixels.ts).
+const heroSharp = await getImage({ src: heroPhoto, width: 1600, format: 'webp' });
 
 /** Hero: das Manifest einer App, so kurz wie möglich. */
 const heroYaml = `
@@ -99,14 +101,18 @@ const betrieb = [
 
 		<main>
 			<!-- ---------- Hero: Pixelbild der Website-Landschaft, links der Satz, rechts das Manifest ---------- -->
-			<section class="hero" aria-labelledby="dev-title">
-				<canvas class="pixels" data-pixels data-src={heroPixels.src} aria-hidden="true"></canvas>
+			<section class="hero" id="top" aria-labelledby="dev-title">
+				<canvas class="pixels" data-pixels data-src={heroPixels.src} data-photo={heroSharp.src} aria-hidden="true"></canvas>
 				<div class="hero-inner">
 					<div class="hero-copy">
 						<h1 id="dev-title" class="hero-title">
 							<span class="intro" style="--d: 0">Von der Demo</span>
-							<span class="intro route" style="--d: 1"><span class="arrow" aria-hidden="true"></span>zum Launch</span>
-							<span class="intro" style="--d: 2">mit einer <span class="file">Datei</span></span>
+							<span class="intro route" style="--d: 1"
+								><svg class="arrow" viewBox="0 0 64 24" fill="none" aria-hidden="true"
+									><path d="M0 12H61M51 2l10 10-10 10" stroke="currentColor" stroke-width="2" /></svg
+								><span>zum <strong>Launch</strong></span></span
+							>
+							<span class="intro" style="--d: 2">mit einer{' '}<strong class="file">Datei</strong></span>
 						</h1>
 						<p class="hero-text intro" style="--d: 3">
 							Login, Rollen, Mail, KI-Modelle, Datenbank und Backups bringt Eigen mit. Die App sagt in einer Datei, was sie
@@ -128,9 +134,10 @@ const betrieb = [
 				</div>
 			</section>
 
-			<!-- ---------- Inhalt: schiebt sich wie das Panel der Website über das Bild ---------- -->
+			<!-- ---------- Inhalt: schwarze Fläche unter dem Bild, Maße wie das Panel der Website ---------- -->
 			<div class="sheet">
-				<Chapter id="dienste" title="Login und Mail kosten eine Zeile statt einen Sprint." hint="Was jede App braucht, bringt die Plattform mit." tone="blue">
+				<div class="sheet-body">
+				<Chapter id="dienste" title="Login und Mail kosten *eine Zeile* statt einen Sprint." hint="Was jede App braucht, bringt die Plattform mit." tone="blue">
 					<p>
 						Konten, Rollen, Mail und KI-Modelle baut sonst jede App von vorn und pflegt sie danach für immer. Auf Eigen ist jedes
 						davon ein Feld im Manifest. Den Dienst dahinter betreibt Eigen.
@@ -139,7 +146,7 @@ const betrieb = [
 					<FeatureList slot="list" items={dienste} label="Dienste der Plattform" />
 				</Chapter>
 
-				<Chapter id="deploy" title="Ein Repository rein, eine Adresse mit HTTPS raus." hint="Das Manifest kommt erst, wenn die App es braucht." tone="green" flip>
+				<Chapter id="deploy" title="Ein Repository rein, *eine Adresse mit HTTPS* raus." hint="Das Manifest kommt erst, wenn die App es braucht." tone="green" flip>
 					<p>
 						Eigen erkennt Dockerfile, Compose-Datei oder Sprache, baut das Image in der Zelle und zeigt vor dem Start, was die App
 						bekommt. Jeder Dienst kommt später als eine Zeile im Manifest dazu.
@@ -151,7 +158,7 @@ const betrieb = [
 					<Deploy slot="visual" />
 				</Chapter>
 
-				<Chapter id="workspace" title="Die Leute sind schon angemeldet." hint="Und ihre Assistenten kennen die App." tone="red">
+				<Chapter id="workspace" title="Die Leute sind *schon angemeldet*." hint="Und ihre Assistenten kennen die App." tone="red">
 					<p>
 						Eine App auf Eigen steht neben Mail, Dateien und Dokumenten der Firma, mit denselben Konten und Gruppen. Über MCP gibt
 						sie ihre Werkzeuge an Claude, ChatGPT und andere Assistenten weiter, immer mit den Rechten der Person, die fragt.
@@ -159,7 +166,7 @@ const betrieb = [
 					<Assistant slot="visual" />
 				</Chapter>
 
-				<Chapter id="betrieb" title="Betrieb ohne eigenes Ops-Team." hint="Nach dem ersten Deploy übernimmt die Plattform." tone="yellow" flip>
+				<Chapter id="betrieb" title="Betrieb *ohne eigenes Ops-Team*." hint="Nach dem ersten Deploy übernimmt die Plattform." tone="yellow" flip>
 					<p>
 						Vor jedem Update sichert Eigen Datenbank und Dateien. Wird die App danach nicht gesund, geht Eigen von selbst auf die
 						Version davor zurück und sagt dem Admin Bescheid.
@@ -168,7 +175,7 @@ const betrieb = [
 					<FeatureList slot="list" items={betrieb} label="Betrieb durch die Plattform" />
 				</Chapter>
 
-				<Chapter id="katalog" title="Ein Pull Request, und jede Firma kann die App installieren." hint="Software soll nichts kosten." tone="green">
+				<Chapter id="katalog" title="*Ein Pull Request*, und jede Firma kann die App installieren." hint="Software soll nichts kosten." tone="green">
 					<p>
 						Der Katalog liegt offen im Repository der Plattform, ein Ordner je App mit ihrem Manifest. Ist der Eintrag übernommen,
 						steht die App in jeder Zelle mit einem Klick bereit. Verkauft wird dort nichts: Jede Firma installiert die App
@@ -180,17 +187,17 @@ const betrieb = [
 				<!-- ---------- Schluss: wo die erste App läuft ---------- -->
 				<section class="start" id="start" aria-labelledby="start-title">
 					<div class="start-head" data-reveal>
-						<h2 id="start-title">Die erste App ist eine Datei entfernt.</h2>
+						<h2 id="start-title">Die erste App ist <strong>eine Datei</strong> entfernt.</h2>
 						<p>Für Entwickler kostenlos, gehostet wie auf dem eigenen Server.</p>
 					</div>
 					<div class="hosts">
 						<article class="stage host" data-reveal style="--d: 1">
-							<h3>Gehostet bei Eigen</h3>
+							<h3><strong>Gehostet</strong> bei Eigen</h3>
 							<p>Eine Zelle im Rechenzentrum in Deutschland, betrieben von Eigen. Nichts aufzusetzen, die App läuft ab dem ersten Deploy.</p>
 							<a class="btn btn-light btn-l" href={waitlist}>Early Access</a>
 						</article>
 						<article class="stage host" data-reveal style="--d: 2">
-							<h3>Auf dem eigenen Server</h3>
+							<h3>Auf dem <strong>eigenen Server</strong></h3>
 							<p>Ubuntu 24.04, 4 Kerne, 8 GB RAM und eine Domain. Ein Befehl, und nach rund zehn Minuten steht die Zelle.</p>
 							<DevCopy command={install} />
 						</article>
@@ -200,6 +207,7 @@ const betrieb = [
 						<a class="link" href="https://github.com/eigen-hq" target="_blank" rel="noopener">eigen-hq auf GitHub <Icon name="arrow-up-right" size={14} /></a>
 					</p>
 				</section>
+				</div>
 
 				<Footer github="https://github.com/eigen-hq" />
 			</div>
@@ -387,7 +395,7 @@ const betrieb = [
 		align-items: center;
 		min-height: max(100svh, 720px);
 		/* Unten Platz für die runden Ecken des Inhalts, der sich darüberschiebt. */
-		padding: calc(var(--size-control-s) + 2 * var(--layout-edge) + var(--space-8)) var(--layout-edge)
+		padding: calc(var(--size-control-s) + 2 * var(--layout-edge) + var(--space-8)) var(--panel-pad)
 			calc(var(--radius-xl) + var(--space-16));
 		isolation: isolate;
 	}
@@ -438,38 +446,33 @@ const betrieb = [
 		flex-direction: column;
 		margin: 0;
 		font-size: var(--text-64);
-		font-weight: var(--weight-medium);
+		font-weight: var(--weight-regular);
 		line-height: 1.05;
 		letter-spacing: -0.02em;
 	}
 
 	/* „→ zum Launch“: der Weg von der Demo dorthin als Linie mit Pfeil davor. */
+	/* Flex: Pfeil und Text auf einer Mitte. Der Text steht in eigenem span, sonst fällt das
+	   Leerzeichen vor „Launch“ als Rand eines Flex-Elements weg. */
 	.route {
 		display: inline-flex;
 		align-items: center;
-		gap: var(--space-4);
 	}
 
+	/* Fett neben dünn wie „Dein Eigen“ und „Eigen | Produkt“ auf der Website. */
+	strong {
+		font-weight: var(--weight-bold);
+	}
+
+	/* Pfeil als eine Form: Linie endet genau in der Spitze, nichts steht über. */
 	.arrow {
-		position: relative;
+		flex: none;
 		width: 1.4em;
-		height: 2px;
-		background: currentColor;
-		transform-origin: left;
+		height: 0.525em;
+		margin-right: var(--space-4);
+		overflow: visible;
+		transform-origin: left center;
 		animation: grow var(--dur-medium) var(--ease-out) 700ms both;
-	}
-
-	.arrow::after {
-		content: '';
-		position: absolute;
-		right: -1px;
-		top: 50%;
-		width: 0.28em;
-		height: 0.28em;
-		border-top: 2px solid currentColor;
-		border-right: 2px solid currentColor;
-		translate: 0 -50%;
-		rotate: 45deg;
 	}
 
 	@keyframes grow {
@@ -549,7 +552,7 @@ const betrieb = [
 		}
 	}
 
-	/* ---------- Inhalt: schwarze Fläche mit runden Ecken oben, über dem Bild ---------- */
+	/* ---------- Inhalt: schwarze Fläche über dem Bild (Ecken aus den Radius-Tokens, hier eckig) ---------- */
 	.sheet {
 		position: relative;
 		margin-top: calc(-1 * var(--radius-xl));
@@ -557,8 +560,19 @@ const betrieb = [
 		background: var(--color-dark-bg);
 	}
 
-	.sheet > :global(.chapter:first-child) {
-		padding-top: var(--space-24);
+	/* Inhalt liegt über dem Footer: der bleibt unten stehen und wird beim Scrollen aufgedeckt
+	   (Footer.astro). Unten eine feine Kante, damit man sieht, wo der Inhalt aufhört. */
+	.sheet-body {
+		position: relative;
+		z-index: 1;
+		padding-bottom: var(--space-32);
+		border-bottom: 1px solid rgb(255 255 255 / 0.12);
+		background: var(--color-dark-bg);
+	}
+
+	/* Erste Überschrift so weit vom Rand wie im Panel der Website. */
+	.sheet-body > :global(.chapter:first-child) {
+		padding-top: var(--panel-pad);
 	}
 
 	/* ---------- Schluss ---------- */
@@ -566,9 +580,9 @@ const betrieb = [
 		display: flex;
 		flex-direction: column;
 		gap: var(--space-12);
-		max-width: calc(1200px + 2 * var(--layout-edge));
+		max-width: calc(1200px + 2 * var(--panel-pad));
 		margin: 0 auto;
-		padding: var(--space-32) var(--layout-edge) var(--space-24);
+		padding: var(--space-32) var(--panel-pad) 0;
 	}
 
 	.start-head {
@@ -577,18 +591,19 @@ const betrieb = [
 		gap: var(--layout-tight);
 	}
 
+	/* Wie die Überschriften der Kapitel (Chapter.astro). */
 	.start h2 {
 		margin: 0;
-		font-size: var(--text-48);
-		font-weight: var(--weight-medium);
-		line-height: 1.1;
-		letter-spacing: -0.02em;
+		font-size: var(--text-32);
+		font-weight: var(--weight-regular);
+		line-height: 1.2;
+		letter-spacing: -0.01em;
 	}
 
 	.start-head p {
 		margin: 0;
 		color: var(--color-dark-text-secondary);
-		font-size: var(--text-20);
+		font-size: var(--text-16);
 	}
 
 	.hosts {
@@ -633,6 +648,18 @@ const betrieb = [
 		}
 	}
 
+	/* Wie das Panel der Website: ab 820 px kleinere Ecken (auf dieser Seite null, siehe global.css). */
+	@media (max-width: 820px) {
+		.sheet {
+			margin-top: calc(-1 * var(--radius-lg));
+			border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+		}
+
+		.sheet-body > :global(.chapter:first-child) {
+			padding-top: var(--space-12);
+		}
+	}
+
 	@media (max-width: 960px) {
 		.hero {
 			align-items: flex-end;
@@ -656,7 +683,7 @@ const betrieb = [
 		}
 
 		.start h2 {
-			font-size: var(--text-32);
+			font-size: var(--text-24);
 		}
 	}
 
@@ -674,18 +701,6 @@ const betrieb = [
 			align-items: stretch;
 		}
 
-		.hero-card {
-			border-radius: var(--radius-md);
-		}
-
-		.sheet {
-			margin-top: calc(-1 * var(--radius-lg));
-			border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-		}
-
-		.sheet > :global(.chapter:first-child) {
-			padding-top: var(--space-16);
-		}
 	}
 
 	@media (max-width: 480px) {

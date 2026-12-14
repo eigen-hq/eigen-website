@@ -1,6 +1,33 @@
 @import '@eigen/brand/tokens.css';
 
-/* Developer-Seite: gleiche Marke wie die Website (Schrift, Abstände, runde Ecken), nur immer dunkel. */
+/* Developer-Seite: gleiche Marke und Maße wie die Website (Schrift, Abstände, Innenränder), nur immer
+   dunkel und eckig statt rund (technischer). Gleiche Token-Namen, damit Komponenten nichts Eigenes
+   brauchen; nur die Radien sind hier null. Website-Seiten im Panel (WebsitePanel) bleiben rund. */
+:root {
+	--radius-sm: 0;
+	--radius-md: 0;
+	--radius-lg: 0;
+	--radius-xl: 0;
+	--radius-full: 0;
+}
+
+/* Innenrand wie im Panel der Website (apps/website, layout.css): 64 → 48 (≤ 1100) → 24 (≤ 820).
+   Kapitel, Schluss und Footer stehen so weit vom Rand wie Inhalt im Panel. */
+:root {
+	--panel-pad: var(--space-16);
+}
+
+@media (max-width: 1100px) {
+	:root {
+		--panel-pad: var(--space-12);
+	}
+}
+
+@media (max-width: 820px) {
+	:root {
+		--panel-pad: var(--space-6);
+	}
+}
 
 *,
 *::before,
@@ -38,23 +65,17 @@ img {
 	}
 }
 
-/* ---------- Bühne: graue Fläche für das Bild eines Kapitels (wie Card im Panel der Website) ---------- */
+/* ---------- Bühne: graue Fläche für das Bild eines Kapitels, Maße wie Card im Panel der Website
+   (Innenrand 24, auf jeder Breite gleich), nur eckig ---------- */
 .stage {
 	position: relative;
 	display: flex;
 	flex-direction: column;
 	gap: var(--layout-inner);
-	padding: var(--space-8);
+	padding: var(--space-6);
 	border-radius: var(--radius-lg);
 	background: rgb(255 255 255 / 0.05);
 	overflow: hidden;
-}
-
-@media (max-width: 560px) {
-	.stage {
-		padding: var(--space-6);
-		border-radius: var(--radius-md);
-	}
 }
 
 /* Einblenden beim Scrollen ([data-reveal], developer.ts): wartet leicht versetzt, dann weich an

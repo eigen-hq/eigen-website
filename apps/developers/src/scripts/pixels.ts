@@ -1,12 +1,15 @@
 /**
  * Titelbild der Website (Hügelwiese) hinter dem Hero, in eckige Pixel zerlegt: dieselbe Landschaft
- * wie auf eigen-platform.com, nur technisch. Beim Laden löst sich das Bild von groben zu feinen
- * Pixeln auf, jede Stufe blendet weich über die vorige. Unter dem Cursor hellen die Pixel leicht auf,
+ * wie auf eigen-platform.com, nur technisch. Beim Laden steht erst das Foto scharf da wie auf der
+ * Website, von der man meist kommt; dann zerfällt es Stufe um Stufe in immer gröbere Pixel, jede
+ * Stufe blendet weich über die vorige. Unter dem Cursor hellen die Pixel leicht auf,
  * das Licht folgt mit etwas Verzögerung und blendet weich ein und aus. Reduzierte Bewegung: gleich das fertige Bild, ohne Licht.
  */
-const CELL = 10; // Pixelgröße am Ende, in CSS-Pixeln
-const STEPS = [80, 40, 20, CELL];
-const STEP_MS = 220;
+const CELL = 20; // Pixelgröße am Ende, in CSS-Pixeln (schmale Fenster: CELL_NARROW)
+const CELL_NARROW = 14;
+const HOLD_MS = 450; // so lange steht das scharfe Foto, bevor es zerfällt
+const STEP_MS = 300;
+const PHOTO_WAIT_MS = 1200; // kommt das große Foto später, beginnt das Bild gleich mit Pixeln
 const LIGHT = 140; // Radius des Lichts, in CSS-Pixeln
 
 export function initPixels(canvas: HTMLCanvasElement) {
@@ -14,9 +17,15 @@ export function initPixels(canvas: HTMLCanvasElement) {
 	const ctx = canvas.getContext('2d');
 	if (!src || !ctx) return;
 	const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+	// Kleines Bild für die Pixel (rechnet sauber herunter), großes nur für den scharfen Anfang.
 	const img = new Image();
 	img.decoding = 'async';
 	img.src = src;
+	const photo = new Image();
+	if (!reduced && canvas.dataset.photo) {
+		photo.decoding = 'async';
+		photo.src = canvas.dataset.photo;
+	}
 
 	let w = 0;
 	let h = 0;
@@ -88,22 +97,30 @@ export function initPixels(canvas: HTMLCanvasElement) {
 		canvas.width = Math.round(w * dpr);
 		canvas.height = Math.round(h * dpr);
 		// Schmale Fenster: etwas kleinere Pixel, sonst wirkt das Bild zu grob.
-		cell = w < 600 ? 8 : CELL;
+		cell = w < 600 ? CELL_NARROW : CELL;
 		if (img.complete && img.naturalWidth) {
 			base = shrink(cell);
 			draw();
 		}
 	};
 
-	const intro = () => {
+	/** Das große Foto scharf, Fläche füllend wie object-fit: cover. */
+	const paintPhoto = () => {
+		const scale = Math.max(canvas.width / photo.naturalWidth, canvas.height / photo.naturalHeight);
+		const dw = photo.naturalWidth * scale;
+		const dh = photo.naturalHeight * scale;
+		ctx.imageSmoothingEnabled = true;
+		ctx.drawImage(photo, (canvas.width - dw) / 2, (canvas.height - dh) / 2, dw, dh);
+	};
+
+	const intro = (withPhoto: boolean) => {
 		resize();
-		if (reduced) {
-			canvas.dataset.ready = '';
-			return;
-		}
-		const steps = STEPS.map((s) => (s === CELL ? cell : s));
+		canvas.dataset.ready = '';
+		if (reduced) return;
+		// Vom Foto aus immer gröber: ein Viertel, die Hälfte, dann die Endgröße.
+		const steps = [cell / 4, cell / 2, cell];
 		let i = 0;
-		let prev: HTMLCanvasElement | null = null;
+		let prev: (() => void) | null = withPhoto ? paintPhoto : null;
 		const next = () => {
 			const size = steps[i];
 			const small = size === cell ? base! : shrink(size);
@@ -111,22 +128,36 @@ export function initPixels(canvas: HTMLCanvasElement) {
 			const fade = (now: number) => {
 				const t = Math.min(1, (now - start) / STEP_MS);
 				ctx.clearRect(0, 0, canvas.width, canvas.height);
-				if (prev) paint(prev, steps[i - 1]);
+				prev?.();
 				paint(small, size, t);
 				if (t < 1) return requestAnimationFrame(fade);
-				prev = small;
+				prev = () => paint(small, size);
 				i += 1;
 				if (i < steps.length) next();
 				else draw();
 			};
 			requestAnimationFrame(fade);
 		};
-		canvas.dataset.ready = '';
-		next();
+		if (withPhoto) {
+			paintPhoto();
+			setTimeout(next, HOLD_MS);
+		} else next();
 	};
 
-	if (img.complete && img.naturalWidth) intro();
-	else img.addEventListener('load', intro, { once: true });
+	// Start, sobald das kleine Bild da ist und das Foto auch (oder die Wartezeit um ist).
+	const loaded = (el: HTMLImageElement) =>
+		el.complete && el.naturalWidth
+			? Promise.resolve(true)
+			: new Promise<boolean>((done) => {
+					el.addEventListener('load', () => done(true), { once: true });
+					el.addEventListener('error', () => done(false), { once: true });
+				});
+	const timeout = new Promise<boolean>((done) => setTimeout(() => done(false), PHOTO_WAIT_MS));
+	loaded(img).then(async (ok) => {
+		if (!ok) return;
+		const withPhoto = !reduced && !!canvas.dataset.photo && (await Promise.race([loaded(photo), timeout]));
+		intro(withPhoto);
+	});
 
 	new ResizeObserver(() => {
 		if (base) resize();
