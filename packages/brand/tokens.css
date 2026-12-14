@@ -1,0 +1,161 @@
+/*
+ * Eigen Design Tokens – einzige Quelle für Farben, Abstände, Radien, Größen, Schrift und Bewegung,
+ * geteilt von allen Seiten im Repo (apps/website, apps/developers). Was nur zum Layout einer Seite
+ * gehört (Panels, Foto-Rand), steht bei ihr (apps/website/src/styles/layout.css).
+ * Gleiche Namen im Design-Entwurf (Variablen „Farben“ und „Layout“, Textstile).
+ * Regel: Seiten und Komponenten nutzen nur diese Variablen, keine freien px-Werte.
+ */
+
+:root {
+	/* ---------- Farben ---------- */
+	--color-bg-page: #000;
+	--color-bg-surface: #fff;
+	--color-bg-muted: #f2f2f2;
+	--color-bg-inverse: #000;
+	--color-text-primary: #000;
+	--color-text-secondary: rgb(0 0 0 / 0.7);
+	--color-text-tertiary: rgb(0 0 0 / 0.5);
+	--color-text-inverse: #fff;
+	--color-border-subtle: rgb(0 0 0 / 0.2);
+	--color-glass-fill: rgb(255 255 255 / 0.1);
+	--color-glass-stroke: rgb(255 255 255 / 0.3);
+	--color-overlay: rgb(0 0 0 / 0.3);
+
+	/* Akzent: die vier Farben klassischer Schulhefte, immer in dieser Reihenfolge (Kostenlos,
+	   Buttons beim Hover, Download-Icon beim Hover). Zwei Paletten mit denselben Farbtönen:
+	   – auf hellem Grund (Weiß, helle Buttons): Grün, Blau und Rot gleich hell, ~4.7:1 auf Weiß;
+	     Gelb als Gold, 3:1 (ein echtes Gelb hat auf Weiß keinen Kontrast).
+	   – auf dunklem Grund (schwarze Buttons, Foto): Grün, Blau und Rot gleich hell, 7:1 auf
+	     Schwarz; Gelb leuchtend, 11.5:1.
+	   Gleich hell → der Schimmer wechselt nur den Farbton und flackert nicht. */
+	--color-accent-green: #0a8540;
+	--color-accent-blue: #0b77c9;
+	--color-accent-yellow: #c48a00;
+	--color-accent-red: #dc2238;
+	--color-accent-green-on-dark: #1eaa6d;
+	--color-accent-blue-on-dark: #6595e5;
+	--color-accent-yellow-on-dark: #ffb100;
+	--color-accent-red-on-dark: #fc6064;
+	/* Verläufe enden wieder bei Grün → nahtlos wiederholbar (Schimmer, global.css). */
+	--gradient-accent-loop: linear-gradient(
+		90deg,
+		var(--color-accent-green),
+		var(--color-accent-blue),
+		var(--color-accent-yellow),
+		var(--color-accent-red),
+		var(--color-accent-green)
+	);
+	--gradient-accent-loop-on-dark: linear-gradient(
+		90deg,
+		var(--color-accent-green-on-dark),
+		var(--color-accent-blue-on-dark),
+		var(--color-accent-yellow-on-dark),
+		var(--color-accent-red-on-dark),
+		var(--color-accent-green-on-dark)
+	);
+
+	/* Helle Flächen in den Akzentfarben (Produkt-Seite: Bühnen, Kacheln, Avatar-Kreise).
+	   Nur als Fläche, Text darauf bleibt schwarz. */
+	--color-tint-green: color-mix(in srgb, var(--color-accent-green) 10%, var(--color-bg-surface));
+	--color-tint-blue: color-mix(in srgb, var(--color-accent-blue) 10%, var(--color-bg-surface));
+	--color-tint-yellow: color-mix(in srgb, var(--color-accent-yellow) 14%, var(--color-bg-surface));
+	--color-tint-red: color-mix(in srgb, var(--color-accent-red) 9%, var(--color-bg-surface));
+
+	/* Schatten für Dinge, die über der Fläche schweben (Karten der Collage, Chips). */
+	--shadow-float: 0 1px 2px rgb(0 0 0 / 0.06), 0 12px 32px rgb(0 0 0 / 0.08);
+	--shadow-lift: 0 1px 2px rgb(0 0 0 / 0.08), 0 20px 44px rgb(0 0 0 / 0.14);
+
+	/* Neutrale Grautöne (base/a–e) */
+	--base-a: #555;
+	--base-b: #777;
+	--base-c: #999;
+	--base-d: #bbb;
+	--base-e: #ddd;
+
+	/* Dunkle Seite (Developer, /developer): Flächen und Linien als Weiß-Anteile auf Schwarz. */
+	--color-dark-bg: #000;
+	--color-dark-raised: #0a0a0a;
+	--color-dark-fill: rgb(255 255 255 / 0.03);
+	--color-dark-fill-strong: rgb(255 255 255 / 0.06);
+	--color-dark-line: rgb(255 255 255 / 0.1);
+	--color-dark-line-strong: rgb(255 255 255 / 0.18);
+	--color-dark-text: #fff;
+	--color-dark-text-secondary: rgb(255 255 255 / 0.64);
+	--color-dark-text-tertiary: rgb(255 255 255 / 0.42);
+
+	/* ---------- Abstände (4er-Raster) ---------- */
+	--space-1: 4px;
+	--space-2: 8px;
+	--space-3: 12px;
+	--space-4: 16px;
+	--space-6: 24px;
+	--space-8: 32px;
+	--space-10: 40px;
+	--space-12: 48px;
+	--space-16: 64px;
+	--space-24: 96px;
+	--space-32: 128px;
+
+	/* Semantisch – Seiten wählen nur hieraus. */
+	/* Rand zum Fenster, umlaufend gleich für alles am Fensterrand (Header, Logo, schwebende
+	   Buttons). Wächst mit: 16 mobil → 36 bei 1440 → max. 40 auf großen Screens. */
+	--layout-edge: clamp(var(--space-4), 2.5vw, var(--space-10));
+	--layout-section: var(--space-8); /* Abstand zwischen Blöcken */
+	--layout-inner: var(--space-4); /* Abstand innerhalb eines Blocks */
+	--layout-tight: var(--space-2); /* Titel + Untertitel, Listenpunkte */
+
+	/* ---------- Radien ---------- */
+	--radius-sm: 8px;
+	--radius-md: 20px;
+	--radius-lg: 32px;
+	--radius-xl: 64px;
+	--radius-full: 9999px;
+
+	/* ---------- Größen ---------- */
+	--size-control-s: 32px;
+	--size-control-m: 40px;
+	--size-control-l: 48px;
+	--size-icon: 16px;
+	--size-logo: 32px; /* Logo-Zeichen (Header, SignUp) */
+
+	/* ---------- Schrift (nur Plus Jakarta Sans) ---------- */
+	--font-sans: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, sans-serif;
+	/* Code (Developer-Seite): Monospace des Systems, keine eigene Schrift. */
+	--font-mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
+
+	--text-12: 12px; /* Caption */
+	--text-14: 14px; /* Body S */
+	--text-16: 16px; /* Body */
+	--text-20: 20px; /* Title */
+	--text-24: 24px; /* Heading S */
+	--text-32: 32px; /* Heading */
+	--text-48: 48px; /* Display S */
+	--text-64: 64px; /* Display */
+
+	--weight-regular: 400;
+	--weight-medium: 500;
+	--weight-semibold: 600;
+	--weight-bold: 700;
+
+	/* ---------- Bewegung ---------- */
+	/* Zwei Dauern für alles: kurz (Ein-/Ausblenden, kleine Wechsel) und mittel (Bewegung,
+	   Panels, Moduswechsel). Länger gibt es bewusst nicht. */
+	--dur-short: 300ms;
+	--dur-medium: 500ms;
+	--ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+	--ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+	--accent-shimmer-time: 5s; /* ein Durchlauf des Akzent-Schimmers */
+}
+
+/* Akzent-Schimmer (Kostenlos, Buttons beim Hover): Verlauf wandert von links nach rechts.
+   Nutzung: background: var(--gradient-accent-loop) (auf hellem Grund) bzw.
+   var(--gradient-accent-loop-on-dark) (auf dunklem Grund); background-size: 300% 100%;
+   Der Weg ist genau zwei Verlaufslängen → Schleife ohne Sprung. */
+@keyframes accent-shimmer {
+	from {
+		background-position: 300% 0;
+	}
+	to {
+		background-position: 0 0;
+	}
+}

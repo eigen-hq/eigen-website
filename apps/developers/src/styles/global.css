@@ -1,0 +1,137 @@
+@import '@eigen/brand/tokens.css';
+
+/* Developer-Seite: alles eckig (technischer als die runde Website). Gleiche Token-Namen, damit
+   Komponenten nichts Eigenes brauchen; nur die Radien sind hier null. */
+:root {
+	--radius-sm: 0;
+	--radius-md: 0;
+	--radius-lg: 0;
+	--radius-xl: 0;
+	--radius-full: 0;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+/* Immer dunkel, auch an den Rändern (Überscrollen, Safari-Leisten). */
+html {
+	background: var(--color-dark-bg);
+	color-scheme: dark;
+	scroll-behavior: smooth;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+
+body {
+	font-family: var(--font-sans);
+	color: var(--color-dark-text);
+	-webkit-font-smoothing: antialiased;
+}
+
+img {
+	display: block;
+	max-width: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html {
+		scroll-behavior: auto;
+	}
+}
+
+/* ---------- Karten mit Lichtrand ([data-spot], developer.ts) ----------
+   Der Rand leuchtet dort, wo der Cursor ist, auch wenn er knapp neben der Karte steht: so
+   wandert ein Licht über das Raster von Karte zu Karte. Innen ein schwacher Schein. Im Kapitel
+   in dessen Farbe (--chapter), sonst weiß. */
+[data-spot] {
+	--mx: -999px;
+	--my: -999px;
+	position: relative;
+	isolation: isolate;
+}
+
+[data-spot]::before,
+[data-spot]::after {
+	content: '';
+	position: absolute;
+	pointer-events: none;
+}
+
+[data-spot]::before {
+	inset: -1px;
+	z-index: 1;
+	padding: 1px;
+	background: radial-gradient(calc(var(--space-16) * 4) circle at var(--mx) var(--my), color-mix(in srgb, var(--chapter, #fff) 70%, transparent), transparent 70%);
+	-webkit-mask:
+		linear-gradient(#000 0 0) content-box,
+		linear-gradient(#000 0 0);
+	-webkit-mask-composite: xor;
+	mask:
+		linear-gradient(#000 0 0) content-box exclude,
+		linear-gradient(#000 0 0);
+}
+
+[data-spot]::after {
+	inset: 0;
+	z-index: -1;
+	background: radial-gradient(calc(var(--space-32) * 3) circle at var(--mx) var(--my), rgb(255 255 255 / 0.05), transparent 70%);
+	opacity: 0;
+	transition: opacity var(--dur-short) ease;
+}
+
+[data-spot]:hover::after {
+	opacity: 1;
+}
+
+/* ---------- Lichtlauf am Rand (<span class="border-beam">, in einem Fenster) ----------
+   Ein kurzer Verlauf in den Akzentfarben wandert den 1px-Rand entlang, eckig. */
+.border-beam {
+	position: absolute;
+	inset: -1px;
+	z-index: 2;
+	pointer-events: none;
+	-webkit-mask:
+		linear-gradient(#000 0 0) content-box,
+		linear-gradient(#000 0 0);
+	-webkit-mask-composite: xor;
+	mask:
+		linear-gradient(#000 0 0) content-box exclude,
+		linear-gradient(#000 0 0);
+	padding: 1px;
+}
+
+.border-beam::before {
+	content: '';
+	position: absolute;
+	width: calc(var(--space-32) + var(--space-8));
+	height: calc(var(--space-32) + var(--space-8));
+	background: radial-gradient(closest-side, var(--color-accent-blue-on-dark), var(--color-accent-green-on-dark) 40%, transparent);
+	offset-path: rect(0 auto auto 0);
+	offset-anchor: 50% 50%;
+	animation: border-beam calc(var(--accent-shimmer-time) * 2) linear infinite;
+}
+
+@keyframes border-beam {
+	to {
+		offset-distance: 100%;
+	}
+}
+
+@supports not (offset-path: rect(0 auto auto 0)) {
+	.border-beam {
+		display: none;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.border-beam {
+		display: none;
+	}
+}

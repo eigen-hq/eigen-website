@@ -2,8 +2,14 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "command": "./node_modules/.bin/astro dev",
-      "name": "Development server",
+      "command": "bun run dev",
+      "name": "Website (4321)",
+      "request": "launch",
+      "type": "node-terminal"
+    },
+    {
+      "command": "bun run dev:developers",
+      "name": "Developers (4320)",
       "request": "launch",
       "type": "node-terminal"
     }

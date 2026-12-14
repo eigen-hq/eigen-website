@@ -1,0 +1,155 @@
+---
+/**
+ * Inhalt der Produkt-Seite (Panel neben dem Menü, HeroLayout). Kapitel wie im Menü
+ * (navigation.ts): Platform, Workspace und Compliance, danach Open Source
+ * (OpenSource.astro).
+ * Zielgruppe: kleine Firmen (5–15 Personen) ohne eigene IT, deren Arbeit ganz digital ist.
+ * Platform zuerst: „Lena fängt Montag an“ ist der stärkste Moment (Konten, Zugänge, Updates
+ * ohne IT-Abteilung). Dann die Brücke zu Workspace, das darauf läuft. Der Assistent (KI der Wahl,
+ * über den MCP-Server von Eigen; das Wort MCP steht bewusst nicht da) hat kein eigenes Kapitel:
+ * er zeigt sich in den Karten bei Platform und im Zusammenspiel, dazu ein Satz unter dem Zusammenspiel.
+ * Roter Faden: offen auf jeder Ebene. Kein „alles an einem Ort“: Firmen behalten weitere Apps
+ * (Canva, Shopify …), Eigen läuft daneben.
+ * Texte beschreiben Eigen, wie es zum Start sein soll; das Produkt entsteht parallel.
+ *
+ * Jedes Kapitel hat seine eigene Darstellung und Leitfarbe, keine Bildschirmfotos vom Produkt:
+ * - Platform, Grün: Fragen aus dem IT-Alltag, darunter je wie Eigen sie erledigt (Lena kommt, Jonas geht, Passwort im Tresor,
+ *   Protokoll der Nacht mit Backup, Updates und Sicherheitslücke), dann der App-Katalog.
+ * - Workspace, Blau: die Apps von Eigen (seitlich scrollbar), Brücke von Platform, ein Projekt über alle Apps hinweg (Mail, Folien, Penpot aus dem Katalog, Call), am Ende fasst der Assistent zusammen, was offen ist.
+ * - Compliance, Rot: der Weg der Daten (Rechenzentrum in Deutschland, externe KI nur eingeschaltet, Vertrag zur
+ *   Auftragsverarbeitung); beworben wird die gehostete Variante. Bewusst eigenes Kapitel, nicht nur FAQ: für
+ *   kleine Firmen in Deutschland oft der Grund, sich gegen die großen US-Anbieter zu entscheiden.
+ */
+import PanelTitle from '../panel/PanelTitle.astro';
+import Zusammenspiel from '../produkt/Zusammenspiel.astro';
+import AppKatalog from '../produkt/AppKatalog.astro';
+import AppReihe from '../produkt/AppReihe.astro';
+import ItAlltag from '../produkt/ItAlltag.astro';
+import Bruecke from '../produkt/Bruecke.astro';
+import Datenweg from '../produkt/Datenweg.astro';
+import OpenSource from './OpenSource.astro';
+
+---
+
+<h1 class="sr-only">Produkt: Eigen Platform und Workspace</h1>
+
+<article class="chapter" id="platform" data-chapter>
+	<header class="head">
+		<PanelTitle level={2} title="Eigen Platform" hint="Die eigene IT, ohne IT-Abteilung" />
+		<p class="text">
+			Eigen übernimmt, was sonst jemand nebenbei erledigt: Konten, Zugänge, Mailserver, Backups und Updates.
+		</p>
+	</header>
+
+	<ItAlltag />
+
+	<div class="katalog">
+		<p class="text">
+			Fehlt eine App, kommt sie aus dem Katalog: tausende Open-Source-Apps, mit einem Klick installiert. Sie laufen bei
+			Eigen mit demselben Login und werden mit aktualisiert und gesichert.
+		</p>
+		<AppKatalog />
+		<!-- Für Entwickler: zweite Ebene, nur ein Satz unter dem Katalog. -->
+		<p class="dev-text">Eigene Apps kommen per Git-Push oder Docker-Image dazu, mit Domain und HTTPS.</p>
+	</div>
+
+</article>
+
+<article class="chapter" id="workspace" data-chapter>
+	<header class="head">
+		<PanelTitle level={2} title="Eigen Workspace" hint="Läuft in den Apps, die schon da sind" />
+		<p class="text">
+			Mail, Kalender, Dateien, Dokumente und Chat für das ganze Team, unter der eigenen Domain. Eigen setzt auf
+			offene Standards: Wer lieber mit dem Apple-Kalender, mit Outlook oder der Mail-App am Handy arbeitet, verbindet sie
+			einfach.
+		</p>
+	</header>
+
+	<AppReihe />
+	<Bruecke />
+	<Zusammenspiel />
+	<!-- Ehemals Kapitel Agenten: womit der Assistent läuft und was er darf, als ein Satz. -->
+	<p class="text">
+		Der Assistent läuft mit Claude, ChatGPT, Le Chat oder einem eigenen Modell. Er sieht nur, was die Person sehen darf, und
+		fragt nach, bevor er etwas löscht.
+	</p>
+
+	<p class="foot"><a href="/preise#ersparnis">Workspace im Vergleich</a></p>
+</article>
+
+<article class="chapter" id="compliance" data-chapter>
+	<header class="head">
+		<PanelTitle level={2} title="Compliance" hint="Daten nach deutschem Recht" />
+		<p class="text">
+			Eigen läuft in Rechenzentren in Deutschland. Welche KI die Daten sieht, entscheidet die Firma.
+		</p>
+	</header>
+
+	<Datenweg />
+</article>
+
+<OpenSource />
+
+<style>
+	/* Kapitel folgen direkt aufeinander wie bei Preise (nicht eins pro Panelhöhe), Seite liest sich am Stück. */
+	.chapter {
+		display: flex;
+		flex-direction: column;
+		gap: var(--layout-section);
+		scroll-margin-top: var(--chapter-offset, 0px);
+	}
+
+	/* Abstand als margin: Sprung zum Kapitel landet an seinem Kopf (offsetTop ohne margin). */
+	.chapter + .chapter {
+		margin-top: var(--space-16);
+	}
+
+	.head {
+		display: flex;
+		flex-direction: column;
+		gap: var(--layout-inner);
+	}
+
+	.text {
+		max-width: 32em;
+		color: var(--color-text-secondary);
+		font-size: var(--text-16);
+		line-height: 1.3;
+	}
+
+	/* Katalog: oben ein Satz, was er ist, darunter leise die Zeile für Entwickler. */
+	.katalog {
+		display: flex;
+		flex-direction: column;
+		gap: var(--layout-inner);
+	}
+
+	.dev-text {
+		max-width: 32em;
+		color: var(--color-text-tertiary);
+		font-size: var(--text-14);
+		line-height: 1.3;
+	}
+
+	/* Leise Zeile am Kapitelende mit Link zum Vergleich. */
+	.foot {
+		color: var(--color-text-tertiary);
+		font-size: var(--text-14);
+		line-height: normal;
+	}
+
+	/* Link wie bei Preise und Open Source: schwarz, unterstrichen. */
+	.foot a {
+		color: var(--color-text-primary);
+		text-underline-offset: 3px;
+	}
+
+	.sr-only {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
+		white-space: nowrap;
+	}
+</style>

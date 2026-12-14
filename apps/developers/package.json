@@ -1,0 +1,30 @@
+{
+  "name": "developers",
+  "private": true,
+  "type": "module",
+  "version": "0.0.1",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@eigen/brand": "workspace:*",
+    "@fontsource-variable/mona-sans": "^5.3.1",
+    "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
+    "@paper-design/shaders": "0.0.84",
+    "astro": "^7.4.14",
+    "emoji-emotion": "^3.0.1",
+    "emoticon": "^4.1.0",
+    "textarea-caret": "^3.1.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@dicebear/collection": "^9.4.3",
+    "@dicebear/core": "9.4.3",
+    "@types/textarea-caret": "^3.0.4",
+    "typescript": "^6"
+  }
+}

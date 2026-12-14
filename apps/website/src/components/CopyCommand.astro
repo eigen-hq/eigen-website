@@ -1,0 +1,300 @@
+---
+import Icon from '@eigen/brand/Icon.astro';
+
+interface Props {
+	command: string;
+	/** Seite für Entwickler: Klick auf den Befehl oder das Öffnen-Icon führt dorthin. */
+	href?: string;
+}
+
+// Eigene Seite unter eigener Domain (apps/developers); lokal ihr Dev-Server (.env.development).
+const developers = import.meta.env.PUBLIC_DEVELOPERS_URL ?? 'https://developers.eigen-platform.com';
+const { command, href = developers } = Astro.props;
+---
+
+<!-- Install-Befehl unten rechts, unter den Konto-Buttons (Aktionen rechts, Logo und Rechtliches links).
+     Eine weiße Pille mit zwei Teilen: das Kopieren-Icon links kopiert den Befehl, der Befehl selbst und
+     das Öffnen-Icon rechts führen zur Seite für Entwickler. Mobil ausgeblendet (dort steht unten mittig
+     der Menüknopf, Header). -->
+<div class="copy" data-copy-root>
+	<div class="pill">
+		<button type="button" class="part copy-btn" data-copy={command} aria-label={`Befehl kopieren: ${command}`}>
+			<span class="icons" aria-hidden="true">
+				<Icon class="icon-copy" name="copy" size={16} />
+				<svg class="icon-done" width="16" height="16" viewBox="0 0 16 16" fill="none">
+					<path d="M3 8.5 6.5 12 13 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+				</svg>
+			</span>
+		</button>
+		<a class="part open" href={href} aria-label={`Für Entwickler: ${command}`}>
+			<!-- Befehl und „Kopiert“ liegen übereinander → Pille behält ihre Breite. -->
+			<span class="label">
+				<span class="cmd"><code>{command}</code></span>
+				<span class="done-text" aria-hidden="true">Kopiert</span>
+			</span>
+			<Icon class="icon-open" name="arrow-up-right" size={14} />
+		</a>
+	</div>
+	<span class="sr-only" role="status" data-copy-status></span>
+</div>
+
+<script>
+	import { onPage } from '../scripts/page';
+
+	onPage(() => {
+		document.querySelectorAll<HTMLElement>('[data-copy-root]').forEach((root) => {
+			const button = root.querySelector<HTMLButtonElement>('[data-copy]');
+			const status = root.querySelector<HTMLElement>('[data-copy-status]');
+			let timer = 0;
+			button?.addEventListener('click', async () => {
+				const text = button.dataset.copy ?? '';
+				try {
+					await navigator.clipboard.writeText(text);
+				} catch {
+					// Fallback ohne Clipboard-API (z. B. http im LAN).
+					const area = document.createElement('textarea');
+					area.value = text;
+					area.style.cssText = 'position:fixed;opacity:0';
+					document.body.append(area);
+					area.select();
+					document.execCommand('copy');
+					area.remove();
+				}
+				root.classList.add('is-done');
+				if (status) status.textContent = 'Kopiert';
+				clearTimeout(timer);
+				timer = window.setTimeout(() => {
+					root.classList.remove('is-done');
+					if (status) status.textContent = '';
+				}, 1800);
+			});
+		});
+	});
+</script>
+
+<style>
+	.copy {
+		/* Eigene Ebene im Seitenwechsel, sonst liegt das Hintergrundbild darüber. */
+		view-transition-name: copy-command;
+		position: absolute;
+		right: max(var(--layout-edge), env(safe-area-inset-right));
+		/* Über Safaris unterer Leiste (iPhone): Home ist volle Höhe (lvh) plus Überstand (--bleed),
+		   sichtbar ist nur svh. Am Desktop ist beides 0. */
+		bottom: calc(max(var(--layout-edge), env(safe-area-inset-bottom)) + 100lvh - 100svh + var(--bleed, 0px));
+		z-index: 2;
+		display: flex;
+		max-width: calc(100% - 2 * var(--layout-edge));
+	}
+
+	/* Pille wie ein kleiner weißer Button (Button.astro, inverse, s), innen zwei Klickflächen. */
+	.pill {
+		--swap: var(--dur-short) cubic-bezier(0.22, 1, 0.36, 1);
+		display: flex;
+		align-items: stretch;
+		min-width: 0;
+		max-width: 100%;
+		height: var(--size-control-s);
+		border-radius: var(--radius-full);
+		background: var(--color-bg-surface);
+		color: var(--color-text-primary);
+		font-family: var(--font-sans);
+		font-size: var(--text-12);
+		line-height: normal;
+	}
+
+	.part {
+		position: relative;
+		display: inline-flex;
+		align-items: center;
+		min-width: 0;
+		border: 0;
+		border-radius: var(--radius-full);
+		background: none;
+		color: inherit;
+		font: inherit;
+		text-decoration: none;
+		white-space: nowrap;
+		cursor: pointer;
+	}
+
+	.part:focus-visible {
+		outline: 2px solid var(--color-bg-surface);
+		outline-offset: 3px;
+	}
+
+	.copy-btn {
+		flex: none;
+		padding: 0 var(--space-3) 0 var(--space-6);
+	}
+
+	/* Feiner Strich zwischen Kopieren und Befehl: zwei Teile, eine Pille. */
+	.copy-btn::after {
+		content: '';
+		position: absolute;
+		top: 50%;
+		right: 0;
+		width: 1px;
+		height: var(--space-4);
+		background: var(--color-border-subtle);
+		translate: 0 -50%;
+	}
+
+	.open {
+		gap: var(--space-2);
+		padding: 0 var(--space-6) 0 var(--space-3);
+	}
+
+	.icons {
+		display: inline-grid;
+		width: var(--size-icon);
+		height: var(--size-icon);
+	}
+
+	.icons > :global(*) {
+		grid-area: 1 / 1;
+		width: 100%;
+		height: 100%;
+	}
+
+	/* Wechsel Befehl ↔ „Kopiert“: alter Text gleitet nach oben und wird unscharf,
+	   neuer kommt von unten scharf herein. Icon wechselt im selben Takt. */
+	.label {
+		display: grid;
+		min-width: 0;
+	}
+
+	.label > * {
+		grid-area: 1 / 1;
+		transition:
+			opacity var(--swap),
+			transform var(--swap),
+			filter var(--swap);
+	}
+
+	.cmd {
+		min-width: 0;
+		overflow: hidden;
+	}
+
+	code {
+		display: block;
+		overflow: hidden;
+		font: inherit;
+		text-overflow: ellipsis;
+	}
+
+	.done-text {
+		opacity: 0;
+		transform: translateY(60%);
+		filter: blur(4px);
+	}
+
+	.is-done .cmd {
+		opacity: 0;
+		transform: translateY(-60%);
+		filter: blur(4px);
+	}
+
+	.is-done .done-text {
+		opacity: 1;
+		transform: none;
+		filter: none;
+	}
+
+	/* Akzent-Schimmer beim Hover (wie Button.astro, shimmer): Schrift blendet nach transparent und
+	   gibt den Verlauf dahinter frei. Nur an den Textelementen, sonst scheint „Kopiert“ durch. */
+	code,
+	.done-text {
+		background: var(--gradient-accent-loop);
+		background-size: 300% 100%;
+		-webkit-background-clip: text;
+		background-clip: text;
+		color: var(--color-text-primary);
+		animation: accent-shimmer var(--accent-shimmer-time) linear infinite paused;
+	}
+
+	code,
+	.done-text {
+		transition:
+			color var(--dur-short) ease,
+			opacity var(--swap),
+			transform var(--swap),
+			filter var(--swap);
+	}
+
+	/* Öffnen-Icon: zeigt, dass der Befehl selbst ein Link ist (zur Seite für Entwickler). */
+	.open :global(.icon-open) {
+		flex: none;
+	}
+
+	@media (hover: hover) {
+		.pill:hover code,
+		.pill:hover .done-text {
+			color: transparent;
+			animation-play-state: running;
+		}
+	}
+
+	.sr-only {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
+		white-space: nowrap;
+	}
+
+	.icon-done {
+		opacity: 0;
+		transform: scale(0.6);
+		filter: blur(2px);
+	}
+
+	.copy :global(.icon-copy),
+	.icon-done {
+		transition:
+			opacity var(--swap),
+			transform var(--swap),
+			filter var(--swap);
+	}
+
+	.is-done :global(.icon-copy) {
+		opacity: 0;
+		transform: scale(0.6);
+		filter: blur(2px);
+	}
+
+	.is-done .icon-done {
+		opacity: 1;
+		transform: none;
+		filter: none;
+	}
+
+	/* Mobil-Look (wie Header): Befehl unwichtig, unten mittig steht der Menüknopf. */
+	@media (max-width: 800px) {
+		.copy {
+			display: none;
+		}
+	}
+
+	@media (max-width: 520px) {
+		.copy-btn {
+			padding-left: var(--space-3);
+		}
+
+		.open {
+			padding-right: var(--space-3);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.copy :global(.icon-copy),
+		.icon-done,
+		.label > *,
+		code,
+		.done-text {
+			transition: none;
+			animation: none;
+		}
+	}
+</style>

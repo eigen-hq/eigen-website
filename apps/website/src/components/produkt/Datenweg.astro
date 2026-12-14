@@ -1,0 +1,330 @@
+---
+/**
+ * Datenweg (Produkt-Seite, Compliance): wo die Daten liegen und wer sie sieht, als ein Bild.
+ * Oben der Bereich „Rechenzentrum in Deutschland“: euer Team, Eigen und ein eigenes Modell,
+ * verbunden, alles bleibt drin. Darunter die KI von außen (Claude, ChatGPT, Le Chat), je mit
+ * Schalter: nur was ihr einschaltet, sieht etwas. Unten der Vertrag zur Auftragsverarbeitung als
+ * Link zum Kapitel AVV bei Rechtliches (dort zum Lesen).
+ * Kein Anbieter und kein Ort im Text (bewusst nur „Deutschland“), keine Siegel oder Zertifikate.
+ * Beworben wird die gehostete Variante (Self-Hosting steht bei Open Source).
+ *
+ * Ohne Fläche drumherum, die Teile stehen direkt auf der Seite (grau). Rundungen ineinander:
+ * Feld 32 px, 24 px Rand, Kacheln in der Ecke 8 px; beim Vertrag 16 px Rand, Kachel 16 px.
+ * Beim ersten Blick ziehen sich die Leitungen, dann geht ein Schalter an (scripts/reveal.ts);
+ * ohne Skript oder bei reduzierter Bewegung steht der Endzustand da.
+ */
+import LogoMark from '@eigen/brand/logo-mark.svg';
+import Avatar from './Avatar.astro';
+import Icon from '@eigen/brand/Icon.astro';
+
+const extern = [
+	{ name: 'Claude', an: true },
+	{ name: 'ChatGPT', an: false },
+	{ name: 'Le Chat', an: false },
+];
+---
+
+<figure class="datenweg" data-reveal aria-label="Eure Daten liegen in Deutschland, externe KI nur, wenn ihr sie einschaltet">
+	<div class="zone">
+		<p class="ort">
+			<Icon name="hard-drives" size={18} />
+			Rechenzentrum in Deutschland
+		</p>
+		<div class="knoten">
+			<span class="k">
+				<span class="faces">
+					<Avatar person="mara" tint="yellow" class="mini" />
+					<Avatar person="lena" tint="green" class="mini" />
+					<Avatar person="tim" tint="blue" class="mini" />
+				</span>
+				<span class="label">Euer Team</span>
+			</span>
+			<span class="leitung" aria-hidden="true"></span>
+			<span class="k">
+				<span class="kachel dunkel"><LogoMark width="22" height="22" fill="currentColor" aria-hidden="true" /></span>
+				<span class="label">Eigen</span>
+			</span>
+			<span class="leitung" style="--n: 1" aria-hidden="true"></span>
+			<span class="k">
+				<span class="kachel">KI</span>
+				<span class="label">Eigenes Modell</span>
+			</span>
+		</div>
+	</div>
+
+	<div class="extern">
+		<p class="satz">KI von außen sieht nur etwas, wenn ihr sie einschaltet</p>
+		<ul class="schalter">
+			{
+				extern.map((e) => (
+					<li class:list={[e.an && 'an']}>
+						{e.name}
+						<span class="switch" role="img" aria-label={e.an ? 'eingeschaltet' : 'aus'} />
+					</li>
+				))
+			}
+		</ul>
+	</div>
+
+	<a class="vertrag" href="/rechtliches#avv">
+		<span class="kachel"><Icon name="scales" size={20} /></span>
+		<span class="wer">
+			<span class="name">Vertrag zur Auftragsverarbeitung</span>
+			<span class="klein">nach Art. 28 DSGVO, gilt mit dem Vertrag</span>
+		</span>
+		<Icon name="arrow-right" size={18} class="pfeil" />
+	</a>
+</figure>
+
+<style>
+	.datenweg {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-4);
+		margin: 0;
+		font-size: var(--text-16);
+		line-height: 1.25;
+	}
+
+	.zone,
+	.vertrag {
+		border-radius: var(--radius-lg);
+		background: var(--color-bg-muted);
+	}
+
+	/* Feld 32 px, 24 px Rand: Kacheln in der Ecke 32 − 24 = 8 px. */
+	.zone {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-6);
+		padding: var(--space-6);
+	}
+
+	.ort {
+		display: flex;
+		align-items: center;
+		gap: var(--space-2);
+		color: var(--color-text-secondary);
+		font-size: var(--text-14);
+	}
+
+	/* Drei Stationen, verbunden; alles bleibt im Bereich. */
+	.knoten {
+		display: flex;
+		align-items: flex-start;
+	}
+
+	.k {
+		display: flex;
+		flex: none;
+		flex-direction: column;
+		align-items: center;
+		gap: var(--space-2);
+		width: 84px;
+	}
+
+	.label {
+		color: var(--color-text-secondary);
+		font-size: var(--text-14);
+		text-align: center;
+	}
+
+	.leitung {
+		flex: 1;
+		height: 2px;
+		margin: 23px var(--space-1) 0;
+		border-radius: var(--radius-full);
+		background: var(--color-accent-green);
+		transform-origin: left;
+		transition: transform 0.6s ease-out;
+		transition-delay: calc(0.2s + var(--n, 0) * 0.5s);
+	}
+
+	.faces {
+		display: flex;
+		align-items: center;
+		height: 48px;
+	}
+
+	.faces :global(.mini) {
+		--avatar: 32px;
+		box-shadow: 0 0 0 2px var(--color-bg-muted);
+	}
+
+	.faces :global(.mini + .mini) {
+		margin-left: -10px;
+	}
+
+	.kachel {
+		display: grid;
+		flex: none;
+		place-items: center;
+		width: 48px;
+		height: 48px;
+		border-radius: calc(var(--radius-lg) - var(--space-6));
+		background: var(--color-bg-surface);
+		color: var(--color-text-secondary);
+		font-weight: var(--weight-semibold);
+	}
+
+	.kachel.dunkel {
+		background: var(--color-bg-inverse);
+		color: var(--color-text-inverse);
+	}
+
+	/* Außen: ohne Fläche, eingerückt bündig mit dem Inhalt der Felder. */
+	.extern {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-3);
+		padding-inline: var(--space-6);
+	}
+
+	.satz {
+		color: var(--color-text-secondary);
+	}
+
+	.schalter {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-2);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.schalter li {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-2);
+		padding: 6px 6px 6px var(--space-3);
+		border-radius: var(--radius-full);
+		background: var(--color-bg-muted);
+		color: var(--color-text-tertiary);
+		font-size: var(--text-14);
+		transition: color 0.4s ease;
+	}
+
+	.schalter li.an {
+		color: var(--color-text-primary);
+	}
+
+	/* Schalter: Schiene mit Knopf; an = grün, Knopf rechts. */
+	.switch {
+		position: relative;
+		width: 32px;
+		height: 18px;
+		border-radius: var(--radius-full);
+		background: var(--base-d);
+		transition: background-color 0.4s ease;
+	}
+
+	.switch::after {
+		position: absolute;
+		top: 2px;
+		left: 2px;
+		width: 14px;
+		height: 14px;
+		border-radius: var(--radius-full);
+		background: #fff;
+		box-shadow: 0 1px 2px rgb(0 0 0 / 0.2);
+		transition: translate 0.4s cubic-bezier(0.34, 1.4, 0.64, 1);
+		content: '';
+	}
+
+	.an .switch {
+		background: var(--color-accent-green);
+	}
+
+	.an .switch::after {
+		translate: 14px 0;
+	}
+
+	.an,
+	.an .switch,
+	.an .switch::after {
+		transition-delay: 1.4s;
+	}
+
+	/* Vertrag: ganze Zeile ist der Link zum AVV. 16 px Rand, Kachel 32 − 16 = 16 px. */
+	.vertrag {
+		display: flex;
+		align-items: center;
+		gap: var(--space-3);
+		padding: var(--space-4);
+		color: inherit;
+		text-decoration: none;
+		transition: background-color var(--dur-short, 200ms) ease;
+	}
+
+	.vertrag .kachel {
+		border-radius: calc(var(--radius-lg) - var(--space-4));
+	}
+
+	.vertrag:hover {
+		background: color-mix(in srgb, var(--color-bg-muted) 70%, var(--base-e));
+	}
+
+	.wer {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		gap: 2px;
+		min-width: 0;
+	}
+
+	.name {
+		font-weight: var(--weight-medium);
+	}
+
+	.klein {
+		color: var(--color-text-tertiary);
+		font-size: var(--text-14);
+	}
+
+	.vertrag :global(.pfeil) {
+		margin-right: var(--space-1);
+		color: var(--color-text-secondary);
+		transition: translate var(--dur-short, 200ms) ease;
+	}
+
+	.vertrag:hover :global(.pfeil) {
+		translate: 3px 0;
+	}
+
+	/* Schmal: Stationen enger, damit die Leitungen sichtbar bleiben. */
+	@media (max-width: 420px) {
+		.zone {
+			padding: var(--space-4);
+		}
+
+		.kachel {
+			border-radius: calc(var(--radius-lg) - var(--space-4));
+		}
+
+		.extern {
+			padding-inline: var(--space-4);
+		}
+
+		.k {
+			width: 72px;
+		}
+	}
+
+	/* Erster Blick: Leitungen ziehen sich, dann geht Claude an. */
+	[data-reveal='wait'] .leitung {
+		transform: scaleX(0);
+	}
+
+	[data-reveal='wait'] .an {
+		color: var(--color-text-tertiary);
+	}
+
+	[data-reveal='wait'] .an .switch {
+		background: var(--base-d);
+	}
+
+	[data-reveal='wait'] .an .switch::after {
+		translate: 0 0;
+	}
+</style>

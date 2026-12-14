@@ -1,6 +1,27 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "eigen-website", "runtimeExecutable": "bun", "runtimeArgs": ["run", "dev"], "port": 4321 }
+    {
+      "name": "eigen-website",
+      "runtimeExecutable": "bun",
+      "runtimeArgs": [
+        "run",
+        "--filter",
+        "website",
+        "dev"
+      ],
+      "port": 4321
+    },
+    {
+      "name": "eigen-developers",
+      "runtimeExecutable": "bun",
+      "runtimeArgs": [
+        "run",
+        "--filter",
+        "developers",
+        "dev"
+      ],
+      "port": 4320
+    }
   ]
 }

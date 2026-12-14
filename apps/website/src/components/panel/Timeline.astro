@@ -1,0 +1,363 @@
+---
+/**
+ * Zeitleiste zum Durchwischen (Über uns, „Unsere Geschichte als Team“). Links steht, was heute
+ * ist (Eigen, mit Logo), nach links gewischt geht es Station für Station zurück in die Zeit.
+ * Jede Station: Icon in einer weichen Kachel, darunter Stichwort und Satz. Heute steht nur das
+ * Eigen-Zeichen, frei ohne Kachel. Zwischen den Stationen läuft eine gezeichnete Linie, die mal
+ * eine Welle, eine Schleife oder einen Hüpfer macht (wires, reihum); sie zieht sich beim ersten
+ * Blick (data-reveal, scripts/reveal.ts). „Heute“ steht ruhig darüber, ohne Blinken.
+ * Gehört eine Station zu einer Organisation, steht deren Zeichen statt des Icons in der Kachel
+ * (leise in Grau, in Farbe, sobald die Station vorn steht) und ihr Name als Link unter dem
+ * Stichwort, leise unterstrichen.
+ *
+ * Wischen und Trackpad laufen nativ (Scroll-Snap). Mit der Maus lässt sich die Leiste ziehen,
+ * Pfeile darunter blättern, die Station am Anfang der Leiste ist hervorgehoben
+ * (scripts/timeline.ts). Ohne Script bleibt sie eine scrollbare Liste.
+ */
+import LogoMark from '@eigen/brand/logo-mark.svg';
+import Icon from '@eigen/brand/Icon.astro';
+import type { IconName } from '@eigen/brand/icons';
+import type { ImageMetadata } from 'astro';
+
+export interface Station {
+	/** Icon aus icons.ts; ohne Icon steht das Eigen-Zeichen im Punkt (heute). */
+	icon?: IconName;
+	/** Kleine Marke über dem Punkt, z. B. „Heute“. */
+	when?: string;
+	title: string;
+	text: string;
+	/** Organisation dahinter: ihr Zeichen (quadratisch) ersetzt das Icon in der Kachel, der Name
+	 *  steht als Link unter dem Stichwort (gleiches Fenster, wie auf der privaten Seite). */
+	org?: { name: string; url: string; logo: ImageMetadata };
+}
+
+interface Props {
+	stations: Station[];
+	/** Name für Screenreader, z. B. „Unsere Geschichte als Team, von heute zurück“. */
+	label: string;
+}
+
+const { stations, label } = Astro.props;
+
+/** Wege der Linie zwischen zwei Stationen, in einer Box 100 × 28 (gestreckt auf die Breite),
+ *  Mitte bei y = 14. Reihum: Welle, Schleife, Hüpfer, Doppelwelle. */
+const wires = [
+	'M0 14 C14 14 18 4 32 4 S52 24 68 24 S88 14 100 14',
+	'M0 14 C22 14 34 14 44 9 C54 4 62 8 58 16 C54 24 42 20 46 12 C50 5 66 14 100 14',
+	'M0 14 L28 14 C36 14 38 3 46 3 C54 3 54 25 62 25 C70 25 70 14 78 14 L100 14',
+	'M0 14 C8 14 10 8 18 8 S28 20 36 20 S46 8 54 8 S64 20 72 20 S82 14 100 14',
+];
+---
+
+<section class="timeline" aria-label={label} data-timeline data-reveal>
+	<ol class="track" data-track tabindex="0">
+		{
+			stations.map((s, i) => (
+				<li
+					class:list={['station', { now: !s.icon && !s.org }]}
+					style={`--i: ${i}`}
+					data-station
+					data-active={i === 0 ? '' : undefined}
+				>
+					<div class="marker">
+						{s.when && <span class="when">{s.when}</span>}
+						<span class="node" aria-hidden="true">
+							{s.org ? (
+								<img class="logo" src={s.org.logo.src} alt="" width="24" height="24" decoding="async" />
+							) : s.icon ? (
+								<Icon name={s.icon} size={20} />
+							) : (
+								<LogoMark class="mark" fill="currentColor" />
+							)}
+						</span>
+						<svg class="wire" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true">
+							<path d={wires[i % wires.length]} />
+						</svg>
+					</div>
+					<h4 class="title">{s.title}</h4>
+					{s.org && (
+						<span class="org">
+							<a href={s.org.url} draggable="false">
+								{s.org.name}
+							</a>
+						</span>
+					)}
+					<p class="text">{s.text}</p>
+				</li>
+			))
+		}
+	</ol>
+
+	<div class="controls">
+		<button class="nav" type="button" data-prev aria-label="Näher an heute" disabled>
+			<Icon class="back" name="arrow-right" size={16} />
+		</button>
+		<button class="nav" type="button" data-next aria-label="Weiter zurück">
+			<Icon name="arrow-right" size={16} />
+		</button>
+		<span class="hint" aria-hidden="true">Zurück in der Zeit</span>
+	</div>
+</section>
+
+<style>
+	.timeline {
+		--node: 40px;
+		--station: clamp(184px, 62%, 232px);
+		--line: var(--color-border-subtle);
+		display: flex;
+		flex-direction: column;
+		gap: var(--layout-inner);
+		/* Leiste reicht bis an den Panelrand: die nächste Station schaut hervor. */
+		margin-right: calc(-1 * var(--panel-pad, 0px));
+	}
+
+	.track {
+		display: flex;
+		margin: 0;
+		/* Oben Platz für die Marke „Heute“ über dem Punkt. */
+		padding: var(--space-6) var(--panel-pad, 0px) var(--space-1) 0;
+		overflow-x: auto;
+		overscroll-behavior-x: contain;
+		scroll-snap-type: x mandatory;
+		scrollbar-width: none;
+		list-style: none;
+		/* Am rechten Rand läuft die Zeit aus. */
+		mask-image: linear-gradient(90deg, #000 calc(100% - 48px), transparent);
+		cursor: grab;
+	}
+
+	.track::-webkit-scrollbar {
+		display: none;
+	}
+
+	.track:focus-visible {
+		outline: 2px solid var(--color-text-primary);
+		outline-offset: 4px;
+		border-radius: var(--radius-sm);
+	}
+
+	/* Beim Ziehen mit der Maus: kein Einrasten, keine Textauswahl (scripts/timeline.ts). */
+	.track[data-dragging] {
+		scroll-snap-type: none;
+		cursor: grabbing;
+		user-select: none;
+	}
+
+	.station {
+		display: flex;
+		flex: 0 0 var(--station);
+		flex-direction: column;
+		gap: var(--space-1);
+		padding-right: var(--space-6);
+		scroll-snap-align: start;
+	}
+
+	/* Kachel mit Icon, rechts davon die Linie bis zur nächsten Station. */
+	.marker {
+		position: relative;
+		display: flex;
+		align-items: center;
+		margin-bottom: var(--space-3);
+	}
+
+	.wire {
+		position: absolute;
+		top: calc(50% - 14px);
+		left: calc(var(--node) + var(--space-2));
+		/* Breite ausdrücklich: ein SVG nimmt bei left/right sonst seine eigene Breite (100). */
+		width: calc(100% - var(--node) + var(--space-6) - 2 * var(--space-2));
+		height: 28px;
+		overflow: visible;
+		fill: none;
+		stroke: var(--base-d);
+		stroke-width: 1.5px;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		/* Aufziehen von links (Ausschnitt statt Strichmuster: das verträgt die gestreckte Linie). */
+		clip-path: inset(-4px 0 -4px 0);
+		transition: clip-path 0.9s ease-in-out;
+		transition-delay: calc(0.2s + var(--i) * 0.25s);
+	}
+
+	/* Strich bleibt gleich dick, egal wie weit die Box gestreckt ist. */
+	.wire path {
+		vector-effect: non-scaling-stroke;
+	}
+
+	/* Hinter der letzten Station läuft die Linie aus. */
+	.station:last-child .wire {
+		mask-image: linear-gradient(90deg, #000, transparent);
+	}
+
+	/* Erster Blick: Linien ziehen sich nacheinander. */
+	[data-reveal='wait'] .wire {
+		clip-path: inset(-4px 100% -4px 0);
+	}
+
+	.node {
+		position: relative;
+		z-index: 1;
+		display: grid;
+		flex: none;
+		place-items: center;
+		width: var(--node);
+		height: var(--node);
+		border-radius: 12px;
+		background: var(--color-bg-muted);
+		color: var(--color-text-tertiary);
+		transition:
+			color 300ms ease,
+			background-color 300ms ease;
+	}
+
+	/* Heute: nur das Eigen-Zeichen, frei ohne Kachel. */
+	.now .node {
+		background: none;
+		color: var(--color-text-primary);
+	}
+
+	.mark {
+		width: 28px;
+		height: 28px;
+	}
+
+	/* Station am Anfang der Leiste: Icon kräftig, Kachel etwas dunkler. */
+	.station[data-active] .node {
+		background: var(--base-e);
+		color: var(--color-text-primary);
+	}
+
+	.now[data-active] .node {
+		background: none;
+	}
+
+	/* „Heute“ über dem Zeichen, ruhig. */
+	.when {
+		position: absolute;
+		bottom: calc(100% + var(--space-2));
+		left: 0;
+		color: var(--color-text-tertiary);
+		font-size: var(--text-12);
+		font-weight: var(--weight-medium);
+		line-height: 1;
+		white-space: nowrap;
+	}
+
+	.title,
+	.text {
+		margin: 0;
+	}
+
+	.title {
+		font-size: var(--text-16);
+		font-weight: var(--weight-medium);
+		line-height: 1.3;
+	}
+
+	.text {
+		color: var(--color-text-secondary);
+		font-size: var(--text-14);
+		line-height: 1.4;
+	}
+
+	/* Organisation unter dem Stichwort: Name als Link, leise unterstrichen, beim Zeigen kräftig. */
+	.org {
+		color: var(--color-text-secondary);
+		font-size: var(--text-14);
+		line-height: 1.4;
+	}
+
+	.org a {
+		color: inherit;
+		text-decoration: underline;
+		text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+		text-underline-offset: 3px;
+		transition:
+			color var(--dur-short) ease,
+			text-decoration-color var(--dur-short) ease;
+	}
+
+	.org a:hover {
+		color: var(--color-text-primary);
+		text-decoration-color: currentColor;
+	}
+
+	.org a:focus-visible {
+		outline: 2px solid var(--color-text-primary);
+		outline-offset: 2px;
+		border-radius: 4px;
+	}
+
+	/* Zeichen der Organisation in der Kachel: im Ruhezustand grau und leise, vorn in Farbe. */
+	.logo {
+		width: 24px;
+		height: 24px;
+		object-fit: contain;
+		filter: grayscale(1);
+		opacity: 0.5;
+		transition:
+			filter var(--dur-short) ease,
+			opacity var(--dur-short) ease;
+	}
+
+	.station[data-active] .logo {
+		filter: none;
+		opacity: 1;
+	}
+
+	.controls {
+		display: flex;
+		align-items: center;
+		gap: var(--layout-tight);
+	}
+
+	.nav {
+		display: grid;
+		place-items: center;
+		width: var(--size-control-s);
+		height: var(--size-control-s);
+		padding: 0;
+		border: 0;
+		border-radius: var(--radius-full);
+		background: var(--color-bg-muted);
+		color: var(--color-text-primary);
+		cursor: pointer;
+		transition: opacity 200ms ease;
+	}
+
+	.nav:disabled {
+		opacity: 0.35;
+		cursor: default;
+	}
+
+	.nav:focus-visible {
+		outline: 2px solid var(--color-text-primary);
+		outline-offset: 2px;
+	}
+
+	.back {
+		transform: scaleX(-1);
+	}
+
+	.hint {
+		margin-left: var(--space-1);
+		color: var(--color-text-tertiary);
+		font-size: var(--text-12);
+		transition: opacity 300ms ease;
+	}
+
+	/* Am Anfang der Zeit angekommen: Hinweis tritt zurück. */
+	.timeline[data-at-end] .hint {
+		opacity: 0;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.wire,
+		.node,
+		.logo,
+		.org a,
+		.hint {
+			transition: none;
+		}
+	}
+</style>

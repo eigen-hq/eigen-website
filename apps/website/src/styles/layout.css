@@ -1,0 +1,75 @@
+/*
+ * Layout der Website (eigen-platform.com): Foto-Rand, Panels, Slogan. Die Marke (Farben, Abstände,
+ * Schrift, Bewegung) kommt aus packages/brand/tokens.css.
+ */
+
+:root {
+	/* Verlauf oben übers Foto auf dem Handy (Statusleiste): folgt dem Hell/Dunkel-Modus des Geräts. */
+	--color-chrome: #fff;
+	/* Slogan „Dein Eigen …“ / „SignUp“: wächst mit, mobil kleiner (siehe unten). */
+	--text-slogan: clamp(40px, 4.45vw, var(--text-64));
+}
+
+@media (prefers-color-scheme: dark) {
+	:root {
+		--color-chrome: #000;
+	}
+}
+
+/* Mobil-Look: Foto reicht bis unter die Statusleiste, oben ein Verlauf in Gerätefarbe
+   (HeroBackground). --photo-top = Höhe der Statusleiste; Inhalt rechnet von dort aus. */
+:root {
+	--photo-top: 0px;
+}
+
+@media (max-width: 820px) {
+	:root {
+		--photo-top: env(safe-area-inset-top, 0px);
+	}
+}
+
+/* Breite des Seiten-Panels rechts (PagePanel, wie SignUp): 640 bei 1440, wächst bis 800.
+   In vw, damit auch Kopfzeile und Menü damit rechnen können (Konto-Buttons weichen daneben). */
+:root {
+	--side-panel: clamp(640px, 44.5vw, 800px);
+}
+
+@media (max-width: 1100px) {
+	:root {
+		--side-panel: max(55vw, 600px);
+	}
+}
+
+/* ---------- Weißes Panel (Seiten im Menü und Konto: PagePanel) ----------
+   Ein Maß für alle Panels: gleicher Innenrand, Schließen-Pfeil auf Höhe des Logos, Inhalt
+   darunter. Bausteine: PanelClose (Pfeil), PanelGrab (Griff, Handy), PanelTitle (Überschrift +
+   Hinweis), Card. */
+:root {
+	/* Innenrand: 64 → 48 (≤ 1100) → 24 (Handy). */
+	--panel-pad: var(--space-16);
+	/* Schließen-Pfeil: oben auf Höhe des Logos (unter der Statusleiste, falls vorhanden). */
+	--panel-close-top: max(var(--layout-edge), env(safe-area-inset-top));
+	--panel-close-bottom: calc(var(--panel-close-top) + var(--size-control-s));
+	/* Inhalt beginnt eine Block-Lücke unter dem Pfeil, mindestens um den Innenrand. */
+	--panel-content-top: max(var(--panel-pad), calc(var(--panel-close-bottom) + var(--layout-inner)));
+	/* Handy: statt des Pfeils eine unsichtbare Zugzone oben (PanelGrab), zugleich Luft bis zum Inhalt. */
+	--panel-grab-zone: var(--space-8);
+}
+
+@media (max-width: 1100px) {
+	:root {
+		--panel-pad: var(--space-12);
+	}
+}
+
+@media (max-width: 820px) {
+	:root {
+		--panel-pad: var(--space-6);
+	}
+}
+
+@media (max-width: 720px) {
+	:root {
+		--text-slogan: clamp(var(--text-32), 9vw, var(--text-48));
+	}
+}

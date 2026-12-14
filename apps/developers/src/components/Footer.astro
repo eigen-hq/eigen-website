@@ -1,0 +1,568 @@
+---
+/**
+ * Footer der Developer-Seite, drei Teile:
+ * 1. Logo mit dem Schluss der Seite darunter (Slot „cta“), daneben Links in Spalten (Website,
+ *    Entwickeln, Rechtliches).
+ * 2. Der Baum: Eigen als Wurzel, Äste Plattform, Workspace und eigene Apps, die Blätter sind Dienste
+ *    und Apps. Rechtwinklig auf dem Raster wie die Leitungen im Hero und das Baum-Icon. Wächst beim
+ *    Hineinscrollen Ast für Ast, danach fließt Licht von der Wurzel in die Blätter. Hover auf ein
+ *    Blatt zeigt seinen Weg zur Wurzel. Ein Blatt ist frei: „eigene_app“ (führt zum Manifest).
+ * 3. Wortmarke „Eigen“ in der normalen Schrift, sehr groß, unten angeschnitten, aus Glas: dahinter
+ *    die Szene weich und heller, darüber ein Lichtstreif, der langsam durchzieht.
+ * Alles liegt auf einem Bild: das Titelbild der Website, gepixelt, mit einem Pixel-Baum, dessen Äste
+ * genau unter den Ästen des Diagramms liegen (scripts/meadow.ts).
+ * Koordinaten des Baums in einer Fläche von 1200 × 400 (viewBox), Beschriftungen in Prozent darüber.
+ */
+import { getImage } from 'astro:assets';
+import LogoMark from '@eigen/brand/logo-mark.svg';
+import heroPhoto from '@eigen/brand/photos/hero-photo.jpg';
+import { website, legalLinks } from '../lib/links';
+
+interface Props {
+	github: string;
+}
+
+const { github } = Astro.props;
+/** Repository der Plattform: Doku, Installation und Katalog liegen dort offen. */
+const repo = 'https://github.com/eigen-hq/eigen-platform';
+
+type Node = { id: string; x: number; y: number; label: string; parent?: string; leaf?: boolean; href?: string; mine?: boolean };
+
+const nodes: Node[] = [
+	{ id: 'root', x: 600, y: 400, label: '' },
+	{ id: 'stamm', x: 600, y: 300, label: '', parent: 'root' },
+	{ id: 'workspace', x: 260, y: 210, label: 'Workspace', parent: 'stamm' },
+	{ id: 'plattform', x: 600, y: 170, label: 'Plattform', parent: 'stamm' },
+	{ id: 'apps', x: 940, y: 210, label: 'Eigene Apps', parent: 'stamm' },
+	{ id: 'mail', x: 100, y: 90, label: 'Mail', parent: 'workspace', leaf: true },
+	{ id: 'dateien', x: 260, y: 60, label: 'Dateien', parent: 'workspace', leaf: true },
+	{ id: 'folien', x: 400, y: 110, label: 'Folien', parent: 'workspace', leaf: true },
+	{ id: 'login', x: 500, y: 40, label: 'Login', parent: 'plattform', leaf: true },
+	{ id: 'db', x: 600, y: 80, label: 'Postgres', parent: 'plattform', leaf: true },
+	{ id: 'ki', x: 720, y: 30, label: 'KI-Modelle', parent: 'plattform', leaf: true },
+	{ id: 'zeit', x: 820, y: 100, label: 'zeiterfassung', parent: 'apps', leaf: true },
+	{ id: 'crm', x: 940, y: 50, label: 'crm', parent: 'apps', leaf: true },
+	{ id: 'deine', x: 1100, y: 110, label: 'eigene_app', parent: 'apps', leaf: true, href: '#manifest', mine: true },
+];
+const byId = Object.fromEntries(nodes.map((n) => [n.id, n]));
+const depth = (n: Node): number => (n.parent ? depth(byId[n.parent]) + 1 : 0);
+/** Ast vom Elternknoten: erst waagerecht, dann senkrecht nach oben. */
+const edge = (n: Node) => {
+	const p = byId[n.parent!];
+	return `M${p.x} ${p.y}H${n.x}V${n.y}`;
+};
+/** Ganzer Weg von der Wurzel zum Blatt (für Licht und Hover). */
+const route = (n: Node): string => {
+	const chain: Node[] = [];
+	for (let c: Node | undefined = n; c; c = c.parent ? byId[c.parent] : undefined) chain.unshift(c);
+	return chain.map((c, i) => (i === 0 ? `M${c.x} ${c.y}` : `H${c.x}V${c.y}`)).join('');
+};
+/** Waagerechter und senkrechter Anteil eines Wegs (Diagramm-Einheiten); daraus rechnet das Skript die
+ *  Länge auf dem Bildschirm. Das Diagramm ist in der Breite gestreckt, eine Länge in Diagramm-Einheiten
+ *  (pathLength) passt dann nicht zu den Strichen, die in Bildschirm-Pixeln laufen. */
+const span = (n: Node, to?: Node): [number, number] => {
+	let h = 0;
+	let v = 0;
+	for (let c = n; c.parent && c !== to; c = byId[c.parent]) {
+		const p = byId[c.parent];
+		h += Math.abs(c.x - p.x);
+		v += Math.abs(c.y - p.y);
+		if (to === undefined) break;
+	}
+	return [h, v];
+};
+const routeSpan = (n: Node): [number, number] => span(n, byId.root);
+const edges = nodes.filter((n) => n.parent);
+const leaves = nodes.filter((n) => n.leaf);
+const accents = ['green', 'blue', 'yellow', 'red'];
+// Das Bild wird ohnehin in grobe Pixel zerlegt: eine kleine Fassung reicht.
+const meadow = await getImage({ src: heroPhoto, width: 480, format: 'webp' });
+const treeNodes = JSON.stringify(nodes.map(({ id, x, y, parent, leaf }) => ({ id, x, y, parent, leaf })));
+---
+
+<footer class="foot" data-foot data-scene>
+	<canvas class="meadow" data-meadow data-src={meadow.src} aria-hidden="true"></canvas>
+	<div class="foot-top">
+		<div class="foot-lead">
+			<a class="foot-brand" href={website} aria-label="Eigen – Website">
+				<span class="foot-mark"><LogoMark fill="currentColor" aria-hidden="true" /></span>
+				<span class="foot-word">Eigen</span>
+			</a>
+			<slot name="cta" />
+		</div>
+		<nav class="foot-cols" aria-label="Weiteres">
+			<div class="foot-col">
+				<h2>Website</h2>
+				<a href={`${website}/produkt`}>Produkt</a>
+				<a href={`${website}/ueber-uns`}>Über uns</a>
+			</div>
+			<div class="foot-col">
+				<h2>Entwickeln</h2>
+				<a href={`${repo}/blob/main/docs/app-manifest.md`} target="_blank" rel="noopener">Manifest-Referenz</a>
+				<a href={`${repo}/blob/main/docs/installation.md`} target="_blank" rel="noopener">Installation</a>
+				<a href={`${repo}/tree/main/catalog`} target="_blank" rel="noopener">Katalog</a>
+				<a href={github} target="_blank" rel="noopener">GitHub</a>
+			</div>
+			<div class="foot-col">
+				<h2>Rechtliches</h2>
+				{legalLinks.map((l) => <a href={l.href}>{l.label}</a>)}
+			</div>
+		</nav>
+	</div>
+
+	<div class="tree" data-tree data-tree-nodes={treeNodes} data-grow="wait">
+		<svg class="tree-svg" viewBox="0 0 1200 400" preserveAspectRatio="none" aria-hidden="true">
+			{
+				edges.map((n) => (
+					<path
+						class="branch"
+						d={edge(n)}
+						data-span={span(n).join(' ')}
+						style={`--depth: ${depth(n) - 1}`}
+						vector-effect="non-scaling-stroke"
+					/>
+				))
+			}
+			{
+				leaves.map((n, i) => (
+					<path
+						class="route"
+						data-route={n.id}
+						d={route(n)}
+						data-span={routeSpan(n).join(' ')}
+						vector-effect="non-scaling-stroke"
+						style={`--i: ${i}; --c: var(--color-accent-${accents[i % accents.length]}-on-dark)`}
+					/>
+				))
+			}
+		</svg>
+		<ul class="tree-labels">
+			{
+				nodes
+					.filter((n) => n.label)
+					.map((n) => {
+						const style = `left: ${(n.x / 1200) * 100}%; top: ${(n.y / 400) * 100}%; --depth: ${depth(n) - 1}`;
+						const cls = ['node', n.leaf ? 'is-leaf' : 'is-branch', n.mine && 'is-mine'];
+						return (
+							<li class:list={cls} style={style} data-node={n.leaf ? n.id : undefined}>
+								{n.href ? (
+									<a href={n.href}>
+										{n.label}
+										<i class="caret" aria-hidden="true" />
+									</a>
+								) : (
+									<span>{n.label}</span>
+								)}
+							</li>
+						);
+					})
+			}
+		</ul>
+	</div>
+
+	<p class="wordmark" aria-hidden="true">Eigen</p>
+</footer>
+
+<script>
+	import { initMeadow } from '../scripts/meadow';
+
+	const scene = document.querySelector<HTMLElement>('[data-scene]');
+	if (scene) initMeadow(scene);
+
+	// Wachsen, sobald der Baum im Bild ist; Hover auf ein Blatt zeigt seinen Weg.
+	const tree = document.querySelector<HTMLElement>('[data-tree]');
+	if (tree) {
+		if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
+			tree.dataset.grow = 'done';
+		} else {
+			const io = new IntersectionObserver(
+				([e]) => {
+					if (!e.isIntersecting) return;
+					tree.dataset.grow = 'play';
+					io.disconnect();
+				},
+				{ threshold: 0.35 },
+			);
+			io.observe(tree);
+		}
+		// Länge jedes Wegs in Bildschirm-Pixeln (Striche laufen dort, das Diagramm ist gestreckt).
+		const svg = tree.querySelector<SVGSVGElement>('svg');
+		const measure = () => {
+			if (!svg) return;
+			const sx = svg.clientWidth / 1200;
+			const sy = svg.clientHeight / 400;
+			svg.querySelectorAll<SVGPathElement>('[data-span]').forEach((p) => {
+				const [h, v] = (p.dataset.span ?? '0 0').split(' ').map(Number);
+				p.style.setProperty('--len', `${Math.ceil(h * sx + v * sy) + 2}px`);
+			});
+		};
+		measure();
+		if (svg) new ResizeObserver(measure).observe(svg);
+		tree.querySelectorAll<HTMLElement>('[data-node]').forEach((node) => {
+			const route = tree.querySelector(`[data-route="${node.dataset.node}"]`);
+			node.addEventListener('pointerenter', () => route?.classList.add('is-on'));
+			node.addEventListener('pointerleave', () => route?.classList.remove('is-on'));
+		});
+	}
+</script>
+
+<style>
+	/* Kein Rand oben: das Bild löst sich dort in Pixel auf (meadow.ts), mit Platz dafür. */
+	.foot {
+		position: relative;
+		isolation: isolate;
+		overflow: hidden;
+	}
+
+	/* Bild hinter dem ganzen Footer. */
+	.meadow {
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		width: 100%;
+		height: 100%;
+	}
+
+	/* ---------- Links ---------- */
+	.foot-top {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: var(--space-12);
+		padding: calc(var(--space-12) + var(--space-16)) var(--layout-edge) var(--space-8);
+	}
+
+	/* Logo, darunter der Schluss der Seite (Satz, Befehl) aus dem Slot. */
+	.foot-lead {
+		display: grid;
+		justify-items: start;
+		align-content: start;
+		gap: var(--space-8);
+	}
+
+	.foot-brand {
+		display: inline-flex;
+		align-items: center;
+		align-self: flex-start;
+		gap: var(--space-4);
+		color: var(--color-dark-text);
+		text-decoration: none;
+	}
+
+	.foot-mark {
+		display: grid;
+		width: var(--size-logo);
+		height: var(--size-logo);
+	}
+
+	.foot-mark :global(svg) {
+		width: 100%;
+		height: 100%;
+	}
+
+	.foot-word {
+		font-size: var(--text-24);
+		font-weight: var(--weight-bold);
+		line-height: normal;
+	}
+
+	.foot-cols {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-8) var(--space-16);
+	}
+
+	.foot-col {
+		display: grid;
+		align-content: start;
+		gap: var(--space-3);
+		min-width: calc(var(--space-32) + var(--space-8));
+	}
+
+	.foot-col h2 {
+		margin: 0 0 var(--space-1);
+		color: var(--color-dark-text);
+		font-size: var(--text-14);
+		font-weight: var(--weight-bold);
+	}
+
+	.foot-col a {
+		width: fit-content;
+		color: var(--color-dark-text-secondary);
+		font-size: var(--text-14);
+		text-decoration: none;
+		transition: color var(--dur-short) ease;
+	}
+
+	.foot-col a:hover {
+		color: var(--color-dark-text);
+	}
+
+	.foot a:focus-visible {
+		outline: 2px solid var(--color-dark-text);
+		outline-offset: 3px;
+	}
+
+	/* ---------- Baum ---------- */
+	/* Volle Breite; die Höhe wächst mit, aber nicht über ein Maß hinaus (das Diagramm darf sich strecken). */
+	.tree {
+		position: relative;
+		height: clamp(calc(var(--space-32) * 1.75), 20vw, calc(var(--space-32) * 2.25));
+		margin: var(--space-8) var(--layout-edge) 0;
+	}
+
+	.tree-svg {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		overflow: visible;
+	}
+
+	.branch {
+		fill: none;
+		stroke: var(--color-dark-text-tertiary);
+		stroke-width: 1;
+		stroke-dasharray: var(--len);
+		stroke-dashoffset: var(--len);
+		transition: stroke-dashoffset var(--dur-medium) var(--ease-out) calc(var(--depth) * 220ms);
+	}
+
+	/* Licht fließt von der Wurzel ins Blatt, versetzt je Blatt. */
+	.route {
+		fill: none;
+		stroke: var(--c);
+		stroke-width: 1.5;
+		stroke-dasharray: 10px var(--len);
+		stroke-dashoffset: 10px;
+		opacity: 0;
+		transition: stroke var(--dur-short) ease;
+	}
+
+	.route.is-on {
+		stroke: var(--color-dark-text);
+		stroke-dasharray: none;
+		opacity: 1;
+		animation: none;
+	}
+
+	.tree[data-grow='play'] .branch,
+	.tree[data-grow='done'] .branch {
+		stroke-dashoffset: 0;
+	}
+
+	.tree[data-grow='play'] .route {
+		animation: sap calc(var(--accent-shimmer-time) * 0.8) linear calc(1.2s + var(--i) * 0.45s) infinite;
+	}
+
+	@keyframes sap {
+		0% {
+			opacity: 0;
+			stroke-dashoffset: 10px;
+		}
+		8%,
+		80% {
+			opacity: 1;
+		}
+		100% {
+			opacity: 0;
+			stroke-dashoffset: calc(-1 * var(--len));
+		}
+	}
+
+	.tree-labels {
+		position: absolute;
+		inset: 0;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	/* Knoten: kleines Quadrat auf dem Ast, Name darüber. */
+	.node {
+		position: absolute;
+		translate: -50% -50%;
+		display: grid;
+		justify-items: center;
+		opacity: 0;
+		scale: 0.6;
+		transition:
+			opacity var(--dur-medium) var(--ease-out) calc(var(--depth) * 220ms + 200ms),
+			scale var(--dur-medium) var(--ease-out) calc(var(--depth) * 220ms + 200ms);
+	}
+
+	.tree:is([data-grow='play'], [data-grow='done']) .node {
+		opacity: 1;
+		scale: 1;
+	}
+
+	.node::before {
+		content: '';
+		width: var(--space-2);
+		height: var(--space-2);
+		border: 1px solid var(--color-dark-text-tertiary);
+		background: var(--color-dark-bg);
+		transition:
+			background-color var(--dur-short) ease,
+			border-color var(--dur-short) ease;
+	}
+
+	.node > * {
+		position: absolute;
+		bottom: calc(100% + var(--space-1));
+		color: var(--color-dark-text-secondary);
+		font-family: var(--font-mono);
+		font-size: var(--text-12);
+		white-space: nowrap;
+		text-decoration: none;
+		/* Lesbar über dem Bild: dunkles Feld hinter dem Namen. */
+		padding-inline: var(--space-1);
+		background: color-mix(in srgb, var(--color-dark-bg) 72%, transparent);
+		transition: color var(--dur-short) ease;
+	}
+
+	.is-branch::before {
+		width: var(--space-3);
+		height: var(--space-3);
+		border-color: var(--color-dark-text-secondary);
+	}
+
+	.is-branch > * {
+		bottom: auto;
+		top: calc(100% + var(--space-1));
+		color: var(--color-dark-text);
+		font-family: var(--font-sans);
+		font-weight: var(--weight-bold);
+	}
+
+	.is-leaf:hover::before {
+		border-color: var(--color-dark-text);
+		background: var(--color-dark-text);
+	}
+
+	.is-leaf:hover > * {
+		color: var(--color-dark-text);
+	}
+
+	/* Das freie Blatt: wartet auf die nächste App, Cursor blinkt. */
+	.is-mine::before {
+		border-style: dashed;
+		border-color: var(--color-accent-green-on-dark);
+	}
+
+	.is-mine a {
+		color: var(--color-accent-green-on-dark);
+	}
+
+	.caret {
+		display: inline-block;
+		width: 0.6em;
+		height: 1em;
+		margin-left: 1px;
+		vertical-align: text-bottom;
+		background: currentColor;
+		animation: caret 1s steps(1) infinite;
+	}
+
+	@keyframes caret {
+		50% {
+			opacity: 0;
+		}
+	}
+
+	/* ---------- Wortmarke ---------- */
+	/* Wortmarke: die normale Schrift, sehr groß, unten vom Rand des Footers angeschnitten. Rückt ein
+	   Stück in den Baum hoch, der Stamm läuft dahinter weiter. */
+	.wordmark {
+		margin: calc(-1 * var(--space-16)) 0 -0.08em;
+		padding-inline: var(--layout-edge);
+		color: var(--color-dark-text);
+		font-size: 27vw;
+		font-weight: var(--weight-bold);
+		line-height: 0.8;
+		letter-spacing: -0.04em;
+		white-space: nowrap;
+		pointer-events: none;
+		user-select: none;
+		transition: color var(--dur-medium) ease;
+	}
+
+	/* Glas: Szene weich und heller in den Buchstaben (Bild aus meadow.ts), oben ein heller Schleier,
+	   dünne helle Kante, ein Lichtstreif zieht langsam durch. Ohne Bild bleibt sie weiß. */
+	.wordmark:global(.is-glass) {
+		color: rgb(255 255 255 / 0.04);
+		background-image:
+			linear-gradient(100deg, transparent 42%, rgb(255 255 255 / 0.28) 50%, transparent 58%),
+			linear-gradient(180deg, rgb(255 255 255 / 0.3), rgb(255 255 255 / 0.04) 55%),
+			var(--glass);
+		background-size:
+			250% 100%,
+			100% 100%,
+			var(--glass-w) var(--glass-h);
+		background-position:
+			130% 0,
+			0 0,
+			var(--glass-x) var(--glass-y);
+		background-repeat: no-repeat;
+		-webkit-background-clip: text;
+		background-clip: text;
+		-webkit-text-stroke: 1px rgb(255 255 255 / 0.4);
+		animation: glass-sheen 9s ease-in-out infinite;
+	}
+
+	@keyframes glass-sheen {
+		0%,
+		35% {
+			background-position:
+				130% 0,
+				0 0,
+				var(--glass-x) var(--glass-y);
+		}
+		75%,
+		100% {
+			background-position:
+				-30% 0,
+				0 0,
+				var(--glass-x) var(--glass-y);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.wordmark:global(.is-glass) {
+			animation: none;
+		}
+	}
+
+	@media (max-width: 720px) {
+		.foot-cols {
+			display: grid;
+			grid-template-columns: repeat(3, auto);
+			gap: var(--space-6);
+			width: 100%;
+		}
+
+		.foot-col {
+			min-width: 0;
+		}
+
+		.tree {
+			height: 75vw;
+		}
+
+		.is-leaf:not(.is-mine) > * {
+			display: none;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.route,
+		.caret {
+			animation: none;
+		}
+
+		.branch,
+		.node {
+			transition: none;
+		}
+	}
+</style>

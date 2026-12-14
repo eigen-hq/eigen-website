@@ -1,0 +1,85 @@
+---
+import { Image } from 'astro:assets';
+import heroPhoto from '@eigen/brand/photos/hero-photo.jpg';
+---
+
+<!--
+	Bild-Layer (ragt 5 % über den Rahmen).
+	Originalfoto aus Figma („Bild (wie Home)“, 2499 × 1562), ohne den Noise-Displacement-Effekt.
+-->
+<!-- Wandert beim Seitenwechsel mit (transition:persist): kein neues Bild, das erst dekodiert
+     werden muss → kein Aufblitzen, wenn ohne Browser-Übergänge getauscht wird (iPhone). -->
+<div class="hero-scene" transition:persist="hero-scene">
+	<Image
+		class="hero-bg"
+		src={heroPhoto}
+		alt=""
+		widths={[960, 1600, 2499]}
+		sizes="110vw"
+		format="webp"
+		quality={82}
+		decoding="async"
+		loading="eager"
+		fetchpriority="high"
+	/>
+</div>
+
+<style>
+	/* Gleiches Bild auf Home und SignUp: bleibt beim Seitenwechsel stehen (global.css). */
+	.hero-scene {
+		position: absolute;
+		inset: 0;
+		overflow: hidden;
+		pointer-events: none;
+		view-transition-name: scene-home;
+	}
+
+	/* Unten dunkler Verlauf: hält die weiße Schrift dort lesbar (Impressum, Datenschutz, mobil
+	   „Menü“). Reicht auf dem iPhone zusätzlich unter Safaris Leiste (--bleed, HeroLayout), damit
+	   er über dem sichtbaren Rand gleich hoch ist. Mehrere Stufen statt linear: läuft weich aus,
+	   ohne sichtbare Kante. */
+	.hero-scene::before {
+		content: '';
+		position: absolute;
+		inset: auto 0 0 0;
+		z-index: 1;
+		height: calc(150px + 100lvh - 100svh + var(--bleed, 0px));
+		background: linear-gradient(
+			to top,
+			rgb(0 0 0 / 0.3),
+			rgb(0 0 0 / 0.2) 35%,
+			rgb(0 0 0 / 0.08) 70%,
+			transparent
+		);
+	}
+
+	/* Mobil: Foto bis unter die Statusleiste, oben weicher Verlauf in Gerätefarbe (weiß/schwarz).
+	   Statusleiste deckend wie Safaris Leiste (Seitenhintergrund, global.css), darunter läuft er
+	   über eine halbe Displaybreite aus – auf allen Seiten gleich. */
+	@media (max-width: 820px) {
+		.hero-scene::after {
+			content: '';
+			position: absolute;
+			inset: 0 0 auto 0;
+			z-index: 1;
+			height: calc(var(--photo-top) + 50vw);
+			background: linear-gradient(
+				to bottom,
+				var(--color-chrome) var(--photo-top),
+				color-mix(in srgb, var(--color-chrome) 65%, transparent) 45%,
+				transparent
+			);
+		}
+	}
+
+	.hero-bg {
+		position: absolute;
+		inset: -5%;
+		width: 110%;
+		height: 110%;
+		max-width: none;
+		object-fit: cover;
+		pointer-events: none;
+		user-select: none;
+	}
+</style>

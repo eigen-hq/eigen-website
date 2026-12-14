@@ -1,0 +1,144 @@
+---
+/**
+ * Code-Block der Developer-Seite: Zeilen mit Nummern und Färbung (lib/highlight.ts).
+ * marks: benannte Zeilenbereiche (ab 1, einschließlich). Jede Zeile trägt die Namen ihrer Bereiche
+ * in data-mark; das Skript der Seite hebt einen Bereich hervor, indem es am Block data-active setzt
+ * (developer.ts). Ohne Skript steht der Code einfach da.
+ */
+import { highlightTs, highlightYaml } from '../lib/highlight';
+
+interface Props {
+	code: string;
+	lang: 'yaml' | 'ts';
+	marks?: Record<string, [number, number]>;
+	numbers?: boolean;
+	class?: string;
+}
+
+const { code, lang, marks = {}, numbers = true, class: className } = Astro.props;
+const lines = (lang === 'yaml' ? highlightYaml : highlightTs)(code.replace(/^\n|\n\s*$/g, ''));
+const markOf = (n: number) =>
+	Object.entries(marks)
+		.filter(([, [from, to]]) => n >= from && n <= to)
+		.map(([name]) => name)
+		.join(' ') || undefined;
+---
+
+<pre class:list={['code', { 'with-numbers': numbers }, className]} data-code><code>{lines.map((html, i) => <span class="line" data-mark={markOf(i + 1)}>{numbers && <span class="num" aria-hidden="true">{i + 1}</span>}<span class="src" set:html={html || ' '} /></span>)}</code></pre>
+
+<style>
+	.code {
+		--code-key: var(--color-dark-text);
+		margin: 0;
+		overflow-x: auto;
+		font-family: var(--font-mono);
+		font-size: var(--text-14);
+		line-height: 1.75;
+		color: var(--color-dark-text-secondary);
+		tab-size: 2;
+		scrollbar-width: none;
+	}
+
+	.code::-webkit-scrollbar {
+		display: none;
+	}
+
+	code {
+		display: block;
+		min-width: max-content;
+		font: inherit;
+	}
+
+	.line {
+		display: flex;
+		padding-inline: var(--space-6);
+		border-left: 2px solid transparent;
+		transition:
+			opacity var(--dur-short) ease,
+			background-color var(--dur-short) ease,
+			border-color var(--dur-short) ease;
+	}
+
+	.num {
+		flex: none;
+		width: 2.5ch;
+		margin-right: var(--space-4);
+		text-align: right;
+		color: var(--color-dark-text-tertiary);
+		opacity: 0.6;
+		user-select: none;
+	}
+
+	.src {
+		white-space: pre;
+	}
+
+	/* Hervorgehobener Bereich (data-active am Block, developer.ts): übrige Zeilen treten zurück. */
+	:global([data-active]) .line {
+		opacity: 0.38;
+	}
+
+	:global([data-active='needs']) .line[data-mark~='needs'],
+	:global([data-active='access']) .line[data-mark~='access'],
+	:global([data-active='env']) .line[data-mark~='env'],
+	:global([data-active='run']) .line[data-mark~='run'],
+	:global([data-active='db']) .line[data-mark~='db'],
+	:global([data-active='auth']) .line[data-mark~='auth'],
+	:global([data-active='mail']) .line[data-mark~='mail'],
+	:global([data-active='models']) .line[data-mark~='models'],
+	:global([data-active='turn']) .line[data-mark~='turn'],
+	:global([data-active='domain']) .line[data-mark~='domain'] {
+		opacity: 1;
+		border-left-color: var(--color-dark-text);
+		background: var(--color-dark-fill-strong);
+	}
+
+	/* Färbung: zurückhaltend, Akzente nur für Texte und Platzhalter (tokens.css, auf dunklem Grund). */
+	.code :global(.t-key) {
+		color: var(--code-key);
+	}
+
+	.code :global(.t-kw) {
+		color: var(--color-dark-text);
+		font-weight: var(--weight-medium);
+	}
+
+	.code :global(.t-str) {
+		color: var(--color-accent-green-on-dark);
+	}
+
+	.code :global(.t-ph) {
+		color: var(--color-accent-yellow-on-dark);
+	}
+
+	.code :global(.t-num) {
+		color: var(--color-accent-blue-on-dark);
+	}
+
+	.code :global(.t-env) {
+		color: var(--color-accent-yellow-on-dark);
+	}
+
+	.code :global(.t-fn) {
+		color: var(--color-accent-blue-on-dark);
+	}
+
+	.code :global(.t-com) {
+		color: var(--color-dark-text-tertiary);
+		font-style: italic;
+	}
+
+	.code :global(.t-punct) {
+		color: var(--color-dark-text-tertiary);
+	}
+
+	@media (max-width: 720px) {
+		.code {
+			font-size: var(--text-12);
+		}
+
+		.line {
+			padding-inline: var(--space-4);
+		}
+	}
+</style>

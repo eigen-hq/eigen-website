@@ -1,0 +1,2993 @@
+---
+/**
+ * Developer-Seite (developers.eigen-platform.com): Eigen als Plattform zum Entwickeln. Zweite
+ * Zielgruppe neben den Firmen: wer Apps baut, bekommt Login, Rollen, Mail, KI, Datenbank und Betrieb
+ * von der Plattform und erreicht über den Katalog jede Firma auf Eigen. Erreichbar über den
+ * Install-Befehl unten rechts auf der Website (apps/website, CopyCommand).
+ *
+ * Anders als die Website kein Panel über dem Foto, sondern eine klassische, scrollbare Seite, immer
+ * dunkel und eckig. Gleiche Marke (packages/brand): Schrift, Abstände, Farben. Hero bewusst nicht
+ * mittig: links Satz und Befehl, rechts das Manifest mit Leitungen (wires.ts). Bewegung: Raster mit
+ * Cursor-Licht (grid.ts), Dither-Felder (dither.ts), Lichtrand an Karten, Lichter auf Linien.
+ *
+ * Inhalte nur aus dem App-Manifest der Plattform (eigen-platform, docs/app-manifest.md, Guide):
+ * Feldnamen wie needs.mail oder access.appTools gibt es dort wirklich.
+ */
+import Base from '../layouts/Base.astro';
+import LogoMark from '@eigen/brand/logo-mark.svg';
+import Icon from '@eigen/brand/Icon.astro';
+import Code from '../components/Code.astro';
+import DevCopy from '../components/DevCopy.astro';
+import BackLink from '../components/BackLink.astro';
+import WebsitePanel from '../components/WebsitePanel.astro';
+import Footer from '../components/Footer.astro';
+import { website, waitlist } from '../lib/links';
+import { getImage } from 'astro:assets';
+import heroPhoto from '@eigen/brand/photos/hero-photo.jpg';
+
+const install = 'curl -fsSL https://get.eigen-platform.com | bash';
+const github = 'https://github.com/eigen-hq/eigen-platform';
+/** Titelbild der Website hinter dem Baum im Hero: wird ohnehin grob gepixelt, eine kleine Fassung reicht. */
+const heroPixels = await getImage({ src: heroPhoto, width: 480, format: 'webp' });
+
+/** Hero: Ausschnitt des Manifests, rechts was die App dafür bekommt. */
+const heroYaml = `
+needs:
+  database:
+    engine: postgres
+  mail: true
+  models:
+    - name: default
+  turn: true
+access:
+  subdomain: zeit
+  auth:
+    mode: oidc
+`;
+const heroMarks: Record<string, [number, number]> = {
+	db: [2, 3],
+	mail: [4, 4],
+	models: [5, 6],
+	turn: [7, 7],
+	domain: [8, 9],
+	auth: [10, 11],
+};
+const bekommt = [
+	{ mark: 'db', text: 'Postgres, verschlüsselt gesichert', detail: 'needs.database' },
+	{ mark: 'mail', text: 'Mail von zeiterfassung@firma.de', detail: 'needs.mail' },
+	{ mark: 'models', text: 'KI-Modelle mit eigenem Schlüssel und Budget', detail: 'needs.models' },
+	{ mark: 'turn', text: 'Calls über den TURN-Server', detail: 'needs.turn' },
+	{ mark: 'domain', text: 'zeit.firma.de mit HTTPS', detail: 'access.subdomain' },
+	{ mark: 'auth', text: 'Anmeldung mit dem Firmenkonto', detail: 'access.auth' },
+];
+
+/** Manifest-Kapitel: vollständiges Beispiel und der Code der App, der die Werte liest. */
+const manifest = `
+# cell.yaml im Repository der App
+apiVersion: cell.internal/v1alpha1
+kind: App
+metadata:
+  name: zeiterfassung
+spec:
+  title: Zeiterfassung
+  version: '1.4.0'
+  autoUpdate: true
+  source:
+    image:
+      repository: ghcr.io/acme/zeiterfassung
+      env:
+        - name: DATABASE_URL
+          value: 'postgresql://{{ .database.user }}@{{ .database.host }}:{{ .database.port }}/{{ .database.name }}'
+        - name: OIDC_ISSUER
+          value: '{{ .auth.issuer }}'
+        - name: SMTP_URL
+          value: 'smtp://{{ .mail.host }}:{{ .mail.port }}'
+        - name: AI_GATEWAY_URL
+          value: '{{ .models.openaiUrl }}'
+        - name: AI_GATEWAY_MODEL
+          value: '{{ .models.names.default }}'
+        - name: AI_GATEWAY_KEY
+          valueFrom:
+            secretKeyRef: { name: '{{ .models.secretName }}', key: apiKey }
+  needs:
+    database:
+      engine: postgres
+    volumes:
+      - { name: data, size: 5Gi, mountPath: /data }
+    secrets: [scim]
+    mail: true
+    models:
+      - name: default
+  access:
+    subdomain: zeit
+    port: 3000
+    auth:
+      mode: oidc
+    groups: [team]
+  provisioning:
+    scim: { path: /api/scim/v2, secret: scim }
+  mcp:
+    path: /api/mcp
+  health:
+    path: /api/health
+`;
+const manifestMarks: Record<string, [number, number]> = {
+	env: [13, 26],
+	needs: [27, 35],
+	access: [36, 43],
+	run: [44, 47],
+};
+const serverTs = `
+import postgres from 'postgres';
+import OpenAI from 'openai';
+import nodemailer from 'nodemailer';
+
+// Alles kommt aus der Umgebung: kein Schlüssel im Code, keiner im Repository.
+export const sql = postgres(process.env.DATABASE_URL);
+
+export const ai = new OpenAI({
+  baseURL: process.env.AI_GATEWAY_URL,
+  apiKey: process.env.AI_GATEWAY_KEY,
+});
+
+export const mail = nodemailer.createTransport(process.env.SMTP_URL);
+
+// Freitags: Erinnerung von zeiterfassung@firma.de, mit Zusammenfassung der Woche.
+export async function remind(person) {
+  const week = await sql\`select * from entries where person = \${person.id}\`;
+  const summary = await ai.chat.completions.create({
+    model: process.env.AI_GATEWAY_MODEL,
+    messages: [{ role: 'user', content: JSON.stringify(week) }],
+  });
+  await mail.sendMail({ to: person.email, subject: 'Stunden dieser Woche', text: summary.choices[0].message.content });
+}
+`;
+const schritte = [
+	{
+		key: 'needs',
+		title: 'Was die App braucht',
+		text: 'Unter needs steht jeder Dienst als ein Feld: Datenbank, Volumes, Secrets, Mail, Modelle. Eigen legt sie beim Deploy an.',
+	},
+	{
+		key: 'access',
+		title: 'Wer hineinkommt',
+		text: 'Unter access stehen Subdomain, Port, Login-Art und Gruppen. Die Anmeldung selbst ist Sache der Plattform.',
+	},
+	{
+		key: 'env',
+		title: 'Wo die Werte landen',
+		text: 'Platzhalter wie {{ .database.host }} füllt Eigen bei der Installation. Die App liest nur ihre Umgebung.',
+	},
+	{
+		key: 'run',
+		title: 'Wie Eigen sie betreibt',
+		text: 'Unter health und mcp: der Pfad, an dem Eigen prüft, ob die App gesund ist, und der, an dem Assistenten ihre Werkzeuge finden.',
+	},
+];
+
+/** Kopf von Dienste: Tickets, die eine App sonst selbst baut, werden durchgestrichen; übrig bleiben drei
+ *  Zeilen im Manifest (wie die Überschrift: eine Zeile statt eines Sprints). */
+const sprint = [
+	{ title: 'Login mit SSO', points: 8 },
+	{ title: 'Zweiter Faktor', points: 5 },
+	{ title: 'Passwort zurücksetzen', points: 3 },
+	{ title: 'Rollen und Gruppen', points: 5 },
+	{ title: 'Mail-Versand mit SPF und DKIM', points: 5 },
+	{ title: 'Konten sperren', points: 2 },
+];
+const sprintPoints = sprint.reduce((n, t) => n + t.points, 0);
+
+/**
+ * Dienste neben den drei großen Kacheln: frei stehende Punkte, je Reihe eine Gruppe. Kachel und Punkte
+ * wechseln die Seite von Reihe zu Reihe, damit nicht Box an Box steht.
+ */
+const frei = {
+	zugang: [
+		{ icon: 'users-three', title: 'Rollen und Rechte', text: 'Wer die App öffnen darf, steht im Manifest. Rollen in der App kommen aus den Gruppen der Firma.', field: 'access.groups' },
+		{ icon: 'globe', title: 'Domains', text: 'Subdomain mit HTTPS, dazu eigene Domains der Firma mit Zertifikat und bis zu 100 Aliasse.', field: 'access.domain, access.aliases' },
+		{ icon: 'plugs', title: 'Netz', text: 'Nach außen nur, was die App angibt. Auch Geräte im Büronetz, etwa ein Drucker.', field: 'needs.internet, needs.outbound' },
+		{ icon: 'shield-check', title: 'Schlüssel', text: 'Secrets erzeugt Eigen. API-Schlüssel von außen trägt ein Admin in der Konsole ein, nie ins Repository.', field: 'needs.secrets, needs.credentials' },
+	],
+	kontakt: [
+		{ icon: 'mailbox', title: 'Mail', text: 'Eine eigene Absenderadresse auf dem Mailserver der Zelle, für Einladungen, Erinnerungen und Berichte.', field: 'needs.mail' },
+		{ icon: 'export', title: 'Postfächer', text: 'Lesen und senden im Postfach der angemeldeten Person, mit ihrem Token.', field: 'needs.mailboxes' },
+		{ icon: 'phone', title: 'Calls', text: 'Der TURN-Server der Zelle für Anrufe im Browser, für große Runden ein eigener LiveKit.', field: 'needs.turn, needs.sfu' },
+		{ icon: 'microphone', title: 'Sprache', text: 'Diktat und Vorlesen über dasselbe Gateway wie die Modelle.', field: 'needs.speech' },
+	],
+	daten: [
+		{ icon: 'hard-drives', title: 'MariaDB und MySQL', text: 'Neben Postgres auch MariaDB oder MySQL, mit eigenem Dump im Backup.', field: 'needs.database.engine' },
+		{ icon: 'folder-open', title: 'Bucket und Cache', text: 'Eigener S3-Bucket, auf Wunsch mit signierten Links, und ein Cache im Redis-Protokoll.', field: 'needs.bucket, needs.cache' },
+		{ icon: 'magnifying-glass', title: 'Malware-Scan', text: 'Hochgeladene Dateien prüft der Scanner der Zelle, bevor die App sie speichert.', field: 'needs.malwareScan' },
+		{ icon: 'book-open', title: 'Wissen', text: 'Dokumente, Tickets und Kontakte im Wissen der Firma, mit den Rechten jeder Person.', field: 'needs.context' },
+	],
+} as const;
+
+const betrieb = [
+	{ icon: 'copy', title: 'Backups', text: 'Täglich, stündlich oder wöchentlich, verschlüsselt außerhalb der Zelle: S3, SFTP, WebDAV oder SMB. Zurück an Ort und Stelle, als Kopie oder in eine neue Zelle.' },
+	{ icon: 'shield-check', title: 'Pakete geprüft', text: 'Bekannte Schadpakete stoppen Build und Installation. Jede Nacht prüft Eigen erneut, was schon läuft.' },
+	{ icon: 'tree-structure', title: 'Änderungen mit Freigabe', text: 'Jede Änderung ist ein Antrag mit Backup davor. Was sich zurücknehmen lässt, läuft sofort, der Rest wartet auf einen Admin.' },
+	{ icon: 'signpost', title: 'Logs und Metriken', text: 'Live-Logs und Pods je App in der Konsole, Metriken 30 Tage, Logs 7 Tage, dazu Messungen von Erreichbarkeit und Antwortzeit.' },
+	{ icon: 'bell', title: 'Alarm', text: 'Warnungen per Mail oder an Slack, Teams, ntfy und PagerDuty. Hängt eine App, sucht der Ops-Agent die Ursache und schlägt die Reparatur vor.' },
+	{ icon: 'infinity', title: 'Zweite Kopie', text: 'Volumes und Datenbank auf einer zweiten Maschine. Fällt eine aus, zieht die App um.' },
+	{ icon: 'app-window', title: 'Sandbox', text: 'Builds laufen in gVisor, getrennt vom Rest der Zelle. Ein Fehler darin erreicht nichts anderes.' },
+	{ icon: 'hard-drives', title: 'Mehrere Maschinen', text: 'Weitere Server treten der Zelle bei, verbunden über WireGuard. Apps lassen sich an einen Standort binden.' },
+] as const;
+
+const deploy = [
+	{
+		title: 'Quelle angeben',
+		text: 'Ein Git-Repository, auch privat, ein Image, eine Compose-Datei, ein Helm-Chart, ein Archiv oder direkt das Manifest.',
+	},
+	{
+		title: 'Prüfen',
+		text: 'Eigen liest die App und zeigt, was sie bekommt: Login, Datenbank, Schlüssel, Netz. Fehlt ein Image, baut Eigen es in der Zelle, aus Dockerfile oder Quellcode.',
+	},
+	{
+		title: 'Läuft',
+		text: 'Die App ist erreichbar, gesichert und wird beobachtet. Auf Wunsch kommt jedes neue Release oder jeder neue Commit von selbst nach.',
+	},
+];
+
+/** Deploy, Mitte: was Eigen zwischen Repository und Adresse erledigt. */
+const aufgaben = ['Image bauen', 'Pakete prüfen', 'Postgres anlegen', 'Login einrichten', 'Zertifikat holen'];
+/** Deploy, rechts: Stunden der Woche in der fertigen App. */
+const woche = [
+	{ tag: 'Mo', h: 8 },
+	{ tag: 'Di', h: 7.5 },
+	{ tag: 'Mi', h: 8.5 },
+	{ tag: 'Do', h: 6 },
+	{ tag: 'Fr', h: 5 },
+];
+
+/** Betrieb: ein Update, das schiefgeht und von selbst zurückgeht. tone = Farbe des Punkts. */
+const lauf = [
+	{ tone: 'ok', title: 'Backup', text: 'Datenbank und Volumes gesichert' },
+	{ tone: 'ok', title: 'Update', text: '1.5.0 gestartet' },
+	{ tone: 'fail', title: 'Gesundheitscheck', text: '/api/health antwortet nicht' },
+	{ tone: 'back', title: 'Rollback', text: 'zurück auf 1.4.0' },
+	{ tone: 'ok', title: 'Gesund', text: '1.4.0 läuft, Admin per Mail informiert' },
+];
+/** 30 Tage Erreichbarkeit; Tag 19 ist der Tag mit dem zurückgerollten Update. */
+const tage = Array.from({ length: 30 }, (_, i) => (i === 18 ? 'back' : 'ok'));
+
+/** Katalog: der Eintrag als Pull Request, so wie die Einträge im Repository der Plattform aussehen. */
+const katalogDiff = `apiVersion: cell.internal/v1alpha1
+kind: App
+metadata:
+  name: zeiterfassung
+  annotations:
+    cell.internal/description: Stunden erfassen und auf Projekte buchen.
+    cell.internal/category: Teamwork
+spec:
+  title: Zeiterfassung
+  version: "1.4.0"
+  autoUpdate: true
+  needs:
+    database:
+      engine: postgres`.split('\n');
+---
+
+<Base
+	title="Eigen für Entwickler: Login, Mail und Datenbank aus einer Datei"
+	description="Eine Datei beschreibt die App, Eigen liefert Login, Rollen, Mail, KI-Modelle, Datenbank und Backups. Für Entwickler kostenlos, gehostet in Deutschland oder auf dem eigenen Server."
+>
+	<div class="dev">
+		<canvas class="bg-grid" data-grid aria-hidden="true"></canvas>
+		<!-- ---------- Kopfzeile: wie auf der Website, Logo links mit Ort daneben, Aktionen rechts ---------- -->
+		<header class="nav" data-dev-nav>
+			<a class="brand" href="/" aria-label="Eigen Developers – Anfang der Seite">
+				<span class="brand-mark"><LogoMark fill="currentColor" aria-hidden="true" /></span>
+				<span class="brand-word">Eigen</span>
+				<span class="crumb" aria-hidden="true"><span class="crumb-bar"></span>Developers</span>
+			</a>
+			<nav class="nav-links" aria-label="Kapitel">
+				<a href="#dienste">Dienste</a>
+				<a href="#manifest">Manifest</a>
+				<a href="#deploy">Deploy</a>
+				<a href="#workspace">Workspace</a>
+				<a href="#betrieb">Betrieb</a>
+				<a href="#katalog">Katalog</a>
+			</nav>
+			<div class="nav-actions">
+				<a class="nav-doc" href={`${github}/tree/main/docs`} target="_blank" rel="noopener">Docs</a>
+				<a class="btn btn-light btn-s" href={github} target="_blank" rel="noopener">GitHub</a>
+			</div>
+		</header>
+
+		<main>
+			<!-- ---------- Hero: links Satz und Befehl, rechts das Manifest mit Leitungen zu dem, was die App bekommt ---------- -->
+			<section class="top" aria-labelledby="dev-title">
+				<canvas class="hero-tree" data-hero-tree data-src={heroPixels.src} aria-hidden="true"></canvas>
+				<h1 id="dev-title" class="hero-title" data-dev-intro>
+					<span class="hero-route">
+						<span class="hero-route-end hero-from">Von der Demo</span>
+						<span class="hero-route-line">
+							<span class="hero-route-arrow" aria-hidden="true"></span>
+							<span class="hero-route-end hero-to">zum Launch</span>
+						</span>
+						<span class="hero-how">mit einer <span class="hero-file">Datei</span></span>
+					</span>
+				</h1>
+				<div class="hero-copy">
+					<div class="hero-start" data-dev-intro style="--d: 1">
+						<DevCopy command={install} />
+						<p class="hero-start-note">
+							Direkt starten
+							<svg class="hero-start-arrow" width="24" height="24" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+								<path d="M3 15h11V4M10.5 7.5 14 4l3.5 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
+							</svg>
+						</p>
+					</div>
+					<p class="hero-text" data-dev-intro style="--d: 2">
+						Eine Demo ist schnell gebaut. Zum Produkt wird sie erst mit Login, Rollen, Mail, Datenbank, Backups und Anschluss an die
+						anderen Apps. Das alles kommt von Eigen: Die App sagt in einer Datei, was sie braucht, und Eigen richtet es ein, sichert
+						es und hält es aktuell, gehostet oder auf dem eigenen Server.
+					</p>
+					<a class="link" href="#manifest" data-dev-intro style="--d: 3">Wie das Manifest aussieht <Icon name="arrow-right" size={14} /></a>
+				</div>
+
+				<div class="hero-stage" data-hero-demo data-play="wait">
+					<div data-spot class="window hero-window" data-dev-intro style="--d: 2">
+						<div class="window-bar">
+							<span class="window-tab">cell.yaml</span>
+						</div>
+						<div class="hero-code" data-code-host>
+							<Code code={heroYaml} lang="yaml" marks={heroMarks} />
+						</div>
+					</div>
+					<svg class="wires" data-wires aria-hidden="true"></svg>
+					<ul class="gets" aria-label="Was die App dafür bekommt">
+						{
+							bekommt.map((b, i) => (
+								<li class="get" data-get={b.mark} tabindex="0" data-dev-intro style={`--d: ${3 + i * 0.5}`}>
+									<span class="get-check" aria-hidden="true">
+										<svg width="12" height="12" viewBox="0 0 16 16" fill="none">
+											<path d="M3 8.5 6.5 12 13 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="square" />
+										</svg>
+									</span>
+									<span class="get-text">{b.text}</span>
+									<code class="get-field">{b.detail}</code>
+								</li>
+							))
+						}
+					</ul>
+				</div>
+			</section>
+
+			<!-- ---------- Dienste ---------- -->
+			<section class="section" id="dienste" aria-labelledby="dienste-title" style="--chapter: var(--color-accent-blue-on-dark)">
+				<div class="wrap">
+					<div class="head-row">
+						<header class="section-head" data-dev-reveal>
+							<h2 id="dienste-title">Login, Mail und Rechte kosten eine Zeile statt einen Sprint.</h2>
+							<p>
+								Was sonst jede App selbst baut und pflegt, ist auf Eigen ein Feld im Manifest. Dahinter steht ein Dienst der
+								Zelle, den Eigen betreibt.
+							</p>
+						</header>
+						<figure class="sprint" data-dev-reveal style="--d: 1" aria-hidden="true">
+							<div class="sprint-head">
+								<span>Sprint 14</span>
+								<span class="sprint-sum">{sprintPoints} Punkte</span>
+							</div>
+							<ul class="tickets">
+								{
+									sprint.map((t, i) => (
+										<li class="ticket" style={`--i: ${i}`}>
+											<span class="ticket-title">{t.title}</span>
+											<span class="ticket-points">{t.points}</span>
+										</li>
+									))
+								}
+							</ul>
+							<div class="sprint-yaml">
+								<span class="sprint-file">cell.yaml</span>
+								<code style="--i: 0"><span class="t-key">auth</span>: oidc</code>
+								<code style="--i: 1"><span class="t-key">groups</span>: [team]</code>
+								<code style="--i: 2"><span class="t-key">mail</span>: true</code>
+							</div>
+						</figure>
+					</div>
+
+					<div class="rows">
+						<div class="row">
+							<article data-spot class="tile" data-dev-reveal>
+								<div class="tile-head">
+									<Icon name="fingerprint" size={24} />
+									<h3>Login und Konten</h3>
+								</div>
+								<p>
+									Ein Konto für alle Apps der Firma, mit zweitem Faktor. Eigen legt den OIDC-Client an, schickt Gruppen im Token mit und
+									hält die Leute per SCIM aktuell, schon vor ihrer ersten Anmeldung. Hat die App keinen eigenen Login, setzt Eigen
+									einen davor und reicht die Person als Header durch.
+								</p>
+								<div class="people" aria-hidden="true">
+									<div class="person"><span class="av">LK</span><span>Lena Krämer</span><span class="chip">team</span><span class="chip">vertrieb</span></div>
+									<div class="person"><span class="av">JW</span><span>Jonas Weber</span><span class="chip">team</span><span class="chip">cell-admins</span></div>
+									<div class="person is-out"><span class="av">MB</span><span>Mia Brandt</span><span class="chip">gesperrt</span></div>
+								</div>
+								<code class="field" data-scramble>access.auth.mode, provisioning.scim</code>
+							</article>
+							<ul class="free" aria-label="Weitere Dienste">
+								{
+									frei.zugang.map((w, i) => (
+										<li class="free-item" data-dev-reveal style={`--d: ${i + 1}`}>
+											<Icon name={w.icon} size={20} />
+											<div>
+												<h3>{w.title}</h3>
+												<p>{w.text}</p>
+												<code class="field" data-scramble>{w.field}</code>
+											</div>
+										</li>
+									))
+								}
+							</ul>
+						</div>
+						<div class="row is-flip">
+							<article data-spot class="tile" data-dev-reveal>
+								<div class="tile-head">
+									<Icon name="sparkle" size={24} />
+									<h3>KI-Modelle</h3>
+								</div>
+								<p>
+									Bis zu acht Modelle je App über das Gateway der Zelle, kompatibel zu OpenAI und Anthropic. Jede App mit eigenem
+									Schlüssel, Budget und Verbrauch. Welches Modell dahinter steht, auch ein offenes in der Zelle, entscheidet die Firma.
+								</p>
+								<div class="snippet-box" aria-hidden="true">
+									<Code
+										code={`const ai = new OpenAI({\n  baseURL: process.env.AI_GATEWAY_URL,\n  apiKey: process.env.AI_GATEWAY_KEY,\n});`}
+										lang="ts"
+										numbers={false}
+									/>
+								</div>
+								<code class="field" data-scramble>needs.models</code>
+							</article>
+							<ul class="free" aria-label="Weitere Dienste">
+								{
+									frei.kontakt.map((w, i) => (
+										<li class="free-item" data-dev-reveal style={`--d: ${i + 1}`}>
+											<Icon name={w.icon} size={20} />
+											<div>
+												<h3>{w.title}</h3>
+												<p>{w.text}</p>
+												<code class="field" data-scramble>{w.field}</code>
+											</div>
+										</li>
+									))
+								}
+							</ul>
+						</div>
+						<div class="row">
+							<article data-spot class="tile" data-dev-reveal>
+								<div class="tile-head">
+									<Icon name="database" size={24} />
+									<h3>Daten</h3>
+								</div>
+								<p>Postgres und Volumes nur für diese App, verschlüsselt gesichert und bei einer Wiederherstellung zurück.</p>
+								<pre class="snippet" aria-hidden="true"><span class="t-key">DATABASE_URL</span>=<span class="t-str">postgres://zeit@db:5432/zeit</span></pre>
+								<code class="field" data-scramble>needs.database, needs.volumes</code>
+							</article>
+							<ul class="free" aria-label="Weitere Dienste">
+								{
+									frei.daten.map((w, i) => (
+										<li class="free-item" data-dev-reveal style={`--d: ${i + 1}`}>
+											<Icon name={w.icon} size={20} />
+											<div>
+												<h3>{w.title}</h3>
+												<p>{w.text}</p>
+												<code class="field" data-scramble>{w.field}</code>
+											</div>
+										</li>
+									))
+								}
+							</ul>
+						</div>
+					</div>
+				</div>
+			</section>
+
+			<!-- ---------- Manifest ---------- -->
+			<section class="section" id="manifest" aria-labelledby="manifest-title" style="--chapter: var(--color-accent-green-on-dark)">
+				<div class="wrap">
+					<header class="section-head" data-dev-reveal>
+						<h2 id="manifest-title">Aufschreiben, was die App braucht. Nicht, wie man es aufbaut.</h2>
+						<p>
+							cell.yaml liegt neben dem Code im Repository und wird mit ihm versioniert. Ohne Manifest erkennt Eigen
+							Compose-Datei, Dockerfile oder Sprache selbst. Für den Start reicht das, jeder Dienst kommt später als eine
+							Zeile dazu, sobald die App ihn braucht.
+						</p>
+					</header>
+
+					<div class="manifest" data-manifest>
+						<div class="manifest-side">
+						<div class="steps-track">
+						<ol class="steps" data-dev-reveal>
+							{
+								schritte.map((s, i) => (
+									<li>
+										<button type="button" class="step" data-step={s.key} aria-pressed={i === 0 ? 'true' : 'false'}>
+											<span class="step-title">{s.title}</span>
+											<span class="step-text">{s.text}</span>
+										</button>
+									</li>
+								))
+							}
+						</ol>
+						</div>
+						<div class="dither corner" aria-hidden="true">
+							<div class="dither-field" data-dither data-shape="wave" data-px="4"></div>
+						</div>
+						</div>
+
+						<div data-spot class="window manifest-window" data-dev-reveal style="--d: 1">
+							<div data-spot class="window-bar">
+								<span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+								<div class="tabs" role="tablist" aria-label="Dateien">
+									<button type="button" role="tab" class="tab" aria-selected="true" data-tab="yaml">cell.yaml</button>
+									<button type="button" role="tab" class="tab" aria-selected="false" data-tab="ts">server.ts</button>
+								</div>
+							</div>
+							<div class="panes">
+								<div class="pane is-on" data-pane="yaml" data-code-host data-active="needs">
+									<Code code={manifest} lang="yaml" marks={manifestMarks} />
+								</div>
+								<div class="pane" data-pane="ts" data-code-host>
+									<Code code={serverTs} lang="ts" />
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</section>
+
+			<!-- ---------- Deploy ---------- -->
+			<section class="section" id="deploy" aria-labelledby="deploy-title">
+				<div class="wrap">
+					<header class="section-head" data-dev-reveal>
+						<h2 id="deploy-title">Ein Repository rein, eine Adresse mit HTTPS raus.</h2>
+						<p>In der Konsole, über die API oder per Assistent: Claude oder ChatGPT stellen ein Tool über MCP direkt auf die Zelle.</p>
+					</header>
+					<!-- Drei Dinge statt drei Nummern: das Repository, Eigen dazwischen, die fertige App unter ihrer Adresse. -->
+					<div class="flow" data-dev-reveal>
+						<figure class="flow-item">
+							<div data-spot class="window flow-visual flow-repo">
+								<div class="window-bar">
+									<span class="window-tab">acme/zeiterfassung</span>
+								</div>
+								<ul class="files" aria-label="Dateien im Repository">
+									<li><Icon name="folder-open" size={16} />src</li>
+									<li><span class="file" aria-hidden="true"></span>Dockerfile</li>
+									<li class="is-key"><span class="file" aria-hidden="true"></span>cell.yaml</li>
+									<li><span class="file" aria-hidden="true"></span>package.json</li>
+									<li><span class="file" aria-hidden="true"></span>README.md</li>
+								</ul>
+							</div>
+							<figcaption>
+								<h3>{deploy[0].title}</h3>
+								<p>{deploy[0].text}</p>
+							</figcaption>
+						</figure>
+						<figure class="flow-item">
+							<div data-spot class="window flow-visual flow-core">
+								<span class="flow-mark" aria-hidden="true"><LogoMark fill="currentColor" /></span>
+								<ul class="tasks" aria-label="Was Eigen erledigt">
+									{aufgaben.map((a, i) => <li style={`--i: ${i}`}>{a}</li>)}
+								</ul>
+							</div>
+							<figcaption>
+								<h3>{deploy[1].title}</h3>
+								<p>{deploy[1].text}</p>
+							</figcaption>
+						</figure>
+						<figure class="flow-item">
+							<div data-spot class="window flow-visual flow-app">
+								<div class="window-bar">
+									<span class="url">
+										<svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+											<rect x="3" y="7" width="10" height="7" stroke="currentColor" stroke-width="1.5" />
+											<path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" stroke="currentColor" stroke-width="1.5" />
+										</svg>
+										zeit.firma.de
+									</span>
+								</div>
+								<div class="mini" aria-hidden="true">
+									<div class="mini-head">
+										<strong>Zeiterfassung</strong>
+										<span class="av">LK</span>
+									</div>
+									<div class="mini-week">
+										{
+											woche.map((w, i) => (
+												<span class="mini-day" style={`--h: ${w.h / 8.5}; --i: ${i}`}>
+													<i />
+													<small>{w.tag}</small>
+												</span>
+											))
+										}
+									</div>
+									<div class="mini-sum">
+										<span>Diese Woche</span>
+										<strong>35 h</strong>
+									</div>
+								</div>
+							</div>
+							<figcaption>
+								<h3>{deploy[2].title}</h3>
+								<p>{deploy[2].text}</p>
+							</figcaption>
+						</figure>
+					</div>
+					<div class="own" data-dev-reveal>
+						<Icon name="user-circle" size={24} />
+						<p>
+							<strong>Persönliche Apps.</strong> Ein Tool, das nur eine Person braucht, startet ohne Freigabe, läuft in einer
+							Sandbox und 14 Tage lang. Sobald andere es brauchen, wird es mit Freigabe eine App der Firma.
+						</p>
+					</div>
+				</div>
+			</section>
+
+			<!-- ---------- Workspace ---------- -->
+			<section class="section" id="workspace" aria-labelledby="workspace-title" style="--chapter: var(--color-accent-red-on-dark)">
+				<div class="wrap split">
+					<header class="section-head" data-dev-reveal>
+						<h2 id="workspace-title">Die Leute sind schon angemeldet.</h2>
+						<p>
+							Eine App auf Eigen steht neben Mail, Dateien, Folien und Dokumenten. Dieselbe Anmeldung, dieselben Leute, dieselben
+							Gruppen. Ein MCP-Endpunkt bündelt die Werkzeuge aller Apps für den Assistenten jeder Person, und Apps nutzen
+							einander, im Namen der Person und mit ihren Rechten.
+						</p>
+						<ul class="facts">
+							<li><code class="field" data-scramble>mcp</code><span>Werkzeuge der App für Claude, ChatGPT, Codex und andere Assistenten</span></li>
+							<li><code class="field" data-scramble>access.appTools</code><span>Werkzeuge anderer Apps, für gewählte Gruppen</span></li>
+							<li><code class="field" data-scramble>access.platformEvents</code><span>Ereignisse der Plattform als signierte Webhooks</span></li>
+							<li><code class="field" data-scramble>/v0</code><span>REST-API der Plattform, beschrieben in OpenAPI</span></li>
+						</ul>
+					</header>
+
+					<div class="stage" data-dev-reveal style="--d: 1" aria-hidden="true">
+						<div class="launcher">
+							<span class="app"><Icon name="mailbox" size={20} /><span>Mail</span></span>
+							<span class="app"><Icon name="folder-open" size={20} /><span>Dateien</span></span>
+							<span class="app"><Icon name="app-window" size={20} /><span>Folien</span></span>
+							<span class="app"><Icon name="book-open" size={20} /><span>Dokumente</span></span>
+							<span class="app"><Icon name="briefcase" size={20} /><span>Seiten</span></span>
+							<span class="app app-new"><Icon name="code" size={20} /><span>Zeiterfassung</span></span>
+						</div>
+						<div class="toast">
+							<span class="toast-icon"><Icon name="bell" size={16} /></span>
+							<div>
+								<strong>Zeiterfassung</strong>
+								<span>Lena, für Freitag fehlen noch 3 Stunden.</span>
+							</div>
+						</div>
+						<div class="chat">
+							<p class="ask">Trag 2 Stunden für die Bäckerei Krämer ein.</p>
+							<p class="tool"><Icon name="plugs" size={14} /><code>zeiterfassung_add_entry</code></p>
+							<p class="answer">Erledigt, auf Projekt Krämer gebucht.</p>
+						</div>
+					</div>
+				</div>
+			</section>
+
+			<!-- ---------- Betrieb ---------- -->
+			<section class="section" id="betrieb" aria-labelledby="betrieb-title">
+				<div class="wrap">
+					<header class="section-head" data-dev-reveal>
+						<h2 id="betrieb-title">Betrieb ohne eigenes Ops-Team.</h2>
+						<p>Was nach dem ersten Deploy kommt, erledigt die Plattform: sichern, aktualisieren, prüfen, beobachten, zurückrollen.</p>
+					</header>
+					<div class="run" data-dev-reveal>
+						<div class="run-text">
+							<Icon name="arrows-clockwise" size={24} />
+							<h3>Updates mit Rollback</h3>
+							<p>Erst ein Backup, dann das Update, dann der Gesundheitscheck. Wird die App nicht gesund, geht Eigen von selbst zurück.</p>
+						</div>
+						<div data-spot class="window run-window">
+							<div class="window-bar">
+								<span class="window-tab">Update: zeiterfassung 1.4.0 auf 1.5.0</span>
+							</div>
+							<ol class="run-steps">
+								{
+									lauf.map((l, i) => (
+										<li class="run-step" data-tone={l.tone} style={`--i: ${i}`}>
+											<span class="run-dot" aria-hidden="true" />
+											<strong>{l.title}</strong>
+											<span>{l.text}</span>
+										</li>
+									))
+								}
+							</ol>
+							<div class="uptime">
+								<span class="uptime-label">Erreichbarkeit, letzte 30 Tage</span>
+								<div class="uptime-bars" aria-hidden="true">
+									{tage.map((t, i) => <i data-tone={t} style={`--i: ${i}`} />)}
+								</div>
+								<span class="uptime-note"><i data-tone="back"></i>Tag mit zurückgerolltem Update, ohne Ausfall</span>
+							</div>
+						</div>
+					</div>
+					<ul class="ops">
+						{
+							betrieb.map((b, i) => (
+								<li data-spot class="op" data-dev-reveal style={`--d: ${i % 4}`}>
+									<Icon name={b.icon} size={24} />
+									<h3>{b.title}</h3>
+									<p>{b.text}</p>
+								</li>
+							))
+						}
+					</ul>
+				</div>
+			</section>
+
+			<!-- ---------- Katalog und Hosting ---------- -->
+			<section class="section" id="katalog" aria-labelledby="katalog-title">
+				<div class="wrap">
+					<div class="split katalog">
+						<header class="section-head" data-dev-reveal>
+							<h2 id="katalog-title">Ein Pull Request, und jede Firma kann die App installieren.</h2>
+							<p>
+								Der Katalog liegt offen im Repository der Plattform: ein Ordner je App, darin ihr Manifest. Ist der Eintrag
+								übernommen, steht die App in jeder Zelle mit einem Klick bereit. Software soll nichts kosten: Verkauft wird
+								hier nichts, jede Firma installiert die App kostenlos.
+							</p>
+						</header>
+						<div data-spot class="window pr" data-dev-reveal style="--d: 1">
+							<div class="window-bar pr-bar">
+								<span class="pr-state" aria-hidden="true"><span>Offen</span><span>Übernommen</span></span>
+								<span class="pr-title">catalog: Zeiterfassung aufnehmen</span>
+							</div>
+							<div class="pr-file">
+								<span>catalog/zeiterfassung/manifest.yaml</span>
+								<span class="pr-stat">+{katalogDiff.length}</span>
+							</div>
+							<pre class="pr-diff">{katalogDiff.map((l, i) => <span class="pr-line" style={`--i: ${i}`}><span class="pr-plus">+</span>{l}</span>)}</pre>
+							<div class="pr-checks">
+								<span class="pr-check" aria-hidden="true"></span>
+								<span class="pr-check-text"><span>Katalog-Test läuft</span><span>Katalog-Test bestanden</span></span>
+							</div>
+						</div>
+					</div>
+					<div class="hosting">
+						<article data-spot class="host host-main" data-dev-reveal>
+							<h3>Gehostet bei Eigen</h3>
+							<p>Eine Zelle im Rechenzentrum in Deutschland, betrieben von Eigen. Nichts aufzusetzen, die App läuft ab dem ersten Deploy. Für Entwickler kostenlos.</p>
+							<a class="btn btn-light btn-m" href={waitlist}>Early Access</a>
+						</article>
+						<article data-spot class="host" data-dev-reveal style="--d: 1">
+							<h3>Auf dem eigenen Server</h3>
+							<p>Ubuntu 24.04, 4 Kerne, 8 GB RAM und eine Domain. Ein Befehl, und nach rund zehn Minuten steht die Zelle. Kein eigenes Kubernetes nötig, und ebenso kostenlos.</p>
+							<DevCopy command={install} class="host-copy" />
+						</article>
+						<article data-spot class="host" data-dev-reveal style="--d: 2">
+							<h3>Open Source</h3>
+							<p>Plattform und Office stehen unter AGPL auf GitHub. Eigene Apps, Manifeste und Agenten fallen nicht darunter.</p>
+							<a class="link" href="https://github.com/eigen-hq" target="_blank" rel="noopener">eigen-hq auf GitHub <Icon name="arrow-up-right" size={14} /></a>
+						</article>
+					</div>
+				</div>
+			</section>
+
+			<!-- ---------- Schluss: Band über die ganze Breite, Dither dahinter ---------- -->
+		</main>
+
+		<!-- Schluss im Footer: Satz und Befehl neben den Links, auf dem Bild. -->
+		<Footer github="https://github.com/eigen-hq">
+			<div class="cta" slot="cta">
+				<h2 class="cta-title">
+					<span>Die erste App ist eine Datei entfernt.</span>
+					<span class="hero-dim">Die eigene Zelle ein Befehl.</span>
+				</h2>
+				<div class="cta-actions">
+					<DevCopy command={install} />
+				</div>
+			</div>
+		</Footer>
+	</div>
+	<BackLink href={website} />
+	<WebsitePanel />
+</Base>
+
+<script>
+	import '../scripts/developer';
+</script>
+
+<style>
+	.dev {
+		/* Inhalt bis an den Fensterrand wie die Kopfzeile, auf jeder Breite. */
+		--wrap: 100%;
+		/* Höhe der Kopfzeile: oben mit Fensterrand wie auf der Website (Logo an gleicher Stelle),
+		   beim Scrollen flach. */
+		--nav-h: calc(var(--size-control-s) + 2 * var(--layout-edge) + 1px);
+		--nav-h-scrolled: calc(var(--size-control-s) + 2 * var(--space-3) + 1px);
+		min-height: 100vh;
+		background: var(--color-dark-bg);
+		color: var(--color-dark-text);
+		font-family: var(--font-sans);
+		overflow-x: clip;
+	}
+
+	/* Raster hinter allem (grid.ts), Inhalt liegt darüber. */
+	.bg-grid {
+		position: fixed;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		pointer-events: none;
+	}
+
+	.dev > :not(.bg-grid) {
+		position: relative;
+	}
+
+	/* Fest über der Seite: wird sie beim Scrollen flacher, rückt darunter nichts nach. */
+	.dev > .nav {
+		position: fixed;
+		inset: 0 0 auto;
+	}
+
+	.dev > main {
+		padding-top: var(--nav-h);
+	}
+
+	.wrap {
+		width: min(100% - 2 * var(--layout-edge), var(--wrap));
+		margin-inline: auto;
+	}
+
+	h1,
+	h2,
+	h3,
+	p {
+		margin: 0;
+	}
+
+	a {
+		color: inherit;
+	}
+
+	code {
+		font-family: var(--font-mono);
+	}
+
+	/* ---------- Buttons (dunkle Seite, ohne Hover-Effekt wie überall) ---------- */
+	/* Wie Button.astro der Website (Größen, Schrift), nur eckig. */
+	.btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: var(--space-2);
+		padding: 0 var(--space-8);
+		border-radius: var(--radius-full);
+		font-weight: var(--weight-regular);
+		line-height: normal;
+		text-decoration: none;
+		white-space: nowrap;
+	}
+
+	.btn:focus-visible,
+	.brand:focus-visible,
+	.nav a:focus-visible,
+	.link:focus-visible {
+		outline: 2px solid var(--color-dark-text);
+		outline-offset: 3px;
+	}
+
+	.btn-s {
+		height: var(--size-control-s);
+		font-size: var(--text-12);
+	}
+
+	.btn-m {
+		height: var(--size-control-m);
+		padding-inline: var(--space-6);
+		font-size: var(--text-14);
+	}
+
+	.btn-l {
+		height: var(--size-control-l);
+		font-size: var(--text-16);
+	}
+
+	.btn-light {
+		background: var(--color-dark-text);
+		color: var(--color-dark-bg);
+	}
+
+	/* ---------- Kopfzeile: wie auf der Website (Header.astro), ganze Breite, gleicher Fensterrand ---------- */
+	.nav {
+		position: sticky;
+		top: 0;
+		z-index: 10;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-8);
+		padding: var(--layout-edge) max(var(--layout-edge), env(safe-area-inset-right)) var(--layout-edge)
+			max(var(--layout-edge), env(safe-area-inset-left));
+		border-bottom: 1px solid transparent;
+		transition:
+			padding-block var(--dur-medium) var(--ease-out),
+			background-color var(--dur-short) ease,
+			border-color var(--dur-short) ease;
+	}
+
+	/* Beim Scrollen: flacher, Logo und Knöpfe rutschen hoch; Glas über dem Inhalt, Linie unten. */
+	.nav[data-scrolled] {
+		padding-block: var(--space-3);
+		border-bottom-color: var(--color-dark-line);
+		background: color-mix(in srgb, var(--color-dark-bg) 72%, transparent);
+		backdrop-filter: blur(16px) saturate(1.4);
+		-webkit-backdrop-filter: blur(16px) saturate(1.4);
+	}
+
+	/* Logo wie Logo.astro, daneben Trennstrich und Ort wie der Crumb im Website-Header. */
+	.brand {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-4);
+		color: var(--color-dark-text);
+		text-decoration: none;
+	}
+
+	.brand-mark {
+		display: grid;
+		width: var(--size-logo);
+		height: var(--size-logo);
+	}
+
+	.brand-mark :global(svg) {
+		width: 100%;
+		height: 100%;
+	}
+
+	.brand-word {
+		font-size: var(--text-24);
+		font-weight: var(--weight-bold);
+		line-height: normal;
+	}
+
+	.crumb {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-4);
+		font-size: var(--text-24);
+		font-weight: var(--weight-regular);
+		line-height: normal;
+	}
+
+	.crumb-bar {
+		width: 1px;
+		height: 1.1em;
+		background: currentColor;
+	}
+
+	/* Kapitel mittig, wie das Menü-Zeichen auf der Website. */
+	.nav-links {
+		position: absolute;
+		left: 50%;
+		translate: -50% 0;
+		display: flex;
+		gap: var(--space-6);
+	}
+
+	.nav-links a {
+		color: var(--color-dark-text-secondary);
+		font-size: var(--text-14);
+		text-decoration: none;
+		transition: color var(--dur-short) ease;
+	}
+
+	.nav-links a:hover,
+	.nav-links a[aria-current] {
+		color: var(--color-dark-text);
+	}
+
+	.nav-actions {
+		display: flex;
+		align-items: center;
+		gap: var(--space-6);
+	}
+
+	/* Docs: Textlink wie die Kapitel, neben dem GitHub-Knopf. */
+	.nav-doc {
+		color: var(--color-dark-text-secondary);
+		font-size: var(--text-14);
+		text-decoration: none;
+		transition: color var(--dur-short) ease;
+	}
+
+	.nav-doc:hover {
+		color: var(--color-dark-text);
+	}
+
+	/* ---------- Hero: Satz oben über die ganze Breite, darunter links Befehl und Text, rechts das Manifest ---------- */
+	.top {
+		position: relative;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+		grid-template-rows: auto auto;
+		align-content: start;
+		align-items: start;
+		/* Satz oben am Rand, Befehl und Manifest mit viel Luft darunter. */
+		gap: calc(var(--space-16) * 2) var(--space-12);
+		min-height: calc(100svh - var(--nav-h));
+		padding: var(--space-16) var(--layout-edge) var(--space-24);
+	}
+
+	/* Pixel-Baum hinter Satz und Manifest (heroTree.ts), im Raster der Seite. */
+	.hero-tree {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		pointer-events: none;
+	}
+
+	.top > :not(.hero-tree) {
+		position: relative;
+	}
+
+	/* Befehl mit Hinweis steht für sich, mit mehr Luft zum Text darunter. */
+	.hero-copy {
+		display: grid;
+		justify-items: start;
+		gap: var(--space-6);
+	}
+
+	.hero-start {
+		display: grid;
+		justify-items: start;
+		gap: var(--space-3);
+		margin-bottom: var(--space-6);
+	}
+
+	/* Rechtsbündig unter dem Befehl, der Pfeil geht um die Ecke nach oben zum Kopier-Knopf und wippt sanft. */
+	.hero-start-note {
+		justify-self: end;
+		display: inline-flex;
+		align-items: flex-end;
+		gap: var(--space-1);
+		padding-right: var(--space-6); /* Pfeilspitze genau unter dem Kopier-Zeichen */
+		color: var(--color-dark-text);
+		font-size: var(--text-16);
+		font-weight: var(--weight-medium);
+		line-height: 1;
+	}
+
+	.hero-start-arrow {
+		flex: none;
+		animation: start-nudge 1.8s var(--ease-in-out) infinite;
+	}
+
+	@keyframes start-nudge {
+		0%,
+		100% {
+			translate: 0 0;
+		}
+		50% {
+			translate: 0 -3px;
+		}
+	}
+
+	/* Satz über beide Spalten als Vorher und Nachher: die Demo noch blass, der Launch in den Akzentfarben. Dazwischen ein
+	   Pfeil, der gestrichelt anfängt (Entwurf) und durchgezogen ankommt (fertig). Beim Laden zeichnet er sich von links nach
+	   rechts, dann leuchtet der Launch auf, dann kommt „mit einer Datei.“ dazu. */
+	/* Satz links in drei Zeilen: Demo blass, Pfeil in den Akzentfarben zum Launch, darunter das Wie. Das Schaubild rechts
+	   reicht dafür von oben bis unten durch. */
+	.hero-title {
+		display: grid;
+		grid-column: 1;
+		grid-row: 1;
+		font-size: clamp(var(--text-32), 4.6vw, calc(var(--text-64) + var(--text-16)));
+		font-weight: var(--weight-bold);
+		line-height: 1.02;
+		letter-spacing: -0.01em;
+		text-wrap: balance;
+	}
+
+	/* Dunkler Schein hinter der Zeile, damit der Launch auch über dem Pixel-Baum lesbar bleibt. */
+	.hero-route {
+		display: grid;
+		justify-items: start;
+		filter: drop-shadow(0 0 0.12em rgb(0 0 0 / 0.9));
+	}
+
+	.hero-route-line {
+		display: flex;
+		align-items: center;
+		gap: 0.24em;
+	}
+
+	.hero-route-end {
+		white-space: nowrap;
+	}
+
+	.hero-from {
+		color: var(--color-dark-text-secondary);
+	}
+
+	.hero-to {
+		animation: route-arrive 600ms var(--ease-out) 1250ms both;
+	}
+
+	/* Balken in der Strichstärke der Schrift plus Spitze, alles als Maske: links Striche, rechts durchgezogen. */
+	.hero-route-arrow {
+		--stroke: 0.13em;
+		--head: 0.7em;
+		--bar: calc(100% - var(--head) * 4 / 24);
+		--tip: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M11 3l9 9-9 9' fill='none' stroke='%23000' stroke-width='4.46'/%3E%3C/svg%3E");
+		--mask:
+			var(--tip) right center / var(--head) var(--head) no-repeat,
+			linear-gradient(90deg, transparent 45%, #000 45%) left center / var(--bar) var(--stroke) no-repeat,
+			repeating-linear-gradient(90deg, #000 0 0.24em, transparent 0.24em 0.4em) left center / calc(var(--bar) * 0.45) var(--stroke) no-repeat;
+		flex: none;
+		width: 2.4em;
+		height: var(--head);
+		background: var(--gradient-accent-loop-on-dark);
+		background-size: 300% 100%;
+		mask: var(--mask);
+		-webkit-mask: var(--mask);
+		animation:
+			route-draw 900ms var(--ease-in-out) 400ms both,
+			accent-shimmer calc(var(--accent-shimmer-time) * 2) linear infinite;
+	}
+
+	@keyframes route-draw {
+		from {
+			clip-path: inset(0 100% 0 0);
+		}
+		to {
+			clip-path: inset(0 0 0 0);
+		}
+	}
+
+	@keyframes route-arrive {
+		from {
+			opacity: 0;
+			filter: blur(8px);
+			translate: -0.12em 0;
+		}
+	}
+
+	/* Die Pointe: nur „Datei“ in den Akzentfarben, schimmert im selben Takt wie der Pfeil. */
+	.hero-file {
+		padding-bottom: 0.12em;
+		margin-bottom: -0.12em;
+		color: transparent;
+		background: var(--gradient-accent-loop-on-dark);
+		background-size: 300% 100%;
+		background-clip: text;
+		-webkit-background-clip: text;
+		animation: accent-shimmer calc(var(--accent-shimmer-time) * 2) linear infinite;
+	}
+
+	.hero-how {
+		animation: route-arrive 600ms var(--ease-out) 1600ms both;
+	}
+
+	.hero-dim {
+		color: var(--color-dark-text-tertiary);
+	}
+
+	.hero-text {
+		max-width: calc(var(--space-32) * 4);
+		color: var(--color-dark-text-secondary);
+		font-size: var(--text-16);
+		line-height: 1.6;
+	}
+
+	/* Bühne: Fenster links, Leitungen in der Mitte, Einträge rechts. */
+	.hero-stage {
+		position: relative;
+		grid-column: 2;
+		grid-row: 1 / span 2;
+		align-self: center;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) var(--space-16) minmax(0, 0.9fr);
+		align-items: center;
+	}
+
+	.hero-window {
+		grid-column: 1;
+		grid-row: 1;
+	}
+
+	.wires {
+		grid-column: 1 / -1;
+		grid-row: 1;
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		overflow: visible;
+		pointer-events: none;
+	}
+
+	/* Dither-Feld (dither.ts), unten links neben dem Manifest: weiße Pixel auf Schwarz, der Verlauf darüber färbt
+	   sie (multiply), die Gruppe liegt per screen auf der Seite: Schwarz fällt weg, Raster bleibt. */
+	.dither {
+		position: absolute;
+		inset: calc(-1 * var(--space-16)) calc(-1 * var(--layout-edge)) calc(-1 * var(--space-16)) 0;
+		isolation: isolate;
+		mix-blend-mode: screen;
+		opacity: 0.55;
+		-webkit-mask: radial-gradient(closest-side, #000 30%, transparent);
+		mask: radial-gradient(closest-side, #000 30%, transparent);
+		pointer-events: none;
+	}
+
+	.dither-field {
+		position: absolute;
+		inset: 0;
+	}
+
+	.dither::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background: var(--gradient-accent-loop-on-dark);
+		background-size: 300% 100%;
+		mix-blend-mode: multiply;
+		animation: accent-shimmer calc(var(--accent-shimmer-time) * 4) linear infinite;
+	}
+
+	/* ---------- Fenster (Code-Ansichten) ---------- */
+	.window {
+		position: relative;
+		min-width: 0;
+		border: 1px solid var(--color-dark-line);
+		background: var(--color-dark-raised);
+		box-shadow: 0 30px 80px rgb(0 0 0 / 0.6);
+	}
+
+	.window-bar {
+		display: flex;
+		align-items: stretch;
+		gap: var(--space-4);
+		height: var(--size-control-l);
+		padding-inline: var(--space-4);
+		border-bottom: 1px solid var(--color-dark-line);
+	}
+
+	/* Dateiname als Reiter am Rahmen, unten offen in die Datei. */
+	.window-tab {
+		display: flex;
+		align-items: center;
+		margin-bottom: -1px;
+		padding-inline: var(--space-4);
+		border-inline: 1px solid var(--color-dark-line);
+		background: var(--color-dark-raised);
+		color: var(--color-dark-text);
+		font-family: var(--font-mono);
+		font-size: var(--text-12);
+	}
+
+	.dots {
+		display: flex;
+		align-self: center;
+		gap: var(--space-1);
+	}
+
+	.dots i {
+		width: var(--space-2);
+		height: var(--space-2);
+		background: var(--color-dark-line-strong);
+	}
+
+	.hero-code {
+		padding-block: var(--space-8);
+	}
+
+	.gets {
+		grid-column: 3;
+		grid-row: 1;
+		display: grid;
+		gap: var(--space-3);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.get {
+		position: relative;
+		display: grid;
+		grid-template-columns: auto 1fr;
+		align-items: center;
+		gap: 0 var(--space-3);
+		padding: var(--space-3);
+		border: 1px solid var(--color-dark-line);
+		background: var(--color-dark-raised);
+		color: var(--color-dark-text-secondary);
+		font-size: var(--text-14);
+		cursor: default;
+		transition:
+			border-color var(--dur-short) ease,
+			color var(--dur-short) ease,
+			opacity var(--dur-medium) var(--ease-out),
+			filter var(--dur-medium) var(--ease-out);
+	}
+
+	.get:focus-visible {
+		outline: 2px solid var(--color-dark-text);
+		outline-offset: 0;
+	}
+
+	.get.is-on {
+		border-color: var(--color-dark-text);
+		color: var(--color-dark-text);
+	}
+
+	.get-check {
+		grid-row: span 2;
+		display: grid;
+		place-items: center;
+		width: var(--space-6);
+		height: var(--space-6);
+		background: var(--color-dark-fill-strong);
+		color: var(--color-dark-text-tertiary);
+		transition:
+			background-color var(--dur-short) ease,
+			color var(--dur-short) ease;
+	}
+
+	.get.is-done .get-check {
+		background: color-mix(in srgb, var(--color-accent-green-on-dark) 18%, transparent);
+		color: var(--color-accent-green-on-dark);
+	}
+
+	.get-field {
+		color: var(--color-dark-text-tertiary);
+		font-size: var(--text-12);
+	}
+
+	/* Ablauf beim Laden (developer.ts): Einträge warten blass, bis ihre Zeile dran ist. */
+	[data-hero-demo][data-play='wait'] .get:not(.is-done) {
+		opacity: 0.3;
+		filter: blur(1px);
+	}
+
+	/* Leitungen (wires.ts): Grundlinie, darauf läuft ein Licht in einer Akzentfarbe. */
+	.wires :global(.wire) {
+		fill: none;
+		stroke: var(--color-dark-line-strong);
+		stroke-width: 1;
+		transition: stroke var(--dur-short) ease;
+	}
+
+	.wires :global(.wire.is-on) {
+		stroke: var(--color-dark-text);
+	}
+
+	.wires :global(.beam) {
+		fill: none;
+		stroke-width: 1.5;
+		stroke-linecap: square;
+		stroke-dasharray: var(--space-12) calc(var(--len) * 1px + var(--space-12));
+		stroke-dashoffset: var(--space-12);
+		animation: wire-beam 3.2s linear infinite both;
+		animation-delay: calc(var(--i) * 0.55s);
+	}
+
+	@keyframes wire-beam {
+		0% {
+			opacity: 0;
+			stroke-dashoffset: var(--space-12);
+		}
+		10%,
+		70% {
+			opacity: 1;
+		}
+		100% {
+			opacity: 0;
+			stroke-dashoffset: calc(var(--len) * -1px);
+		}
+	}
+
+	/* ---------- Abschnitte ---------- */
+	/* Jeder Abschnitt beginnt mit einer Linie über die ganze Breite, Kreuze an den Rändern des Inhalts. */
+	.section {
+		--run: var(--chapter, var(--color-accent-blue-on-dark));
+		position: relative;
+		border-top: 1px solid var(--color-dark-line);
+		/* Auf der Linie oben läuft ab und zu ein Licht von links nach rechts. */
+		background: linear-gradient(90deg, transparent, var(--run), transparent) no-repeat;
+		background-size: 24% 1px;
+		background-position: -30% 0;
+		animation: section-run calc(var(--accent-shimmer-time) * 2) var(--ease-in-out) infinite;
+		padding-block: clamp(var(--space-24), 12vw, calc(var(--space-32) * 1.5));
+		scroll-margin-top: var(--nav-h-scrolled);
+	}
+
+	.section:nth-of-type(2n) {
+		animation-delay: 3s;
+	}
+
+	.section:nth-of-type(3n) {
+		animation-delay: 6s;
+	}
+
+	/* Icons tragen die Farbe ihres Kapitels. */
+	.tile-head > :global(svg),
+	.free-item > :global(svg),
+	.op > :global(svg),
+	.run-text > :global(svg),
+	.own > :global(svg) {
+		color: var(--chapter);
+	}
+
+	@keyframes section-run {
+		0% {
+			background-position: -30% 0;
+		}
+		60%,
+		100% {
+			background-position: 130% 0;
+		}
+	}
+
+	.section::before,
+	.section::after {
+		content: '';
+		position: absolute;
+		top: calc(var(--space-3) / -2 - 0.5px);
+		width: var(--space-3);
+		height: var(--space-3);
+		background:
+			linear-gradient(var(--color-dark-text-tertiary) 0 0) center / 1px 100% no-repeat,
+			linear-gradient(var(--color-dark-text-tertiary) 0 0) center / 100% 1px no-repeat;
+		pointer-events: none;
+	}
+
+	.section::before {
+		left: calc(var(--layout-edge) - var(--space-3) / 2);
+	}
+
+	.section::after {
+		right: calc(var(--layout-edge) - var(--space-3) / 2);
+	}
+
+	.section-head {
+		display: grid;
+		gap: var(--layout-inner);
+		max-width: calc(var(--space-32) * 7);
+		margin-bottom: var(--space-16);
+	}
+
+	.section-head h2 {
+		font-size: clamp(var(--text-32), 4vw, var(--text-48));
+		font-weight: var(--weight-bold);
+		line-height: 1.1;
+		text-wrap: balance;
+	}
+
+	.section-head > p {
+		color: var(--color-dark-text-secondary);
+		font-size: var(--text-16);
+		line-height: 1.6;
+	}
+
+	/* Kopf links, rechts ein Bild zur Überschrift. */
+	.head-row {
+		display: grid;
+		grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+		align-items: center;
+		gap: var(--space-8);
+		margin-bottom: var(--space-16);
+	}
+
+	.head-row .section-head {
+		margin-bottom: 0;
+	}
+
+	/* Sprint: Tickets kommen herein, werden nacheinander durchgestrichen und blass, dann stehen darunter
+	   die drei Zeilen im Manifest. Grundzustand (ohne Abspielen) = Endbild. */
+	.sprint {
+		justify-self: end;
+		width: min(100%, calc(var(--space-32) * 3.25));
+		margin: 0;
+		border: 1px solid var(--color-dark-line);
+		background: var(--color-dark-raised);
+		font-size: var(--text-14);
+	}
+
+	.sprint-head {
+		display: flex;
+		justify-content: space-between;
+		padding: var(--space-3) var(--space-4);
+		border-bottom: 1px solid var(--color-dark-line);
+		color: var(--color-dark-text-secondary);
+		font-size: var(--text-12);
+	}
+
+	.sprint-sum {
+		font-family: var(--font-mono);
+		text-decoration: line-through;
+		text-decoration-color: var(--color-dark-text-tertiary);
+	}
+
+	.tickets {
+		display: grid;
+		gap: var(--space-1);
+		margin: 0;
+		padding: var(--space-3);
+		list-style: none;
+	}
+
+	.ticket {
+		position: relative;
+		display: flex;
+		justify-content: space-between;
+		gap: var(--space-4);
+		padding: var(--space-2) var(--space-3);
+		background: var(--color-dark-fill);
+		color: var(--color-dark-text-tertiary);
+	}
+
+	/* Strich durch das Ticket, von links nach rechts. */
+	.ticket::after {
+		content: '';
+		position: absolute;
+		inset: 50% var(--space-2) auto;
+		height: 1px;
+		background: var(--color-dark-text-secondary);
+		transform-origin: left;
+	}
+
+	.ticket-points {
+		font-family: var(--font-mono);
+		font-size: var(--text-12);
+	}
+
+	.sprint-yaml {
+		display: grid;
+		gap: var(--space-1);
+		padding: var(--space-4);
+		border-top: 1px solid var(--color-dark-line);
+		font-family: var(--font-mono);
+		font-size: var(--text-14);
+	}
+
+	.sprint-file {
+		margin-bottom: var(--space-1);
+		color: var(--color-dark-text-tertiary);
+		font-size: var(--text-12);
+	}
+
+	.sprint-yaml code {
+		color: var(--color-dark-text);
+	}
+
+	.sprint-yaml .t-key {
+		color: var(--color-dark-text-secondary);
+	}
+
+	.sprint[data-dev-reveal='play'] .ticket {
+		animation: ticket-in var(--dur-medium) var(--ease-out) calc(var(--i) * 90ms) both, ticket-done var(--dur-medium) ease calc(1400ms + var(--i) * 260ms) both;
+	}
+
+	.sprint[data-dev-reveal='play'] .ticket::after {
+		animation: ticket-strike var(--dur-medium) var(--ease-out) calc(1400ms + var(--i) * 260ms) both;
+	}
+
+	.sprint[data-dev-reveal='play'] .sprint-sum {
+		animation: sum-strike var(--dur-medium) ease 3000ms both;
+	}
+
+	.sprint[data-dev-reveal='play'] .sprint-yaml code {
+		animation: task var(--dur-medium) var(--ease-out) calc(3200ms + var(--i) * 220ms) both;
+	}
+
+	@keyframes ticket-in {
+		from {
+			opacity: 0;
+			transform: translateY(6px);
+		}
+	}
+
+	@keyframes ticket-done {
+		from {
+			color: var(--color-dark-text);
+		}
+	}
+
+	@keyframes ticket-strike {
+		from {
+			transform: scaleX(0);
+		}
+	}
+
+	@keyframes sum-strike {
+		from {
+			color: var(--color-dark-text);
+			text-decoration-color: transparent;
+		}
+	}
+
+	.field {
+		display: inline-block;
+		color: var(--color-dark-text-tertiary);
+		font-size: var(--text-12);
+	}
+
+	/* ---------- Dienste: Reihen aus Kachel und freien Punkten, durch eine Linie getrennt ---------- */
+	.rows {
+		display: grid;
+	}
+
+	.row {
+		display: grid;
+		grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+		gap: var(--space-16);
+		align-items: center;
+		padding-block: var(--space-16);
+	}
+
+	.row:first-child {
+		padding-top: 0;
+	}
+
+	.row:last-child {
+		padding-bottom: 0;
+	}
+
+	.row + .row {
+		border-top: 1px solid var(--color-dark-line);
+	}
+
+	.row.is-flip {
+		grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+	}
+
+	.row.is-flip > .tile {
+		order: 2;
+	}
+
+	.free {
+		display: grid;
+		gap: var(--space-8);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.free-item {
+		display: flex;
+		gap: var(--space-4);
+	}
+
+	.free-item > :global(svg) {
+		flex: none;
+		margin-top: 2px;
+		color: var(--color-dark-text-secondary);
+	}
+
+	.free-item div {
+		display: grid;
+		gap: var(--space-1);
+		min-width: 0;
+	}
+
+	.free-item .field {
+		margin-top: var(--space-1);
+	}
+
+	.tile {
+		display: flex;
+		flex-direction: column;
+		gap: var(--layout-inner);
+		padding: var(--space-8);
+		border: 1px solid var(--color-dark-line);
+		border-radius: var(--radius-md);
+		background: var(--color-dark-raised);
+	}
+
+	.tile-head {
+		display: flex;
+		align-items: center;
+		gap: var(--space-3);
+	}
+
+	.tile h3,
+	.free-item h3,
+	.op h3,
+	.host h3 {
+		font-size: var(--text-16);
+		font-weight: var(--weight-bold);
+	}
+
+	.tile > p,
+	.free-item p,
+	.op p,
+	.host p {
+		color: var(--color-dark-text-secondary);
+		font-size: var(--text-14);
+		line-height: 1.6;
+	}
+
+	.tile .field {
+		margin-top: auto;
+	}
+
+	.people {
+		display: grid;
+		gap: var(--space-2);
+	}
+
+	.person {
+		display: flex;
+		align-items: center;
+		gap: var(--space-3);
+		padding: var(--space-2) var(--space-3);
+		border-radius: var(--radius-sm);
+		background: var(--color-dark-fill-strong);
+		font-size: var(--text-14);
+	}
+
+	.person.is-out {
+		opacity: 0.45;
+	}
+
+	.person.is-out > span:nth-child(2) {
+		text-decoration: line-through;
+	}
+
+	.av {
+		display: grid;
+		place-items: center;
+		width: 28px;
+		height: 28px;
+		border-radius: var(--radius-full);
+		background: var(--color-dark-line-strong);
+		font-size: var(--text-12);
+		font-weight: var(--weight-semibold);
+	}
+
+	.chip {
+		padding: 2px var(--space-2);
+		border: 1px solid var(--color-dark-line-strong);
+		border-radius: var(--radius-full);
+		color: var(--color-dark-text-secondary);
+		font-family: var(--font-mono);
+		font-size: var(--text-12);
+	}
+
+	.person .chip:first-of-type {
+		margin-left: auto;
+	}
+
+	.snippet {
+		margin: 0;
+		padding: var(--space-3) var(--space-4);
+		border-radius: var(--radius-sm);
+		background: var(--color-dark-fill-strong);
+		color: var(--color-dark-text-secondary);
+		font-family: var(--font-mono);
+		font-size: var(--text-12);
+		overflow-x: auto;
+	}
+
+	.snippet .t-key {
+		color: var(--color-dark-text);
+	}
+
+	.snippet .t-str {
+		color: var(--color-accent-green-on-dark);
+	}
+
+	.snippet-box {
+		padding-block: var(--space-3);
+		border-radius: var(--radius-sm);
+		background: var(--color-dark-fill-strong);
+	}
+
+	/* ---------- Manifest ---------- */
+	.manifest {
+		display: grid;
+		grid-template-columns: minmax(260px, 2fr) 3fr;
+		gap: var(--space-8);
+		align-items: start;
+	}
+
+	/* Links so hoch wie das Code-Fenster: die Schritte kleben oben, bis ihre Unterkante auf der des
+	   Fensters steht. Das Pixelfeld unten links ist nur Hintergrund, die Schritte gleiten darüber. */
+	.manifest-side {
+		position: relative;
+		isolation: isolate;
+		align-self: stretch;
+	}
+
+	.steps-track {
+		height: 100%;
+	}
+
+	.dither.corner {
+		inset: auto 0 0 calc(-1 * var(--space-8));
+		z-index: -1;
+		height: calc(var(--space-32) * 3);
+		opacity: 0.5;
+	}
+
+	.steps {
+		display: grid;
+		gap: var(--space-2);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		position: sticky;
+		top: calc(var(--nav-h-scrolled) + var(--space-6));
+	}
+
+	.step {
+		display: grid;
+		gap: var(--space-2);
+		width: 100%;
+		padding: var(--space-4) var(--space-6);
+		border: 1px solid transparent;
+		border-radius: var(--radius-md);
+		background: none;
+		backdrop-filter: blur(12px);
+		-webkit-backdrop-filter: blur(12px);
+		color: var(--color-dark-text-secondary);
+		font: inherit;
+		text-align: left;
+		cursor: pointer;
+		transition:
+			background-color var(--dur-short) ease,
+			border-color var(--dur-short) ease,
+			color var(--dur-short) ease;
+	}
+
+	.step:focus-visible {
+		outline: 2px solid var(--color-dark-text);
+		outline-offset: 2px;
+	}
+
+	.step[aria-pressed='true'] {
+		border-color: var(--color-dark-line);
+		background: var(--color-dark-fill);
+		color: var(--color-dark-text);
+	}
+
+	.step-title {
+		font-size: var(--text-16);
+		font-weight: var(--weight-semibold);
+	}
+
+	.step-text {
+		font-size: var(--text-14);
+		line-height: 1.6;
+		color: var(--color-dark-text-secondary);
+	}
+
+	.tabs {
+		display: flex;
+		gap: var(--space-1);
+	}
+
+	.tab {
+		height: var(--size-control-s);
+		padding-inline: var(--space-3);
+		border: 0;
+		border-radius: var(--radius-sm);
+		background: none;
+		color: var(--color-dark-text-tertiary);
+		font-family: var(--font-mono);
+		font-size: var(--text-12);
+		cursor: pointer;
+		transition:
+			background-color var(--dur-short) ease,
+			color var(--dur-short) ease;
+	}
+
+	.tab[aria-selected='true'] {
+		background: var(--color-dark-fill-strong);
+		color: var(--color-dark-text);
+	}
+
+	.tab:focus-visible {
+		outline: 2px solid var(--color-dark-text);
+	}
+
+	/* Dateien liegen übereinander, Wechsel blendet über (Höhe der größeren bleibt). */
+	.panes {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.pane {
+		grid-area: 1 / 1;
+		padding-block: var(--space-6);
+		opacity: 0;
+		visibility: hidden;
+		transform: translateY(6px);
+		transition:
+			opacity var(--dur-short) ease,
+			transform var(--dur-short) var(--ease-out),
+			visibility 0s linear var(--dur-short);
+	}
+
+	.pane.is-on {
+		opacity: 1;
+		visibility: visible;
+		transform: none;
+		transition:
+			opacity var(--dur-short) ease,
+			transform var(--dur-short) var(--ease-out),
+			visibility 0s;
+	}
+
+	/* ---------- Deploy ---------- */
+	/* Drei Objekte nebeneinander, verbunden durch eine Linie, die sich beim Einblenden zieht.
+	   Bewusst ohne Nummern, Status-Punkte und Signalfarben: nur Weiß und Grau wie die Fenster oben. */
+	.flow {
+		--visual: calc(var(--space-32) * 2.25);
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: var(--space-12);
+	}
+
+	.flow-item {
+		position: relative;
+		display: grid;
+		align-content: start;
+		gap: var(--space-6);
+		margin: 0;
+	}
+
+	.flow-item figcaption {
+		display: grid;
+		gap: var(--space-2);
+	}
+
+	.flow-item h3 {
+		font-size: var(--text-16);
+		font-weight: var(--weight-bold);
+	}
+
+	.flow-item p {
+		color: var(--color-dark-text-secondary);
+		font-size: var(--text-14);
+		line-height: 1.6;
+	}
+
+	.flow-visual {
+		height: var(--visual);
+	}
+
+	/* Verbindung zum nächsten Objekt, mittig auf Höhe der Fenster (::after der Fenster gehört dem Lichtrand). */
+	.flow-item:not(:last-child)::after {
+		content: '';
+		position: absolute;
+		top: calc(var(--visual) / 2);
+		left: 100%;
+		width: var(--space-12);
+		height: 1px;
+		background: var(--color-dark-text-tertiary);
+		transform-origin: left top;
+	}
+
+	.files {
+		display: grid;
+		gap: var(--space-3);
+		margin: 0;
+		padding: var(--space-6);
+		list-style: none;
+		font-family: var(--font-mono);
+		font-size: var(--text-14);
+		color: var(--color-dark-text-tertiary);
+	}
+
+	.files li {
+		display: flex;
+		align-items: center;
+		gap: var(--space-3);
+	}
+
+	.file {
+		width: 12px;
+		height: 14px;
+		margin-inline: 2px;
+		border: 1px solid currentColor;
+	}
+
+	.files .is-key {
+		color: var(--color-dark-text);
+	}
+
+	.flow-core {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr);
+		align-items: center;
+		gap: var(--space-6);
+		padding: var(--space-6);
+	}
+
+	.flow-mark {
+		display: grid;
+		place-items: center;
+		width: var(--space-16);
+		height: var(--space-16);
+		border: 1px solid var(--color-dark-line-strong);
+		color: var(--color-dark-text);
+	}
+
+	.flow-mark :global(svg) {
+		width: 50%;
+		height: auto;
+	}
+
+	.tasks {
+		display: grid;
+		gap: var(--space-3);
+		margin: 0;
+		padding: 0 0 0 var(--space-6);
+		border-left: 1px solid var(--color-dark-line);
+		list-style: none;
+		font-size: var(--text-14);
+		color: var(--color-dark-text-secondary);
+	}
+
+	.url {
+		display: inline-flex;
+		align-self: center;
+		align-items: center;
+		gap: var(--space-2);
+		padding: var(--space-1) var(--space-3);
+		background: var(--color-dark-fill);
+		font-family: var(--font-mono);
+		font-size: var(--text-12);
+		color: var(--color-dark-text-secondary);
+	}
+
+	.mini {
+		display: grid;
+		gap: var(--space-4);
+		padding: var(--space-6);
+	}
+
+	.mini-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		font-size: var(--text-14);
+	}
+
+	.mini-week {
+		display: grid;
+		grid-template-columns: repeat(5, 1fr);
+		gap: var(--space-3);
+		height: var(--space-24);
+	}
+
+	.mini-day {
+		display: grid;
+		grid-template-rows: 1fr auto;
+		gap: var(--space-2);
+		height: 100%;
+		text-align: center;
+	}
+
+	.mini-day i {
+		align-self: end;
+		height: calc(var(--h) * 100%);
+		background: var(--color-dark-fill-strong);
+		transform-origin: bottom;
+	}
+
+	.mini-day small {
+		font-size: var(--text-12);
+		color: var(--color-dark-text-tertiary);
+	}
+
+	.mini-sum {
+		display: flex;
+		justify-content: space-between;
+		padding-top: var(--space-3);
+		border-top: 1px solid var(--color-dark-line);
+		font-size: var(--text-14);
+		color: var(--color-dark-text-secondary);
+	}
+
+	.mini-sum strong {
+		color: var(--color-dark-text);
+	}
+
+	/* Einblenden: Linie zieht sich, Aufgaben werden nacheinander hell, die Woche wächst. Einmal. */
+	.flow[data-dev-reveal='play'] .flow-item::after {
+		animation: flow-line 900ms var(--ease-in-out) 400ms both;
+	}
+
+	.flow[data-dev-reveal='play'] .flow-item:nth-child(2)::after {
+		animation-delay: 1900ms;
+	}
+
+	.flow[data-dev-reveal='play'] .tasks li {
+		animation: task var(--dur-medium) var(--ease-out) calc(900ms + var(--i) * 180ms) both;
+	}
+
+	.flow[data-dev-reveal='play'] .mini-day i {
+		animation: bar-in 900ms var(--ease-out) calc(2300ms + var(--i) * 80ms) both;
+	}
+
+	@keyframes flow-line {
+		from {
+			transform: scale(0);
+		}
+	}
+
+	@keyframes task {
+		from {
+			color: var(--color-dark-text-tertiary);
+			opacity: 0.4;
+		}
+	}
+
+	@keyframes log-in {
+		from {
+			opacity: 0;
+			transform: translateX(-6px);
+		}
+	}
+
+	.own {
+		display: flex;
+		align-items: flex-start;
+		gap: var(--space-4);
+		margin-top: var(--space-6);
+		padding: var(--space-6) var(--space-8);
+		border: 1px dashed var(--color-dark-line-strong);
+		border-radius: var(--radius-md);
+		background: color-mix(in srgb, var(--color-dark-bg) 50%, transparent);
+		backdrop-filter: blur(12px);
+		-webkit-backdrop-filter: blur(12px);
+		color: var(--color-dark-text-secondary);
+		font-size: var(--text-14);
+		line-height: 1.6;
+	}
+
+	.own strong {
+		color: var(--color-dark-text);
+		font-weight: var(--weight-semibold);
+	}
+
+	.own > :global(svg) {
+		flex: none;
+	}
+
+	/* ---------- Workspace ---------- */
+	.split {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: var(--space-16);
+		align-items: center;
+	}
+
+	.split .section-head {
+		margin-bottom: 0;
+	}
+
+	.facts {
+		display: grid;
+		gap: var(--space-3);
+		margin: var(--space-4) 0 0;
+		padding: 0;
+		list-style: none;
+		font-size: var(--text-14);
+		color: var(--color-dark-text-secondary);
+		/* Die eigenen Linien der Liste sollen nicht mit dem Raster dahinter verschwimmen. */
+		backdrop-filter: blur(10px);
+		-webkit-backdrop-filter: blur(10px);
+	}
+
+	.facts li {
+		display: grid;
+		grid-template-columns: 180px 1fr;
+		gap: var(--space-4);
+		padding-top: var(--space-3);
+		border-top: 1px solid var(--color-dark-line);
+	}
+
+	.facts .field {
+		color: var(--color-dark-text);
+	}
+
+	/* Bühne: Launcher, Benachrichtigung und Assistent als schwebende Karten. */
+	.stage {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-6);
+		padding: var(--space-8);
+		border: 1px solid var(--color-dark-line);
+		border-radius: var(--radius-lg);
+		background:
+			radial-gradient(circle at 70% 20%, var(--color-dark-fill-strong), transparent 60%),
+			var(--color-dark-fill);
+		backdrop-filter: blur(16px);
+		-webkit-backdrop-filter: blur(16px);
+		overflow: hidden;
+	}
+
+	.launcher {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: var(--space-3);
+	}
+
+	.app {
+		display: grid;
+		justify-items: center;
+		gap: var(--space-2);
+		padding: var(--space-3) var(--space-2);
+		border-radius: var(--radius-sm);
+		background: var(--color-dark-fill-strong);
+		color: var(--color-dark-text-secondary);
+		font-size: var(--text-12);
+	}
+
+	.app span {
+		max-width: 100%;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.app-new {
+		box-shadow: inset 0 0 0 1px var(--color-dark-text);
+		color: var(--color-dark-text);
+	}
+
+	/* Kommt rechts unter den Kacheln herein, wie eine Benachrichtigung. */
+	.toast {
+		align-self: flex-end;
+		display: flex;
+		gap: var(--space-3);
+		width: min(320px, 100%);
+		padding: var(--space-4);
+		border: 1px solid var(--color-dark-line-strong);
+		border-radius: var(--radius-md);
+		background: color-mix(in srgb, var(--color-dark-raised) 90%, transparent);
+		backdrop-filter: blur(12px);
+		-webkit-backdrop-filter: blur(12px);
+		box-shadow: 0 20px 40px rgb(0 0 0 / 0.5);
+		font-size: var(--text-12);
+		line-height: 1.5;
+	}
+
+	.toast div {
+		display: grid;
+	}
+
+	.toast strong {
+		font-size: var(--text-14);
+		font-weight: var(--weight-semibold);
+	}
+
+	.toast div span {
+		color: var(--color-dark-text-secondary);
+	}
+
+	.toast-icon {
+		display: grid;
+		place-items: center;
+		flex: none;
+		width: 28px;
+		height: 28px;
+		border-radius: var(--radius-full);
+		background: color-mix(in srgb, var(--chapter) 18%, transparent);
+		color: var(--chapter);
+	}
+
+	.chat {
+		display: grid;
+		gap: var(--space-2);
+		font-size: var(--text-14);
+	}
+
+	.chat p {
+		width: fit-content;
+		max-width: 100%;
+		padding: var(--space-2) var(--space-4);
+		border-radius: var(--radius-md);
+	}
+
+	.ask {
+		justify-self: end;
+		background: var(--color-dark-text);
+		color: var(--color-dark-bg);
+	}
+
+	.tool {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-2);
+		border: 1px solid var(--color-dark-line-strong);
+		background: color-mix(in srgb, var(--color-dark-bg) 50%, transparent);
+		color: var(--color-dark-text-secondary);
+		font-size: var(--text-12);
+	}
+
+	.answer {
+		background: var(--color-dark-fill-strong);
+	}
+
+	/* Bühne spielt ab, sobald sie im Bild ist (developer.ts): Karten kommen nacheinander. */
+	.stage > * {
+		transition:
+			opacity var(--dur-medium) var(--ease-out),
+			transform var(--dur-medium) var(--ease-out),
+			filter var(--dur-medium) var(--ease-out);
+	}
+
+	.chat > * {
+		transition:
+			opacity var(--dur-medium) var(--ease-out),
+			transform var(--dur-medium) var(--ease-out);
+	}
+
+	.stage[data-dev-reveal='wait'] .toast {
+		opacity: 0;
+		transform: translateY(-12px) scale(0.97);
+		filter: blur(6px);
+	}
+
+	.stage[data-dev-reveal='wait'] .chat > * {
+		opacity: 0;
+		transform: translateY(8px);
+	}
+
+	.stage[data-dev-reveal='play'] .toast {
+		transition-delay: 600ms;
+	}
+
+	.stage[data-dev-reveal='play'] .ask {
+		transition-delay: 1100ms;
+	}
+
+	.stage[data-dev-reveal='play'] .tool {
+		transition-delay: 1600ms;
+	}
+
+	.stage[data-dev-reveal='play'] .answer {
+		transition-delay: 2100ms;
+	}
+
+	/* ---------- Betrieb ---------- */
+	/* Ein Update, das schiefgeht: Punkte nacheinander, der Fehler als leerer Punkt; darunter 30 Tage
+	   Erreichbarkeit als Balken, hell nur der Tag mit dem Rollback. Nur Weiß und Grau. */
+	.run {
+		display: grid;
+		grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+		gap: var(--space-8);
+		align-items: center;
+		margin-bottom: var(--layout-inner);
+	}
+
+	.run-text {
+		display: grid;
+		gap: var(--space-3);
+		max-width: calc(var(--space-32) * 3);
+	}
+
+	.run-text h3 {
+		font-size: var(--text-24);
+		font-weight: var(--weight-bold);
+	}
+
+	.run-text p {
+		color: var(--color-dark-text-secondary);
+		line-height: 1.6;
+	}
+
+	.run-window {
+		--tick: 520ms;
+		min-width: 0;
+	}
+
+	.run-steps {
+		display: grid;
+		grid-template-columns: repeat(5, minmax(0, 1fr));
+		margin: 0;
+		padding: var(--space-6);
+		list-style: none;
+	}
+
+	.run-step {
+		position: relative;
+		display: grid;
+		align-content: start;
+		gap: var(--space-2);
+		padding-right: var(--space-4);
+		font-size: var(--text-12);
+		color: var(--color-dark-text-tertiary);
+		line-height: 1.5;
+	}
+
+	.run-step strong {
+		color: var(--color-dark-text);
+		font-size: var(--text-14);
+		font-weight: var(--weight-semibold);
+	}
+
+	/* Linie von Punkt zu Punkt. */
+	.run-step:not(:last-child)::after {
+		content: '';
+		position: absolute;
+		top: 5.5px;
+		left: 18px;
+		right: 6px;
+		height: 1px;
+		background: var(--color-dark-line-strong);
+	}
+
+	.run-dot {
+		width: 12px;
+		height: 12px;
+		margin-bottom: var(--space-2);
+		border: 1px solid var(--color-dark-text-secondary);
+		background: var(--color-dark-text-secondary);
+	}
+
+	/* Ohne Signalfarben: der Fehler ist ein leerer Punkt, der Rest grau gefüllt. */
+	.run-step[data-tone='fail'] .run-dot {
+		background: transparent;
+	}
+
+	.run-step[data-tone='fail'] span:last-child {
+		color: var(--color-dark-text-secondary);
+	}
+
+	.uptime {
+		display: grid;
+		gap: var(--space-3);
+		padding: var(--space-4) var(--space-6) var(--space-6);
+		border-top: 1px solid var(--color-dark-line);
+		font-size: var(--text-12);
+		color: var(--color-dark-text-tertiary);
+	}
+
+	.uptime-bars {
+		display: grid;
+		grid-template-columns: repeat(30, minmax(0, 1fr));
+		gap: 3px;
+		height: 24px;
+	}
+
+	.uptime-bars i {
+		background: var(--color-dark-fill-strong);
+	}
+
+	/* Der Tag mit dem zurückgerollten Update ist der eine helle Balken. */
+	.uptime-bars i[data-tone='back'],
+	.uptime-note i {
+		background: var(--color-dark-text-secondary);
+	}
+
+	.uptime-note {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-2);
+	}
+
+	.uptime-note i {
+		width: 8px;
+		height: 8px;
+	}
+
+	.run[data-dev-reveal='play'] .run-step {
+		animation: log-in var(--dur-medium) var(--ease-out) calc(300ms + var(--i) * var(--tick)) both;
+	}
+
+	.run[data-dev-reveal='play'] .run-dot {
+		animation: run-dot var(--dur-medium) var(--ease-out) calc(300ms + var(--i) * var(--tick)) both;
+	}
+
+	.run[data-dev-reveal='play'] .uptime-bars i {
+		animation: bar-in var(--dur-medium) var(--ease-out) calc(300ms + var(--i) * 30ms) both;
+	}
+
+	@keyframes run-dot {
+		from {
+			opacity: 0;
+		}
+	}
+
+	@keyframes bar-in {
+		from {
+			transform: scaleY(0);
+		}
+	}
+
+	.uptime-bars i {
+		transform-origin: bottom;
+	}
+
+	.ops {
+		display: grid;
+		grid-template-columns: repeat(4, 1fr);
+		gap: 1px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		border: 1px solid var(--color-dark-line);
+		border-radius: var(--radius-md);
+		background: var(--color-dark-line);
+		overflow: hidden;
+	}
+
+	.op {
+		display: grid;
+		align-content: start;
+		gap: var(--space-3);
+		padding: var(--space-8);
+		background: var(--color-dark-bg);
+	}
+
+
+	/* ---------- Katalog und Hosting ---------- */
+	/* Kopf links, rechts der Eintrag als Pull Request: Zeilen kommen herein, der Test besteht, dann
+	   wird aus „Offen“ „Übernommen“. Nur Weiß und Grau. */
+	.katalog {
+		margin-bottom: var(--layout-section);
+	}
+
+	.pr {
+		--tick: 70ms;
+		min-width: 0;
+	}
+
+	.pr-bar {
+		gap: var(--space-3);
+	}
+
+	.pr-state {
+		display: grid;
+		flex: none;
+		align-self: center;
+	}
+
+	.pr-state > span {
+		grid-area: 1 / 1;
+		padding: 2px var(--space-2);
+		font-size: var(--text-12);
+		line-height: 1.5;
+		font-weight: var(--weight-semibold);
+	}
+
+	/* Offen: nur umrandet. Übernommen: hell gefüllt. */
+	.pr-state > span:first-child {
+		box-shadow: inset 0 0 0 1px var(--color-dark-line-strong);
+		color: var(--color-dark-text-secondary);
+		opacity: 0;
+	}
+
+	.pr-state > span:last-child {
+		background: var(--color-dark-text);
+		color: var(--color-dark-bg);
+	}
+
+	.pr-title {
+		align-self: center;
+		overflow: hidden;
+		color: var(--color-dark-text);
+		font-size: var(--text-14);
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.pr-file {
+		display: flex;
+		justify-content: space-between;
+		gap: var(--space-4);
+		padding: var(--space-3) var(--space-6);
+		border-bottom: 1px solid var(--color-dark-line);
+		font-family: var(--font-mono);
+		font-size: var(--text-12);
+		color: var(--color-dark-text-secondary);
+	}
+
+	.pr-stat {
+		color: var(--color-dark-text-secondary);
+	}
+
+	.pr-diff {
+		display: grid;
+		margin: 0;
+		padding: var(--space-4) 0;
+		overflow-x: auto;
+		font-family: var(--font-mono);
+		font-size: var(--text-12);
+		line-height: 1.7;
+		color: var(--color-dark-text-secondary);
+	}
+
+	.pr-line {
+		padding-inline: var(--space-6);
+		background: var(--color-dark-fill);
+		white-space: pre;
+	}
+
+	.pr-plus {
+		display: inline-block;
+		width: 2ch;
+		color: var(--color-dark-text-tertiary);
+	}
+
+	.pr-checks {
+		display: flex;
+		align-items: center;
+		gap: var(--space-3);
+		padding: var(--space-4) var(--space-6);
+		border-top: 1px solid var(--color-dark-line);
+		font-size: var(--text-14);
+		color: var(--color-dark-text-secondary);
+	}
+
+	.pr-check {
+		width: 8px;
+		height: 8px;
+		background: var(--color-dark-text-secondary);
+	}
+
+	.pr-check-text {
+		display: grid;
+	}
+
+	.pr-check-text > span {
+		grid-area: 1 / 1;
+	}
+
+	.pr-check-text > span:first-child {
+		opacity: 0;
+	}
+
+	.pr[data-dev-reveal='play'] .pr-line {
+		animation: pr-line var(--dur-medium) var(--ease-out) calc(400ms + var(--i) * var(--tick)) both;
+	}
+
+	/* Erst „läuft“ und „Offen“, nach dem Test „bestanden“ und „Übernommen“ (Wechsel weich am Ende). */
+	.pr[data-dev-reveal='play'] .pr-check-text > span:first-child {
+		animation: pr-first 3s linear both;
+	}
+
+	.pr[data-dev-reveal='play'] .pr-check-text > span:last-child {
+		animation: pr-last 3s linear both;
+	}
+
+	.pr[data-dev-reveal='play'] .pr-state > span:first-child {
+		animation: pr-first 3.8s linear both;
+	}
+
+	.pr[data-dev-reveal='play'] .pr-state > span:last-child {
+		animation: pr-last 3.8s linear both;
+	}
+
+	@keyframes pr-first {
+		0%,
+		90% {
+			opacity: 1;
+		}
+		100% {
+			opacity: 0;
+		}
+	}
+
+	@keyframes pr-last {
+		0%,
+		90% {
+			opacity: 0;
+		}
+		100% {
+			opacity: 1;
+		}
+	}
+
+	@keyframes pr-line {
+		from {
+			opacity: 0;
+		}
+	}
+
+	.hosting {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: var(--space-4);
+	}
+
+	.host {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: var(--space-4);
+		min-width: 0;
+		padding: var(--space-8);
+		border: 1px solid var(--color-dark-line);
+		border-radius: var(--radius-md);
+		background: var(--color-dark-raised);
+	}
+
+	.host > :last-child {
+		margin-top: auto;
+	}
+
+	.host-main {
+		border-color: var(--color-dark-line-strong);
+		background:
+			radial-gradient(circle at 0 0, var(--color-dark-fill-strong), transparent 70%),
+			var(--color-dark-fill);
+	}
+
+	.host :global(.host-copy) {
+		width: 100%;
+		height: var(--size-control-m);
+		font-size: var(--text-12);
+	}
+
+	.link {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-2);
+		font-size: var(--text-14);
+		text-decoration: none;
+		border-bottom: 1px solid var(--color-dark-line-strong);
+		padding-bottom: 2px;
+	}
+
+	/* ---------- Schluss (im Footer, unter dem Logo) ---------- */
+	.cta {
+		display: grid;
+		justify-items: start;
+		gap: var(--layout-inner);
+	}
+
+	.cta-title {
+		display: grid;
+		margin: 0;
+		font-size: clamp(var(--text-24), 2.6vw, calc(var(--text-32) + var(--space-2)));
+		font-weight: var(--weight-bold);
+		line-height: 1.1;
+	}
+
+	.cta-actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-3);
+	}
+
+	/* ---------- Einstieg oben: per CSS beim Laden, damit nichts erst sichtbar und dann weg ist ---------- */
+	@keyframes dev-intro {
+		from {
+			opacity: 0;
+			transform: translateY(16px);
+			filter: blur(8px);
+		}
+	}
+
+	[data-dev-intro] {
+		animation: dev-intro var(--dur-medium) var(--ease-out) calc(120ms + var(--d, 0) * 110ms) both;
+	}
+
+	/* ---------- Einblenden beim Scrollen (developer.ts) ---------- */
+	[data-dev-reveal] {
+		transition:
+			opacity var(--dur-medium) var(--ease-out) calc(var(--d, 0) * 90ms),
+			transform var(--dur-medium) var(--ease-out) calc(var(--d, 0) * 90ms),
+			filter var(--dur-medium) var(--ease-out) calc(var(--d, 0) * 90ms);
+	}
+
+	[data-dev-reveal='wait'] {
+		opacity: 0;
+		transform: translateY(16px);
+		filter: blur(6px);
+		transition: none;
+	}
+
+	/* Sechs Kapitel brauchen Platz: darunter stoßen sie ans Logo. */
+	@media (max-width: 1100px) {
+		.nav-links {
+			display: none;
+		}
+	}
+
+	/* ---------- Kleinere Fenster ---------- */
+	@media (max-width: 1000px) {
+
+		.ops,
+		.hosting {
+			grid-template-columns: 1fr 1fr;
+		}
+
+		.run,
+		.head-row {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		.sprint {
+			justify-self: stretch;
+			width: auto;
+		}
+
+		.dither.corner {
+			display: none;
+		}
+
+		.manifest,
+		.split {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		.steps {
+			position: static;
+			grid-template-columns: 1fr 1fr;
+		}
+
+		.hosting .host-main {
+			grid-column: span 2;
+		}
+	}
+
+	/* Hero untereinander, sobald Code und Einträge nebeneinander zu schmal würden. */
+	@media (max-width: 1200px) {
+		.top {
+			grid-template-columns: minmax(0, 1fr);
+			row-gap: var(--space-10);
+			min-height: 0;
+		}
+
+		.hero-title,
+		.hero-stage {
+			grid-column: auto;
+			grid-row: auto;
+		}
+	}
+
+	@media (max-width: 720px) {
+		.row,
+		.row.is-flip,
+		.ops,
+		.hosting,
+		.steps {
+			grid-template-columns: 1fr;
+		}
+
+		.row.is-flip > .tile {
+			order: 0;
+		}
+
+		/* minmax: lange Code-Zeilen sollen scrollen, nicht die Spalte breiter machen. */
+		.row,
+		.row.is-flip {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		.row {
+			gap: var(--space-8);
+			padding-block: var(--space-12);
+		}
+
+		.hosting .host-main {
+			grid-column: auto;
+		}
+
+		/* Bühne untereinander: Fenster, darunter die Einträge, ohne Leitungen. */
+		.hero-stage {
+			grid-template-columns: 1fr;
+			gap: var(--layout-inner);
+		}
+
+		.gets {
+			grid-column: 1;
+			grid-row: 2;
+		}
+
+		.wires {
+			display: none;
+		}
+
+		.tile,
+		.op,
+		.host {
+			padding: var(--space-6);
+		}
+
+		.facts li {
+			grid-template-columns: 1fr;
+			gap: var(--space-1);
+		}
+
+		.flow {
+			grid-template-columns: 1fr;
+		}
+
+		.flow {
+			gap: var(--space-12);
+		}
+
+		.flow-visual {
+			height: auto;
+		}
+
+		.flow-item:not(:last-child)::after {
+			top: 100%;
+			left: var(--space-8);
+			width: 1px;
+			height: var(--space-12);
+		}
+
+		/* Update-Ablauf untereinander: Punkt, Name, darunter was passiert, Linie senkrecht. */
+		.run-steps {
+			grid-template-columns: 1fr;
+			gap: var(--space-4);
+		}
+
+		.run-step {
+			grid-template-columns: 12px minmax(0, 1fr);
+			column-gap: var(--space-4);
+			row-gap: 0;
+			padding-right: 0;
+		}
+
+		.run-dot {
+			grid-row: span 2;
+			margin: 4px 0 0;
+		}
+
+		.run-step:not(:last-child)::after {
+			top: 22px;
+			bottom: calc(-1 * var(--space-4) + 4px);
+			left: 5.5px;
+			right: auto;
+			width: 1px;
+			height: auto;
+		}
+
+		.log {
+			padding: var(--space-6) var(--space-4);
+			font-size: var(--text-12);
+		}
+
+		.stage {
+			padding: var(--space-4);
+		}
+
+	}
+
+	@media (max-width: 480px) {
+		.brand-word {
+			display: none;
+		}
+
+		.nav {
+			gap: var(--space-4);
+		}
+
+		.crumb {
+			font-size: var(--text-20);
+		}
+
+		.nav-actions .btn {
+			padding-inline: var(--space-4);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.nav {
+			transition-property: background-color, border-color;
+		}
+
+		.dither::after,
+		.section,
+		.wires :global(.beam),
+		.hero-start-arrow,
+		.hero-route-arrow,
+		.hero-to,
+		.hero-file,
+		.hero-how,
+		[data-dev-intro] {
+			animation: none;
+		}
+	}
+</style>

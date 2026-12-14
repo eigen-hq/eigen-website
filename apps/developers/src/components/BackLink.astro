@@ -1,0 +1,124 @@
+---
+/**
+ * Schwebender Weg zurück zur Website, unten rechts: an derselben Stelle, an der auf der Website der
+ * Install-Befehl steht, der hierher führt. Für alle, die nur Eigen benutzen wollen und hier
+ * gelandet sind. Beim Hover wechselt der Spruch zum nüchternen Ziel (rollt wie „Kopiert“ im
+ * Install-Befehl), dazu der Akzent-Schimmer wie beim Copy-Button.
+ */
+import Icon from '@eigen/brand/Icon.astro';
+
+interface Props {
+	href: string;
+}
+
+const { href } = Astro.props;
+---
+
+<a class="back" href={href} aria-label="Zur Website von Eigen, ohne Code">
+	<span class="label" aria-hidden="true">
+		<span class="say">Ich will Eigen nur benutzen</span>
+		<span class="go">Zur Website, ganz ohne YAML</span>
+	</span>
+	<Icon name="arrow-up-right" size={14} />
+</a>
+
+<style>
+	.back {
+		--swap: var(--dur-short) var(--ease-out);
+		position: fixed;
+		right: max(var(--layout-edge), env(safe-area-inset-right));
+		bottom: max(var(--layout-edge), env(safe-area-inset-bottom));
+		z-index: 20;
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-2);
+		height: var(--size-control-s);
+		padding: 0 var(--space-6);
+		background: var(--color-bg-surface);
+		color: var(--color-text-primary);
+		font-size: var(--text-12);
+		line-height: normal;
+		text-decoration: none;
+		white-space: nowrap;
+		box-shadow: var(--shadow-lift);
+	}
+
+	.back:focus-visible {
+		outline: 2px solid var(--color-bg-surface);
+		outline-offset: 3px;
+	}
+
+	/* Zwei Sätze übereinander: der Spruch rollt nach oben weg, das Ziel kommt von unten. Breite
+	   nach dem längeren, damit nichts springt. */
+	.label {
+		display: grid;
+	}
+
+	.label > span {
+		grid-area: 1 / 1;
+		transition:
+			opacity var(--swap),
+			transform var(--swap),
+			filter var(--swap),
+			color var(--swap);
+	}
+
+	.go {
+		opacity: 0;
+		transform: translateY(60%);
+		filter: blur(4px);
+	}
+
+	/* Schimmer wie beim Copy-Button: Verlauf liegt hinter dem Text, Textfarbe blendet aus. */
+	.go {
+		background: var(--gradient-accent-loop);
+		background-size: 300% 100%;
+		-webkit-background-clip: text;
+		background-clip: text;
+		animation: accent-shimmer var(--accent-shimmer-time) linear infinite paused;
+	}
+
+	@media (hover: hover) {
+		.back:hover .say {
+			opacity: 0;
+			transform: translateY(-60%);
+			filter: blur(4px);
+		}
+
+		.back:hover .go {
+			opacity: 1;
+			transform: none;
+			filter: none;
+			color: transparent;
+			animation-play-state: running;
+		}
+	}
+
+	.back:focus-visible .say {
+		opacity: 0;
+		transform: translateY(-60%);
+		filter: blur(4px);
+	}
+
+	.back:focus-visible .go {
+		opacity: 1;
+		transform: none;
+		filter: none;
+	}
+
+	@media (max-width: 480px) {
+		.back {
+			padding-inline: var(--space-4);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.label > span {
+			transition: opacity var(--swap);
+		}
+
+		.go {
+			animation: none;
+		}
+	}
+</style>

@@ -1,12 +1,28 @@
+## Aufbau
+
+Ein Repo, zwei Seiten, eine Marke (Bun-Workspaces):
+
+- `apps/website` – eigen-platform.com, die Website für Firmen (Hero mit Panels).
+- `apps/developers` – developers.eigen-platform.com, die Seite für Entwickler (scrollbar, immer dunkel).
+- `packages/brand` (`@eigen/brand`) – was beide teilen: Tokens (`tokens.css`), Icons (`Icon.astro`,
+  `icons.ts`, `icons/`), Logo und Favicons. Nur Marke, kein Layout: was nur eine Seite braucht,
+  bleibt in ihrer App (z. B. `apps/website/src/styles/layout.css`).
+
+Jede App ist ein eigenes Astro-Projekt und wird für sich deployt (auf Eigen: Repository-Link mit
+Ordner `apps/website` bzw. `apps/developers`). Links zwischen beiden laufen über
+`PUBLIC_WEBSITE_URL` / `PUBLIC_DEVELOPERS_URL`; lokal setzt `.env.development` die Dev-Server.
+
 ## Development
 
-When starting the dev server, use background mode:
+`bun install` im Wurzelordner. Dev-Server im Ordner der App starten, im Hintergrund:
 
 ```
-astro dev --background
+cd apps/website && astro dev --background      # http://localhost:4321
+cd apps/developers && astro dev --background   # http://localhost:4320
 ```
 
-Manage the background server with `astro dev stop`, `astro dev status`, and `astro dev logs`.
+Manage the background server with `astro dev stop`, `astro dev status`, and `astro dev logs` (im selben Ordner).
+Bauen und prüfen für beide: `bun run build`, `bun run check`.
 
 ## Documentation
 

@@ -1,0 +1,175 @@
+---
+import '@fontsource-variable/plus-jakarta-sans';
+import '@fontsource-variable/plus-jakarta-sans/wght-italic.css';
+import '../styles/global.css';
+// Haupt-Schrift vorladen: kein Umspringen von Slogan/Menü beim ersten Laden.
+import jakartaLatin from '@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2?url';
+import { ClientRouter } from 'astro:transitions';
+import { getImage } from 'astro:assets';
+import ogSource from '../assets/og-image.png';
+import logoMark from '@eigen/brand/logo-mark.svg';
+
+interface Props {
+	title?: string;
+	description?: string;
+	/** false: Seite nicht in Suchergebnissen (noindex), Links darauf folgen Suchmaschinen weiter. */
+	index?: boolean;
+}
+
+const { title = 'Eigen', description = '', index = true } = Astro.props;
+
+// Suchmaschinen und Link-Vorschauen (WhatsApp, Slack, LinkedIn …) brauchen volle Adressen: Domain
+// aus astro.config (site). Kanonische Adresse ohne Schrägstrich am Ende, wie die Links der Seite.
+const site = Astro.site ?? Astro.url;
+const path = Astro.url.pathname.replace(/(.)\/$/, '$1');
+const canonical = new URL(path, site).href;
+// Vorschaubild (1200 × 630): Aufnahme der Startseite, Foto mit Logo und dem Wortrad um „Dein Eigen Platform“.
+const ogImage = await getImage({ src: ogSource, width: 1200, height: 630, format: 'jpg', quality: 85 });
+const ogImageUrl = new URL(ogImage.src, site).href;
+// Strukturierte Daten nur auf Home: wer hinter der Seite steht (Name, Adresse, Logo).
+const structured =
+	path === '/'
+		? JSON.stringify([
+				{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'Eigen', url: new URL('/', site).href },
+				{
+					'@context': 'https://schema.org',
+					'@type': 'Organization',
+					'@id': `${new URL('/', site).href}#organization`,
+					name: 'Eigen',
+					url: new URL('/', site).href,
+					logo: new URL(logoMark.src, site).href,
+					sameAs: ['https://github.com/eigen-hq', 'https://developers.eigen-platform.com/'],
+				},
+			])
+		: null;
+---
+
+<!doctype html>
+<html lang="de">
+	<head>
+		<meta charset="utf-8" />
+		<!-- maximum-scale: Safari zoomt beim Antippen eines Felds nicht heran. Auf der Hero-Seite ist
+		     Zoomen ohnehin gesperrt (gesturestart unten), heraus käme man sonst nicht mehr. -->
+		<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+		<!-- Statusleiste (Android, iPhone-PWA): Gerätefarbe wie der Rand ums Foto (tokens.css). -->
+		<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+		<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+		<meta name="description" content={description} />
+		{!index && <meta name="robots" content="noindex" />}
+		<link rel="canonical" href={canonical} />
+		<meta property="og:type" content="website" />
+		<meta property="og:site_name" content="Eigen" />
+		<meta property="og:locale" content="de_DE" />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		<meta property="og:url" content={canonical} />
+		<meta property="og:image" content={ogImageUrl} />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+		<meta property="og:image:alt" content="Eigen: „Dein Eigen Platform“ über grüner Hügellandschaft, darüber und darunter Management, Code, Agent, Workspace, Cloud und Mail" />
+		<link rel="alternate" type="text/plain" href="/llms.txt" title="Zusammenfassung für KI-Assistenten" />
+		<meta name="twitter:card" content="summary_large_image" />
+		{structured && <script type="application/ld+json" set:html={structured} />}
+		<link rel="preload" href={jakartaLatin} as="font" type="font/woff2" crossorigin />
+		<!-- Favicon: nur das Zeichen, schwarz bzw. weiß, ohne Platte. Safari wertet @media im SVG nicht
+		     aus und nimmt das erste passende Icon → nur feste Varianten per media, kein allgemeines davor
+		     (sonst Schwarz auf dunklem Tab → Safari legt helle Platte dahinter). ?v= leert Favicon-Caches. -->
+		<link rel="icon" type="image/svg+xml" href="/favicon-light.svg?v=2" media="(prefers-color-scheme: light)" />
+		<link rel="icon" type="image/svg+xml" href="/favicon-dark.svg?v=2" media="(prefers-color-scheme: dark)" />
+		<meta name="generator" content={Astro.generator} />
+		<title>{title}</title>
+		<!-- Seitenwechsel ohne Neuladen: Inhalt wird ausgetauscht, der Browser animiert dazwischen
+		     (Animationen in global.css). Ohne Browser-Übergänge (iPhone/iPad, siehe unten) laufen
+		     eigene Animationen direkt auf der Seite: erst raus, dann Tausch, dann rein. -->
+		<ClientRouter fallback="animate" />
+		<!-- Inline im head: läuft einmal und bleibt über alle Seitenwechsel bestehen. -->
+		<script is:inline>
+			(() => {
+				if (window.__vtInit) return;
+				window.__vtInit = true;
+				// iPhone/iPad-Safari zeichnet Browser-Übergänge nur zwischen Statusleiste und
+				// Browserleiste; darüber und darunter steht solange nur eine Farbe statt des Fotos.
+				// Dort darum ohne Browser-Übergänge: Der Router fällt auf eigene Animationen auf der
+				// echten Seite zurück (data-astro-transition-fallback, global.css), das Foto bleibt
+				// überall sichtbar. Muss vor dem Router-Modul laufen, das die Unterstützung prüft.
+				if (CSS.supports('-webkit-touch-callout', 'none')) delete Document.prototype.startViewTransition;
+				// Slogan vor dem ersten Bild einrichten: aktives Wort trägt den Übergangsnamen. Beim
+				// ersten Laden ruft HeroWords das direkt auf, bei Seitenwechseln passiert es nach dem Tausch.
+				window.__placeSlogan = (slogan = document.querySelector('[data-slogan]')) => {
+					const wheel = slogan?.querySelector('[data-words-wheel]');
+					if (!wheel) return;
+					const word = slogan.querySelectorAll('.word')[Number(wheel.dataset.start)];
+					word.style.viewTransitionName = 'slogan-word-home';
+				};
+				// Zurück/Vor zwischen Home und Seiten im Panel (/produkt …) animiert die Hero-Seite
+				// selbst (HeroWords setzt __heroPop). Muss vor dem Router laufen, der sonst die Seite
+				// neu aufbaut: dieses Script läuft vor seinem Modul, also kommt der Listener zuerst.
+				addEventListener('popstate', (event) => {
+					if (window.__heroPop?.(event)) event.stopImmediatePropagation();
+				});
+				// Fokus-Ring nur bei Tastatur-Navigation (Tab): Chrome zeigt ihn sonst auch, wenn ein
+				// angeklicktes Element danach eine Taste bekommt (z. B. Leertaste fürs Menü). Klick/Tipp
+				// blendet ihn wieder aus (global.css). Der Router tauscht die <html>-Attribute → nachsetzen.
+				let keynav = false;
+				const applyKeynav = () => document.documentElement.toggleAttribute('data-keynav', keynav);
+				addEventListener('keydown', (event) => event.key === 'Tab' && !keynav && ((keynav = true), applyKeynav()), true);
+				addEventListener('pointerdown', () => keynav && ((keynav = false), applyKeynav()), true);
+				document.addEventListener('astro:after-swap', applyKeynav);
+				// Safari: Zoomen mit zwei Fingern auf der Hero-Seite abfangen (fester Bildschirm,
+				// siehe global.css – touch-action allein greift nicht in jeder Safari-Version).
+				const fixedScreen = () => !!document.querySelector('.hero');
+				addEventListener('gesturestart', (event) => fixedScreen() && event.preventDefault(), { passive: false });
+				// Home scrollt nie (Foto ragt unter die Leiste, HeroLayout). Hat Safari die Seite doch
+				// verschoben (Zoom, Leisten-Wechsel), zurück an den Anfang – sobald nicht gezoomt ist.
+				const unshift = () => {
+					if (!document.querySelector('.hero') || (scrollX === 0 && scrollY === 0)) return;
+					if ((window.visualViewport?.scale ?? 1) > 1.01) return;
+					scrollTo({ left: 0, top: 0, behavior: 'instant' });
+				};
+				addEventListener('scroll', unshift, { passive: true });
+				window.visualViewport?.addEventListener('resize', unshift);
+				// Platzhalter-Links (href="#") sollen nichts tun – sonst baut der Router die
+				// Seite per Übergang neu auf (Rad springt zurück). Läuft vor dem Router.
+				document.addEventListener(
+					'click',
+					(event) => {
+						if (event.target instanceof Element && event.target.closest('a')?.getAttribute('href') === '#') event.preventDefault();
+					},
+					{ capture: true },
+				);
+				document.addEventListener('astro:before-swap', (event) => {
+					const vt = event.viewTransition;
+					// Safari-Fehler: WebKit behält die Animationen der Übergangs-Ebenen über den
+					// Wechsel hinaus. Beim nächsten Mal (gleiche Ebene, gleiche Animation) gelten sie
+					// als schon gelaufen und stehen sofort am Ende. Darum beim Start jedes Übergangs
+					// alles auf Anfang, was nicht frisch ist; im nächsten Frame noch einmal, falls
+					// Safari sie erst dann anlegt. (cancel() nach dem Übergang bringt Safari zum Absturz.)
+					const rewind = () => {
+						for (const animation of document.getAnimations()) {
+							if (!animation.effect?.pseudoElement?.startsWith('::view-transition')) continue;
+							const time = Number(animation.currentTime) || 0;
+							if (animation.playState === 'running' && time < 50) continue;
+							animation.currentTime = 0;
+							animation.play();
+						}
+					};
+					vt?.ready.then(
+						() => {
+							rewind();
+							requestAnimationFrame(rewind);
+						},
+						() => {},
+					);
+					document.addEventListener('astro:after-swap', () => window.__placeSlogan(), { once: true });
+				});
+			})();
+		</script>
+	</head>
+	<body>
+		<slot />
+		<script>
+			// Dateien verlinkter Seiten im Leerlauf vorladen → erster Seitenwechsel ruckelt nicht.
+			import '../scripts/warmup';
+		</script>
+	</body>
+</html>

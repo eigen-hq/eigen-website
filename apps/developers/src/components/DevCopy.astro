@@ -1,0 +1,181 @@
+---
+/**
+ * Install-Befehl auf der Developer-Seite: dunkle Zeile mit Prompt, Klick irgendwo kopiert.
+ * Wechsel Kopieren-Icon ↔ Haken und „Kopiert“ wie unten rechts auf Home (CopyCommand), Logik in
+ * developer.ts ([data-dev-copy]).
+ */
+import Icon from '@eigen/brand/Icon.astro';
+
+interface Props {
+	command: string;
+	class?: string;
+}
+
+const { command, class: className } = Astro.props;
+---
+
+<button type="button" class:list={['dev-copy', className]} data-dev-copy={command} aria-label={`Befehl kopieren: ${command}`}>
+	<span class="prompt" aria-hidden="true">$</span>
+	<span class="label">
+		<code class="cmd">{command}</code>
+		<span class="done" aria-hidden="true">In der Zwischenablage</span>
+	</span>
+	<span class="icons" aria-hidden="true">
+		<Icon class="i-copy" name="copy" size={16} />
+		<svg class="i-done" width="16" height="16" viewBox="0 0 16 16" fill="none">
+			<path d="M3 8.5 6.5 12 13 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+		</svg>
+	</span>
+	<span class="sr-only" role="status" data-dev-copy-status></span>
+</button>
+
+<style>
+	.dev-copy {
+		--swap: var(--dur-short) cubic-bezier(0.22, 1, 0.36, 1);
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-3);
+		max-width: 100%;
+		height: var(--size-control-l);
+		padding: 0 var(--space-4) 0 var(--space-6);
+		border: 1px solid var(--color-dark-line-strong);
+		border-radius: var(--radius-full);
+		background: var(--color-dark-fill);
+		color: var(--color-dark-text);
+		font-family: var(--font-mono);
+		font-size: var(--text-14);
+		cursor: pointer;
+		backdrop-filter: blur(8px);
+		-webkit-backdrop-filter: blur(8px);
+	}
+
+	.dev-copy:focus-visible {
+		outline: 2px solid var(--color-dark-text);
+		outline-offset: 3px;
+	}
+
+	.prompt {
+		color: var(--color-dark-text-tertiary);
+		user-select: none;
+	}
+
+	.label {
+		display: grid;
+		min-width: 0;
+		text-align: left;
+	}
+
+	.label > * {
+		grid-area: 1 / 1;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		transition:
+			opacity var(--swap),
+			transform var(--swap),
+			filter var(--swap),
+			color var(--dur-short) ease;
+	}
+
+	/* Schimmer beim Hover wie beim Copy-Button auf Home (Palette für dunklen Grund). */
+	.cmd,
+	.done {
+		font: inherit;
+		background: var(--gradient-accent-loop-on-dark);
+		background-size: 300% 100%;
+		-webkit-background-clip: text;
+		background-clip: text;
+		color: var(--color-dark-text);
+		animation: accent-shimmer var(--accent-shimmer-time) linear infinite paused;
+	}
+
+	@media (hover: hover) {
+		.dev-copy:hover .cmd,
+		.dev-copy:hover .done {
+			color: transparent;
+			animation-play-state: running;
+		}
+	}
+
+	.done {
+		opacity: 0;
+		transform: translateY(60%);
+		filter: blur(4px);
+		font-family: var(--font-sans);
+	}
+
+	.is-done .cmd {
+		opacity: 0;
+		transform: translateY(-60%);
+		filter: blur(4px);
+	}
+
+	.is-done .done {
+		opacity: 1;
+		transform: none;
+		filter: none;
+	}
+
+	.icons {
+		display: inline-grid;
+		flex: none;
+		width: var(--size-control-s);
+		height: var(--size-control-s);
+		place-items: center;
+		border-radius: var(--radius-full);
+		background: var(--color-dark-fill-strong);
+		color: var(--color-dark-text-secondary);
+	}
+
+	.icons > :global(*) {
+		grid-area: 1 / 1;
+		transition:
+			opacity var(--swap),
+			transform var(--swap),
+			filter var(--swap);
+	}
+
+	.i-done {
+		opacity: 0;
+		transform: scale(0.6);
+		filter: blur(2px);
+	}
+
+	.is-done :global(.i-copy) {
+		opacity: 0;
+		transform: scale(0.6);
+		filter: blur(2px);
+	}
+
+	.is-done .i-done {
+		opacity: 1;
+		transform: none;
+		filter: none;
+	}
+
+	.sr-only {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
+		white-space: nowrap;
+	}
+
+	@media (max-width: 520px) {
+		.dev-copy {
+			font-size: var(--text-12);
+			padding-left: var(--space-4);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.label > *,
+		.icons > :global(*),
+		.cmd,
+		.done {
+			transition: none;
+			animation: none;
+		}
+	}
+</style>

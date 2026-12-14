@@ -1,0 +1,17 @@
+{
+  "name": "@eigen/brand",
+  "private": true,
+  "type": "module",
+  "version": "0.0.1",
+  "exports": {
+    "./tokens.css": "./tokens.css",
+    "./Icon.astro": "./Icon.astro",
+    "./icons": "./icons.ts",
+    "./favicon": "./favicon.ts",
+    "./logo-mark.svg": "./logo-mark.svg",
+    "./photos/*": "./photos/*"
+  },
+  "peerDependencies": {
+    "astro": "^7.4.14"
+  }
+}

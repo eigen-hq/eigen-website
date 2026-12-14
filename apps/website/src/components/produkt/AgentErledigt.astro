@@ -1,0 +1,40 @@
+---
+/**
+ * „Hat der Assistent erledigt“: Kopfzeile im Beleg der Karten auf der Produkt-Seite, wie der Kopf
+ * der Assistenten-Karte im Zusammenspiel (Eigen-Zeichen und „Assistent“), rechts ein grüner Haken.
+ * Steht dort, wo Eigen etwas für jemanden getan hat.
+ */
+import LogoMark from '@eigen/brand/logo-mark.svg';
+import Icon from '@eigen/brand/Icon.astro';
+
+interface Props {
+	class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<p class:list={['erledigt', className]}>
+	<LogoMark class="mark" width="14" height="14" fill="currentColor" aria-hidden="true" />
+	<span class="wer">Assistent</span>
+	<Icon name="check-plain" size={16} tone="green" label="erledigt" />
+</p>
+
+<style>
+	.erledigt {
+		display: flex;
+		align-items: center;
+		gap: var(--space-2);
+		color: var(--color-text-secondary);
+		font-size: var(--text-12);
+	}
+
+	.mark {
+		flex: none;
+		color: var(--color-text-primary);
+	}
+
+	.wer {
+		flex: 1;
+	}
+</style>
