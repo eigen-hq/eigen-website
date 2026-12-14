@@ -1,0 +1,232 @@
+---
+/**
+ * Bild zu „Ein Repository rein, eine Adresse mit HTTPS raus“: oben das Repository, in der Mitte, was
+ * Eigen dazwischen erledigt (Haken kommen nacheinander), unten die fertige App unter ihrer Adresse.
+ * Nur Weiß und Grau, keine Nummern, keine Ampel.
+ */
+import Icon from '@eigen/brand/Icon.astro';
+
+const files = ['src', 'Dockerfile', 'cell.yaml', 'package.json'];
+const tasks = ['Image bauen', 'Pakete prüfen', 'Postgres anlegen', 'Login einrichten', 'Zertifikat holen'];
+const week = [
+	{ day: 'Mo', h: 8 },
+	{ day: 'Di', h: 7.5 },
+	{ day: 'Mi', h: 8.5 },
+	{ day: 'Do', h: 6 },
+	{ day: 'Fr', h: 5 },
+];
+---
+
+<div class="stage deploy">
+	<div class="repo">
+		<Icon name="code" size={16} />
+		<span class="repo-name">acme/zeiterfassung</span>
+		<span class="files" aria-label="Dateien im Repository">
+			{files.map((f) => <span class="file">{f}</span>)}
+		</span>
+	</div>
+
+	<ul class="tasks" aria-label="Was Eigen erledigt">
+		{
+			tasks.map((t, i) => (
+				<li class="task" style={`--i: ${i}`}>
+					<span class="tick" aria-hidden="true">
+						<svg width="12" height="12" viewBox="0 0 16 16" fill="none">
+							<path d="M3 8.5 6.5 12 13 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+						</svg>
+					</span>
+					{t}
+				</li>
+			))
+		}
+	</ul>
+
+	<div class="app">
+		<div class="bar">
+			<svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+				<rect x="3" y="7" width="10" height="7" rx="1.5" stroke="currentColor" stroke-width="1.5" />
+				<path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" stroke="currentColor" stroke-width="1.5" />
+			</svg>
+			zeit.firma.de
+		</div>
+		<div class="app-body">
+			<div class="app-head">
+				<span>Diese Woche</span>
+				<span class="sum">35 h</span>
+			</div>
+			<div class="bars" aria-hidden="true">
+				{
+					week.map((d, i) => (
+						<span class="col" style={`--h: ${d.h / 8.5}; --i: ${i}`}>
+							<span class="fill" />
+							<span class="day">{d.day}</span>
+						</span>
+					))
+				}
+			</div>
+		</div>
+	</div>
+</div>
+
+<style>
+	.deploy {
+		--step: 260ms;
+		--start: 300ms;
+		gap: var(--space-6);
+	}
+
+	.repo {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-2) var(--space-3);
+		font-size: var(--text-14);
+	}
+
+	.repo-name {
+		font-family: var(--font-mono);
+	}
+
+	.files {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-2);
+		margin-left: auto;
+	}
+
+	.file {
+		padding: 2px var(--space-2);
+		border-radius: var(--radius-sm);
+		background: rgb(255 255 255 / 0.06);
+		color: var(--color-dark-text-secondary);
+		font-family: var(--font-mono);
+		font-size: var(--text-12);
+	}
+
+	.tasks {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+		gap: var(--space-3) var(--space-4);
+		margin: 0;
+		padding: var(--space-6) 0;
+		border-block: 1px solid var(--color-dark-line);
+		list-style: none;
+		font-size: var(--text-14);
+		color: var(--color-dark-text-secondary);
+	}
+
+	.task {
+		display: flex;
+		align-items: center;
+		gap: var(--space-2);
+	}
+
+	.tick {
+		display: grid;
+		place-items: center;
+		width: 20px;
+		height: 20px;
+		border-radius: var(--radius-full);
+		background: var(--color-dark-text);
+		color: var(--color-dark-bg);
+		transition:
+			background-color var(--dur-short) ease,
+			color var(--dur-short) ease;
+		transition-delay: calc(var(--start) + var(--i) * var(--step));
+	}
+
+	.tick svg {
+		transition: scale var(--dur-short) var(--ease-out) calc(var(--start) + var(--i) * var(--step));
+	}
+
+	.app {
+		border-radius: var(--radius-md);
+		background: rgb(255 255 255 / 0.06);
+		overflow: hidden;
+		transition:
+			opacity var(--dur-medium) var(--ease-out),
+			translate var(--dur-medium) var(--ease-out);
+		transition-delay: calc(var(--start) + 5 * var(--step));
+	}
+
+	.bar {
+		display: flex;
+		align-items: center;
+		gap: var(--space-2);
+		padding: var(--space-2) var(--space-4);
+		border-bottom: 1px solid var(--color-dark-line);
+		color: var(--color-dark-text-secondary);
+		font-family: var(--font-mono);
+		font-size: var(--text-12);
+	}
+
+	.app-body {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-4);
+		padding: var(--space-4);
+	}
+
+	.app-head {
+		display: flex;
+		justify-content: space-between;
+		font-size: var(--text-14);
+		color: var(--color-dark-text-secondary);
+	}
+
+	.sum {
+		color: var(--color-dark-text);
+		font-weight: var(--weight-medium);
+	}
+
+	.bars {
+		display: grid;
+		grid-template-columns: repeat(5, 1fr);
+		gap: var(--space-3);
+		height: 72px;
+	}
+
+	.col {
+		display: flex;
+		flex-direction: column;
+		justify-content: flex-end;
+		align-items: center;
+		gap: var(--space-2);
+	}
+
+	.fill {
+		width: 60%;
+		height: calc(var(--h) * 52px);
+		border-radius: var(--radius-sm);
+		background: rgb(255 255 255 / 0.2);
+		transform-origin: bottom;
+		transition: scale var(--dur-medium) var(--ease-out) calc(var(--start) + 5 * var(--step) + 200ms + var(--i) * 80ms);
+	}
+
+	.day {
+		font-size: var(--text-12);
+		color: var(--color-dark-text-tertiary);
+	}
+
+	:global([data-reveal='wait']) .tick {
+		background: rgb(255 255 255 / 0.08);
+		color: transparent;
+		transition-delay: 0s;
+	}
+
+	:global([data-reveal='wait']) .tick svg {
+		scale: 0.4;
+		transition-delay: 0s;
+	}
+
+	:global([data-reveal='wait']) .app {
+		opacity: 0;
+		translate: 0 var(--space-3);
+		transition-delay: 0s;
+	}
+
+	:global([data-reveal='wait']) .fill {
+		scale: 1 0;
+		transition-delay: 0s;
+	}
+</style>

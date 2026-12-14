@@ -1,0 +1,142 @@
+---
+/**
+ * Bild zu „Die Leute sind schon angemeldet“: oben die Apps der Firma, darunter die eigene App
+ * (Zeiterfassung) in derselben Reihe. Darunter ein Gespräch mit dem Assistenten einer Person, der
+ * über MCP das Werkzeug der App aufruft. Nacheinander, sobald das Kapitel im Bild ist.
+ */
+import Icon from '@eigen/brand/Icon.astro';
+import type { IconName } from '@eigen/brand/icons';
+
+const apps: { name: string; icon: IconName; mine?: boolean }[] = [
+	{ name: 'Mail', icon: 'mailbox' },
+	{ name: 'Dateien', icon: 'folder-open' },
+	{ name: 'Dokumente', icon: 'book-open' },
+	{ name: 'Zeiterfassung', icon: 'app-window', mine: true },
+];
+---
+
+<div class="stage assistant">
+	<ul class="apps" aria-label="Apps der Firma, mit derselben Anmeldung">
+		{
+			apps.map((a) => (
+				<li class:list={['app', { mine: a.mine }]}>
+					<Icon name={a.icon} size={16} />
+					{a.name}
+				</li>
+			))
+		}
+	</ul>
+	<div class="person">
+		<span class="avatar" aria-hidden="true">LK</span>
+		<span>Lena Krämer, angemeldet mit dem Firmenkonto</span>
+	</div>
+
+	<div class="chat" aria-label="Gespräch mit dem Assistenten">
+		<p class="msg me" style="--i: 0">Bitte 2 Stunden für die Bäckerei Krämer eintragen.</p>
+		<p class="tool" style="--i: 1"><Icon name="plugs" size={14} /><code>zeiterfassung_add_entry</code></p>
+		<p class="msg" style="--i: 2">Erledigt, auf das Projekt Krämer gebucht. Für Freitag fehlen noch 3 Stunden.</p>
+	</div>
+</div>
+
+<style>
+	.assistant {
+		--step: 650ms;
+		--start: 400ms;
+		gap: var(--space-6);
+	}
+
+	.apps {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-2);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.app {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-2);
+		height: var(--size-control-s);
+		padding: 0 var(--space-4);
+		border-radius: var(--radius-full);
+		background: rgb(255 255 255 / 0.06);
+		color: var(--color-dark-text-secondary);
+		font-size: var(--text-14);
+	}
+
+	/* Die eigene App: hell, sonst gleich wie die anderen. */
+	.mine {
+		background: var(--color-dark-text);
+		color: var(--color-dark-bg);
+	}
+
+	.person {
+		display: flex;
+		align-items: center;
+		gap: var(--space-3);
+		font-size: var(--text-14);
+		color: var(--color-dark-text-secondary);
+	}
+
+	.avatar {
+		display: grid;
+		place-items: center;
+		width: var(--size-control-s);
+		height: var(--size-control-s);
+		border-radius: var(--radius-full);
+		background: rgb(255 255 255 / 0.1);
+		color: var(--color-dark-text);
+		font-size: var(--text-12);
+		font-weight: var(--weight-medium);
+	}
+
+	.chat {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-3);
+		padding-top: var(--space-6);
+		border-top: 1px solid var(--color-dark-line);
+	}
+
+	.chat > * {
+		margin: 0;
+		transition:
+			opacity var(--dur-medium) var(--ease-out),
+			translate var(--dur-medium) var(--ease-out);
+		transition-delay: calc(var(--start) + var(--i) * var(--step));
+	}
+
+	.msg {
+		max-width: 85%;
+		padding: var(--space-3) var(--space-4);
+		border-radius: var(--radius-md);
+		background: rgb(255 255 255 / 0.06);
+		font-size: var(--text-14);
+		line-height: 1.5;
+	}
+
+	.me {
+		align-self: flex-end;
+		background: rgb(255 255 255 / 0.14);
+	}
+
+	.tool {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-2);
+		color: var(--color-dark-text-tertiary);
+		font-size: var(--text-12);
+	}
+
+	.tool code {
+		font-family: var(--font-mono);
+	}
+
+	:global([data-reveal='wait']) .chat > * {
+		opacity: 0;
+		translate: 0 var(--space-2);
+		transition-delay: 0s;
+	}
+</style>

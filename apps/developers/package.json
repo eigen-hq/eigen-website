@@ -14,7 +14,6 @@
     "@eigen/brand": "workspace:*",
     "@fontsource-variable/mona-sans": "^5.3.1",
     "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
-    "@paper-design/shaders": "0.0.84",
     "astro": "^7.4.14",
     "emoji-emotion": "^3.0.1",
     "emoticon": "^4.1.0",

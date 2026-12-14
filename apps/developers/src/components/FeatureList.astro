@@ -1,0 +1,81 @@
+---
+/**
+ * Kurze Liste unter einem Kapitel: Icon, Stichwort, ein Satz. Wie IconList mit Titel auf der Website
+ * (Vision, Geschichte), nur in Spalten, damit sie flach bleibt. Mehr steht in den Docs.
+ */
+import Icon from '@eigen/brand/Icon.astro';
+import type { IconName } from '@eigen/brand/icons';
+
+interface Props {
+	items: readonly { icon: IconName; title: string; text: string }[];
+	label: string;
+}
+
+const { items, label } = Astro.props;
+---
+
+<ul class="features" aria-label={label}>
+	{
+		items.map((f, i) => (
+			<li class="feature" style={`--i: ${i}`}>
+				<Icon name={f.icon} size={20} />
+				<span class="body">
+					<span class="title">{f.title}</span>
+					<span class="text">{f.text}</span>
+				</span>
+			</li>
+		))
+	}
+</ul>
+
+<style>
+	.features {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: var(--space-8) var(--space-8);
+		margin: 0;
+		padding: var(--space-8) 0 0;
+		border-top: 1px solid var(--color-dark-line);
+		list-style: none;
+	}
+
+	.feature {
+		display: flex;
+		gap: var(--space-3);
+		color: var(--color-dark-text);
+	}
+
+	.feature :global(.eigen-icon) {
+		margin-top: 1px;
+		color: var(--color-dark-text-secondary);
+	}
+
+	.body {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+		font-size: var(--text-14);
+		line-height: 1.5;
+	}
+
+	.title {
+		font-weight: var(--weight-medium);
+	}
+
+	.text {
+		color: var(--color-dark-text-secondary);
+	}
+
+	@media (max-width: 1100px) {
+		.features {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+
+	@media (max-width: 560px) {
+		.features {
+			grid-template-columns: minmax(0, 1fr);
+			gap: var(--space-6);
+		}
+	}
+</style>

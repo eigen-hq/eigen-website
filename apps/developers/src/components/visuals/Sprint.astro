@@ -1,0 +1,190 @@
+---
+/**
+ * Bild zu „eine Zeile statt einen Sprint“: Tickets, die eine App sonst selbst baut, werden beim
+ * Hineinscrollen eins nach dem anderen durchgestrichen; übrig bleiben drei Zeilen im Manifest.
+ * Abspielen: sobald das Kapitel im Bild ist ([data-reveal] am Elternteil, developer.ts).
+ */
+const tickets = [
+	{ title: 'Login mit SSO', points: 8 },
+	{ title: 'Zweiter Faktor', points: 5 },
+	{ title: 'Passwort zurücksetzen', points: 3 },
+	{ title: 'Rollen und Gruppen', points: 5 },
+	{ title: 'Mail mit SPF und DKIM', points: 5 },
+	{ title: 'Konten sperren', points: 2 },
+];
+const total = tickets.reduce((n, t) => n + t.points, 0);
+const lines = [
+	['auth', 'oidc'],
+	['groups', '[team]'],
+	['mail', 'true'],
+];
+---
+
+<div class="stage sprint">
+	<div class="head">
+		<span class="name">Sprint 14</span>
+		<span class="swap" aria-hidden="true"><span class="before">{total} Punkte</span><span class="after">0 Punkte</span></span>
+	</div>
+	<ul class="tickets" aria-label="Tickets, die wegfallen">
+		{
+			tickets.map((t, i) => (
+				<li class="ticket" style={`--i: ${i}`}>
+					<span class="title">{t.title}</span>
+					<span class="points">{t.points}</span>
+				</li>
+			))
+		}
+	</ul>
+	<div class="yaml" aria-label="Stattdessen im Manifest">
+		<span class="file">cell.yaml</span>
+		<code>
+			{
+				lines.map(([k, v], i) => (
+					<span class="line" style={`--i: ${i}`}>
+						<span class="k">{k}</span>: <span class="v">{v}</span>
+					</span>
+				))
+			}
+		</code>
+	</div>
+</div>
+
+<style>
+	.sprint {
+		--step: 220ms;
+		--start: 400ms;
+		gap: var(--space-6);
+	}
+
+	.head {
+		display: flex;
+		justify-content: space-between;
+		align-items: baseline;
+		font-size: var(--text-14);
+	}
+
+	.name {
+		font-weight: var(--weight-medium);
+	}
+
+	/* Punkte: alter und neuer Stand liegen übereinander und blenden über. */
+	.swap {
+		display: grid;
+		color: var(--color-dark-text-secondary);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.swap > span {
+		grid-area: 1 / 1;
+		text-align: right;
+		transition:
+			opacity var(--dur-short) ease,
+			translate var(--dur-short) var(--ease-out);
+		transition-delay: calc(var(--start) + 6 * var(--step));
+	}
+
+	.before {
+		opacity: 0;
+		translate: 0 -6px;
+	}
+
+	.tickets {
+		display: flex;
+		flex-direction: column;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.ticket {
+		position: relative;
+		display: flex;
+		justify-content: space-between;
+		gap: var(--space-4);
+		padding: var(--space-3) 0;
+		border-top: 1px solid var(--color-dark-line);
+		font-size: var(--text-14);
+		color: var(--color-dark-text-tertiary);
+		transition: color var(--dur-short) ease calc(var(--start) + var(--i) * var(--step));
+	}
+
+	/* Strich durch das Ticket, wächst von links. */
+	.ticket::after {
+		content: '';
+		position: absolute;
+		left: 0;
+		right: 0;
+		top: 50%;
+		height: 1px;
+		background: var(--color-dark-text-secondary);
+		transform-origin: left;
+		transition: scale var(--dur-medium) var(--ease-out) calc(var(--start) + var(--i) * var(--step));
+	}
+
+	.points {
+		font-variant-numeric: tabular-nums;
+	}
+
+	.yaml {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-2);
+		padding: var(--space-4) var(--space-6);
+		border-radius: var(--radius-md);
+		background: rgb(255 255 255 / 0.06);
+	}
+
+	.file {
+		font-size: var(--text-12);
+		color: var(--color-dark-text-tertiary);
+	}
+
+	code {
+		display: flex;
+		flex-direction: column;
+		font-family: var(--font-mono);
+		font-size: var(--text-14);
+		line-height: 1.7;
+		color: var(--color-dark-text-secondary);
+	}
+
+	.line {
+		transition:
+			opacity var(--dur-medium) var(--ease-out),
+			translate var(--dur-medium) var(--ease-out);
+		transition-delay: calc(var(--start) + 6 * var(--step) + var(--i) * 140ms);
+	}
+
+	.k {
+		color: var(--color-dark-text);
+	}
+
+	/* Ausgangszustand, solange das Kapitel noch nicht im Bild war. */
+	:global([data-reveal='wait']) .ticket {
+		color: var(--color-dark-text);
+		transition-delay: 0s;
+	}
+
+	:global([data-reveal='wait']) .ticket::after {
+		scale: 0 1;
+		transition-delay: 0s;
+	}
+
+	:global([data-reveal='wait']) .line {
+		opacity: 0;
+		translate: 0 var(--space-2);
+		transition-delay: 0s;
+	}
+
+	:global([data-reveal='wait']) .before {
+		opacity: 1;
+		translate: 0 0;
+		transition-delay: 0s;
+	}
+
+	:global([data-reveal='wait']) .after {
+		opacity: 0;
+		translate: 0 6px;
+		transition-delay: 0s;
+	}
+</style>

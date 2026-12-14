@@ -1,0 +1,121 @@
+---
+/**
+ * Kapitel der Developer-Seite, gebaut wie ein Kapitel im Panel der Website (PanelTitle): Überschrift,
+ * darunter eine Zeile in der Farbe des Kapitels (der eine Akzent je Kapitel), dann kurzer Text.
+ * Daneben ein Bild (Slot „visual“), darunter auf Wunsch eine kurze Liste (Slot „list“).
+ * flip: Bild links, Text rechts (abwechselnd, damit nicht alles gleich steht).
+ */
+interface Props {
+	id: string;
+	title: string;
+	hint: string;
+	tone: 'green' | 'blue' | 'yellow' | 'red';
+	flip?: boolean;
+}
+
+const { id, title, hint, tone, flip = false } = Astro.props;
+---
+
+<section class:list={['chapter', { flip }]} id={id} aria-labelledby={`${id}-title`} style={`--tone: var(--color-accent-${tone}-on-dark)`}>
+	<div class="text" data-reveal>
+		<h2 id={`${id}-title`}>{title}</h2>
+		<p class="hint">{hint}</p>
+		<div class="body"><slot /></div>
+	</div>
+	<div class="visual" data-reveal style="--d: 1">
+		<slot name="visual" />
+	</div>
+	{
+		Astro.slots.has('list') && (
+			<div class="list" data-reveal>
+				<slot name="list" />
+			</div>
+		)
+	}
+</section>
+
+<style>
+	.chapter {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+		grid-template-areas:
+			'text visual'
+			'list list';
+		align-items: center;
+		column-gap: var(--space-24);
+		row-gap: var(--space-16);
+		max-width: calc(1200px + 2 * var(--layout-edge));
+		margin: 0 auto;
+		padding: var(--space-32) var(--layout-edge) 0;
+	}
+
+	.flip {
+		grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+		grid-template-areas:
+			'visual text'
+			'list list';
+	}
+
+	.text {
+		grid-area: text;
+		display: flex;
+		flex-direction: column;
+	}
+
+	.visual {
+		grid-area: visual;
+		min-width: 0;
+	}
+
+	.list {
+		grid-area: list;
+	}
+
+	h2 {
+		margin: 0;
+		font-size: var(--text-32);
+		font-weight: var(--weight-regular);
+		line-height: 1.2;
+		letter-spacing: -0.01em;
+		text-wrap: balance;
+	}
+
+	.hint {
+		margin: var(--layout-tight) 0 0;
+		color: var(--tone);
+		font-size: var(--text-16);
+		line-height: normal;
+	}
+
+	.body {
+		display: flex;
+		flex-direction: column;
+		gap: var(--layout-inner);
+		margin-top: var(--space-6);
+		color: var(--color-dark-text-secondary);
+		font-size: var(--text-16);
+		line-height: 1.6;
+		max-width: 34em;
+	}
+
+	.body :global(p) {
+		margin: 0;
+	}
+
+	@media (max-width: 960px) {
+		.chapter,
+		.flip {
+			grid-template-columns: minmax(0, 1fr);
+			grid-template-areas:
+				'text'
+				'visual'
+				'list';
+			row-gap: var(--space-12);
+			padding-top: var(--space-24);
+		}
+
+		h2 {
+			font-size: var(--text-24);
+		}
+	}
+</style>
