@@ -8,8 +8,9 @@ Ein Repo, zwei Seiten, eine Marke (Bun-Workspaces):
   `icons.ts`, `icons/`), Logo und Favicons. Nur Marke, kein Layout: was nur eine Seite braucht,
   bleibt in ihrer App (z. B. `apps/website/src/styles/layout.css`).
 
-Jede App ist ein eigenes Astro-Projekt und wird für sich deployt (auf Eigen: Repository-Link mit
-Ordner `apps/website` bzw. `apps/developers`). Links zwischen beiden laufen über
+Jede App ist ein eigenes Astro-Projekt und wird für sich deployt. Auf Eigen: Repository-Link ohne
+Ordner, gebaut wird das `Dockerfile` im Wurzelordner (beide Seiten, wegen `packages/brand`). Die
+Einstellung `SITE` wählt, was ausgeliefert wird: `website` (Standard) oder `developers`. Links zwischen beiden laufen über
 `PUBLIC_WEBSITE_URL` / `PUBLIC_DEVELOPERS_URL`; lokal setzt `.env.development` die Dev-Server.
 
 ## Development
