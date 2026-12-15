@@ -1,8 +1,7 @@
 ---
 /**
  * Kapitel der Developer-Seite, gebaut wie ein Kapitel im Panel der Website (PanelTitle): oben links
- * Überschrift und eine Zeile in der Farbe des Kapitels (der eine Akzent je Kapitel), rechts daneben
- * kurzer Text. Darunter über die volle Breite eine Bühne: links das Bild (Slot „visual“), rechts ein
+ * Überschrift und eine bunte Zeile darunter (.shimmer), rechts daneben kurzer Text. Darunter über die volle Breite eine Bühne: links das Bild (Slot „visual“), rechts ein
  * eigenes Element je Kapitel (Slot „aside“, meist ein Baustein aus React Bits), damit kein Kapitel
  * aussieht wie das andere. Ganz unten auf Wunsch eine kurze Liste (Slot „list“).
  * title: Teile in *Sternchen* stehen fett.
@@ -12,20 +11,19 @@ interface Props {
 	id: string;
 	title: string;
 	hint: string;
-	tone: 'green' | 'blue' | 'yellow' | 'red';
 	flip?: boolean;
 }
 
-const { id, title, hint, tone, flip = false } = Astro.props;
+const { id, title, hint, flip = false } = Astro.props;
 /** *Wörter* im Titel stehen fett, der Rest dünn daneben (wie „Dein Eigen“ auf der Website). */
 const parts = title.split('*').map((text, i) => ({ text, bold: i % 2 === 1 }));
 ---
 
-<section class:list={['chapter', { flip }]} id={id} aria-labelledby={`${id}-title`} style={`--tone: var(--color-accent-${tone}-on-dark)`}>
+<section class:list={['chapter', { flip }]} id={id} aria-labelledby={`${id}-title`}>
 	<div class="head" data-reveal>
 		<div class="title">
 			<h2 id={`${id}-title`}>{parts.map((p) => (p.bold ? <strong>{p.text}</strong> : p.text))}</h2>
-			<p class="hint">{hint}</p>
+			<p class="hint shimmer">{hint}</p>
 		</div>
 		<div class="body"><slot /></div>
 	</div>
@@ -111,7 +109,6 @@ const parts = title.split('*').map((text, i) => ({ text, bold: i % 2 === 1 }));
 
 	.hint {
 		margin: var(--layout-tight) 0 0;
-		color: var(--tone);
 		font-size: var(--text-16);
 		line-height: normal;
 	}

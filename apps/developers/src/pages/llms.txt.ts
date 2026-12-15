@@ -27,7 +27,7 @@ export const GET: APIRoute = ({ site }) => {
 
 - Für Entwickler kostenlos, gehostet wie auf dem eigenen Server. Zum Start reicht ein Repository mit Dockerfile, Compose-Datei oder erkennbarer Sprache, jeder Dienst kommt später als eine Zeile im Manifest dazu.
 - Gehostet bei Eigen: eine Zelle im Rechenzentrum in Deutschland (Early Access).
-- Eigener Server: Ubuntu 24.04, 4 Kerne, 8 GB RAM und eine Domain. Installation mit \`curl -fsSL https://get.eigen-platform.com | bash\`, nach rund zehn Minuten steht die Zelle. Kein eigenes Kubernetes nötig.
+- Eigener Server: Ubuntu 24.04, 4 Kerne, 8 GB RAM, 80 GB Platte und eine Domain. Installation mit \`curl -fsSL https://get.eigen-platform.com | bash\`, ein Befehl richtet die ganze Zelle ein. Kein eigenes Kubernetes nötig.
 - Lizenz: Plattform und Office unter AGPL. Eigene Apps, Manifeste und Agenten fallen nicht darunter.
 
 ## Links

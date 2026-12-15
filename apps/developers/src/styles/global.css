@@ -2,13 +2,15 @@
 
 /* Developer-Seite: gleiche Marke und Maße wie die Website (Schrift, Abstände, Innenränder), nur immer
    dunkel und eckig statt rund (technischer). Gleiche Token-Namen, damit Komponenten nichts Eigenes
-   brauchen; nur die Radien sind hier null. Website-Seiten im Panel (WebsitePanel) bleiben rund. */
+   brauchen; nur die Radien sind hier null. Website-Seiten im Panel (WebsitePanel) bleiben rund.
+   Mit Einheit (0px), sonst wird jedes calc() mit einem Radius ungültig (calc(0 + 64px)) und der
+   ganze Wert fällt weg, etwa der Innenrand des Hero. */
 :root {
-	--radius-sm: 0;
-	--radius-md: 0;
-	--radius-lg: 0;
-	--radius-xl: 0;
-	--radius-full: 0;
+	--radius-sm: 0px;
+	--radius-md: 0px;
+	--radius-lg: 0px;
+	--radius-xl: 0px;
+	--radius-full: 0px;
 }
 
 /* Innenrand wie im Panel der Website (apps/website, layout.css): 64 → 48 (≤ 1100) → 24 (≤ 820).
@@ -90,4 +92,23 @@ img {
 [data-reveal='wait'] {
 	opacity: 0;
 	translate: 0 var(--space-6);
+}
+
+/* Unterzeile unter Titeln wie auf der Website (PanelTitle, tone accent): Akzent-Verlauf über alle
+   Farben der Marke, schimmert dauerhaft. Ohne Bewegung steht der Verlauf still. */
+.shimmer {
+	width: fit-content;
+	max-width: 100%;
+	color: transparent;
+	background: var(--gradient-accent-loop-on-dark);
+	background-size: 300% 100%;
+	background-clip: text;
+	-webkit-background-clip: text;
+	animation: accent-shimmer var(--accent-shimmer-time) linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.shimmer {
+		animation: none;
+	}
 }

@@ -19,8 +19,10 @@ const { items } = Astro.props;
 			<li>
 				<PixelCard client:visible className="tile" colors={['#1b2230', '#2c3e5f', '#6595e5']} gap={6} speed={40} pixelSize={2} glow={0} spotlight={0} radius={0} intro={false} clickPulse={false} noFocus>
 					<div class="body">
-						<Icon name={item.icon} size={20} />
-						<strong>{item.title}</strong>
+						<span class="head">
+							<Icon name={item.icon} size={18} />
+							<strong>{item.title}</strong>
+						</span>
 						<span>{item.text}</span>
 					</div>
 				</PixelCard>
@@ -59,8 +61,16 @@ const { items } = Astro.props;
 		line-height: 1.45;
 	}
 
-	.body :global(svg) {
-		margin-bottom: var(--space-2);
+	/* Icon neben dem Titel, auf Höhe der Schrift. */
+	.head {
+		display: flex;
+		align-items: center;
+		gap: var(--space-3);
+		color: var(--color-dark-text);
+	}
+
+	.head :global(svg) {
+		flex: none;
 		color: var(--color-dark-text-secondary);
 	}
 
@@ -68,7 +78,7 @@ const { items } = Astro.props;
 		font-weight: var(--weight-bold);
 	}
 
-	span {
+	.body > span:last-child {
 		color: var(--color-dark-text-secondary);
 	}
 </style>

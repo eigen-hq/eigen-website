@@ -1,8 +1,9 @@
 ---
 /**
- * Footer der Developer-Seite als ein hoher Block, wie bei Design-Studios gerade üblich: links
- * Kontakt, Links und die Leiste mit ©, rechts das Bild als Akzent der Marke: das Zeichen von Eigen,
- * gebaut aus den Pixeln der Hügelwiese aus dem Hero (scripts/art.ts).
+ * Footer der Developer-Seite über die ganze Breite: links Kontakt, Links und die Leiste mit ©,
+ * rechts das Zeichen von Eigen aus den Pixeln der Hügelwiese aus dem Hero. Dahinter liegt ein
+ * Raster aus feinen Punkten über den ganzen Footer, unten wachsen Hügel aus derselben Wiese; das
+ * Zeichen steht darauf wie ein eigenes Stück Land (scripts/art.ts zeichnet alles auf einer Fläche).
  */
 import { getImage } from 'astro:assets';
 import heroPhoto from '@eigen/brand/photos/hero-photo.jpg';
@@ -16,16 +17,18 @@ interface Props {
 const { github } = Astro.props;
 /** Repository der Plattform: Doku, Installation und Katalog liegen dort offen. */
 const repo = 'https://github.com/eigen-hq/eigen-platform';
-const contact = 'kontakt@eigen-platform.com';
+/** Kapitel Kontakt der Seite Über uns; geht hier als Panel auf (WebsitePanel). */
+const contact = `${website}/ueber-uns#kontakt`;
 const meadow = await getImage({ src: heroPhoto, width: 480, format: 'webp' });
 const year = new Date().getFullYear();
 ---
 
 <footer class="foot">
-	<div class="block">
+	<canvas class="field" data-art data-src={meadow.src} aria-hidden="true"></canvas>
+	<div class="block" data-art-block>
 		<div class="lead">
-			<p class="line">Fragen zur Plattform? <strong>Eine Mail genügt.</strong></p>
-			<a class="mail" href={`mailto:${contact}`}>{contact}</a>
+			<p class="line">Bauen ist der schöne Teil.<br /> <strong>Den Rest erledigt Eigen.</strong></p>
+			<a class="contact" href={contact}><span class="shimmer">Fragen? Zum Kontakt</span> <Icon name="arrow-right" size={14} /></a>
 		</div>
 		<nav class="cols" aria-label="Weiteres">
 			<div class="col">
@@ -46,9 +49,8 @@ const year = new Date().getFullYear();
 				{legalLinks.map((l) => <a href={l.href}>{l.label}</a>)}
 			</div>
 		</nav>
-		<div class="art">
-			<canvas data-art data-src={meadow.src} aria-hidden="true"></canvas>
-		</div>
+		<!-- Platzhalter: hier zeichnet art.ts das Zeichen auf die Fläche dahinter. -->
+		<div class="art" data-art-mark></div>
 		<div class="bar">
 			<span>© {year} Eigen</span>
 			<span>Gehostet in Deutschland</span>
@@ -59,12 +61,25 @@ const year = new Date().getFullYear();
 
 <style>
 	.foot {
-		padding: var(--space-32) var(--panel-pad) max(var(--panel-pad), env(safe-area-inset-bottom));
+		/* Höhe des Streifens unter dem Inhalt, in dem die Hügel wachsen. */
+		--hills: clamp(160px, 20vw, 320px);
+		position: relative;
+		overflow: hidden;
+		padding: var(--space-32) var(--panel-pad) calc(var(--hills) + env(safe-area-inset-bottom));
 		background: var(--color-dark-bg);
 	}
 
-	/* Ein Block wie die Bühnen der Kapitel: links Text und Links, rechts das Zeichen. */
+	/* Raster, Hügel und Zeichen auf einer Fläche hinter dem Inhalt. */
+	.field {
+		position: absolute;
+		inset: 0;
+		display: block;
+		pointer-events: none;
+	}
+
+	/* Links Text und Links, rechts das Zeichen. */
 	.block {
+		position: relative;
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) minmax(0, 560px);
 		grid-template-rows: auto 1fr auto;
@@ -74,10 +89,6 @@ const year = new Date().getFullYear();
 			'bar art';
 		column-gap: var(--space-16);
 		row-gap: var(--space-12);
-		max-width: 1200px;
-		margin: 0 auto;
-		padding: var(--space-16);
-		background: #0b0b0b;
 	}
 
 	.lead {
@@ -99,21 +110,23 @@ const year = new Date().getFullYear();
 		font-weight: var(--weight-bold);
 	}
 
-	.mail {
+	/* Unterzeile bunt wie in den Kapiteln (.shimmer, global.css), der Pfeil hell daneben. */
+	.contact {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-2);
 		width: fit-content;
-		color: var(--color-dark-text-secondary);
+		color: var(--color-dark-text);
 		font-size: var(--text-16);
-		text-decoration: underline;
-		text-decoration-color: rgb(255 255 255 / 0.3);
-		text-underline-offset: 4px;
-		transition:
-			color var(--dur-short) ease,
-			text-decoration-color var(--dur-short) ease;
+		text-decoration: none;
 	}
 
-	.mail:hover {
-		color: var(--color-dark-text);
-		text-decoration-color: currentColor;
+	.contact :global(svg) {
+		transition: translate var(--dur-short) var(--ease-out);
+	}
+
+	.contact:hover :global(svg) {
+		translate: 3px 0;
 	}
 
 	.cols {
@@ -148,16 +161,11 @@ const year = new Date().getFullYear();
 		color: var(--color-dark-text);
 	}
 
-	/* Quadrat; vor dem Laden hält es seine Höhe, damit nichts springt. */
+	/* Quadrat, gibt dem Zeichen Platz und Größe; unten bündig, damit es auf dem Hügel steht. */
 	.art {
 		grid-area: art;
-		align-self: center;
+		align-self: end;
 		aspect-ratio: 1;
-		line-height: 0;
-	}
-
-	.art canvas {
-		display: block;
 	}
 
 	.bar {
@@ -189,7 +197,6 @@ const year = new Date().getFullYear();
 			grid-template-columns: minmax(0, 1fr);
 			grid-template-rows: auto;
 			grid-template-areas: 'lead' 'art' 'cols' 'bar';
-			padding: var(--space-8);
 			row-gap: var(--space-10);
 		}
 
@@ -205,13 +212,9 @@ const year = new Date().getFullYear();
 
 	@media (max-width: 760px) {
 		.foot {
+			/* Der feste Knopf unten rechts (BackLink) liegt über den Hügeln, nicht über Text. */
+			--hills: 160px;
 			padding-top: var(--space-24);
-			/* Platz für den festen Knopf „Ich will Eigen nur benutzen“ unten rechts (BackLink). */
-			padding-bottom: calc(var(--space-6) + var(--size-control-s) + var(--space-6));
-		}
-
-		.block {
-			padding: var(--space-6);
 		}
 
 		.cols {

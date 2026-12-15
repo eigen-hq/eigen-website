@@ -170,7 +170,7 @@ const betrieb = [
 			<!-- ---------- Inhalt: schwarze Fläche unter dem Bild, Maße wie das Panel der Website ---------- -->
 			<div class="sheet">
 				<div class="sheet-body">
-				<Chapter id="dienste" title="Login und Mail kosten *eine Zeile* statt einen Sprint." hint="Was jede App braucht, bringt die Plattform mit." tone="blue">
+				<Chapter id="dienste" title="Login und Mail kosten *eine Zeile* statt einen Sprint." hint="Was jede App braucht, bringt die Plattform mit.">
 					<p>
 						Konten, Rollen, Mail und KI-Modelle baut sonst jede App von vorn und pflegt sie danach für immer. Auf Eigen ist jedes
 						davon ein Feld im Manifest. Den Dienst dahinter betreibt Eigen.
@@ -179,7 +179,7 @@ const betrieb = [
 					<ServiceTiles slot="aside" items={dienste} />
 				</Chapter>
 
-				<Chapter id="deploy" title="Ein Repository rein, *eine Adresse mit HTTPS* raus." hint="Das Manifest kommt erst, wenn die App es braucht." tone="green" flip>
+				<Chapter id="deploy" title="Ein Repository rein, *eine Adresse mit HTTPS* raus." hint="Das Manifest kommt erst, wenn die App es braucht." flip>
 					<p>
 						Eigen erkennt Dockerfile, Compose-Datei oder Sprache, baut das Image in der Zelle und zeigt vor dem Start, was die App
 						bekommt. Jeder Dienst kommt später als eine Zeile im Manifest dazu.
@@ -192,7 +192,7 @@ const betrieb = [
 					<StackLoop slot="aside" />
 				</Chapter>
 
-				<Chapter id="workspace" title="Die Leute sind *schon angemeldet*." hint="Und ihre Assistenten kennen die App." tone="red">
+				<Chapter id="workspace" title="Die Leute sind *schon angemeldet*." hint="Und ihre Assistenten kennen die App.">
 					<p>
 						Eine App auf Eigen steht neben Mail, Dateien und Dokumenten der Firma, mit denselben Konten und Gruppen. Über MCP gibt
 						sie ihre Werkzeuge an Claude, ChatGPT und andere Assistenten weiter, immer mit den Rechten der Person, die fragt.
@@ -201,7 +201,7 @@ const betrieb = [
 					<Assistants slot="aside" />
 				</Chapter>
 
-				<Chapter id="betrieb" title="Betrieb *ohne eigenes Ops-Team*." hint="Nach dem ersten Deploy übernimmt die Plattform." tone="yellow" flip>
+				<Chapter id="betrieb" title="Betrieb *ohne eigenes Ops-Team*." hint="Nach dem ersten Deploy übernimmt die Plattform." flip>
 					<p>
 						Vor jedem Update sichert Eigen Datenbank und Dateien. Wird die App danach nicht gesund, geht Eigen von selbst auf die
 						Version davor zurück und sagt dem Admin Bescheid.
@@ -211,7 +211,7 @@ const betrieb = [
 					<FeatureList slot="list" items={betrieb} label="Betrieb durch die Plattform" />
 				</Chapter>
 
-				<Chapter id="katalog" title="*Ein Pull Request*, und jede Firma kann die App installieren." hint="Software soll nichts kosten." tone="green">
+				<Chapter id="katalog" title="*Ein Pull Request*, und jede Firma kann die App installieren." hint="Software soll nichts kosten.">
 					<p>
 						Der Katalog liegt offen im Repository der Plattform, ein Ordner je App mit ihrem Manifest. Ist der Eintrag übernommen,
 						steht die App in jeder Zelle mit einem Klick bereit. Verkauft wird dort nichts: Jede Firma installiert die App
@@ -225,7 +225,7 @@ const betrieb = [
 				<section class="start" id="start" aria-labelledby="start-title">
 					<div class="start-head" data-reveal>
 						<h2 id="start-title">Die erste App ist <strong>eine Datei</strong> entfernt.</h2>
-						<p>Für Entwickler kostenlos, gehostet wie auf dem eigenen Server.</p>
+						<p class="shimmer">Für Entwickler kostenlos, gehostet wie auf dem eigenen Server.</p>
 					</div>
 					<div class="hosts">
 						<article class="stage host" data-reveal style="--d: 1">
@@ -235,7 +235,7 @@ const betrieb = [
 						</article>
 						<article class="stage host" data-reveal style="--d: 2">
 							<h3>Auf dem <strong>eigenen Server</strong></h3>
-							<p>Ubuntu 24.04, 4 Kerne, 8 GB RAM und eine Domain. Ein Befehl, und nach rund zehn Minuten steht die Zelle.</p>
+							<p>Ubuntu 24.04, 4 Kerne, 8 GB RAM, 80 GB Platte und eine Domain. Ein Befehl richtet die ganze Zelle ein.</p>
 							<DevCopy command={install} />
 						</article>
 					</div>
@@ -583,7 +583,9 @@ const betrieb = [
 		color: var(--color-dark-text-tertiary);
 	}
 
+	/* Auf schmalen Handys lieber seitlich scrollen als Kommentare abschneiden. */
 	.hero-card :global(.code) {
+		overflow-x: auto;
 		padding: var(--space-4) var(--space-6) var(--space-6);
 		font-size: 13px;
 		line-height: 1.6;
@@ -639,9 +641,9 @@ const betrieb = [
 		letter-spacing: -0.01em;
 	}
 
+	/* Unterzeile bunt wie in den Kapiteln (.shimmer, global.css). */
 	.start-head p {
 		margin: 0;
-		color: var(--color-dark-text-secondary);
 		font-size: var(--text-16);
 	}
 
@@ -699,7 +701,8 @@ const betrieb = [
 		}
 	}
 
-	@media (max-width: 960px) {
+	/* Manifest untereinander, sobald neben dem Satz kein Platz für die Kommentare mehr ist. */
+	@media (max-width: 1100px) {
 		.hero {
 			align-items: flex-end;
 		}
@@ -708,7 +711,9 @@ const betrieb = [
 			grid-template-columns: minmax(0, 1fr);
 			gap: var(--space-12);
 		}
+	}
 
+	@media (max-width: 960px) {
 		.hero-title {
 			font-size: var(--text-48);
 		}
