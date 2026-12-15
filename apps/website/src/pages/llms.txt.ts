@@ -49,7 +49,7 @@ ${plans.join('\n')}
 
 ## Links
 
-- [Eigen für Entwickler](https://developers.eigen-platform.com/): Apps auf Eigen bauen, Manifest cell.yaml, Dienste und Betrieb.
+- [Eigen für Entwickler](https://developer.eigen-platform.com/): Apps auf Eigen bauen, Manifest cell.yaml, Dienste und Betrieb.
 - [Quellcode auf GitHub](https://github.com/eigen-hq)
 `;
 	return new Response(body, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });

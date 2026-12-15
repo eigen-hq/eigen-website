@@ -219,6 +219,12 @@ const pages = [
 		pointer-events: auto;
 	}
 
+	/* Kapitel „Für Entwickler“ der Produkt-Seite führt hierher: auf dieser Seite selbst weg, samt Link im Menü. */
+	.wp :global(#fuer-entwickler),
+	.wp :global(a[href$='#fuer-entwickler']) {
+		display: none;
+	}
+
 	.wp-backdrop {
 		position: absolute;
 		inset: 0;

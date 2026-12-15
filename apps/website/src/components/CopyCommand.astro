@@ -8,7 +8,7 @@ interface Props {
 }
 
 // Eigene Seite unter eigener Domain (apps/developers); lokal ihr Dev-Server (.env.development).
-const developers = import.meta.env.PUBLIC_DEVELOPERS_URL ?? 'https://developers.eigen-platform.com';
+const developers = import.meta.env.PUBLIC_DEVELOPERS_URL ?? 'https://developer.eigen-platform.com';
 const { command, href = developers } = Astro.props;
 ---
 

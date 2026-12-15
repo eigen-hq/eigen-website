@@ -46,7 +46,7 @@ export const navigation: NavSection[] = [
 	// Compliance (DSGVO, Auftragsverarbeitung, Serverstandorte: Rechenzentrum, Self-Hosting) und
 	// Open Source sind Gründe, Eigen zu vertrauen, darum stehen sie beim Produkt und nicht bei
 	// den Pflichtangaben.
-	section('Produkt', '/produkt', ['Platform', 'Workspace', 'Compliance', 'Open Source']),
+	section('Produkt', '/produkt', ['Platform', 'Workspace', 'Compliance', 'Open Source', 'Für Entwickler']),
 	section('Rechtliches', '/rechtliches', ['Impressum', 'Datenschutz', 'AGB', 'AVV']),
 	// Blog (Artikel und Vergleiche mit Microsoft 365, Google Workspace, Nextcloud …) vorerst
 	// ausgeblendet: zum Aktivieren 'Blog' hinten anfügen und in UeberUns.astro das Kapitel einkommentieren.

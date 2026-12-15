@@ -1,8 +1,10 @@
 # Baut beide Seiten des Monorepos (Bun-Workspace: apps/* brauchen packages/brand) und liefert eine
 # davon statisch aus. Welche, sagt SITE beim Start: website (Standard, eigen-platform.com) oder
-# developers (developers.eigen-platform.com). Auf Eigen: Deploy aus dem Repository-Root, die
+# developers (developer.eigen-platform.com). Auf Eigen: Deploy aus dem Repository-Root, die
 # Entwickler-Seite mit der Einstellung SITE=developers.
-FROM node:24-slim AS build
+# Gebaut wird auf der Architektur der Build-Maschine: heraus kommen nur statische Dateien. Die
+# letzte Stufe kopiert sie bloß (kein RUN) und läuft so auf amd64 wie auf arm64.
+FROM --platform=$BUILDPLATFORM node:24-slim AS build
 WORKDIR /src
 RUN npm install -g bun@1.3.13
 # Erst nur die Paketlisten: Abhängigkeiten bleiben im Cache, solange sie sich nicht ändern.

@@ -2,7 +2,7 @@
 /**
  * Inhalt der Produkt-Seite (Panel neben dem Menü, HeroLayout). Kapitel wie im Menü
  * (navigation.ts): Platform, Workspace und Compliance, danach Open Source
- * (OpenSource.astro).
+ * (OpenSource.astro) und Für Entwickler (FuerEntwickler.astro, Link zur Seite für Entwickler).
  * Zielgruppe: kleine Firmen (5–15 Personen) ohne eigene IT, deren Arbeit ganz digital ist.
  * Platform zuerst: „Lena fängt Montag an“ ist der stärkste Moment (Konten, Zugänge, Updates
  * ohne IT-Abteilung). Dann die Brücke zu Workspace, das darauf läuft. Der Assistent (KI der Wahl,
@@ -28,6 +28,7 @@ import ItAlltag from '../produkt/ItAlltag.astro';
 import Bruecke from '../produkt/Bruecke.astro';
 import Datenweg from '../produkt/Datenweg.astro';
 import OpenSource from './OpenSource.astro';
+import FuerEntwickler from './FuerEntwickler.astro';
 
 ---
 
@@ -89,6 +90,7 @@ import OpenSource from './OpenSource.astro';
 </article>
 
 <OpenSource />
+<FuerEntwickler />
 
 <style>
 	/* Kapitel folgen direkt aufeinander wie bei Preise (nicht eins pro Panelhöhe), Seite liest sich am Stück. */

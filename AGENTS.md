@@ -3,7 +3,7 @@
 Ein Repo, zwei Seiten, eine Marke (Bun-Workspaces):
 
 - `apps/website` – eigen-platform.com, die Website für Firmen (Hero mit Panels).
-- `apps/developers` – developers.eigen-platform.com, die Seite für Entwickler (scrollbar, immer dunkel).
+- `apps/developers` – developer.eigen-platform.com, die Seite für Entwickler (scrollbar, immer dunkel).
 - `packages/brand` (`@eigen/brand`) – was beide teilen: Tokens (`tokens.css`), Icons (`Icon.astro`,
   `icons.ts`, `icons/`), Logo und Favicons. Nur Marke, kein Layout: was nur eine Seite braucht,
   bleibt in ihrer App (z. B. `apps/website/src/styles/layout.css`).

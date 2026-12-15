@@ -1,0 +1,110 @@
+---
+/**
+ * Kapitel „Für Entwickler“ der Produkt-Seite (Menü: Produkt, Link „Für Entwickler“): ein Satz, was
+ * Eigen für Leute bietet, die selbst Apps bauen, und eine dunkle Karte zur eigenen Seite für
+ * Entwickler (apps/developers). Die Karte zeigt deren Hero in klein: dunkel und eckig wie dort.
+ * Auf der Seite für Entwickler selbst ist das Kapitel ausgeblendet (WebsitePanel.astro).
+ */
+import Icon from '@eigen/brand/Icon.astro';
+import PanelTitle from '../panel/PanelTitle.astro';
+
+// Eigene Seite unter eigener Domain; lokal ihr Dev-Server (.env.development).
+const developers = import.meta.env.PUBLIC_DEVELOPERS_URL ?? 'https://developer.eigen-platform.com';
+const host = new URL(developers).host;
+---
+
+<article class="chapter" id="fuer-entwickler" data-chapter>
+	<header class="head">
+		<PanelTitle level={2} title="Für Entwickler" hint="Eigene Apps auf Eigen" />
+		<p class="text">
+			Wer selbst Apps baut, bekommt Login, Rollen, Mail, KI-Modelle, Datenbank und Backups von Eigen. Die App sagt in einer
+			Datei, was sie braucht. Für Entwickler ist das kostenlos.
+		</p>
+	</header>
+
+	<a class="dev-card" href={developers}>
+		<span class="dev-title">Von der Demo zum <strong>Launch</strong> mit einer <strong>Datei</strong></span>
+		<span class="dev-foot">
+			<code>{host}</code>
+			<Icon class="dev-arrow" name="arrow-up-right" size={20} />
+		</span>
+	</a>
+</article>
+
+<style>
+	/* Kapitel wie die übrigen der Produkt-Seite. */
+	.chapter {
+		display: flex;
+		flex-direction: column;
+		gap: var(--layout-section);
+		scroll-margin-top: var(--chapter-offset, 0px);
+	}
+
+	:global(.chapter) + .chapter {
+		margin-top: var(--space-16);
+	}
+
+	.head {
+		display: flex;
+		flex-direction: column;
+		gap: var(--layout-inner);
+	}
+
+	.text {
+		color: var(--color-text-secondary);
+		font-size: var(--text-16);
+		line-height: 1.3;
+	}
+
+	/* Dunkle, eckige Karte wie die Seite für Entwickler; ganze Fläche ist der Link. */
+	.dev-card {
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+		gap: var(--space-12);
+		min-height: 12rem;
+		padding: var(--space-8);
+		background: #0c0c0d;
+		color: #fff;
+		text-decoration: none;
+		transition: background-color 0.4s ease;
+	}
+
+	.dev-card:hover {
+		background: #18181a;
+	}
+
+	.dev-title {
+		max-width: 16em;
+		font-size: var(--text-32);
+		font-weight: var(--weight-light, 300);
+		line-height: 1.1;
+		letter-spacing: -0.02em;
+	}
+
+	.dev-title strong {
+		font-weight: var(--weight-bold, 700);
+	}
+
+	.dev-foot {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-4);
+		color: rgb(255 255 255 / 0.6);
+		font-size: var(--text-14);
+		transition: color 0.4s ease;
+	}
+
+	.dev-card:hover .dev-foot {
+		color: #fff;
+	}
+
+	.dev-foot :global(.dev-arrow) {
+		transition: transform 0.4s ease;
+	}
+
+	.dev-card:hover .dev-foot :global(.dev-arrow) {
+		transform: translate(3px, -3px);
+	}
+</style>
