@@ -1,10 +1,12 @@
 ---
 /**
- * Kapitel der Developer-Seite, gebaut wie ein Kapitel im Panel der Website (PanelTitle): Überschrift,
- * darunter eine Zeile in der Farbe des Kapitels (der eine Akzent je Kapitel), dann kurzer Text.
- * Daneben ein Bild (Slot „visual“), darunter auf Wunsch eine kurze Liste (Slot „list“).
+ * Kapitel der Developer-Seite, gebaut wie ein Kapitel im Panel der Website (PanelTitle): oben links
+ * Überschrift und eine Zeile in der Farbe des Kapitels (der eine Akzent je Kapitel), rechts daneben
+ * kurzer Text. Darunter über die volle Breite eine Bühne: links das Bild (Slot „visual“), rechts ein
+ * eigenes Element je Kapitel (Slot „aside“, meist ein Baustein aus React Bits), damit kein Kapitel
+ * aussieht wie das andere. Ganz unten auf Wunsch eine kurze Liste (Slot „list“).
  * title: Teile in *Sternchen* stehen fett.
- * flip: Bild links, Text rechts (abwechselnd, damit nicht alles gleich steht).
+ * flip: Bild auf der Bühne rechts statt links (abwechselnd, damit nicht alles gleich steht).
  */
 interface Props {
 	id: string;
@@ -20,17 +22,28 @@ const parts = title.split('*').map((text, i) => ({ text, bold: i % 2 === 1 }));
 ---
 
 <section class:list={['chapter', { flip }]} id={id} aria-labelledby={`${id}-title`} style={`--tone: var(--color-accent-${tone}-on-dark)`}>
-	<div class="text" data-reveal>
-		<h2 id={`${id}-title`}>{parts.map((p) => (p.bold ? <strong>{p.text}</strong> : p.text))}</h2>
-		<p class="hint">{hint}</p>
+	<div class="head" data-reveal>
+		<div class="title">
+			<h2 id={`${id}-title`}>{parts.map((p) => (p.bold ? <strong>{p.text}</strong> : p.text))}</h2>
+			<p class="hint">{hint}</p>
+		</div>
 		<div class="body"><slot /></div>
 	</div>
-	<div class="visual" data-reveal style="--d: 1">
-		<slot name="visual" />
+	<div class="band" data-reveal style="--d: 1">
+		<div class="visual">
+			<slot name="visual" />
+		</div>
+		{
+			Astro.slots.has('aside') && (
+				<div class="aside">
+					<slot name="aside" />
+				</div>
+			)
+		}
 	</div>
 	{
 		Astro.slots.has('list') && (
-			<div class="list" data-reveal>
+			<div class="list" data-reveal style="--d: 2">
 				<slot name="list" />
 			</div>
 		)
@@ -39,32 +52,37 @@ const parts = title.split('*').map((text, i) => ({ text, bold: i % 2 === 1 }));
 
 <style>
 	.chapter {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-		grid-template-areas:
-			'text visual'
-			'list list';
-		align-items: center;
-		column-gap: var(--space-24);
-		row-gap: var(--space-16);
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-12);
 		max-width: calc(1200px + 2 * var(--panel-pad));
 		margin: 0 auto;
-		padding: var(--space-32) var(--panel-pad) 0;
+		padding: var(--space-24) var(--panel-pad) 0;
 		/* Sprung aus dem Menü: Überschrift nicht unter der festen Kopfzeile. */
 		scroll-margin-top: var(--space-12);
 	}
 
-	.flip {
-		grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-		grid-template-areas:
-			'visual text'
-			'list list';
+	/* Oben: Überschrift links, Text rechts, beide oben bündig. */
+	.head {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		align-items: start;
+		gap: var(--space-6) var(--space-16);
 	}
 
-	.text {
-		grid-area: text;
-		display: flex;
-		flex-direction: column;
+	/* Bühne: eine Stufe heller als die Seite, ohne Rahmen. Bild und eigenes Element nebeneinander. */
+	.band {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		grid-template-areas: 'visual aside';
+		align-items: center;
+		gap: var(--space-16);
+		padding: var(--space-16);
+		background: #0b0b0b;
+	}
+
+	.flip .band {
+		grid-template-areas: 'aside visual';
 	}
 
 	.visual {
@@ -72,8 +90,10 @@ const parts = title.split('*').map((text, i) => ({ text, bold: i % 2 === 1 }));
 		min-width: 0;
 	}
 
-	.list {
-		grid-area: list;
+	.aside {
+		grid-area: aside;
+		min-width: 0;
+		height: 100%;
 	}
 
 	h2 {
@@ -100,7 +120,6 @@ const parts = title.split('*').map((text, i) => ({ text, bold: i % 2 === 1 }));
 		display: flex;
 		flex-direction: column;
 		gap: var(--layout-inner);
-		margin-top: var(--space-6);
 		color: var(--color-dark-text-secondary);
 		font-size: var(--text-16);
 		line-height: 1.6;
@@ -112,19 +131,31 @@ const parts = title.split('*').map((text, i) => ({ text, bold: i % 2 === 1 }));
 	}
 
 	@media (max-width: 960px) {
-		.chapter,
-		.flip {
+		.chapter {
+			gap: var(--space-10);
+			padding-top: var(--space-16);
+		}
+
+		.head {
 			grid-template-columns: minmax(0, 1fr);
-			grid-template-areas:
-				'text'
-				'visual'
-				'list';
-			row-gap: var(--space-12);
-			padding-top: var(--space-24);
+		}
+
+		.band,
+		.flip .band {
+			grid-template-columns: minmax(0, 1fr);
+			grid-template-areas: 'visual' 'aside';
+			gap: var(--space-10);
+			padding: var(--space-8);
 		}
 
 		h2 {
 			font-size: var(--text-24);
+		}
+	}
+
+	@media (max-width: 560px) {
+		.band {
+			padding: var(--space-4);
 		}
 	}
 </style>

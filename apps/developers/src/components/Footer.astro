@@ -1,11 +1,8 @@
 ---
 /**
- * Footer der Developer-Seite als Schlussbild, wie bei Design-Studios gerade üblich: oben eine Zeile
- * mit Kontakt und die Links in Spalten, darunter der Schriftzug „Eigen“ über die volle Breite, aus
- * Pixeln in den Farben der Hügelwiese aus dem Hero (scripts/wordmark.ts), ganz unten eine Leiste.
- *
- * Aufdecken: Passt der Footer ganz ins Fenster, bleibt er unten stehen und der Inhalt darüber schiebt
- * sich weg (position: sticky, nur transform-frei). Ob er passt, setzt das Skript (.is-reveal).
+ * Footer der Developer-Seite als ein hoher Block, wie bei Design-Studios gerade üblich: links
+ * Kontakt, Links und die Leiste mit ©, rechts das Bild als Akzent der Marke: das Zeichen von Eigen,
+ * gebaut aus den Pixeln der Hügelwiese aus dem Hero (scripts/art.ts).
  */
 import { getImage } from 'astro:assets';
 import heroPhoto from '@eigen/brand/photos/hero-photo.jpg';
@@ -24,38 +21,34 @@ const meadow = await getImage({ src: heroPhoto, width: 480, format: 'webp' });
 const year = new Date().getFullYear();
 ---
 
-<footer class="foot" data-foot>
-	<div class="inner">
-		<div class="top">
-			<div class="lead">
-				<p class="line">Fragen zur Plattform? <strong>Eine Mail genügt.</strong></p>
-				<a class="mail" href={`mailto:${contact}`}>{contact}</a>
-			</div>
-			<nav class="cols" aria-label="Weiteres">
-				<div class="col">
-					<h2>Website</h2>
-					<a href={`${website}/produkt`}>Produkt</a>
-					<a href={`${website}/preise`}>Preise</a>
-					<a href={`${website}/ueber-uns`}>Über uns</a>
-				</div>
-				<div class="col">
-					<h2>Entwickeln</h2>
-					<a href={`${repo}/blob/main/docs/app-manifest.md`} target="_blank" rel="noopener">Manifest-Referenz</a>
-					<a href={`${repo}/blob/main/docs/installation.md`} target="_blank" rel="noopener">Installation</a>
-					<a href={`${repo}/tree/main/catalog`} target="_blank" rel="noopener">Katalog</a>
-					<a href={github} target="_blank" rel="noopener">GitHub</a>
-				</div>
-				<div class="col">
-					<h2>Rechtliches</h2>
-					{legalLinks.map((l) => <a href={l.href}>{l.label}</a>)}
-				</div>
-			</nav>
+<footer class="foot">
+	<div class="block">
+		<div class="lead">
+			<p class="line">Fragen zur Plattform? <strong>Eine Mail genügt.</strong></p>
+			<a class="mail" href={`mailto:${contact}`}>{contact}</a>
 		</div>
-
-		<a class="mark" href={website} aria-label="Eigen, zur Website">
-			<canvas data-wordmark data-src={meadow.src} data-text="Eigen" aria-hidden="true"></canvas>
-		</a>
-
+		<nav class="cols" aria-label="Weiteres">
+			<div class="col">
+				<h2>Website</h2>
+				<a href={`${website}/produkt`}>Produkt</a>
+				<a href={`${website}/preise`}>Preise</a>
+				<a href={`${website}/ueber-uns`}>Über uns</a>
+			</div>
+			<div class="col">
+				<h2>Entwickeln</h2>
+				<a href={`${repo}/blob/main/docs/app-manifest.md`} target="_blank" rel="noopener">Manifest-Referenz</a>
+				<a href={`${repo}/blob/main/docs/installation.md`} target="_blank" rel="noopener">Installation</a>
+				<a href={`${repo}/tree/main/catalog`} target="_blank" rel="noopener">Katalog</a>
+				<a href={github} target="_blank" rel="noopener">GitHub</a>
+			</div>
+			<div class="col">
+				<h2>Rechtliches</h2>
+				{legalLinks.map((l) => <a href={l.href}>{l.label}</a>)}
+			</div>
+		</nav>
+		<div class="art">
+			<canvas data-art data-src={meadow.src} aria-hidden="true"></canvas>
+		</div>
 		<div class="bar">
 			<span>© {year} Eigen</span>
 			<span>Gehostet in Deutschland</span>
@@ -66,34 +59,29 @@ const year = new Date().getFullYear();
 
 <style>
 	.foot {
-		position: relative;
+		padding: var(--space-32) var(--panel-pad) max(var(--panel-pad), env(safe-area-inset-bottom));
 		background: var(--color-dark-bg);
 	}
 
-	/* Aufdecken: der Inhalt davor liegt höher (index.astro, .sheet-body) und schiebt sich weg. */
-	.foot:global(.is-reveal) {
-		position: sticky;
-		bottom: 0;
-		z-index: 0;
-	}
-
-	.inner {
-		display: flex;
-		flex-direction: column;
-		gap: var(--space-16);
-		max-width: calc(1200px + 2 * var(--panel-pad));
+	/* Ein Block wie die Bühnen der Kapitel: links Text und Links, rechts das Zeichen. */
+	.block {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 560px);
+		grid-template-rows: auto 1fr auto;
+		grid-template-areas:
+			'lead art'
+			'cols art'
+			'bar art';
+		column-gap: var(--space-16);
+		row-gap: var(--space-12);
+		max-width: 1200px;
 		margin: 0 auto;
-		padding: var(--space-24) var(--panel-pad) max(var(--space-6), env(safe-area-inset-bottom));
-	}
-
-	.top {
-		display: flex;
-		justify-content: space-between;
-		align-items: flex-start;
-		gap: var(--space-16);
+		padding: var(--space-16);
+		background: #0b0b0b;
 	}
 
 	.lead {
+		grid-area: lead;
 		display: flex;
 		flex-direction: column;
 		gap: var(--layout-tight);
@@ -129,8 +117,10 @@ const year = new Date().getFullYear();
 	}
 
 	.cols {
+		grid-area: cols;
 		display: flex;
-		gap: var(--space-16);
+		align-items: flex-start;
+		gap: var(--space-12);
 	}
 
 	.col {
@@ -158,25 +148,23 @@ const year = new Date().getFullYear();
 		color: var(--color-dark-text);
 	}
 
-	/* Schriftzug: Schrift wie die Marke, das Skript liest sie aus und rechnet sie in Pixel. */
-	.mark {
-		display: block;
+	/* Quadrat; vor dem Laden hält es seine Höhe, damit nichts springt. */
+	.art {
+		grid-area: art;
+		align-self: center;
+		aspect-ratio: 1;
 		line-height: 0;
 	}
 
-	.mark canvas {
+	.art canvas {
 		display: block;
-		max-width: 100%;
-		font-family: var(--font-sans);
-		font-weight: var(--weight-bold);
 	}
 
 	.bar {
+		grid-area: bar;
 		display: flex;
-		justify-content: space-between;
-		gap: var(--space-6);
-		padding-top: var(--space-6);
-		border-top: 1px solid rgb(255 255 255 / 0.12);
+		flex-wrap: wrap;
+		gap: var(--space-3) var(--space-8);
 		color: var(--color-dark-text-secondary);
 		font-size: var(--text-14);
 	}
@@ -197,34 +185,38 @@ const year = new Date().getFullYear();
 	}
 
 	@media (max-width: 960px) {
+		.block {
+			grid-template-columns: minmax(0, 1fr);
+			grid-template-rows: auto;
+			grid-template-areas: 'lead' 'art' 'cols' 'bar';
+			padding: var(--space-8);
+			row-gap: var(--space-10);
+		}
+
+		.art {
+			width: min(100%, 480px);
+			justify-self: center;
+		}
+
 		.line {
 			font-size: var(--text-24);
 		}
 	}
 
 	@media (max-width: 760px) {
-		.inner {
-			gap: var(--space-12);
+		.foot {
+			padding-top: var(--space-24);
+			/* Platz für den festen Knopf „Ich will Eigen nur benutzen“ unten rechts (BackLink). */
+			padding-bottom: calc(var(--space-6) + var(--size-control-s) + var(--space-6));
 		}
 
-		.top {
-			flex-direction: column;
-			gap: var(--space-10);
+		.block {
+			padding: var(--space-6);
 		}
 
 		.cols {
 			flex-wrap: wrap;
 			gap: var(--space-10) var(--space-12);
-		}
-
-		/* Platz für den festen Knopf „Ich will Eigen nur benutzen“ unten rechts (BackLink). */
-		.inner {
-			padding-bottom: calc(var(--space-6) + var(--size-control-s) + var(--space-6));
-		}
-
-		.bar {
-			flex-wrap: wrap;
-			gap: var(--space-3) var(--space-6);
 		}
 	}
 </style>

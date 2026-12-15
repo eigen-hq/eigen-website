@@ -1,0 +1,41 @@
+---
+/** Betrieb: Zeit bis zum nächsten stündlichen Backup, live. */
+import BackupClock from '../react/BackupClock';
+---
+
+<div class="backup">
+	<BackupClock client:visible fontSize={112} />
+	<p>bis zum nächsten Backup. Eins jede Stunde, dazu eins vor jedem Update.</p>
+</div>
+
+<style>
+	.backup {
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		gap: var(--space-4);
+		height: 100%;
+	}
+
+	.backup :global(.backup-clock) {
+		display: flex;
+		align-items: center;
+		font-variant-numeric: tabular-nums;
+		letter-spacing: -0.03em;
+		line-height: 1;
+	}
+
+	p {
+		margin: 0;
+		max-width: 22em;
+		color: var(--color-dark-text-secondary);
+		font-size: var(--text-16);
+		line-height: 1.5;
+	}
+
+	@media (max-width: 560px) {
+		.backup :global(.backup-clock) {
+			font-size: 72px;
+		}
+	}
+</style>

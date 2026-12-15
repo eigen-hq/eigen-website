@@ -1,0 +1,55 @@
+---
+/**
+ * Deploy: was Eigen im Repository findet, als zwei Laufbänder gegeneinander (LogoLoop aus React Bits).
+ * Dateinamen statt Logos, in Mono wie im Code.
+ */
+import LogoLoop from '../react/LogoLoop/LogoLoop';
+
+const one = ['Dockerfile', 'compose.yaml', 'package.json', 'go.mod', 'requirements.txt'];
+const two = ['Cargo.toml', 'composer.json', 'Gemfile', 'pom.xml', 'pyproject.toml'];
+const row = (names: string[]) => names.map((name) => ({ node: name, title: name }));
+---
+
+<div class="stack">
+	<p class="lead">Ein Repository reicht. Eigen findet, womit gebaut wird.</p>
+	<div class="loops" aria-hidden="true">
+		<LogoLoop client:visible logos={row(one)} speed={36} direction="left" logoHeight={32} gap={48} fadeOut fadeOutColor="#0b0b0b" draggable={false} ariaLabel="Erkannte Dateien" />
+		<LogoLoop client:visible logos={row(two)} speed={36} direction="right" logoHeight={32} gap={48} fadeOut fadeOutColor="#0b0b0b" draggable={false} ariaLabel="Erkannte Dateien" />
+	</div>
+</div>
+
+<style>
+	.stack {
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		gap: var(--space-10);
+		height: 100%;
+	}
+
+	.lead {
+		margin: 0;
+		font-size: var(--text-24);
+		line-height: 1.3;
+		text-wrap: balance;
+	}
+
+	.loops {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-6);
+		font-family: var(--font-mono);
+		font-size: var(--text-24);
+		color: var(--color-dark-text-secondary);
+	}
+
+	@media (max-width: 560px) {
+		.lead {
+			font-size: var(--text-20, 20px);
+		}
+
+		.loops {
+			font-size: var(--text-16);
+		}
+	}
+</style>

@@ -4,7 +4,7 @@
  * Seitenwechsel: läuft einmal beim Laden.
  */
 import { initPixels } from './pixels';
-import { initWordmark } from './wordmark';
+import { initArt } from './art';
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const root = document.querySelector<HTMLElement>('.dev');
@@ -84,7 +84,6 @@ if (root) {
 	const pixels = root.querySelector<HTMLCanvasElement>('[data-pixels]');
 	if (pixels) initPixels(pixels);
 
-	const wordmark = root.querySelector<HTMLCanvasElement>('[data-wordmark]');
-	const foot = root.querySelector<HTMLElement>('[data-foot]');
-	if (wordmark && foot) initWordmark(wordmark, foot);
+	const art = root.querySelector<HTMLCanvasElement>('[data-art]');
+	if (art) initArt(art);
 }

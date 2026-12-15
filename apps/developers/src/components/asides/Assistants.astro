@@ -1,0 +1,37 @@
+---
+/** Workspace: Assistenten, die die Werkzeuge der App bekommen. Fett folgt dem Cursor. */
+import AssistantNames from '../react/AssistantNames';
+
+const names = ['Claude', 'ChatGPT', 'Cursor', 'VS Code'];
+---
+
+<div class="assistants">
+	<AssistantNames client:visible names={names} />
+	<p>und jeder andere MCP-Client, mit den Rechten der Person, die fragt.</p>
+</div>
+
+<style>
+	.assistants {
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		gap: var(--space-6);
+		height: 100%;
+	}
+
+	.assistants :global(.names) {
+		display: flex;
+		flex-direction: column;
+		font-size: clamp(48px, 6vw, 88px);
+		line-height: 1;
+		letter-spacing: -0.02em;
+	}
+
+	p {
+		margin: 0;
+		max-width: 22em;
+		color: var(--color-dark-text-secondary);
+		font-size: var(--text-16);
+		line-height: 1.5;
+	}
+</style>

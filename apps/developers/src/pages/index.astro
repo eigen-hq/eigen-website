@@ -24,13 +24,18 @@ import WebsitePanel from '../components/WebsitePanel.astro';
 import Footer from '../components/Footer.astro';
 import Chapter from '../components/Chapter.astro';
 import FeatureList from '../components/FeatureList.astro';
+import ServiceTiles from '../components/asides/ServiceTiles.astro';
+import StackLoop from '../components/asides/StackLoop.astro';
+import Assistants from '../components/asides/Assistants.astro';
+import BackupTimer from '../components/asides/BackupTimer.astro';
+import CatalogLoop from '../components/asides/CatalogLoop.astro';
 import Sprint from '../components/visuals/Sprint.astro';
 import Deploy from '../components/visuals/Deploy.astro';
 import Assistant from '../components/visuals/Assistant.astro';
 import Rollback from '../components/visuals/Rollback.astro';
 import CatalogPr from '../components/visuals/CatalogPr.astro';
 import { website, waitlist } from '../lib/links';
-import { getImage } from 'astro:assets';
+import { getImage, Image } from 'astro:assets';
 import heroPhoto from '@eigen/brand/photos/hero-photo.jpg';
 
 const install = 'curl -fsSL https://get.eigen-platform.com | bash';
@@ -38,21 +43,33 @@ const github = 'https://github.com/eigen-hq/eigen-platform';
 const docs = `${github}/tree/main/docs`;
 /** Titelbild der Website: wird ohnehin in grobe Pixel zerlegt, eine kleine Fassung reicht. */
 const heroPixels = await getImage({ src: heroPhoto, width: 480, format: 'webp' });
-// Scharfes Foto für den Anfang des Intros, danach zerfällt es in Pixel (scripts/pixels.ts).
-const heroSharp = await getImage({ src: heroPhoto, width: 1600, format: 'webp' });
 
 /** Hero: das Manifest einer App, so kurz wie möglich. */
+/** Manifest im Hero: ein Beispiel, das zeigt, was eine Zeile alles bringt. Nur Felder aus
+ *  docs/app-manifest.md, die Kommentare sagen, was die Plattform daraus macht. */
 const heroYaml = `
 needs:
   database:
-    engine: postgres
-  mail: true
+    engine: postgres     # gesichert
+  bucket: true           # S3 für Belege
+  mail: true             # eigener Absender
   models:
-    - name: default
+    - name: default      # KI der Zelle
+    - name: fast
+      model: fast        # kurze Aufgaben
+  speech: true           # Diktat zu Text
+  turn: true             # Calls im Browser
+  context: true          # ins Firmenwissen
 access:
-  subdomain: zeit
+  subdomain: zeit        # zeit.acme.de
   auth:
-    mode: oidc
+    mode: oidc           # Firmenkonto, 2FA
+  groups: [team, buero]  # nur diese Gruppen
+mcp:
+  path: /mcp             # für Claude, ChatGPT
+backup:
+  schedule: hourly       # jede Stunde
+autoUpdate: true         # mit Rollback
 `;
 
 const dienste = [
@@ -101,8 +118,24 @@ const betrieb = [
 
 		<main>
 			<!-- ---------- Hero: Pixelbild der Website-Landschaft, links der Satz, rechts das Manifest ---------- -->
-			<section class="hero" id="top" aria-labelledby="dev-title">
-				<canvas class="pixels" data-pixels data-src={heroPixels.src} data-photo={heroSharp.src} aria-hidden="true"></canvas>
+			<!-- --veil: 0 = Foto noch hell, pixels.ts zieht es mit dem Zerfall auf 1 (abgedunkelt). -->
+			<section class="hero" id="top" aria-labelledby="dev-title" style="--veil: 0">
+				<!-- Erst das Foto, genau wie auf der Website (gleiche Größen, gleicher Ausschnitt): man kommt meist
+				     von dort. Darüber zerfällt es dann in Pixel (scripts/pixels.ts). -->
+				<Image
+					class="photo"
+					data-photo
+					src={heroPhoto}
+					alt=""
+					widths={[960, 1600, 2499]}
+					sizes="110vw"
+					format="webp"
+					quality={82}
+					decoding="async"
+					loading="eager"
+					fetchpriority="high"
+				/>
+				<canvas class="pixels" data-pixels data-src={heroPixels.src} aria-hidden="true"></canvas>
 				<div class="hero-inner">
 					<div class="hero-copy">
 						<h1 id="dev-title" class="hero-title">
@@ -143,7 +176,7 @@ const betrieb = [
 						davon ein Feld im Manifest. Den Dienst dahinter betreibt Eigen.
 					</p>
 					<Sprint slot="visual" />
-					<FeatureList slot="list" items={dienste} label="Dienste der Plattform" />
+					<ServiceTiles slot="aside" items={dienste} />
 				</Chapter>
 
 				<Chapter id="deploy" title="Ein Repository rein, *eine Adresse mit HTTPS* raus." hint="Das Manifest kommt erst, wenn die App es braucht." tone="green" flip>
@@ -156,6 +189,7 @@ const betrieb = [
 						von selbst nach.
 					</p>
 					<Deploy slot="visual" />
+					<StackLoop slot="aside" />
 				</Chapter>
 
 				<Chapter id="workspace" title="Die Leute sind *schon angemeldet*." hint="Und ihre Assistenten kennen die App." tone="red">
@@ -164,6 +198,7 @@ const betrieb = [
 						sie ihre Werkzeuge an Claude, ChatGPT und andere Assistenten weiter, immer mit den Rechten der Person, die fragt.
 					</p>
 					<Assistant slot="visual" />
+					<Assistants slot="aside" />
 				</Chapter>
 
 				<Chapter id="betrieb" title="Betrieb *ohne eigenes Ops-Team*." hint="Nach dem ersten Deploy übernimmt die Plattform." tone="yellow" flip>
@@ -172,6 +207,7 @@ const betrieb = [
 						Version davor zurück und sagt dem Admin Bescheid.
 					</p>
 					<Rollback slot="visual" />
+					<BackupTimer slot="aside" />
 					<FeatureList slot="list" items={betrieb} label="Betrieb durch die Plattform" />
 				</Chapter>
 
@@ -182,6 +218,7 @@ const betrieb = [
 						kostenlos.
 					</p>
 					<CatalogPr slot="visual" />
+					<CatalogLoop slot="aside" />
 				</Chapter>
 
 				<!-- ---------- Schluss: wo die erste App läuft ---------- -->
@@ -400,18 +437,24 @@ const betrieb = [
 		isolation: isolate;
 	}
 
+	/* Foto wie auf der Website: ragt 5 % über den Rahmen (HeroBackground.astro). */
+	.photo {
+		position: absolute;
+		inset: -5%;
+		z-index: -3;
+		width: 110%;
+		height: 110%;
+		max-width: none;
+		object-fit: cover;
+	}
+
+	/* Pixel liegen über dem Foto; das Skript blendet jede Stufe selbst ein (anfangs durchsichtig). */
 	.pixels {
 		position: absolute;
 		inset: 0;
 		z-index: -2;
 		width: 100%;
 		height: 100%;
-		opacity: 0;
-		transition: opacity var(--dur-medium) ease;
-	}
-
-	.pixels[data-ready] {
-		opacity: 1;
 	}
 
 	/* Abdunkeln: links unter dem Satz und oben unter der Kopfzeile stärker, rechts sieht man die Wiese. */
@@ -420,10 +463,14 @@ const betrieb = [
 		position: absolute;
 		inset: 0;
 		z-index: -1;
+		/* Über dem scharfen Foto leichter, mit den Pixeln voll: pixels.ts setzt --veil (0 … 1) Bild
+		   für Bild im Takt des Zerfalls, ohne eigenen Übergang. Anfangs 0 (style am Hero). */
+		opacity: calc(0.55 + 0.45 * var(--veil, 1));
 		background:
 			linear-gradient(180deg, rgb(0 0 0 / 0.55), transparent 30%),
 			linear-gradient(90deg, rgb(0 0 0 / 0.72), rgb(0 0 0 / 0.35) 55%, rgb(0 0 0 / 0.2));
 	}
+
 
 	.hero-inner {
 		display: grid;
@@ -537,7 +584,9 @@ const betrieb = [
 	}
 
 	.hero-card :global(.code) {
-		padding: var(--space-6) var(--space-6) var(--space-8);
+		padding: var(--space-4) var(--space-6) var(--space-6);
+		font-size: 13px;
+		line-height: 1.6;
 	}
 
 	/* Hero beim Laden: Zeile für Zeile weich herein (ohne Skript, damit nichts aufblitzt). */
@@ -560,16 +609,6 @@ const betrieb = [
 		background: var(--color-dark-bg);
 	}
 
-	/* Inhalt liegt über dem Footer: der bleibt unten stehen und wird beim Scrollen aufgedeckt
-	   (Footer.astro). Unten eine feine Kante, damit man sieht, wo der Inhalt aufhört. */
-	.sheet-body {
-		position: relative;
-		z-index: 1;
-		padding-bottom: var(--space-32);
-		border-bottom: 1px solid rgb(255 255 255 / 0.12);
-		background: var(--color-dark-bg);
-	}
-
 	/* Erste Überschrift so weit vom Rand wie im Panel der Website. */
 	.sheet-body > :global(.chapter:first-child) {
 		padding-top: var(--panel-pad);
@@ -582,7 +621,7 @@ const betrieb = [
 		gap: var(--space-12);
 		max-width: calc(1200px + 2 * var(--panel-pad));
 		margin: 0 auto;
-		padding: var(--space-32) var(--panel-pad) 0;
+		padding: var(--space-24) var(--panel-pad) 0;
 	}
 
 	.start-head {
