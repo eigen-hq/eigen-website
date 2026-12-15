@@ -13,9 +13,9 @@ import type { StartSession } from './contact-session';
  */
 const script: { said: string; point: string; text?: string; ask?: string }[] = [
 	{
-		said: 'Hallo, wir sind eine kleine Agentur aus Leipzig, acht Leute.',
+		said: 'Hallo, wir sind eine kleine Agentur aus Leipzig, acht Personen.',
 		point: 'Agentur aus Leipzig, 8 Personen',
-		text: 'wir sind eine kleine Agentur aus Leipzig mit acht Leuten.',
+		text: 'wir sind eine kleine Agentur aus Leipzig mit acht Personen.',
 	},
 	{
 		said: 'Im Moment laufen Mail und Kalender über Google Workspace, dazu nutzen wir Slack.',
@@ -54,9 +54,9 @@ const script: { said: string; point: string; text?: string; ask?: string }[] = [
 		text: 'Unsere Domain würden wir gern behalten.',
 	},
 	{
-		said: 'Gibt es eigentlich auch eine kleine Einführung fürs Team?',
-		point: 'Frage: Einführung fürs Team?',
-		ask: 'Gibt es eine kleine Einführung fürs Team?',
+		said: 'Gibt es eigentlich auch eine kleine Einführung für das Team?',
+		point: 'Frage: Einführung für das Team?',
+		ask: 'Gibt es eine kleine Einführung für das Team?',
 	},
 ];
 

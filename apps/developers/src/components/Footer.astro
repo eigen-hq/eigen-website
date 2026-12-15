@@ -1,7 +1,7 @@
 ---
 /**
- * Footer der Developer-Seite über die ganze Breite: links Kontakt, Links und die Leiste mit ©,
- * rechts das Zeichen von Eigen aus den Pixeln der Hügelwiese aus dem Hero. Dahinter liegt ein
+ * Footer der Developer-Seite über die ganze Breite: links Kontakt, Links und die Leiste mit
+ * „Gehostet in Deutschland“ und „Nach oben“, rechts das Zeichen von Eigen aus den Pixeln der Hügelwiese aus dem Hero. Dahinter liegt ein
  * Raster aus feinen Punkten über den ganzen Footer, unten wachsen Hügel aus derselben Wiese; das
  * Zeichen steht darauf wie ein eigenes Stück Land (scripts/art.ts zeichnet alles auf einer Fläche).
  */
@@ -20,7 +20,6 @@ const repo = 'https://github.com/eigen-hq/eigen-platform';
 /** Kapitel Kontakt der Seite Über uns; geht hier als Panel auf (WebsitePanel). */
 const contact = `${website}/ueber-uns#kontakt`;
 const meadow = await getImage({ src: heroPhoto, width: 480, format: 'webp' });
-const year = new Date().getFullYear();
 ---
 
 <footer class="foot">
@@ -39,10 +38,10 @@ const year = new Date().getFullYear();
 			</div>
 			<div class="col">
 				<h2>Entwickeln</h2>
-				<a href={`${repo}/blob/main/docs/app-manifest.md`} target="_blank" rel="noopener">Manifest-Referenz</a>
-				<a href={`${repo}/blob/main/docs/installation.md`} target="_blank" rel="noopener">Installation</a>
-				<a href={`${repo}/tree/main/catalog`} target="_blank" rel="noopener">Katalog</a>
-				<a href={github} target="_blank" rel="noopener">GitHub</a>
+				<a class="ext" href={`${repo}/blob/main/docs/app-manifest.md`} target="_blank" rel="noopener">Manifest-Referenz<Icon class="ext-icon" name="arrow-up-right" size={14} /></a>
+				<a class="ext" href={`${repo}/blob/main/docs/installation.md`} target="_blank" rel="noopener">Installation<Icon class="ext-icon" name="arrow-up-right" size={14} /></a>
+				<a class="ext" href={`${repo}/tree/main/catalog`} target="_blank" rel="noopener">Katalog<Icon class="ext-icon" name="arrow-up-right" size={14} /></a>
+				<a class="ext" href={github} target="_blank" rel="noopener">GitHub<Icon class="ext-icon" name="arrow-up-right" size={14} /></a>
 			</div>
 			<div class="col">
 				<h2>Rechtliches</h2>
@@ -52,7 +51,6 @@ const year = new Date().getFullYear();
 		<!-- Platzhalter: hier zeichnet art.ts das Zeichen auf die Fläche dahinter. -->
 		<div class="art" data-art-mark></div>
 		<div class="bar">
-			<span>© {year} Eigen</span>
 			<span>Gehostet in Deutschland</span>
 			<a class="top-link" href="#top">Nach oben <Icon name="arrow-right" size={14} /></a>
 		</div>

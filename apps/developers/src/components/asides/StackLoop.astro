@@ -11,7 +11,7 @@ const row = (names: string[]) => names.map((name) => ({ node: name, title: name 
 ---
 
 <div class="stack">
-	<p class="lead">Ein Repository reicht. Eigen findet, womit gebaut wird.</p>
+	<p class="lead">Ein Repository genügt. Eigen erkennt, womit gebaut wird.</p>
 	<div class="loops" aria-hidden="true">
 		<LogoLoop client:visible logos={row(one)} speed={36} direction="left" logoHeight={32} gap={48} fadeOut fadeOutColor="#0b0b0b" draggable={false} ariaLabel="Erkannte Dateien" />
 		<LogoLoop client:visible logos={row(two)} speed={36} direction="right" logoHeight={32} gap={48} fadeOut fadeOutColor="#0b0b0b" draggable={false} ariaLabel="Erkannte Dateien" />

@@ -490,7 +490,7 @@ async function startLive() {
 	} catch (error) {
 		// Nicht stumm scheitern (z. B. Modul lädt nicht, Audio geht nicht): sagen, was geht.
 		console.error(error);
-		setStatus('Sprechen ließ sich gerade nicht starten. Schreib uns einfach.', true);
+		setStatus('Die Spracheingabe ließ sich nicht starten. Die Nachricht lässt sich auch schreiben.', true);
 	} finally {
 		starting = false;
 	}
@@ -505,7 +505,7 @@ async function beginLive(v: View) {
 	try {
 		stream = await navigator.mediaDevices.getUserMedia({ audio: true });
 	} catch {
-		setStatus('Kein Zugriff aufs Mikrofon. Schreib uns einfach.', true);
+		setStatus('Kein Zugriff auf das Mikrofon. Die Nachricht lässt sich auch schreiben.', true);
 		return;
 	}
 	// Panel inzwischen zu oder Seite gewechselt: gleich wieder freigeben.
@@ -621,7 +621,7 @@ function togglePause() {
 	const state = live;
 	if (!state || state.ended) return;
 	setPaused(state, !state.paused);
-	announce(state.paused ? 'Pausiert. Mikro ist stumm.' : 'Hört wieder zu.');
+	announce(state.paused ? 'Pausiert. Das Mikrofon ist stumm.' : 'Hört wieder zu.');
 }
 
 /** Mikro und Pegel frei; die Sitzung macht der Aufrufer zu. */
@@ -658,14 +658,14 @@ async function finishLive(focus = false) {
 	markFilled(form);
 	if (!points.length && !field?.value.trim()) {
 		setState('idle');
-		setStatus('Noch nichts gehört. Noch mal sprechen oder einfach schreiben.', true);
+		setStatus('Noch nichts zu hören. Bitte erneut sprechen oder die Nachricht schreiben.', true);
 		// „Tippen“ gedrückt: trotzdem ins Feld.
 		if (focus) field?.focus();
 		return;
 	}
 	setState('review');
 	requestAnimationFrame(() => markFilled(form));
-	setStatus(points.length ? 'Die Nachricht steht. Einmal drüberlesen, Mail dazu, dann senden.' : '');
+	setStatus(points.length ? 'Die Nachricht ist fertig. Bitte prüfen, Mail-Adresse ergänzen und senden.' : '');
 	announce('Fertig. Die Nachricht steht im Feld.');
 	// „Tippen“: ins Feld. Sonst Fokus vom verschwundenen „Fertig“ auf „Weiter erzählen“.
 	if (focus) field?.focus();
@@ -677,7 +677,7 @@ async function finishLive(focus = false) {
 function failLive() {
 	cancelLive();
 	setState('idle');
-	setStatus('Die Verbindung ist abgebrochen. Erzähl es gern noch mal oder schreib uns.', true);
+	setStatus('Die Verbindung ist abgebrochen. Bitte erneut sprechen oder die Nachricht schreiben.', true);
 }
 
 /** Abbrechen ohne Ergebnis (Panel zu, Seitenwechsel): alles frei, zurück zum Start. */
@@ -713,7 +713,7 @@ async function send(form: HTMLFormElement) {
 	const email = form.querySelector<HTMLInputElement>('input[name="email"]');
 	if (!message || !email) return;
 	if (!message.value.trim()) {
-		setStatus('Bitte schreib oder erzähl zuerst, worum es geht.', true);
+		setStatus('Bitte zuerst schreiben oder erzählen, worum es geht.', true);
 		message.focus();
 		return;
 	}
@@ -745,9 +745,9 @@ async function send(form: HTMLFormElement) {
 		clearConversation();
 		markFilled(form);
 		setState('idle');
-		setStatus('Danke, ist angekommen. Wir melden uns per Mail.');
+		setStatus('Vielen Dank, die Nachricht ist angekommen. Wir melden uns per Mail.');
 	} catch {
-		setStatus(`Senden hat nicht geklappt. Schreib uns gern direkt an ${contactEmail}.`, true);
+		setStatus(`Die Nachricht konnte nicht gesendet werden. Bitte direkt an ${contactEmail} schreiben.`, true);
 	}
 }
 

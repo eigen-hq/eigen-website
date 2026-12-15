@@ -111,8 +111,8 @@ const betrieb = [
 				<a href="#katalog">Katalog</a>
 			</nav>
 			<div class="nav-actions">
-				<a class="nav-doc" href={docs} target="_blank" rel="noopener">Docs</a>
-				<a class="btn btn-light btn-s" href={github} target="_blank" rel="noopener">GitHub</a>
+				<a class="ext nav-doc" href={docs} target="_blank" rel="noopener">Docs<Icon class="ext-icon" name="arrow-up-right" size={14} /></a>
+				<a class="ext btn btn-light btn-s" href={github} target="_blank" rel="noopener">GitHub<Icon class="ext-icon" name="arrow-up-right" size={14} /></a>
 			</div>
 		</header>
 
@@ -172,27 +172,27 @@ const betrieb = [
 				<div class="sheet-body">
 				<Chapter id="dienste" title="Login und Mail kosten *eine Zeile* statt einen Sprint." hint="Was jede App braucht, bringt die Plattform mit.">
 					<p>
-						Konten, Rollen, Mail und KI-Modelle baut sonst jede App von vorn und pflegt sie danach für immer. Auf Eigen ist jedes
+						Konten, Rollen, Mail und KI-Modelle baut sonst jede App von Grund auf neu und pflegt sie danach dauerhaft. Auf Eigen ist jedes
 						davon ein Feld im Manifest. Den Dienst dahinter betreibt Eigen.
 					</p>
 					<Sprint slot="visual" />
 					<ServiceTiles slot="aside" items={dienste} />
 				</Chapter>
 
-				<Chapter id="deploy" title="Ein Repository rein, *eine Adresse mit HTTPS* raus." hint="Das Manifest kommt erst, wenn die App es braucht." flip>
+				<Chapter id="deploy" title="Aus einem Repository wird *eine Adresse mit HTTPS*." hint="Das Manifest kommt erst, wenn die App es braucht." flip>
 					<p>
 						Eigen erkennt Dockerfile, Compose-Datei oder Sprache, baut das Image in der Zelle und zeigt vor dem Start, was die App
 						bekommt. Jeder Dienst kommt später als eine Zeile im Manifest dazu.
 					</p>
 					<p>
-						Gestartet wird in der Konsole, über die API oder direkt aus Claude und ChatGPT. Auf Wunsch kommt danach jeder neue Commit
-						von selbst nach.
+						Gestartet wird in der Konsole, über die API oder direkt aus Claude und ChatGPT. Auf Wunsch übernimmt Eigen danach jeden neuen
+						Commit automatisch.
 					</p>
 					<Deploy slot="visual" />
 					<StackLoop slot="aside" />
 				</Chapter>
 
-				<Chapter id="workspace" title="Die Leute sind *schon angemeldet*." hint="Und ihre Assistenten kennen die App.">
+				<Chapter id="workspace" title="Das ganze Team ist *schon angemeldet*." hint="Und die KI-Assistenten kennen die App bereits.">
 					<p>
 						Eine App auf Eigen steht neben Mail, Dateien und Dokumenten der Firma, mit denselben Konten und Gruppen. Über MCP gibt
 						sie ihre Werkzeuge an Claude, ChatGPT und andere Assistenten weiter, immer mit den Rechten der Person, die fragt.
@@ -203,8 +203,8 @@ const betrieb = [
 
 				<Chapter id="betrieb" title="Betrieb *ohne eigenes Ops-Team*." hint="Nach dem ersten Deploy übernimmt die Plattform." flip>
 					<p>
-						Vor jedem Update sichert Eigen Datenbank und Dateien. Wird die App danach nicht gesund, geht Eigen von selbst auf die
-						Version davor zurück und sagt dem Admin Bescheid.
+						Vor jedem Update sichert Eigen Datenbank und Dateien. Läuft die App danach nicht fehlerfrei, kehrt Eigen automatisch
+						zur vorherigen Version zurück und benachrichtigt den Admin.
 					</p>
 					<Rollback slot="visual" />
 					<BackupTimer slot="aside" />
@@ -230,12 +230,12 @@ const betrieb = [
 					<div class="hosts">
 						<article class="stage host" data-reveal style="--d: 1">
 							<h3><strong>Gehostet</strong> bei Eigen</h3>
-							<p>Eine Zelle im Rechenzentrum in Deutschland, betrieben von Eigen. Nichts aufzusetzen, die App läuft ab dem ersten Deploy.</p>
+							<p>Eine Zelle im Rechenzentrum in Deutschland, betrieben von Eigen. Ohne Einrichtung, die App läuft ab dem ersten Deploy.</p>
 							<a class="btn btn-light btn-l" href={waitlist}>Early Access</a>
 						</article>
 						<article class="stage host" data-reveal style="--d: 2">
 							<h3>Auf dem <strong>eigenen Server</strong></h3>
-							<p>Ubuntu 24.04, 4 Kerne, 8 GB RAM, 80 GB Platte und eine Domain. Ein Befehl richtet die ganze Zelle ein.</p>
+							<p>Ubuntu 24.04, 4 Kerne, 8 GB RAM, 80 GB Speicher und eine Domain. Ein Befehl richtet die ganze Zelle ein.</p>
 							<DevCopy command={install} />
 						</article>
 					</div>
