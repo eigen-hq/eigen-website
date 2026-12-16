@@ -20,7 +20,7 @@ const font = "'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',He
 const muted = '#808080';
 
 /** Rahmen: graue Fläche, Karte 600 px, Fuß. preheader erscheint in der Vorschau der Postfächer. */
-function frame(opts: { title: string; preheader: string; card: string; to: string }) {
+function frame(opts: { title: string; preheader: string; card: string }) {
 	const site = config.publicUrl;
 	return `<!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -39,7 +39,6 @@ function frame(opts: { title: string; preheader: string; card: string; to: strin
 <tr><td class="card pad" style="background:#ffffff;border-radius:24px;padding:48px;font-family:${font};color:#000000">${opts.card}</td></tr>
 <tr><td class="foot" style="padding:24px 48px 0;font-family:${font};font-size:12px;line-height:1.5;color:${muted}">
 <div style="font-weight:500">Eigen</div>
-<div style="padding-top:8px">Diese Mail ging an ${escape(opts.to)}, weil die Adresse auf eigen-platform.com für die Warteliste eingetragen wurde.</div>
 <div style="padding-top:8px"><a href="${site}/rechtliches#impressum" style="color:#4d4d4d;text-decoration:underline">Impressum</a>&nbsp;&nbsp;&nbsp;&nbsp;<a href="${site}/rechtliches#datenschutz" style="color:#4d4d4d;text-decoration:underline">Datenschutz</a></div>
 </td></tr>
 </table>
@@ -79,13 +78,13 @@ const button = (href: string, label: string) => `
 const rule = '<div style="margin-top:32px;height:1px;line-height:1px;font-size:1px;background:#e6e6e6">&nbsp;</div>';
 
 /** Bestätigung (Double-Opt-in): erste und bis zum Start einzige Mail. */
-export function waitlistConfirm(opts: { email: string; plan: string; confirm: string; leave: string }) {
+export function waitlistConfirm(opts: { email: string; plan: string; confirm: string }) {
 	const email = escape(opts.email);
 	const card = `${head('Fast geschafft', 'Noch die Adresse bestätigen.', button(opts.confirm, 'Adresse bestätigen'))}
 <div style="padding-top:32px;font-size:16px;line-height:1.5;color:#000">Vielen Dank für das Interesse an Eigen. Ein Klick auf den Knopf, und die Adresse <span style="font-weight:500">${email}</span> steht auf der Warteliste. Zum Start kommt eine Mail, vorher keine weiteren Nachrichten.</div>
 ${interest(opts.plan)}
 ${rule}
-<div style="padding-top:32px;font-size:13px;line-height:1.5;color:${muted}">Nicht selbst eingetragen? <a href="${opts.leave}" style="color:#000;font-weight:500;text-decoration:underline">Hier austragen</a>, die Adresse wird sofort gelöscht. Ohne Bestätigung verschwindet sie nach sieben Tagen von selbst.</div>`;
+<div style="padding-top:32px;font-size:13px;line-height:1.5;color:${muted}">Nicht selbst eingetragen? Dann diese Mail einfach ignorieren, ohne Bestätigung wird die Adresse nach sieben Tagen gelöscht.</div>`;
 
 	const text = [
 		'Fast geschafft',
@@ -96,19 +95,19 @@ ${rule}
 		'',
 		`Interesse an: ${planLabel(opts.plan)}`,
 		'',
-		'Zum Start kommt eine Mail, vorher keine weiteren Nachrichten. Ohne Bestätigung wird der Eintrag nach sieben Tagen gelöscht.',
+		'Zum Start kommt eine Mail, vorher keine weiteren Nachrichten.',
 		'',
-		'Nicht selbst eingetragen? Hier austragen, die Adresse wird sofort gelöscht:',
-		opts.leave,
+		'Nicht selbst eingetragen? Dann diese Mail einfach ignorieren, ohne Bestätigung wird die Adresse nach sieben Tagen gelöscht.',
 		'',
 		'Eigen',
-		config.publicUrl,
+		`Impressum: ${config.publicUrl}/rechtliches#impressum`,
+		`Datenschutz: ${config.publicUrl}/rechtliches#datenschutz`,
 	].join('\n');
 
 	return {
 		subject: 'Warteliste von Eigen: Adresse bestätigen',
 		text,
-		html: frame({ title: 'Adresse bestätigen', preheader: 'Ein Klick, dann steht die Adresse auf der Warteliste.', card, to: opts.email }),
+		html: frame({ title: 'Adresse bestätigen', preheader: 'Ein Klick, dann steht die Adresse auf der Warteliste.', card }),
 		attachments: [logoAttachment],
 	};
 }
