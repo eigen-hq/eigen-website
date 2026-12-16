@@ -725,20 +725,30 @@ async function send(form: HTMLFormElement) {
 	const topic = form.querySelector<HTMLInputElement>('input[name="topic"]:checked')?.value;
 	const data = { email: email.value.trim(), message: message.value.trim(), ...(topic ? { topic } : {}) };
 
-	if (!sendUrl) {
+	// Ohne erreichbare API: Mailprogramm mit der fertigen Nachricht.
+	const viaMailApp = () => {
 		const body = `${data.message}\n\n${data.email}`;
 		const subject = topic ? `Anfrage: ${topic}` : 'Anfrage';
 		location.href = `mailto:${contactEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 		setStatus('Das Mailprogramm öffnet sich mit der Nachricht. Dort nur noch absenden.');
-		return;
-	}
+	};
 	setStatus('Wird gesendet …');
 	try {
-		const res = await fetch(sendUrl, {
-			method: 'POST',
-			headers: { 'Content-Type': 'application/json' },
-			body: JSON.stringify(data),
-		});
+		let res: Response;
+		try {
+			res = await fetch(sendUrl, {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify(data),
+			});
+		} catch {
+			return viaMailApp();
+		}
+		if ([404, 405, 502, 503].includes(res.status)) return viaMailApp();
+		if (res.status === 429) {
+			setStatus('Gerade zu viele Nachrichten. Bitte in einer Stunde noch einmal oder direkt per Mail.', true);
+			return;
+		}
 		if (!res.ok) throw new Error(`send ${res.status}`);
 		// Gesendet: alles zurück auf Anfang, damit Weiter-Erzählen nicht die alte Anfrage fortsetzt.
 		form.reset();

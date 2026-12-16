@@ -4,6 +4,9 @@ Ein Repo, zwei Seiten, eine Marke (Bun-Workspaces):
 
 - `apps/website` – eigen-platform.com, die Website für Firmen (Hero mit Panels).
 - `apps/developers` – developer.eigen-platform.com, die Seite für Entwickler (scrollbar, immer dunkel).
+- `apps/server` – kleiner Bun-Server im Image: liefert eine der beiden Seiten aus und für die Website
+  die API unter `/api` (Warteliste mit Double-Opt-in, Kontaktformular per Mail). Läuft auch ohne
+  Datenbank und Mail (API sagt dann 503, die Seite fällt zurück). Umgebung: `apps/server/src/config.ts`.
 - `packages/brand` (`@eigen/brand`) – was beide teilen: Tokens (`tokens.css`), Icons (`Icon.astro`,
   `icons.ts`, `icons/`), Logo und Favicons. Nur Marke, kein Layout: was nur eine Seite braucht,
   bleibt in ihrer App (z. B. `apps/website/src/styles/layout.css`).

@@ -1,0 +1,47 @@
+/**
+ * Server im Image (Dockerfile): liefert eine der beiden Seiten aus (SITE=website oder
+ * developers, Ordner /srv/<SITE>) und, nur für die Website, die API unter /api (api.ts).
+ * Startet immer, auch ohne Datenbank und Mail (config.ts).
+ */
+import { api } from './api';
+import { config, databaseReady, mailReady } from './config';
+import { pruneUnconfirmed } from './db';
+import { staticFiles } from './static';
+
+const serve = staticFiles(`${config.root}/${config.site}`);
+const withApi = config.site === 'website';
+
+/** Adresse des Besuchers: hinter dem Ingress der Zelle steht sie in X-Real-IP / X-Forwarded-For. */
+function clientIp(req: Request, server: Bun.Server<undefined>) {
+	return (
+		req.headers.get('X-Real-IP') ||
+		req.headers.get('X-Forwarded-For')?.split(',')[0]?.trim() ||
+		server.requestIP(req)?.address ||
+		'unknown'
+	);
+}
+
+const server = Bun.serve({
+	port: config.port,
+	async fetch(req, server) {
+		const url = new URL(req.url);
+		if (withApi && (url.pathname === '/api' || url.pathname.startsWith('/api/'))) return api(req, url, clientIp(req, server));
+		if (req.method !== 'GET' && req.method !== 'HEAD') return new Response('Methode nicht erlaubt', { status: 405, headers: { Allow: 'GET, HEAD' } });
+		return serve(req, url.pathname);
+	},
+	error(error) {
+		console.error(error);
+		return new Response('Serverfehler', { status: 500 });
+	},
+});
+
+console.log(
+	`${config.site} auf :${server.port}` +
+		(withApi ? `, API: Datenbank ${databaseReady() ? 'an' : 'aus'}, Mail ${mailReady() ? 'an' : 'aus'}` : ''),
+);
+
+if (withApi && databaseReady()) {
+	const prune = () => pruneUnconfirmed().catch((error) => console.error('prune failed', error));
+	prune();
+	setInterval(prune, 6 * 3600_000).unref();
+}

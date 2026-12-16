@@ -121,6 +121,7 @@ const Lead = page ? 'p' : 'h1';
 									<span class="dl-icon" aria-hidden="true" style={`--dl-glyph: url("${downloadIcon}")`} />
 								)}
 								{p.href && <span class="sr-only">{store ? ' im Store öffnen' : ' herunterladen'}</span>}
+								{!p.href && !p.variants?.length && <span class="dl-soon">Coming soon</span>}
 							</Tag>
 						);
 					})}
@@ -128,16 +129,25 @@ const Lead = page ? 'p' : 'h1';
 						(p) =>
 							p.variants?.length && (
 								<span class="variants" data-track="variants" data-for={p.id} data-device={p.device}>
-									{p.variants.map((v, i) => (
-										<a class="word" data-dl-word href={v.href} tabindex="-1" draggable="false" style={styleAt(i)}>
-											<span class="label">{v.label}</span>
-											{/* Store-Varianten leiten weiter, laden nichts → kein Icon. */}
-											{!v.label.includes('Store') && (
-												<span class="dl-icon" aria-hidden="true" style={`--dl-glyph: url("${downloadIcon}")`} />
-											)}
-											<span class="sr-only"> für {p.name ?? p.label} {v.label.includes('Store') ? 'öffnen' : 'herunterladen'}</span>
-										</a>
-									))}
+									{p.variants.map((v, i) =>
+										v.href ? (
+											<a class="word" data-dl-word href={v.href} tabindex="-1" draggable="false" style={styleAt(i)}>
+												<span class="label">{v.label}</span>
+												{/* Store-Varianten leiten weiter, laden nichts → kein Icon. */}
+												{!v.label.includes('Store') && (
+													<span class="dl-icon" aria-hidden="true" style={`--dl-glyph: url("${downloadIcon}")`} />
+												)}
+												<span class="sr-only"> für {p.name ?? p.label} {v.label.includes('Store') ? 'öffnen' : 'herunterladen'}</span>
+											</a>
+										) : (
+											// Noch keine Datei: kein Link, statt des Icons „Coming soon“.
+											<span class="word" data-dl-word style={styleAt(i)}>
+												<span class="label">{v.label}</span>
+												<span class="sr-only"> für {p.name ?? p.label},</span>
+												<span class="dl-soon">Coming soon</span>
+											</span>
+										),
+									)}
 								</span>
 							),
 					)}
@@ -589,6 +599,43 @@ const Lead = page ? 'p' : 'h1';
 			opacity var(--dur-short) ease,
 			transform var(--dur-short) var(--vt-ease-out),
 			filter var(--dur-short) ease;
+	}
+
+	/* Ohne Datei steht statt des Icons „Coming soon“: klein und leiser als das Wort, erscheint wie
+	   das Icon nur am ausgewählten Wort (Hover, auf Touch-Geräten immer). */
+	.dl-soon {
+		display: inline-block;
+		margin-left: 0.5em;
+		font-size: 0.32em;
+		font-weight: var(--weight-medium);
+		letter-spacing: 0.02em;
+		white-space: nowrap;
+		vertical-align: middle;
+		position: relative;
+		top: -0.1em;
+		opacity: 0;
+		transform: scale(0.85);
+		filter: blur(4px);
+		transition:
+			opacity var(--dur-short) ease,
+			transform var(--dur-short) var(--vt-ease-out),
+			filter var(--dur-short) ease;
+	}
+
+	@media (hover: hover) {
+		.word[data-dl-word][data-active]:hover .dl-soon {
+			opacity: 0.75;
+			transform: none;
+			filter: none;
+		}
+	}
+
+	@media (hover: none) {
+		.word[data-dl-word][data-active] .dl-soon {
+			opacity: 0.75;
+			transform: none;
+			filter: none;
+		}
 	}
 
 	a.word[data-active]:focus-visible .dl-icon {

@@ -4,11 +4,15 @@
  * „Vielen Dank“ drehen (slogan[data-done], HeroWords). Beim Schließen des Panels wieder zurück.
  * Am Dokument gelauscht, eingebunden von HeroLayout: Der Panel-Inhalt kommt bei nicht direkt
  * aufgerufenen Seiten erst beim Öffnen aus dem <template>, ein Skript darin liefe nie.
- * Noch kein Backend: Die Adresse wird hier nur geprüft, nicht gespeichert.
+ * Eintragen geht an die API der Website (apps/server, POST /api/waitlist): Sie speichert Adresse
+ * und Plan und schickt einen Bestätigungslink (Double-Opt-in). Erst wenn sie das bestätigt, zeigt
+ * die Seite „Eingetragen“. Ohne erreichbare API sagt die Statuszeile das, es wird nichts vorgetäuscht.
  */
 import { onPage } from './page';
 import { mailMotion, type MailMotion } from './mail-motion';
 import { waitlistEmailKey, waitlistPath } from '../data/launch';
+import { apiBase } from '../data/api';
+import { contactEmail } from '../data/contact';
 
 const root = document.documentElement;
 const panelOf = () => document.querySelector<HTMLElement>(`[data-page-panel="${waitlistPath}"]`);
@@ -48,6 +52,50 @@ function show(view: 'form' | 'done') {
 		motion = null;
 	}
 	sloganDone(view === 'done');
+}
+
+/** Fehlertexte der Statuszeile je Antwort der API. */
+const failure = (status: number) =>
+	status === 400
+		? 'Bitte eine gültige Mail-Adresse eingeben.'
+		: status === 429
+			? 'Gerade zu viele Versuche. Bitte in ein paar Minuten noch einmal.'
+			: `Die Warteliste ist gerade nicht erreichbar. Bitte später noch einmal versuchen oder an ${contactEmail} schreiben.`;
+
+let busy = false;
+
+async function join(form: HTMLFormElement, value: string) {
+	if (busy) return;
+	busy = true;
+	const status = form.querySelector<HTMLElement>('[data-waitlist-status]');
+	const button = form.querySelector<HTMLButtonElement>('button[type="submit"], button:not([type])');
+	const plan = form.querySelector<HTMLInputElement>('input[name="plan"]:checked')?.value ?? 'kostenlos';
+	if (button) button.disabled = true;
+	form.setAttribute('aria-busy', 'true');
+	let code = 0;
+	try {
+		const res = await fetch(`${apiBase}/api/waitlist`, {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({ email: value, plan }),
+		});
+		code = res.status;
+	} catch {
+		code = 0;
+	}
+	busy = false;
+	if (button) button.disabled = false;
+	form.removeAttribute('aria-busy');
+	if (code >= 200 && code < 300) {
+		const email = panelOf()?.querySelector<HTMLElement>('[data-waitlist-email]');
+		if (email) email.textContent = value;
+		show('done');
+		return;
+	}
+	if (status) {
+		status.textContent = failure(code);
+		status.classList.add('is-error');
+	}
 }
 
 onPage((signal) => {
@@ -117,9 +165,7 @@ onPage((signal) => {
 				input.focus();
 				return;
 			}
-			const email = panelOf()?.querySelector<HTMLElement>('[data-waitlist-email]');
-			if (email) email.textContent = value;
-			show('done');
+			void join(form, value);
 		},
 		{ signal, capture: true },
 	);

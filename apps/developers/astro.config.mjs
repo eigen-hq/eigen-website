@@ -12,4 +12,7 @@ export default defineConfig({
 	// React nur für einzelne Bausteine aus React Bits (src/components/react), als Inseln.
 	integrations: [react()],
 	prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
+	// Eingebettete Website-Panels (Warteliste, Kontakt) rufen die API über die Adresse der Website
+	// auf statt relativ (apps/website/src/data/api.ts).
+	vite: { define: { 'import.meta.env.EIGEN_SITE': JSON.stringify('developers') } },
 });

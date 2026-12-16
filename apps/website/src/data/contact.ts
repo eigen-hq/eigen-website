@@ -10,8 +10,10 @@
  * nichts Ausgedachtes). Kein Agent, der zurückredet: Am Ende steht die Zusammenfassung als
  * Nachricht in der Box, man liest sie, ändert sie bei Bedarf und schickt sie selbst ab.
  *
- * Noch kein Backend. Solange `sendUrl` fehlt, öffnet „Senden“ das Mailprogramm mit der fertigen
- * Nachricht (deckt die Datenschutzerklärung unter „Kontakt per E-Mail“ schon ab). Solange
+ * „Senden“ geht an die API der Website (apps/server, POST /api/contact), die die Nachricht per
+ * Mail an `contactEmail` schickt (Antworten gehen direkt an den Absender). Antwortet sie nicht
+ * (lokal unter astro dev, oder solange auf der Zelle die Mail fehlt), öffnet „Senden“ das
+ * Mailprogramm mit der fertigen Nachricht. Solange
  * `liveUrl` fehlt, ist Sprechen eine Demo, lokal und live gleich (mit Hinweis „Demo“): Der Text
  * folgt einem festen Beispiel und läuft nur weiter, während man spricht; er gibt nicht wieder,
  * was man wirklich sagt (scripts/contact-demo.ts). Das Mikro misst dabei nur den Pegel im
@@ -20,8 +22,8 @@
  * Mitschrift und Zusammenfassung nur auf eigenem Server (Spracherkennung und Sprachmodell bei
  * uns in Deutschland), nie über die Spracherkennung des Browsers: Chrome und Safari schicken die
  * Aufnahme dafür an Google bzw. Apple, die Website verspricht aber, nichts an Dritte zu geben.
- * Bevor `sendUrl` oder `liveUrl` gesetzt werden: Datenschutzerklärung (Rechtliches) um Formular,
- * Sprachaufnahme und Zusammenfassung ergänzen.
+ * Bevor `liveUrl` gesetzt wird: Datenschutzerklärung (Rechtliches) um Sprachaufnahme und
+ * Zusammenfassung ergänzen.
  */
 
 /**
@@ -29,6 +31,8 @@
  * raus (Betreff im Mailprogramm, `topic` beim Senden). Übliche Einteilung auf Kontaktseiten:
  * Vertrieb, Support, Partner, Presse, Rest. Links mit data-contact-topic="<id>" wählen vor.
  */
+import { apiBase } from './api';
+
 export const contactTopics = [
 	{ id: 'umstieg', label: 'Umstieg' },
 	{ id: 'angebot', label: 'Angebot' },
@@ -38,11 +42,11 @@ export const contactTopics = [
 	{ id: 'sonstiges', label: 'Sonstiges' },
 ] as const;
 
-/** Adresse für Anfragen. Noch nicht eingerichtet: im Impressum darum noch als offene Angabe. */
-export const contactEmail = 'kontakt@eigen-platform.com';
+/** Adresse für Anfragen (Postfach auf der Zelle). */
+export const contactEmail = 'contact@eigen-platform.com';
 
-/** POST JSON { email, message, topic? } → 2xx. null: Mailprogramm öffnen. */
-export const sendUrl: string | null = null;
+/** POST JSON { email, message, topic? } → 2xx. Nicht erreichbar (404, 502, 503, Netz): Mailprogramm. */
+export const sendUrl = `${apiBase}/api/contact`;
 
 /**
  * WebSocket für Sprechen. Die Seite schickt zuerst `{"type":"context","points":[…],"said":"…","message":"…"}`

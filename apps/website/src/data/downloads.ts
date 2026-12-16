@@ -1,6 +1,7 @@
 export interface DownloadLink {
 	label: string;
-	href: string;
+	/** Fehlt, solange es die Datei noch nicht gibt: im Hero steht dann „Coming soon“ statt des Icons. */
+	href?: string;
 }
 
 export interface DownloadPlatform {
@@ -11,13 +12,15 @@ export interface DownloadPlatform {
 	label: string;
 	/** Voller Name für Screenreader, falls `label` abgekürzt ist. */
 	name?: string;
-	/** Direkter Installer. Fehlt er, wählt man aus `variants` (zweite Wortreihe im Hero). */
+	/** Direkter Installer. Fehlt er, wählt man aus `variants` (zweite Wortreihe im Hero); ohne
+	 *  beides steht „Coming soon“ am Wort. */
 	href?: string;
 	variants?: DownloadLink[];
 }
 
-// PLATZHALTER: echte Installer-URLs fehlen noch. Geplante Dateien stehen jeweils dahinter.
-const soon = '#';
+// Noch keine Apps: ohne `href` zeigt der Hero „Coming soon“ statt eines Links ins Leere (Links,
+// die einen Download versprechen und nichts liefern, wertet Google als irreführend). Geplante
+// Dateien stehen jeweils dahinter.
 
 /** Downloads für den Hero („Herunterladen“).
  *  Desktop: jede Plattform hat eine zweite Wortreihe; Windows und Mac zusätzlich über ihren Store.
@@ -30,9 +33,9 @@ export const downloads: DownloadPlatform[] = [
 		label: 'Win',
 		name: 'Windows',
 		variants: [
-			{ label: 'x64', href: soon /* eigen-windows-x64.exe */ },
-			{ label: 'ARM64', href: soon /* eigen-windows-arm64.exe */ },
-			{ label: 'Store', href: soon /* Microsoft Store */ },
+			{ label: 'x64' /* eigen-windows-x64.exe */ },
+			{ label: 'ARM64' /* eigen-windows-arm64.exe */ },
+			{ label: 'Store' /* Microsoft Store */ },
 		],
 	},
 	{
@@ -40,9 +43,9 @@ export const downloads: DownloadPlatform[] = [
 		device: 'desktop',
 		label: 'Mac',
 		variants: [
-			{ label: 'ARM', href: soon /* eigen-macos-arm64.dmg */ },
-			{ label: 'Intel', href: soon /* eigen-macos-x64.dmg */ },
-			{ label: 'App Store', href: soon /* Mac App Store */ },
+			{ label: 'ARM' /* eigen-macos-arm64.dmg */ },
+			{ label: 'Intel' /* eigen-macos-x64.dmg */ },
+			{ label: 'App Store' /* Mac App Store */ },
 		],
 	},
 	{
@@ -50,9 +53,9 @@ export const downloads: DownloadPlatform[] = [
 		device: 'desktop',
 		label: 'Linux',
 		variants: [
-			{ label: 'AppImage', href: soon /* eigen-linux-x86_64.AppImage */ },
-			{ label: '.deb', href: soon /* eigen-linux-amd64.deb */ },
-			{ label: '.rpm', href: soon /* eigen-linux-x86_64.rpm */ },
+			{ label: 'AppImage' /* eigen-linux-x86_64.AppImage */ },
+			{ label: '.deb' /* eigen-linux-amd64.deb */ },
+			{ label: '.rpm' /* eigen-linux-x86_64.rpm */ },
 		],
 	},
 	{
@@ -60,12 +63,12 @@ export const downloads: DownloadPlatform[] = [
 		device: 'mobile',
 		label: 'Apple',
 		name: 'iPhone und iPad',
-		href: soon /* App Store */,
+		// href: App Store
 	},
 	{
 		id: 'android',
 		device: 'mobile',
 		label: 'Android',
-		href: soon /* Google Play */,
+		// href: Google Play
 	},
 ];
