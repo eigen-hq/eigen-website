@@ -2,7 +2,9 @@
 /**
  * Warteliste: Panel-Seite /warteliste im Konto-Modus (HeroWords „Early Access“). Vor dem Start
  * (data/launch.ts) führen Anmelden, Registrieren und die Pläne hierher.
- * Zwei Ansichten: Eintragen (Plan wählen, Mail-Adresse) und Eingetragen (Grafik, Adresse).
+ * Ansichten: Eintragen (Plan wählen, Mail-Adresse), Eingetragen (Grafik, Adresse); aus den Links
+ * der Mail (der Server leitet dahin): Bestätigt bzw. Link abgelaufen (/warteliste?bestaetigt,
+ * ?abgelaufen) und Austragen (fragt nach, ?austragen=…) bzw. Ausgetragen (?ausgetragen).
  * Wechsel, Plan aus dem Anker (/warteliste#pro) und die Grafik steuert scripts/waitlist.ts
  * (Skripte im <template> des Panels liefen nie, PagePanel). Beim Schließen wieder Eintragen.
  */
@@ -64,6 +66,46 @@ const plans = [{ id: '', title: 'Kostenlos' }, ...signupPlans.map((t) => ({ id: 
 				An <strong data-waitlist-email>name@company.com</strong> ist ein Link unterwegs. Ein Klick darauf, und die Adresse steht auf der Warteliste.
 			</p>
 		</div>
+	</div>
+
+	<!-- Bestätigt: aus dem Link in der Mail. -->
+	<div class="view" data-waitlist-view="confirmed" hidden>
+		<div class="body">
+			<PanelTitle title="Eingetragen" hint="Bis bald" level={2} tabindex="-1" data-waitlist-view-title />
+			<p class="intro">Vielen Dank für das Interesse an Eigen. Die Adresse steht auf der Warteliste. Zum Start kommt eine Mail, vorher keine weiteren Nachrichten.</p>
+		</div>
+		<p class="alt">Nur Mails zum Start, Abmeldung jederzeit. <a href="/rechtliches#datenschutz">Datenschutz</a></p>
+	</div>
+
+	<!-- Bestätigungslink abgelaufen (oder schon ausgetragen). -->
+	<div class="view" data-waitlist-view="expired" hidden>
+		<div class="body">
+			<PanelTitle title="Link abgelaufen" hint="Einfach neu eintragen" level={2} tabindex="-1" data-waitlist-view-title />
+			<p class="intro">Unbestätigte Einträge werden nach sieben Tagen gelöscht. Die Warteliste nimmt die Adresse jederzeit neu auf.</p>
+		</div>
+		<p class="alt"><a href="/warteliste" data-waitlist-again>Neu eintragen</a></p>
+	</div>
+
+	<!-- Austragen: aus dem Link in der Mail. Erst ein Klick hier löscht (Virenscanner öffnen Links). -->
+	<div class="view" data-waitlist-view="leave" hidden>
+		<div class="body">
+			<PanelTitle title="Austragen" hint="Schade, dass es nicht passt" level={2} tabindex="-1" data-waitlist-view-title />
+			<p class="intro">Ein Klick, und die Adresse ist von der Warteliste gelöscht. Danach kommen keine Mails mehr von Eigen.</p>
+			<div class="mail-wrap">
+				<div><Button variant="primary" size="m" data-waitlist-leave>Austragen</Button></div>
+				<p class="status" role="status" data-waitlist-leave-status></p>
+			</div>
+		</div>
+		<p class="alt">Doch dabei bleiben? Dann einfach nichts tun.</p>
+	</div>
+
+	<!-- Ausgetragen. -->
+	<div class="view" data-waitlist-view="left" hidden>
+		<div class="body">
+			<PanelTitle title="Ausgetragen" hint="Vielleicht bis später" level={2} tabindex="-1" data-waitlist-view-title />
+			<p class="intro">Die Adresse ist gelöscht, es kommen keine Mails mehr. Eintragen geht jederzeit wieder.</p>
+		</div>
+		<p class="alt"><a href="/warteliste" data-waitlist-again>Wieder eintragen</a></p>
 	</div>
 </div>
 
@@ -238,7 +280,8 @@ const plans = [{ id: '', title: 'Kostenlos' }, ...signupPlans.map((t) => ({ id: 
 		text-underline-offset: 3px;
 	}
 
-	[data-waitlist-done-title] {
+	[data-waitlist-done-title],
+	[data-waitlist-view-title] {
 		outline: none;
 	}
 

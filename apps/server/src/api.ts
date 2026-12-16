@@ -2,8 +2,11 @@
  * API der Website unter /api (nur bei SITE=website):
  *
  *   POST /api/waitlist              { email, plan }  → 200 { ok: true }; schickt den Bestätigungslink
- *   GET  /api/waitlist/confirm?t=   bestätigt den Eintrag (Link aus der Mail)
- *   GET  /api/waitlist/leave?t=     fragt nach, POST löscht den Eintrag (Abmeldung, jederzeit)
+ *   GET  /api/waitlist/confirm?t=   bestätigt den Eintrag (Link aus der Mail) → 303 auf
+ *                                   /warteliste?bestaetigt bzw. ?abgelaufen
+ *   GET  /api/waitlist/leave?t=     → 303 auf /warteliste?austragen=…: die Seite fragt nach
+ *   POST /api/waitlist/leave?t=     löscht den Eintrag (Abmeldung, jederzeit); mit Accept JSON
+ *                                   → { ok: true }, sonst → 303 auf /warteliste?ausgetragen
  *   POST /api/contact               { email, message, topic? } → 200 { ok: true }; Mail ans Team
  *   GET  /api/health                was eingeschaltet ist
  *
@@ -117,7 +120,7 @@ async function joinWaitlist(req: Request, ip: string) {
 	return json(200, { ok: true });
 }
 
-/** Kleine Seite für die Links aus der Mail (Bestätigen, Abmelden), im Stil der Mail: graue
+/** Kleine Seite, solange die Datenbank fehlt (sonst führen die Links auf /warteliste), im Stil der Mail: graue
  *  Fläche, weiße Karte mit Logo, Titel und grauer Unterzeile (mails.ts, Figma „Warteliste / Mail“). */
 function page(title: string, hint: string, text: string, status = 200, action = '') {
 	const escape = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -155,6 +158,9 @@ const tokenOf = (url: URL) => {
 	return /^[0-9a-f-]{36}$/.test(t) ? t : '';
 };
 
+const redirect = (to: string) =>
+	new Response(null, { status: 303, headers: { Location: to, 'Cache-Control': 'no-store' } });
+
 async function confirmWaitlist(url: URL) {
 	if (!databaseReady()) return page('Gerade nicht erreichbar', 'Bitte später noch einmal.', 'Der Link funktioniert, die Warteliste antwortet nur gerade nicht. Bitte den Link später noch einmal öffnen.', 503);
 	const token = tokenOf(url);
@@ -162,32 +168,26 @@ async function confirmWaitlist(url: URL) {
 	const rows = token
 		? await sql`UPDATE waitlist SET confirmed_at = coalesce(confirmed_at, now()) WHERE token = ${token} RETURNING email`
 		: [];
-	if (!rows.length)
-		return page('Link abgelaufen', 'Der Eintrag ist nicht mehr da.', 'Unbestätigte Einträge werden nach sieben Tagen gelöscht. Die Warteliste nimmt die Adresse jederzeit neu auf.', 404);
-	return page('Eingetragen', 'Bis bald.', 'Vielen Dank für das Interesse an Eigen. Die Adresse steht auf der Warteliste. Zum Start kommt eine Mail, vorher keine weiteren Nachrichten.');
+	return redirect(rows.length ? '/warteliste?bestaetigt' : '/warteliste?abgelaufen');
 }
 
-/** Abmelden fragt erst nach: Virenscanner in Postfächern öffnen Links in Mails von selbst, ein
- *  GET allein darf deshalb nichts löschen. Gelöscht wird per POST: über den Knopf hier oder
- *  direkt aus dem Mailprogramm (List-Unsubscribe-Post, RFC 8058). */
+/** Abmelden fragt erst nach – auf der Seite der Warteliste (Ansicht „Austragen“): Virenscanner in
+ *  Postfächern öffnen Links in Mails von selbst, ein GET allein darf deshalb nichts löschen. */
 function askLeave(url: URL) {
 	const token = tokenOf(url);
-	if (!token) return page('Link ungültig', 'Der Link ist unvollständig.', 'Bitte den ganzen Link aus der Mail öffnen.', 400);
-	return page(
-		'Austragen',
-		'Ein Klick genügt.',
-		'Die Adresse wird sofort von der Warteliste gelöscht. Danach kommen keine Mails mehr.',
-		200,
-		`<form method="post" action="/api/waitlist/leave?t=${token}"><button type="submit">Austragen</button></form>`,
-	);
+	return redirect(token ? `/warteliste?austragen=${token}` : '/warteliste');
 }
 
-async function leaveWaitlist(url: URL) {
-	if (!databaseReady()) return page('Gerade nicht erreichbar', 'Bitte später noch einmal.', 'Der Link funktioniert, die Warteliste antwortet nur gerade nicht. Bitte den Link später noch einmal öffnen.', 503);
+/** Gelöscht wird per POST: vom Knopf der Seite (JSON) oder direkt aus dem Mailprogramm
+ *  (List-Unsubscribe-Post, RFC 8058), das der Weiterleitung nicht folgt. */
+async function leaveWaitlist(req: Request, url: URL) {
+	const wantsJson = (req.headers.get('Accept') ?? '').includes('application/json');
+	if (!databaseReady()) return wantsJson ? json(503, { error: 'unavailable' }) : page('Gerade nicht erreichbar', 'Bitte später noch einmal.', 'Der Link funktioniert, die Warteliste antwortet nur gerade nicht. Bitte den Link später noch einmal öffnen.', 503);
 	const token = tokenOf(url);
+	if (!token) return wantsJson ? json(400, { error: 'token' }) : redirect('/warteliste');
 	const sql = await database();
-	if (token) await sql`DELETE FROM waitlist WHERE token = ${token}`;
-	return page('Ausgetragen', 'Die Adresse ist gelöscht.', 'Es kommen keine Mails mehr von der Warteliste. Eintragen geht jederzeit wieder.');
+	await sql`DELETE FROM waitlist WHERE token = ${token}`;
+	return wantsJson ? json(200, { ok: true }) : redirect('/warteliste?ausgetragen');
 }
 
 // ---------- Kontakt ----------
@@ -238,7 +238,7 @@ export async function api(req: Request, url: URL, ip: string): Promise<Response>
 		if (route === 'POST /api/waitlist') res = await joinWaitlist(req, ip);
 		else if (route === 'GET /api/waitlist/confirm') res = await confirmWaitlist(url);
 		else if (route === 'GET /api/waitlist/leave') res = askLeave(url);
-		else if (route === 'POST /api/waitlist/leave') res = await leaveWaitlist(url);
+		else if (route === 'POST /api/waitlist/leave') res = await leaveWaitlist(req, url);
 		else if (route === 'POST /api/contact') res = await contact(req, ip);
 		else if (route === 'GET /api/health') res = json(200, { waitlist: databaseReady() && mailReady(), contact: mailReady() });
 		else res = json(404, { error: 'not found' });

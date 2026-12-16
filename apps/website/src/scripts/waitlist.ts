@@ -4,6 +4,9 @@
  * „Vielen Dank“ drehen (slogan[data-done], HeroWords). Beim Schließen des Panels wieder zurück.
  * Am Dokument gelauscht, eingebunden von HeroLayout: Der Panel-Inhalt kommt bei nicht direkt
  * aufgerufenen Seiten erst beim Öffnen aus dem <template>, ein Skript darin liefe nie.
+ * Aus den Links der Mail (der Server leitet dahin): Bestätigen → /warteliste?bestaetigt (oder
+ * ?abgelaufen); Abmelden → /warteliste?austragen=<token>: „Austragen“ fragt nach, erst der Knopf
+ * löscht (POST), dann „Ausgetragen“.
  * Eintragen geht an die API der Website (apps/server, POST /api/waitlist): Sie speichert Adresse
  * und Plan und schickt einen Bestätigungslink (Double-Opt-in). Erst wenn sie das bestätigt, zeigt
  * die Seite „Eingetragen“. Ohne erreichbare API sagt die Statuszeile das, es wird nichts vorgetäuscht.
@@ -38,7 +41,9 @@ function takeEmail() {
 
 let motion: MailMotion | null = null;
 
-function show(view: 'form' | 'done') {
+type View = 'form' | 'done' | 'confirmed' | 'expired' | 'leave' | 'left';
+
+function show(view: View) {
 	const panel = panelOf();
 	if (!panel) return;
 	for (const el of panel.querySelectorAll<HTMLElement>('[data-waitlist-view]')) el.hidden = el.dataset.waitlistView !== view;
@@ -48,10 +53,14 @@ function show(view: 'form' | 'done') {
 		motion?.play();
 		panel.querySelector<HTMLElement>('[data-waitlist-done-title]')?.focus({ preventScroll: true });
 	} else {
+		if (view !== 'form')
+			panel
+				.querySelector<HTMLElement>(`[data-waitlist-view="${view}"] [data-waitlist-view-title]`)
+				?.focus({ preventScroll: true });
 		motion?.stop();
 		motion = null;
 	}
-	sloganDone(view === 'done');
+	sloganDone(view === 'done' || view === 'confirmed');
 }
 
 /** Fehlertexte der Statuszeile je Antwort der API. */
@@ -63,6 +72,53 @@ const failure = (status: number) =>
 			: `Die Warteliste ist gerade nicht erreichbar. Bitte später noch einmal versuchen oder an ${contactEmail} schreiben.`;
 
 let busy = false;
+
+/** Ansicht aus dem Link der Mail (Bestätigen, Abmelden); das Austragen-Token für den Knopf. */
+let leaveToken = '';
+function fromLink() {
+	const params = new URLSearchParams(location.search);
+	const token = params.get('austragen');
+	if (token) {
+		leaveToken = token;
+		show('leave');
+		return;
+	}
+	const view = (['bestaetigt', 'abgelaufen', 'ausgetragen'] as const).find((key) => params.has(key));
+	if (view) show(view === 'bestaetigt' ? 'confirmed' : view === 'abgelaufen' ? 'expired' : 'left');
+}
+const dropQuery = () => history.replaceState(history.state, '', `${location.pathname}${location.hash}`);
+
+async function leave(button: HTMLButtonElement) {
+	if (busy || !leaveToken) return;
+	busy = true;
+	button.disabled = true;
+	const status = panelOf()?.querySelector<HTMLElement>('[data-waitlist-leave-status]');
+	let code = 0;
+	try {
+		const res = await fetch(`${apiBase}/api/waitlist/leave?t=${encodeURIComponent(leaveToken)}`, {
+			method: 'POST',
+			headers: { Accept: 'application/json' },
+		});
+		code = res.status;
+	} catch {
+		code = 0;
+	}
+	busy = false;
+	button.disabled = false;
+	if (code >= 200 && code < 300) {
+		leaveToken = '';
+		dropQuery();
+		show('left');
+		return;
+	}
+	if (status) {
+		status.textContent =
+			code === 400
+				? 'Der Link ist unvollständig. Bitte den ganzen Link aus der Mail öffnen.'
+				: `Die Warteliste ist gerade nicht erreichbar. Bitte später noch einmal versuchen oder an ${contactEmail} schreiben.`;
+		status.classList.add('is-error');
+	}
+}
 
 async function join(form: HTMLFormElement, value: string) {
 	if (busy) return;
@@ -114,6 +170,8 @@ onPage((signal) => {
 		resetTimer = window.setTimeout(() => {
 			if (panel?.hasAttribute('data-open')) return;
 			show('form');
+			if (location.search) dropQuery();
+			leaveToken = '';
 			const form = panel?.querySelector<HTMLFormElement>('[data-waitlist-form]');
 			form?.reset();
 			syncPlan();
@@ -128,7 +186,26 @@ onPage((signal) => {
 		clearTimeout(resetTimer);
 		motion?.stop();
 	});
-	requestAnimationFrame(() => (syncPlan(), takeEmail()));
+	requestAnimationFrame(() => (syncPlan(), takeEmail(), fromLink()));
+
+	// Austragen bestätigen; „Wieder eintragen“ zurück zum Formular, ohne die Seite zu verlassen.
+	document.addEventListener(
+		'click',
+		(event) => {
+			const target = event.target as Element | null;
+			const button = target?.closest?.<HTMLButtonElement>('[data-waitlist-leave]');
+			if (button) {
+				void leave(button);
+				return;
+			}
+			if (!target?.closest?.('[data-waitlist-again]')) return;
+			event.preventDefault();
+			event.stopPropagation();
+			dropQuery();
+			show('form');
+		},
+		{ signal, capture: true },
+	);
 
 	// Plan gewählt: auch im Anker festhalten, damit Zurück/Vor und Neuladen ihn behalten.
 	document.addEventListener(
