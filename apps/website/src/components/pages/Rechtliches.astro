@@ -18,7 +18,8 @@
  *
  * Stand: Seite ohne Cookies, ohne Tracking, ohne Dienste Dritter; Schrift und Bilder vom
  * eigenen Server. Kontaktformular und Warteliste laufen über den Server der Website (apps/server)
- * und stehen unten. Kommen Anmeldung, Sprachaufnahme im Kontakt, Newsletter oder Analyse dazu,
+ * und stehen unten; was dort steht (gespeicherte Angaben, 7 Tage, 24 Stunden, Sicherungen),
+ * muss zu apps/server/src passen. Jede Mail an die Warteliste braucht den Link zum Abmelden. Kommen Anmeldung, Sprachaufnahme im Kontakt, Newsletter oder Analyse dazu,
  * muss die Datenschutzerklärung erweitert werden.
  */
 import Angabe from '../panel/Angabe.astro';
@@ -44,10 +45,12 @@ const anbieter = {
 
 /** Wo die Website läuft (Server-Logs, Auftragsverarbeitung). */
 const hoster = {
-	name: '[Name des Hosters]',
-	anschrift: '[Anschrift des Hosters]',
-	land: '[Land der Server, z. B. Deutschland]',
+	name: 'Hetzner Online GmbH',
+	anschrift: 'Industriestraße 25, 91710 Gunzenhausen',
+	land: 'Deutschland (Nürnberg)',
 	logTage: '[7]',
+	/** Wie lange die Zelle ihre täglichen Sicherungen hält (Backups, getBackupSettings). */
+	backupTage: '30',
 };
 
 /** Rechenzentrum, in dem Eigen für die Kunden läuft (AVV, Unterauftragsverarbeiter). Kann ein
@@ -128,9 +131,10 @@ const stand = 'Dezember 2026';
 		<section>
 			<h3>Kurz gesagt</h3>
 			<p>
-				Diese Website setzt keine Cookies, speichert nichts auf dem Gerät der Besucher und nutzt weder Analyse- noch
-				Werbedienste. Schriften und Bilder liegen auf unserem eigenen Server, beim Besuch werden keine Daten an Dritte
-				übertragen. Verarbeitet werden nur die Daten, die für den Betrieb der Website technisch nötig sind.
+				Diese Website setzt keine Cookies und nutzt weder Analyse- noch Werbedienste. Schriften und Bilder liegen auf
+				unserem eigenen Server, beim Besuch werden keine Daten an Dritte übertragen. Verarbeitet werden nur die Daten,
+				die für den Betrieb der Website technisch nötig sind, und was jemand selbst ins Kontaktformular oder in die
+				Warteliste einträgt.
 			</p>
 		</section>
 
@@ -157,6 +161,23 @@ const stand = 'Dezember 2026';
 				und gegen Angriffe zu schützen. Rechtsgrundlage ist unser berechtigtes Interesse an einem sicheren Betrieb
 				(Art. 6 Abs. 1 lit. f DSGVO). Die Logs werden nach <Angabe value={hoster.logTage} /> Tagen gelöscht.
 			</p>
+			<p>
+				Auf demselben Server läuft unser Mailserver. Er verschickt die Mails der Website (Bestätigung der
+				Warteliste, Kontaktformular) und nimmt Mails an unsere Adressen an. Dabei protokolliert er Absender,
+				Empfänger und Zeitpunkt jeder Mail, um die Zustellung zu sichern und Missbrauch zu erkennen (Art. 6 Abs. 1
+				lit. f DSGVO). Auch diese Logs werden nach <Angabe value={hoster.logTage} /> Tagen gelöscht.
+			</p>
+		</section>
+
+		<section>
+			<h3>Sicherungen</h3>
+			<p>
+				Der Server sichert seine Daten jeden Tag verschlüsselt auf einen Speicher bei <Angabe value={hoster.name} /> in
+				Deutschland, damit nach einem Ausfall nichts verloren geht (Art. 6 Abs. 1 lit. f DSGVO). Jede Sicherung wird
+				nach {hoster.backupTage} Tagen gelöscht. Gelöschte Daten, etwa eine abgemeldete Adresse, sind deshalb noch
+				bis zu {hoster.backupTage} Tage in den Sicherungen enthalten und verschwinden dann von selbst. Aus einer
+				Sicherung holen wir sie nur zurück, wenn der Server ausfällt, und löschen sie dann erneut.
+			</p>
 		</section>
 
 		<section>
@@ -172,33 +193,48 @@ const stand = 'Dezember 2026';
 			<h3>Kontaktformular</h3>
 			<p>
 				Über das Kontaktformular verarbeiten wir die Mail-Adresse, die Nachricht und das gewählte Thema. Sie gehen
-				als Mail an unser Postfach auf dem Server der Website und werden nicht in einer Datenbank gespeichert.
-				Rechtsgrundlage und Löschung wie bei Kontakt per E-Mail. Zum Schutz vor Missbrauch hält der Server die
-				IP-Adresse höchstens 24 Stunden im Arbeitsspeicher, um zu viele Anfragen in kurzer Zeit abzuweisen
-				(Art. 6 Abs. 1 lit. f DSGVO).
+				als Mail an unser Postfach auf dem Server der Website, eine Datenbank speichert sie nicht. Rechtsgrundlage
+				und Löschung wie bei Kontakt per E-Mail.
+			</p>
+			<p>
+				Gegen Missbrauch hält der Server die IP-Adresse höchstens 24 Stunden im Arbeitsspeicher, um zu viele
+				Anfragen in kurzer Zeit abzuweisen (Art. 6 Abs. 1 lit. f DSGVO). Sie wird nirgends gespeichert.
 			</p>
 		</section>
 
 		<section>
 			<h3>Warteliste</h3>
 			<p>
-				Für die Warteliste speichern wir die Mail-Adresse, den gewählten Plan und die Zeitpunkte von Eintrag und
-				Bestätigung, auf dem Server der Website. Nach dem Eintragen kommt eine Mail mit einem Link zur Bestätigung
-				(Double-Opt-in). Ohne Bestätigung löschen wir den Eintrag nach sieben Tagen. Bestätigte Adressen bekommen
-				nur eine Mail zum Start von Eigen, danach löschen wir die Liste.
+				Für die Warteliste speichern wir auf dem Server der Website die Mail-Adresse, den gewählten Plan, die
+				Zeitpunkte von Eintrag, Bestätigungsmail und Bestätigung sowie einen zufälligen Schlüssel für die Links in
+				den Mails. Nach dem Eintragen kommt eine Mail mit einem Link zur Bestätigung (Double-Opt-in), erst danach
+				steht die Adresse auf der Liste. Ohne Bestätigung löschen wir den Eintrag nach sieben Tagen.
 			</p>
 			<p>
-				Rechtsgrundlage ist die Einwilligung (Art. 6 Abs. 1 lit. a DSGVO). Sie lässt sich jederzeit widerrufen,
-				über den Link zum Abmelden in der Mail oder per Mail an <Angabe value={anbieter.email} />. Die Adresse
-				wird dann sofort gelöscht.
+				Bestätigte Adressen bekommen nur Mails zum Start von Eigen. Die Daten bleiben gespeichert, bis die
+				Einwilligung widerrufen wird, längstens drei Monate nach dem Start. Die Zeitpunkte von Eintrag und
+				Bestätigung dienen als Nachweis der Einwilligung (Art. 7 Abs. 1 DSGVO).
+			</p>
+			<p>
+				Rechtsgrundlage ist die Einwilligung (Art. 6 Abs. 1 lit. a DSGVO). Sie lässt sich jederzeit widerrufen, über
+				den Link zum Abmelden in jeder Mail oder per Mail an <Angabe value={anbieter.email} />. Die Adresse wird dann
+				sofort von der Liste gelöscht, in den Sicherungen steht sie noch bis zu {hoster.backupTage} Tage.
+			</p>
+			<p>
+				Gegen Missbrauch hält der Server beim Eintragen die IP-Adresse und die Mail-Adresse höchstens 24 Stunden im
+				Arbeitsspeicher, um zu viele Versuche abzuweisen (Art. 6 Abs. 1 lit. f DSGVO). Sie werden dafür nirgends
+				gespeichert.
 			</p>
 		</section>
 
 		<section>
 			<h3>Cookies</h3>
 			<p>
-				Diese Website setzt keine Cookies und liest keine Informationen vom Gerät der Besucher aus. Eine Einwilligung nach
-				§ 25 TDDDG ist deshalb nicht nötig.
+				Diese Website setzt keine Cookies und kein Tracking. Nur wer bei Anmelden oder Registrieren eine
+				Mail-Adresse eingibt, bevor Eigen startet, landet bei der Warteliste: Für diesen Weg merkt sich der Browser
+				die Adresse kurz im Speicher der laufenden Sitzung (sessionStorage), die Warteliste übernimmt sie und löscht
+				sie dort. Sie verlässt dabei das Gerät nicht. Das ist für den gewünschten Dienst unbedingt nötig, eine
+				Einwilligung braucht es dafür nicht (§ 25 Abs. 2 Nr. 2 TDDDG).
 			</p>
 		</section>
 

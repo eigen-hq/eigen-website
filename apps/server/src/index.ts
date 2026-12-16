@@ -43,5 +43,6 @@ console.log(
 if (withApi && databaseReady()) {
 	const prune = () => pruneUnconfirmed().catch((error) => console.error('prune failed', error));
 	prune();
-	setInterval(prune, 6 * 3600_000).unref();
+	// Stündlich, damit „nach sieben Tagen gelöscht“ (Datenschutz, Mail) auf die Stunde stimmt.
+	setInterval(prune, 3600_000).unref();
 }

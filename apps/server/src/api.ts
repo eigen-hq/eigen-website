@@ -43,10 +43,16 @@ function limited(key: string, max: number, windowMs: number) {
 	return false;
 }
 
+// IP- und Mail-Adressen höchstens 24 Stunden im Speicher (steht so im Datenschutz): Zeiten
+// älter als ein Tag fallen alle zehn Minuten heraus, leere Einträge ganz.
 setInterval(() => {
 	const now = Date.now();
-	for (const [key, times] of hits) if (times.every((t) => now - t > 24 * 3600_000)) hits.delete(key);
-}, 3600_000).unref();
+	for (const [key, times] of hits) {
+		const recent = times.filter((t) => now - t < 24 * 3600_000);
+		if (recent.length) hits.set(key, recent);
+		else hits.delete(key);
+	}
+}, 10 * 60_000).unref();
 
 async function body(req: Request, maxBytes: number): Promise<Record<string, unknown> | null> {
 	if (!(req.headers.get('Content-Type') ?? '').includes('application/json')) return null;
