@@ -21,6 +21,23 @@ const muted = '#808080';
 /** Akzentfarben der Marke (packages/brand/tokens.css): Grün, Blau, Gelb, Rot. */
 const ACCENT = ['#0a8540', '#0b77c9', '#c48a00', '#dc2238'];
 
+/** Ein Text im Akzent-Verlauf ohne CSS-Verlauf: jeder Buchstabe in seiner Farbe, von Grün bis Rot. */
+function accentText(text: string) {
+	const rgb = ACCENT.map((hex) => [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16)));
+	const chars = [...text];
+	return chars
+		.map((char, index) => {
+			if (char === ' ') return ' ';
+			const along = (chars.length > 1 ? index / (chars.length - 1) : 0) * (rgb.length - 1);
+			const from = Math.min(Math.floor(along), rgb.length - 2);
+			const part = along - from;
+			const color = rgb[from]!.map((channel, i) => Math.round(channel + (rgb[from + 1]![i]! - channel) * part));
+			const hex = '#' + color.map((channel) => channel.toString(16).padStart(2, '0')).join('');
+			return `<span style="color:${hex}">${escape(char)}</span>`;
+		})
+		.join('');
+}
+
 /** Rahmen: graue Fläche, Karte 600 px, Fuß. preheader erscheint in der Vorschau der Postfächer. */
 function frame(opts: { title: string; preheader: string; card: string }) {
 	const site = config.publicUrl;
@@ -31,10 +48,12 @@ function frame(opts: { title: string; preheader: string; card: string }) {
 <style>
 	body{margin:0;padding:0;background:#f2f2f2}
 	a{color:#000}
-	/* Unterzeile im Akzent-Verlauf der Website (PanelTitle „accent“), schimmernd, wo das Mailprogramm
-	   Verlauf in Schrift kann (Apple Mail, iOS); sonst bleibt sie einfarbig im Akzent-Blau. */
-	@supports ((-webkit-background-clip:text) or (background-clip:text)){.accent{background:linear-gradient(90deg,${ACCENT.join(',')},${ACCENT[0]});background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent;animation:accent-shimmer 5s linear infinite}}
-	@keyframes accent-shimmer{from{background-position:300% 0}to{background-position:0 0}}
+	/* Unterzeile im Akzent-Verlauf der Website (PanelTitle „accent“). Still: alle vier Farben über
+	   die Zeile. Schimmernd, wo das Mailprogramm Animation kann (Apple Mail, iOS) – erst die Animation
+	   zieht den Verlauf dreimal so breit. Ohne Verlauf in Schrift (Gmail, Outlook): jeder Buchstabe
+	   in seiner Farbe des Verlaufs (accentText). */
+	@supports ((-webkit-background-clip:text) or (background-clip:text)){.accent{background:linear-gradient(90deg,${ACCENT.join(',')});-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:accent-shimmer 5s linear infinite}}
+	@keyframes accent-shimmer{from{background-image:linear-gradient(90deg,${ACCENT.join(',')},${ACCENT[0]});background-size:300% 100%;background-position:300% 0}to{background-image:linear-gradient(90deg,${ACCENT.join(',')},${ACCENT[0]});background-size:300% 100%;background-position:0 0}}
 	@media (prefers-reduced-motion:reduce){.accent{animation:none}}
 	@media (max-width:620px){.card{border-radius:0!important}.pad{padding:32px 24px!important}.foot{padding:0 24px!important}.split{display:block!important;width:100%!important}.side{padding:24px 0 0!important}}
 </style></head>
@@ -66,7 +85,7 @@ const head = (title: string, hint: string, action = '') => `
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:32px"><tr>
 <td class="split" width="100%" style="vertical-align:top">
 <div style="font-size:28px;line-height:1.5;color:#000">${escape(title)}</div>
-<div class="accent" style="display:inline-block;padding-top:8px;font-size:16px;line-height:1.5;font-weight:500;color:${ACCENT[1]}">${escape(hint)}</div>
+<div style="padding-top:8px"><span class="accent" style="font-size:16px;line-height:1.5;font-weight:500">${accentText(hint)}</span></div>
 </td>${action ? `\n<td class="split side" style="vertical-align:top;padding-left:24px;white-space:nowrap">${action}</td>` : ''}
 </tr></table>`;
 
