@@ -29,6 +29,8 @@ export interface Mail {
 	to: string;
 	subject: string;
 	text: string;
+	html?: string;
+	attachments?: { filename: string; content: string; encoding: string; cid: string }[];
 	replyTo?: string;
 	headers?: Record<string, string>;
 }
@@ -40,6 +42,8 @@ export async function sendMail(mail: Mail) {
 		to: mail.to,
 		subject: mail.subject,
 		text: mail.text,
+		html: mail.html,
+		attachments: mail.attachments,
 		replyTo: mail.replyTo,
 		headers: mail.headers,
 	});

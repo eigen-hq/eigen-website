@@ -14,6 +14,9 @@
 import { config, databaseReady, mailReady } from './config';
 import { database } from './db';
 import { sendMail } from './mail';
+import { waitlistConfirm } from './mails';
+// Beim Bauen eingebettet (bun build), im Image liegt nur server.js.
+import logoSvg from '../../../packages/brand/logo-mark.svg' with { type: 'text' };
 import { contactTopics } from '../../website/src/data/contact';
 
 const json = (status: number, body: unknown, headers?: Record<string, string>) =>
@@ -99,23 +102,7 @@ async function joinWaitlist(req: Request, ip: string) {
 	try {
 		await sendMail({
 			to: email,
-			subject: 'Warteliste von Eigen: Adresse bestätigen',
-			text: [
-				'Hallo,',
-				'',
-				`die Adresse ${email} wurde für die Warteliste von Eigen eingetragen. Zum Bestätigen diesen Link öffnen:`,
-				'',
-				confirm,
-				'',
-				'Danach kommt nur noch eine Mail zum Start von Eigen. Ohne Bestätigung wird der Eintrag nach sieben Tagen gelöscht.',
-				'Wer sich nicht selbst eingetragen hat, kann diese Mail einfach ignorieren.',
-				'',
-				'Abmelden, jederzeit:',
-				leave,
-				'',
-				'Eigen',
-				config.publicUrl,
-			].join('\n'),
+			...waitlistConfirm({ email, plan, confirm, leave }),
 			headers: {
 				'List-Unsubscribe': `<${leave}>`,
 				'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
@@ -130,16 +117,35 @@ async function joinWaitlist(req: Request, ip: string) {
 	return json(200, { ok: true });
 }
 
-/** Kleine Seite für die Links aus der Mail (Bestätigen, Abmelden). */
-function page(title: string, text: string, status = 200, action = '') {
+/** Kleine Seite für die Links aus der Mail (Bestätigen, Abmelden), im Stil der Mail: graue
+ *  Fläche, weiße Karte mit Logo, Titel und grauer Unterzeile (mails.ts, Figma „Warteliste / Mail“). */
+function page(title: string, hint: string, text: string, status = 200, action = '') {
 	const escape = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 	return new Response(
 		`<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><title>${escape(title)} | Eigen</title><link rel="icon" href="/favicon.svg?v=2">
-<style>body{margin:0;min-height:100vh;display:grid;place-items:center;font:17px/1.5 system-ui,sans-serif;background:#f4f4f2;color:#141414}
-main{max-width:30rem;padding:2rem}h1{font-size:1.6rem;margin:0 0 .5rem}a{color:inherit}button{font:inherit;padding:.6rem 1.2rem;border:0;border-radius:999px;background:#141414;color:#fff;cursor:pointer}
-@media (prefers-color-scheme:dark){body{background:#111;color:#eee}button{background:#eee;color:#111}}</style></head>
-<body><main><h1>${escape(title)}</h1><p>${escape(text)}</p>${action}<p><a href="/">Zur Startseite</a></p></main></body></html>`,
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#f2f2f2;color:#000;
+font:16px/1.5 'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+main{width:100%;max-width:600px;background:#fff;border-radius:24px;padding:48px;animation:in .5s cubic-bezier(.2,.7,.2,1) both}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.logo{display:flex;align-items:center;gap:12px;font-size:20px;font-weight:600;color:#000;text-decoration:none}
+.logo svg{width:24px;height:24px}
+h1{margin:32px 0 0;font-size:28px;font-weight:400;line-height:1.5}
+.hint{margin:8px 0 0;color:#808080}
+.text{margin:32px 0 0}
+form{margin:32px 0 0}
+button{font:inherit;font-weight:500;padding:12px 24px;border:0;border-radius:999px;background:#000;color:#fff;cursor:pointer;transition:opacity .2s}
+button:hover{opacity:.85}
+.back{display:inline-block;margin-top:32px;font-size:13px;color:#808080}
+.back a{color:#000;font-weight:500}
+@media (max-width:620px){body{padding:0;place-items:stretch}main{border-radius:0;padding:32px 24px}}
+@media (prefers-reduced-motion:reduce){main{animation:none}button{transition:none}}
+</style></head>
+<body><main><a class="logo" href="/" aria-label="Eigen – Startseite">${logoSvg}<span>Eigen</span></a>
+<h1>${escape(title)}</h1><p class="hint">${escape(hint)}</p><p class="text">${escape(text)}</p>${action}
+<p class="back"><a href="/">Zur Startseite</a></p></main></body></html>`,
 		{ status, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } },
 	);
 }
@@ -150,15 +156,15 @@ const tokenOf = (url: URL) => {
 };
 
 async function confirmWaitlist(url: URL) {
-	if (!databaseReady()) return page('Gerade nicht erreichbar', 'Bitte den Link später noch einmal öffnen.', 503);
+	if (!databaseReady()) return page('Gerade nicht erreichbar', 'Bitte später noch einmal.', 'Der Link funktioniert, die Warteliste antwortet nur gerade nicht. Bitte den Link später noch einmal öffnen.', 503);
 	const token = tokenOf(url);
 	const sql = await database();
 	const rows = token
 		? await sql`UPDATE waitlist SET confirmed_at = coalesce(confirmed_at, now()) WHERE token = ${token} RETURNING email`
 		: [];
 	if (!rows.length)
-		return page('Link abgelaufen', 'Der Eintrag ist nicht mehr da. Die Warteliste nimmt die Adresse jederzeit neu auf.', 404);
-	return page('Bestätigt', 'Die Adresse steht auf der Warteliste. Zum Start von Eigen kommt eine Mail.');
+		return page('Link abgelaufen', 'Der Eintrag ist nicht mehr da.', 'Unbestätigte Einträge werden nach sieben Tagen gelöscht. Die Warteliste nimmt die Adresse jederzeit neu auf.', 404);
+	return page('Eingetragen', 'Bis bald.', 'Vielen Dank für das Interesse an Eigen. Die Adresse steht auf der Warteliste. Zum Start kommt eine Mail, vorher keine weiteren Nachrichten.');
 }
 
 /** Abmelden fragt erst nach: Virenscanner in Postfächern öffnen Links in Mails von selbst, ein
@@ -166,21 +172,22 @@ async function confirmWaitlist(url: URL) {
  *  direkt aus dem Mailprogramm (List-Unsubscribe-Post, RFC 8058). */
 function askLeave(url: URL) {
 	const token = tokenOf(url);
-	if (!token) return page('Link ungültig', 'Der Link ist unvollständig. Bitte den ganzen Link aus der Mail öffnen.', 400);
+	if (!token) return page('Link ungültig', 'Der Link ist unvollständig.', 'Bitte den ganzen Link aus der Mail öffnen.', 400);
 	return page(
-		'Abmelden',
-		'Die Adresse wird von der Warteliste gelöscht. Danach kommen keine Mails mehr.',
+		'Austragen',
+		'Ein Klick genügt.',
+		'Die Adresse wird sofort von der Warteliste gelöscht. Danach kommen keine Mails mehr.',
 		200,
-		`<form method="post" action="/api/waitlist/leave?t=${token}"><button type="submit">Abmelden</button></form>`,
+		`<form method="post" action="/api/waitlist/leave?t=${token}"><button type="submit">Austragen</button></form>`,
 	);
 }
 
 async function leaveWaitlist(url: URL) {
-	if (!databaseReady()) return page('Gerade nicht erreichbar', 'Bitte den Link später noch einmal öffnen.', 503);
+	if (!databaseReady()) return page('Gerade nicht erreichbar', 'Bitte später noch einmal.', 'Der Link funktioniert, die Warteliste antwortet nur gerade nicht. Bitte den Link später noch einmal öffnen.', 503);
 	const token = tokenOf(url);
 	const sql = await database();
 	if (token) await sql`DELETE FROM waitlist WHERE token = ${token}`;
-	return page('Abgemeldet', 'Die Adresse ist von der Warteliste gelöscht. Es kommen keine Mails mehr.');
+	return page('Ausgetragen', 'Die Adresse ist gelöscht.', 'Es kommen keine Mails mehr von der Warteliste. Eintragen geht jederzeit wieder.');
 }
 
 // ---------- Kontakt ----------

@@ -1,0 +1,107 @@
+/**
+ * Mails der Warteliste als HTML, nach dem Figma-Entwurf „Warteliste / Mail / Eingetragen“
+ * (Datei Website, Seite Warteliste): graue Fläche, weiße Karte mit Logo, Titel, grauer
+ * Unterzeile, Text, Kasten „Interesse an“, Linie, Hinweis zum Austragen; darunter der Fuß.
+ * Mailprogramme können wenig CSS: Tabellen, Stile inline, keine Webfonts (Schrift fällt auf die
+ * Systemschrift zurück), Logo als PNG im Anhang (cid), weil Gmail und Outlook kein SVG zeigen.
+ */
+import { config } from './config';
+
+/** Zeichen aus packages/brand/logo-mark.svg, 96 × 96 px, gezeigt in 24 × 24. */
+const logoPng = 'iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimHc4AAADAklEQVR4Aeyb7W7UQAxFt/BgLQ+G2IoHAx6Mj7lCK/UHIZm5nnGcHpRoV7u2xz6nQxBNPtz+/rm3l5/t/F381AyapY1R45AANfyltav37aX0oRk0i2YqMYga/lyi074my8wkATr7xjt/dJmZyjR6fudjHSJgjFtYFgLCUI4VQsAYt7AsBIShHCuEgDFuYVnvU0AYPr8QAnyGVgUEWPj8ZAT4DK0KCLDw+ckI8BlaFRBg4fOTEeAztCogwMLnJyPAZ2hVQICFz0+WgF9+mSMVlsaUmUkCvi5Fs2axMjNJgO4geG1cyvzUtF63Ds2gWTTTVsypPpcANaSGP7Y3T8VPzaBZ2hihh2p+axUj75tSzdtDQKvNsUFAoHSv0cvG96Mfq+YdAfv4BGo/aiziGQFj4KKyXhAQhXKwDgIGwUWlPQToQhN9lY/8F0NPLc0SxWd6HQlQw7rQRF/lpze/sYBm0UwbX6/9eG81CVDDe3HVvn+u0rAEVOm1p88yu/mqAnpkpcYiIBX/jf+KSOaPAARkE0hen2sAApIJJC/PDkDABAKFSrIDkmUhAAHJBJKXZwcgIJlA8vLsAAQkE0henh1wAgHfk3t418trB/y4IAHdoFtiLAnQHQQBDZ9iXu1mzaKZTtHQXhMSoBg1/NTeVD8/tRk0S3upcTwE1Oj2gl0iIFkqAhCQTCB5eXYAApIJJC/PDkBAMoHk5dkBpgA3HQEuQTMfASZANx0BLkEzHwEmQDcdAS5BMx8BJkA3HQH/Jzj9dwsI+LcAPWUp+NMf4V0lQMNUehJfvU6HL/crBAi+htFPldbkfENghQDBf7NkwNsLlVgh4EK44kdBQDzTrooI6MIVH4yAeKZdFRHQhSs+GAHxTLsqIqALV3wwAuKZdlVEQBeu+GAExDPtqtghoKsuwQcJIOAgqFlhCJhF9mBdBBwENSsMAbPIHqyLgIOgZoUhYBbZg3URcBDUrLAVAvTs7qz+y9ddIeCKT+JHiX9dIUB3Rejp9aiml9aZtJj+VhCT+x8AAAD//1pxfk4AAAAGSURBVAMAs97HPeJhn7gAAAAASUVORK5CYII=';
+export const logoAttachment = { filename: 'eigen.png', content: logoPng, encoding: 'base64', cid: 'logo@eigen-platform.com' };
+
+const escape = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+
+const planTitle: Record<string, string> = { kostenlos: 'Kostenlos', pro: 'Pro', business: 'Business', enterprise: 'Enterprise' };
+export const planLabel = (plan: string) => planTitle[plan] ?? plan.charAt(0).toUpperCase() + plan.slice(1);
+
+const font = "'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif";
+const muted = '#808080';
+
+/** Rahmen: graue Fläche, Karte 600 px, Fuß. preheader erscheint in der Vorschau der Postfächer. */
+function frame(opts: { title: string; preheader: string; card: string; to: string }) {
+	const site = config.publicUrl;
+	return `<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light">
+<title>${escape(opts.title)}</title>
+<style>
+	body{margin:0;padding:0;background:#f2f2f2}
+	a{color:#000}
+	@media (max-width:620px){.card{border-radius:0!important}.pad{padding:32px 24px!important}.foot{padding:0 24px!important}}
+</style></head>
+<body style="margin:0;padding:0;background:#f2f2f2">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#f2f2f2">${escape(opts.preheader)}&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f2f2f2">
+<tr><td align="center" style="padding:48px 0">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px">
+<tr><td class="card pad" style="background:#ffffff;border-radius:24px;padding:48px;font-family:${font};color:#000000">${opts.card}</td></tr>
+<tr><td class="foot" style="padding:24px 48px 0;font-family:${font};font-size:12px;line-height:1.5;color:${muted}">
+<div style="font-weight:500">Eigen</div>
+<div style="padding-top:8px">Diese Mail ging an ${escape(opts.to)}, weil die Adresse auf eigen-platform.com für die Warteliste eingetragen wurde.</div>
+<div style="padding-top:8px"><a href="${site}/rechtliches#impressum" style="color:#4d4d4d;text-decoration:underline">Impressum</a>&nbsp;&nbsp;&nbsp;&nbsp;<a href="${site}/rechtliches#datenschutz" style="color:#4d4d4d;text-decoration:underline">Datenschutz</a></div>
+</td></tr>
+</table>
+</td></tr></table>
+</body></html>`;
+}
+
+/** Logo, Titel mit grauer Unterzeile, wie im Entwurf (Abstand 32 px dazwischen). */
+const head = (title: string, hint: string) => `
+<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+<td style="vertical-align:middle"><img src="cid:${logoAttachment.cid}" width="24" height="24" alt="" style="display:block;border:0"></td>
+<td style="vertical-align:middle;padding-left:12px;font-size:20px;line-height:1.5;font-weight:600;color:#000">Eigen</td>
+</tr></table>
+<div style="padding-top:32px;font-size:28px;line-height:1.5;color:#000">${escape(title)}</div>
+<div style="padding-top:8px;font-size:16px;line-height:1.5;color:${muted}">${escape(hint)}</div>`;
+
+/** Kasten „Interesse an“ mit dem Plan rechts. */
+const interest = (plan: string) => `
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:32px;background:#f2f2f2;border-radius:16px">
+<tr><td style="padding:16px 20px;font-size:14px;line-height:1.5;color:${muted}">Interesse an</td>
+<td align="right" style="padding:16px 20px;font-size:16px;line-height:1.5;font-weight:500;color:#000">${escape(planLabel(plan))}</td></tr></table>`;
+
+/** Knopf wie „Registrieren“ auf der Website: schwarz, rund. */
+const button = (href: string, label: string) => `
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:32px"><tr>
+<td style="background:#000;border-radius:999px"><a href="${href}" style="display:inline-block;padding:12px 24px;font-family:${font};font-size:16px;line-height:1.5;font-weight:500;color:#ffffff;text-decoration:none;border-radius:999px">${escape(label)}</a></td>
+</tr></table>`;
+
+const rule = '<div style="margin-top:32px;height:1px;line-height:1px;font-size:1px;background:#e6e6e6">&nbsp;</div>';
+
+/** Bestätigung (Double-Opt-in): erste und bis zum Start einzige Mail. */
+export function waitlistConfirm(opts: { email: string; plan: string; confirm: string; leave: string }) {
+	const email = escape(opts.email);
+	const card = `${head('Fast geschafft', 'Noch die Adresse bestätigen.')}
+<div style="padding-top:32px;font-size:16px;line-height:1.5;color:#000">Vielen Dank für das Interesse an Eigen. Ein Klick auf den Knopf, und die Adresse <span style="font-weight:500">${email}</span> steht auf der Warteliste. Zum Start kommt eine Mail, vorher keine weiteren Nachrichten.</div>
+${button(opts.confirm, 'Adresse bestätigen')}
+${interest(opts.plan)}
+${rule}
+<div style="padding-top:32px;font-size:13px;line-height:1.5;color:${muted}">Nicht selbst eingetragen? <a href="${opts.leave}" style="color:#000;font-weight:500;text-decoration:underline">Hier austragen</a>, die Adresse wird sofort gelöscht. Ohne Bestätigung verschwindet sie nach sieben Tagen von selbst.</div>`;
+
+	const text = [
+		'Fast geschafft',
+		'',
+		`Vielen Dank für das Interesse an Eigen. Ein Klick auf diesen Link, und die Adresse ${opts.email} steht auf der Warteliste:`,
+		'',
+		opts.confirm,
+		'',
+		`Interesse an: ${planLabel(opts.plan)}`,
+		'',
+		'Zum Start kommt eine Mail, vorher keine weiteren Nachrichten. Ohne Bestätigung wird der Eintrag nach sieben Tagen gelöscht.',
+		'',
+		'Nicht selbst eingetragen? Hier austragen, die Adresse wird sofort gelöscht:',
+		opts.leave,
+		'',
+		'Eigen',
+		config.publicUrl,
+	].join('\n');
+
+	return {
+		subject: 'Warteliste von Eigen: Adresse bestätigen',
+		text,
+		html: frame({ title: 'Adresse bestätigen', preheader: 'Ein Klick, dann steht die Adresse auf der Warteliste.', card, to: opts.email }),
+		attachments: [logoAttachment],
+	};
+}
