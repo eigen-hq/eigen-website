@@ -4,7 +4,7 @@
  * (data/launch.ts) führen Anmelden, Registrieren und die Pläne hierher.
  * Ansichten: Eintragen (Plan wählen, Mail-Adresse), Eingetragen (Grafik, Adresse); aus den Links
  * der Mail (der Server leitet dahin): Bestätigt bzw. Link abgelaufen (/warteliste?bestaetigt,
- * ?abgelaufen) und Austragen (fragt nach, ?austragen=…) bzw. Ausgetragen (?ausgetragen).
+ * ?abgelaufen) und Ausgetragen (?austragen=… trägt gleich aus, ?ausgetragen), „Nicht ausgetragen“ wenn das fehlschlägt.
  * Wechsel, Plan aus dem Anker (/warteliste#pro) und die Grafik steuert scripts/waitlist.ts
  * (Skripte im <template> des Panels liefen nie, PagePanel). Beim Schließen wieder Eintragen.
  */
@@ -53,8 +53,6 @@ const plans = [{ id: '', title: 'Kostenlos' }, ...signupPlans.map((t) => ({ id: 
 				<p class="status" role="status" data-waitlist-status></p>
 			</div>
 		</form>
-
-		<p class="alt">Nur Mails zum Start, Abmeldung jederzeit. <a href="/rechtliches#datenschutz">Datenschutz</a></p>
 	</div>
 
 	<!-- Eingetragen: einziger Weg weiter ist der Pfeil oben (zurück). -->
@@ -74,7 +72,6 @@ const plans = [{ id: '', title: 'Kostenlos' }, ...signupPlans.map((t) => ({ id: 
 			<PanelTitle title="Eingetragen" hint="Bis bald" level={2} tabindex="-1" data-waitlist-view-title />
 			<p class="intro">Vielen Dank für das Interesse an Eigen. Die Adresse steht auf der Warteliste. Zum Start kommt eine Mail, vorher keine weiteren Nachrichten.</p>
 		</div>
-		<p class="alt">Nur Mails zum Start, Abmeldung jederzeit. <a href="/rechtliches#datenschutz">Datenschutz</a></p>
 	</div>
 
 	<!-- Bestätigungslink abgelaufen (oder schon ausgetragen). -->
@@ -86,17 +83,16 @@ const plans = [{ id: '', title: 'Kostenlos' }, ...signupPlans.map((t) => ({ id: 
 		<p class="alt"><a href="/warteliste" data-waitlist-again>Neu eintragen</a></p>
 	</div>
 
-	<!-- Austragen: aus dem Link in der Mail. Erst ein Klick hier löscht (Virenscanner öffnen Links). -->
+	<!-- Austragen fehlgeschlagen: Der Link aus der Mail trägt gleich aus (waitlist.ts); nur wenn
+	     das nicht klappt, steht hier der Grund und ein Knopf für den nächsten Versuch. -->
 	<div class="view" data-waitlist-view="leave" hidden>
 		<div class="body">
-			<PanelTitle title="Austragen" hint="Schade, dass es nicht passt" level={2} tabindex="-1" data-waitlist-view-title />
-			<p class="intro">Ein Klick, und die Adresse ist von der Warteliste gelöscht. Danach kommen keine Mails mehr von Eigen.</p>
+			<PanelTitle title="Nicht ausgetragen" hint="Noch ein Versuch" level={2} tabindex="-1" data-waitlist-view-title />
 			<div class="mail-wrap">
-				<div><Button variant="primary" size="m" data-waitlist-leave>Austragen</Button></div>
 				<p class="status" role="status" data-waitlist-leave-status></p>
+				<div><Button variant="primary" size="m" data-waitlist-leave>Austragen</Button></div>
 			</div>
 		</div>
-		<p class="alt">Doch dabei bleiben? Dann einfach nichts tun.</p>
 	</div>
 
 	<!-- Ausgetragen. -->

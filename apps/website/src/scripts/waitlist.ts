@@ -5,8 +5,9 @@
  * Am Dokument gelauscht, eingebunden von HeroLayout: Der Panel-Inhalt kommt bei nicht direkt
  * aufgerufenen Seiten erst beim Öffnen aus dem <template>, ein Skript darin liefe nie.
  * Aus den Links der Mail (der Server leitet dahin): Bestätigen → /warteliste?bestaetigt (oder
- * ?abgelaufen); Abmelden → /warteliste?austragen=<token>: „Austragen“ fragt nach, erst der Knopf
- * löscht (POST), dann „Ausgetragen“.
+ * ?abgelaufen); Abmelden → /warteliste?austragen=<token>: Die Seite löscht gleich beim Laden (POST,
+ * Virenscanner rufen den Link nur ab und führen kein Skript aus) und zeigt „Ausgetragen“; schlägt
+ * das fehl, „Nicht ausgetragen“ mit dem Grund und einem Knopf für den nächsten Versuch.
  * Eintragen geht an die API der Website (apps/server, POST /api/waitlist): Sie speichert Adresse
  * und Plan und schickt einen Bestätigungslink (Double-Opt-in). Erst wenn sie das bestätigt, zeigt
  * die Seite „Eingetragen“. Ohne erreichbare API sagt die Statuszeile das, es wird nichts vorgetäuscht.
@@ -73,14 +74,15 @@ const failure = (status: number) =>
 
 let busy = false;
 
-/** Ansicht aus dem Link der Mail (Bestätigen, Abmelden); das Austragen-Token für den Knopf. */
+/** Ansicht aus dem Link der Mail (Bestätigen, Abmelden); Abmelden trägt gleich aus. */
 let leaveToken = '';
 function fromLink() {
 	const params = new URLSearchParams(location.search);
 	const token = params.get('austragen');
 	if (token) {
 		leaveToken = token;
-		show('leave');
+		show('left');
+		void leave();
 		return;
 	}
 	const view = (['bestaetigt', 'abgelaufen', 'ausgetragen'] as const).find((key) => params.has(key));
@@ -88,10 +90,11 @@ function fromLink() {
 }
 const dropQuery = () => history.replaceState(history.state, '', `${location.pathname}${location.hash}`);
 
-async function leave(button: HTMLButtonElement) {
+/** Austragen (POST); nur wenn es fehlschlägt, „Nicht ausgetragen“ mit Grund und Knopf. */
+async function leave(button?: HTMLButtonElement) {
 	if (busy || !leaveToken) return;
 	busy = true;
-	button.disabled = true;
+	if (button) button.disabled = true;
 	const status = panelOf()?.querySelector<HTMLElement>('[data-waitlist-leave-status]');
 	let code = 0;
 	try {
@@ -104,13 +107,14 @@ async function leave(button: HTMLButtonElement) {
 		code = 0;
 	}
 	busy = false;
-	button.disabled = false;
+	if (button) button.disabled = false;
 	if (code >= 200 && code < 300) {
 		leaveToken = '';
 		dropQuery();
 		show('left');
 		return;
 	}
+	show('leave');
 	if (status) {
 		status.textContent =
 			code === 400
@@ -188,7 +192,7 @@ onPage((signal) => {
 	});
 	requestAnimationFrame(() => (syncPlan(), takeEmail(), fromLink()));
 
-	// Austragen bestätigen; „Wieder eintragen“ zurück zum Formular, ohne die Seite zu verlassen.
+	// Austragen noch einmal versuchen; „Wieder eintragen“ zurück zum Formular, ohne die Seite zu verlassen.
 	document.addEventListener(
 		'click',
 		(event) => {

@@ -4,7 +4,7 @@
  *   POST /api/waitlist              { email, plan }  → 200 { ok: true }; schickt den Bestätigungslink
  *   GET  /api/waitlist/confirm?t=   bestätigt den Eintrag (Link aus der Mail) → 303 auf
  *                                   /warteliste?bestaetigt bzw. ?abgelaufen
- *   GET  /api/waitlist/leave?t=     → 303 auf /warteliste?austragen=…: die Seite fragt nach
+ *   GET  /api/waitlist/leave?t=     → 303 auf /warteliste?austragen=…: die Seite trägt per POST aus
  *   POST /api/waitlist/leave?t=     löscht den Eintrag (Abmeldung, jederzeit); mit Accept JSON
  *                                   → { ok: true }, sonst → 303 auf /warteliste?ausgetragen
  *   POST /api/contact               { email, message, topic? } → 200 { ok: true }; Mail ans Team
@@ -171,14 +171,14 @@ async function confirmWaitlist(url: URL) {
 	return redirect(rows.length ? '/warteliste?bestaetigt' : '/warteliste?abgelaufen');
 }
 
-/** Abmelden fragt erst nach – auf der Seite der Warteliste (Ansicht „Austragen“): Virenscanner in
- *  Postfächern öffnen Links in Mails von selbst, ein GET allein darf deshalb nichts löschen. */
+/** Abmelden leitet auf die Seite der Warteliste, die gleich per POST austrägt: Virenscanner in
+ *  Postfächern öffnen Links in Mails von selbst (ohne Skript), ein GET allein darf nichts löschen. */
 function askLeave(url: URL) {
 	const token = tokenOf(url);
 	return redirect(token ? `/warteliste?austragen=${token}` : '/warteliste');
 }
 
-/** Gelöscht wird per POST: vom Knopf der Seite (JSON) oder direkt aus dem Mailprogramm
+/** Gelöscht wird per POST: von der Seite der Warteliste (JSON) oder direkt aus dem Mailprogramm
  *  (List-Unsubscribe-Post, RFC 8058), das der Weiterleitung nicht folgt. */
 async function leaveWaitlist(req: Request, url: URL) {
 	const wantsJson = (req.headers.get('Accept') ?? '').includes('application/json');
