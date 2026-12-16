@@ -9,6 +9,9 @@
  *                                   → { ok: true }, sonst → 303 auf /warteliste?ausgetragen
  *   POST /api/contact               { email, message, topic? } → 200 { ok: true }; Mail ans Team
  *   GET  /api/health                was eingeschaltet ist
+ *   GET  /api/waitlist/count        mit Authorization: Bearer <WAITLIST_COUNT_TOKEN>
+ *                                   → { confirmed, pending }; nur Zahlen, keine Adressen.
+ *                                   404, solange WAITLIST_COUNT_TOKEN nicht gesetzt ist
  *
  * 503, solange Datenbank oder Mail fehlen: Die Seite fällt dann zurück (Kontakt öffnet das
  * Mailprogramm, die Warteliste sagt, dass sie gerade nicht erreichbar ist). Keine Antwort verrät,
@@ -190,6 +193,26 @@ async function leaveWaitlist(req: Request, url: URL) {
 	return wantsJson ? json(200, { ok: true }) : redirect('/warteliste?ausgetragen');
 }
 
+/** Anzahl der Einträge, für eine Anzeige im Büro. Nur mit Schlüssel; ohne gesetzten Schlüssel
+ *  gibt es die Route nicht. */
+async function countWaitlist(req: Request) {
+	const secret = config.waitlistCountToken;
+	if (!secret) return json(404, { error: 'not found' });
+	const given = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '');
+	const a = new TextEncoder().encode(given);
+	const b = new TextEncoder().encode(secret);
+	let diff = a.length ^ b.length;
+	for (let i = 0; i < b.length; i++) diff |= (a[i] ?? 0) ^ b[i];
+	if (diff !== 0) return json(401, { error: 'unauthorized' });
+	if (!databaseReady()) return json(503, { error: 'unavailable' });
+	const sql = await database();
+	const [row] = await sql`
+		SELECT count(*) FILTER (WHERE confirmed_at IS NOT NULL)::int AS confirmed,
+		       count(*) FILTER (WHERE confirmed_at IS NULL)::int AS pending
+		FROM waitlist`;
+	return json(200, { confirmed: row.confirmed, pending: row.pending });
+}
+
 // ---------- Kontakt ----------
 
 async function contact(req: Request, ip: string) {
@@ -240,6 +263,7 @@ export async function api(req: Request, url: URL, ip: string): Promise<Response>
 		else if (route === 'GET /api/waitlist/leave') res = askLeave(url);
 		else if (route === 'POST /api/waitlist/leave') res = await leaveWaitlist(req, url);
 		else if (route === 'POST /api/contact') res = await contact(req, ip);
+		else if (route === 'GET /api/waitlist/count') res = await countWaitlist(req);
 		else if (route === 'GET /api/health') res = json(200, { waitlist: databaseReady() && mailReady(), contact: mailReady() });
 		else res = json(404, { error: 'not found' });
 	} catch (error) {
