@@ -9,9 +9,9 @@
  *                                   → { ok: true }, sonst → 303 auf /warteliste?ausgetragen
  *   POST /api/contact               { email, message, topic? } → 200 { ok: true }; Mail ans Team
  *   GET  /api/health                was eingeschaltet ist
- *   GET  /api/waitlist/count        mit Authorization: Bearer <WAITLIST_COUNT_TOKEN>
+ *   GET  /api/waitlist/count        mit Authorization: Bearer <WAITLIST_COUNT_ACCESS>
  *                                   → { confirmed, pending }; nur Zahlen, keine Adressen.
- *                                   404, solange WAITLIST_COUNT_TOKEN nicht gesetzt ist
+ *                                   404, solange WAITLIST_COUNT_ACCESS nicht gesetzt ist
  *
  * 503, solange Datenbank oder Mail fehlen: Die Seite fällt dann zurück (Kontakt öffnet das
  * Mailprogramm, die Warteliste sagt, dass sie gerade nicht erreichbar ist). Keine Antwort verrät,

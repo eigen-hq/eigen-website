@@ -10,7 +10,7 @@
  *   SMTP_PASSWORD                     Secret {{ .mail.secretName }}, Schlüssel password
  *   MAIL_FROM                         {{ .mail.from }} (der Server der Zelle nimmt nur genau diese Adresse)
  *   CONTACT_TO                        wohin Kontaktanfragen gehen (Standard contact@eigen-platform.com)
- *   WAITLIST_COUNT_TOKEN              Schlüssel für GET /api/waitlist/count (leer: Route aus)
+ *   WAITLIST_COUNT_ACCESS             Schlüssel für GET /api/waitlist/count (leer: Route aus)
  */
 const env = process.env;
 
@@ -35,7 +35,7 @@ export const config = {
 	},
 	contactTo: env.CONTACT_TO || 'contact@eigen-platform.com',
 	/** Schlüssel für die Anzahl der Warteliste (Anzeige im Büro). Leer: Route gibt es nicht. */
-	waitlistCountToken: env.WAITLIST_COUNT_TOKEN || '',
+	waitlistCountToken: env.WAITLIST_COUNT_ACCESS || '',
 };
 
 export const mailReady = () => Boolean(config.mail.host && config.mail.from);

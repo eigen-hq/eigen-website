@@ -26,21 +26,16 @@ import Angabe from '../panel/Angabe.astro';
 import PanelTitle from '../panel/PanelTitle.astro';
 import { contactEmail } from '../../data/contact';
 
-/** Wer die Seite betreibt (GmbH): steht im Impressum und als Verantwortlicher im Datenschutz.
- *  Vor der Eintragung ins Handelsregister: Firma mit „i. G.“ (in Gründung), z. B.
- *  „Unternehmen GmbH i. G.“, und Register-Zeile im Impressum weglassen. */
+/** Wer die Seite betreibt: steht im Impressum und als Verantwortlicher im Datenschutz.
+ *  Bis zur Gründung die beiden Gründer als Privatpersonen (Gründungsvorhaben, wegen EXIST noch
+ *  keine Firma, kein Gewerbe). Nach der Gründung: Firma, Geschäftsführer, Handelsregister und
+ *  USt-IdNr. ins Impressum, Verantwortlicher im Datenschutz auf die Firma. Zweiter Kontaktweg
+ *  neben der Mail ist das Kontaktformular (EuGH C-298/07), eine Telefonnummer braucht es nicht. */
 const anbieter = {
-	firma: '[Unternehmen GmbH]',
-	/** Alle Geschäftsführer, mit Komma getrennt. */
-	geschaeftsfuehrer: '[Vorname Nachname]',
-	registergericht: '[Amtsgericht Ort]',
-	registernummer: '[HRB 000000]',
-	strasse: '[Straße Hausnummer]',
-	ort: '[PLZ Ort]',
-	email: `[${contactEmail}]`,
-	telefon: '[Telefonnummer]',
-	/** Nur wenn vorhanden; sonst Zeile im Impressum löschen. */
-	ustId: '[USt-IdNr., falls vorhanden]',
+	firma: 'Robert Hofmann und Marcel Heidebrecht',
+	strasse: 'Bülowstraße 59',
+	ort: '10783 Berlin',
+	email: contactEmail,
 };
 
 /** Wo die Website läuft (Server-Logs, Auftragsverarbeitung). */
@@ -61,7 +56,7 @@ const rechenzentrum = {
 };
 
 /** Aufsichtsbehörde für Datenschutz im Bundesland des Anbieters. */
-const behoerde = '[Datenschutzbehörde des Bundeslands]';
+const behoerde = 'Berliner Beauftragte für Datenschutz und Informationsfreiheit, Alt-Moabit 59–61, 10555 Berlin';
 const stand = 'Dezember 2026';
 ---
 
@@ -82,15 +77,10 @@ const stand = 'Dezember 2026';
 		</section>
 
 		<section>
-			<h3>Vertreten durch</h3>
-			<p>Geschäftsführer: <Angabe value={anbieter.geschaeftsfuehrer} /></p>
-		</section>
-
-		<section>
-			<h3>Handelsregister</h3>
+			<h3>Gründung</h3>
 			<p>
-				Registergericht: <Angabe value={anbieter.registergericht} /><br />
-				Registernummer: <Angabe value={anbieter.registernummer} />
+				Eigen ist ein Gründungsvorhaben. Bis zur Gründung der Gesellschaft betreiben die beiden Gründer die Website
+				als Privatpersonen.
 			</p>
 		</section>
 
@@ -98,19 +88,14 @@ const stand = 'Dezember 2026';
 			<h3>Kontakt</h3>
 			<p>
 				E-Mail: <Angabe value={anbieter.email} /><br />
-				Telefon: <Angabe value={anbieter.telefon} />
+				Kontaktformular: <a href="/ueber-uns#kontakt">Über uns, Kontakt</a>
 			</p>
-		</section>
-
-		<section>
-			<h3>Umsatzsteuer</h3>
-			<p>Umsatzsteuer-Identifikationsnummer nach § 27a UStG: <Angabe value={anbieter.ustId} /></p>
 		</section>
 
 		<section>
 			<h3>Verantwortlich für den Inhalt</h3>
 			<p>
-				nach § 18 Abs. 2 MStV: <Angabe value={anbieter.geschaeftsfuehrer} />, Anschrift wie oben.
+				nach § 18 Abs. 2 MStV: <Angabe value={anbieter.firma} />, Anschrift wie oben.
 			</p>
 		</section>
 
@@ -141,7 +126,7 @@ const stand = 'Dezember 2026';
 		<section>
 			<h3>Verantwortlicher</h3>
 			<address>
-				<Angabe value={anbieter.firma} />, vertreten durch <Angabe value={anbieter.geschaeftsfuehrer} /><br />
+				<Angabe value={anbieter.firma} /><br />
 				<Angabe value={anbieter.strasse} /><br />
 				<Angabe value={anbieter.ort} /><br />
 				E-Mail: <Angabe value={anbieter.email} />
@@ -225,6 +210,11 @@ const stand = 'Dezember 2026';
 				Arbeitsspeicher, um zu viele Versuche abzuweisen (Art. 6 Abs. 1 lit. f DSGVO). Sie werden dafür nirgends
 				gespeichert.
 			</p>
+			<p>
+				Sobald die Gründer die Gesellschaft für Eigen gegründet haben, übernimmt sie die Warteliste und ist dann
+				Verantwortliche. Die Adressen gehen nur dafür an sie über und werden weiter nur für Mails zum Start genutzt.
+				Wer das nicht möchte, kann sich vorher jederzeit abmelden.
+			</p>
 		</section>
 
 		<section>
@@ -256,7 +246,7 @@ const stand = 'Dezember 2026';
 			<h3>Beschwerde</h3>
 			<p>
 				Beschwerden gehen an eine Datenschutz-Aufsichtsbehörde (Art. 77 DSGVO), zum Beispiel an die für
-				uns zuständigen Behörde: <Angabe value={behoerde} />.
+				uns zuständige Behörde: <Angabe value={behoerde} />.
 			</p>
 		</section>
 
