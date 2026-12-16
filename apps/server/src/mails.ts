@@ -18,6 +18,8 @@ export const planLabel = (plan: string) => planTitle[plan] ?? plan.charAt(0).toU
 
 const font = "'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif";
 const muted = '#808080';
+/** Akzentfarben der Marke (packages/brand/tokens.css): Grün, Blau, Gelb, Rot. */
+const ACCENT = ['#0a8540', '#0b77c9', '#c48a00', '#dc2238'];
 
 /** Rahmen: graue Fläche, Karte 600 px, Fuß. preheader erscheint in der Vorschau der Postfächer. */
 function frame(opts: { title: string; preheader: string; card: string }) {
@@ -29,6 +31,11 @@ function frame(opts: { title: string; preheader: string; card: string }) {
 <style>
 	body{margin:0;padding:0;background:#f2f2f2}
 	a{color:#000}
+	/* Unterzeile im Akzent-Verlauf der Website (PanelTitle „accent“), schimmernd, wo das Mailprogramm
+	   Verlauf in Schrift kann (Apple Mail, iOS); sonst bleibt sie einfarbig im Akzent-Blau. */
+	@supports ((-webkit-background-clip:text) or (background-clip:text)){.accent{background:linear-gradient(90deg,${ACCENT.join(',')},${ACCENT[0]});background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent;animation:accent-shimmer 5s linear infinite}}
+	@keyframes accent-shimmer{from{background-position:300% 0}to{background-position:0 0}}
+	@media (prefers-reduced-motion:reduce){.accent{animation:none}}
 	@media (max-width:620px){.card{border-radius:0!important}.pad{padding:32px 24px!important}.foot{padding:0 24px!important}.split{display:block!important;width:100%!important}.side{padding:24px 0 0!important}}
 </style></head>
 <body style="margin:0;padding:0;background:#f2f2f2">
@@ -47,7 +54,7 @@ function frame(opts: { title: string; preheader: string; card: string }) {
 }
 
 /**
- * Logo, Titel mit grauer Unterzeile, wie im Entwurf (Abstand 32 px dazwischen). Ein Knopf steht
+ * Logo, Titel mit Unterzeile im Akzent-Verlauf, wie im Entwurf (Abstand 32 px dazwischen). Ein Knopf steht
  * rechts neben dem Titel, oben bündig, wie „Mit Eigen starten“ bei den Plänen (SignUp.astro);
  * schmal (Handy) darunter.
  */
@@ -59,7 +66,7 @@ const head = (title: string, hint: string, action = '') => `
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:32px"><tr>
 <td class="split" width="100%" style="vertical-align:top">
 <div style="font-size:28px;line-height:1.5;color:#000">${escape(title)}</div>
-<div style="padding-top:8px;font-size:16px;line-height:1.5;color:${muted}">${escape(hint)}</div>
+<div class="accent" style="display:inline-block;padding-top:8px;font-size:16px;line-height:1.5;font-weight:500;color:${ACCENT[1]}">${escape(hint)}</div>
 </td>${action ? `\n<td class="split side" style="vertical-align:top;padding-left:24px;white-space:nowrap">${action}</td>` : ''}
 </tr></table>`;
 
@@ -80,7 +87,7 @@ const rule = '<div style="margin-top:32px;height:1px;line-height:1px;font-size:1
 /** Bestätigung (Double-Opt-in): erste und bis zum Start einzige Mail. */
 export function waitlistConfirm(opts: { email: string; plan: string; confirm: string }) {
 	const email = escape(opts.email);
-	const card = `${head('Fast geschafft', 'Noch die Adresse bestätigen.', button(opts.confirm, 'Adresse bestätigen'))}
+	const card = `${head('Fast geschafft', 'Nur noch ein Klick.', button(opts.confirm, 'Adresse bestätigen'))}
 <div style="padding-top:32px;font-size:16px;line-height:1.5;color:#000">Vielen Dank für das Interesse an Eigen. Ein Klick auf den Knopf, und die Adresse <span style="font-weight:500">${email}</span> steht auf der Warteliste. Zum Start kommt eine Mail, vorher keine weiteren Nachrichten.</div>
 ${interest(opts.plan)}
 ${rule}
