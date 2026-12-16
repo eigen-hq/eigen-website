@@ -166,6 +166,18 @@ const { path, title, docTitle, open = false } = Astro.props;
 			transition: padding-bottom var(--dur-short) ease;
 			--chapter-min: auto;
 			--chapter-offset: var(--top);
+			/* Kurze Seiten: Impressum und Datenschutz stehen trotzdem ganz unten, nicht unter dem
+			   Inhalt mitten im Sheet – der Inhalt nimmt den freien Platz. */
+			display: flex;
+			flex-direction: column;
+		}
+
+		.content {
+			flex: 1 0 auto;
+		}
+
+		.legal {
+			flex-shrink: 0;
 		}
 
 		/* Unten ragt das Sheet aus dem Bild: so viel mehr Platz, damit das Ende trotzdem
