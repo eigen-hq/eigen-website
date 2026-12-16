@@ -29,7 +29,7 @@ function frame(opts: { title: string; preheader: string; card: string; to: strin
 <style>
 	body{margin:0;padding:0;background:#f2f2f2}
 	a{color:#000}
-	@media (max-width:620px){.card{border-radius:0!important}.pad{padding:32px 24px!important}.foot{padding:0 24px!important}}
+	@media (max-width:620px){.card{border-radius:0!important}.pad{padding:32px 24px!important}.foot{padding:0 24px!important}.split{display:block!important;width:100%!important}.side{padding:24px 0 0!important}}
 </style></head>
 <body style="margin:0;padding:0;background:#f2f2f2">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#f2f2f2">${escape(opts.preheader)}&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;</div>
@@ -47,14 +47,22 @@ function frame(opts: { title: string; preheader: string; card: string; to: strin
 </body></html>`;
 }
 
-/** Logo, Titel mit grauer Unterzeile, wie im Entwurf (Abstand 32 px dazwischen). */
-const head = (title: string, hint: string) => `
+/**
+ * Logo, Titel mit grauer Unterzeile, wie im Entwurf (Abstand 32 px dazwischen). Ein Knopf steht
+ * rechts neben dem Titel, oben bündig, wie „Mit Eigen starten“ bei den Plänen (SignUp.astro);
+ * schmal (Handy) darunter.
+ */
+const head = (title: string, hint: string, action = '') => `
 <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
 <td style="vertical-align:middle"><img src="cid:${logoAttachment.cid}" width="24" height="24" alt="" style="display:block;border:0"></td>
 <td style="vertical-align:middle;padding-left:12px;font-size:20px;line-height:1.5;font-weight:600;color:#000">Eigen</td>
 </tr></table>
-<div style="padding-top:32px;font-size:28px;line-height:1.5;color:#000">${escape(title)}</div>
-<div style="padding-top:8px;font-size:16px;line-height:1.5;color:${muted}">${escape(hint)}</div>`;
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:32px"><tr>
+<td class="split" width="100%" style="vertical-align:top">
+<div style="font-size:28px;line-height:1.5;color:#000">${escape(title)}</div>
+<div style="padding-top:8px;font-size:16px;line-height:1.5;color:${muted}">${escape(hint)}</div>
+</td>${action ? `\n<td class="split side" style="vertical-align:top;padding-left:24px;white-space:nowrap">${action}</td>` : ''}
+</tr></table>`;
 
 /** Kasten „Interesse an“ mit dem Plan rechts. */
 const interest = (plan: string) => `
@@ -64,7 +72,7 @@ const interest = (plan: string) => `
 
 /** Knopf wie „Registrieren“ auf der Website: schwarz, rund. */
 const button = (href: string, label: string) => `
-<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:32px"><tr>
+<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
 <td style="background:#000;border-radius:999px"><a href="${href}" style="display:inline-block;padding:12px 24px;font-family:${font};font-size:16px;line-height:1.5;font-weight:500;color:#ffffff;text-decoration:none;border-radius:999px">${escape(label)}</a></td>
 </tr></table>`;
 
@@ -73,9 +81,8 @@ const rule = '<div style="margin-top:32px;height:1px;line-height:1px;font-size:1
 /** Bestätigung (Double-Opt-in): erste und bis zum Start einzige Mail. */
 export function waitlistConfirm(opts: { email: string; plan: string; confirm: string; leave: string }) {
 	const email = escape(opts.email);
-	const card = `${head('Fast geschafft', 'Noch die Adresse bestätigen.')}
+	const card = `${head('Fast geschafft', 'Noch die Adresse bestätigen.', button(opts.confirm, 'Adresse bestätigen'))}
 <div style="padding-top:32px;font-size:16px;line-height:1.5;color:#000">Vielen Dank für das Interesse an Eigen. Ein Klick auf den Knopf, und die Adresse <span style="font-weight:500">${email}</span> steht auf der Warteliste. Zum Start kommt eine Mail, vorher keine weiteren Nachrichten.</div>
-${button(opts.confirm, 'Adresse bestätigen')}
 ${interest(opts.plan)}
 ${rule}
 <div style="padding-top:32px;font-size:13px;line-height:1.5;color:${muted}">Nicht selbst eingetragen? <a href="${opts.leave}" style="color:#000;font-weight:500;text-decoration:underline">Hier austragen</a>, die Adresse wird sofort gelöscht. Ohne Bestätigung verschwindet sie nach sieben Tagen von selbst.</div>`;
