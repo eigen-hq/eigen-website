@@ -43,7 +43,9 @@ const hoster = {
 	name: 'Hetzner Online GmbH',
 	anschrift: 'Industriestraße 25, 91710 Gunzenhausen',
 	land: 'Deutschland (Nürnberg)',
-	logTage: '[7]',
+	/** Log-Speicher der Zelle (VictoriaLogs, eigen-platform deploy/base/logs.yaml: retentionPeriod=7d):
+	 *  Zugriffe am Eingang (Traefik) und Ereignisse des Mailservers (Stalwart). */
+	logTage: '7',
 	/** Wie lange die Zelle ihre täglichen Sicherungen hält (Backups, getBackupSettings). */
 	backupTage: '30',
 };
@@ -51,8 +53,8 @@ const hoster = {
 /** Rechenzentrum, in dem Eigen für die Kunden läuft (AVV, Unterauftragsverarbeiter). Kann ein
  *  anderer Anbieter sein als der Hoster der Website. */
 const rechenzentrum = {
-	name: '[Name des Rechenzentrums]',
-	anschrift: '[Anschrift]',
+	name: hoster.name,
+	anschrift: hoster.anschrift,
 };
 
 /** Aufsichtsbehörde für Datenschutz im Bundesland des Anbieters. */
