@@ -5,7 +5,13 @@
  * Mailprogramme können wenig CSS: Tabellen, Stile inline, keine Webfonts (Schrift fällt auf die
  * Systemschrift zurück), Logo als PNG im Anhang (cid), weil Gmail und Outlook kein SVG zeigen.
  */
+import { contactEmail } from '../../website/src/data/contact';
 import { config } from './config';
+
+/** Die App sendet von ihrer eigenen Adresse (eigen-website@…, legt die Plattform fest). Mail an
+ *  diese Adresse lehnt der Mailserver ab (app-no-reply): darum steht im Fuß jeder Mail, wohin
+ *  Fragen gehen. */
+const noReply = `Antworten auf diese Mail kommen nicht an. Fragen an ${contactEmail}.`;
 
 /** Zeichen aus packages/brand/logo-mark.svg, 96 × 96 px, gezeigt in 24 × 24. */
 const logoPng = 'iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimHc4AAADAklEQVR4Aeyb7W7UQAxFt/BgLQ+G2IoHAx6Mj7lCK/UHIZm5nnGcHpRoV7u2xz6nQxBNPtz+/rm3l5/t/F381AyapY1R45AANfyltav37aX0oRk0i2YqMYga/lyi074my8wkATr7xjt/dJmZyjR6fudjHSJgjFtYFgLCUI4VQsAYt7AsBIShHCuEgDFuYVnvU0AYPr8QAnyGVgUEWPj8ZAT4DK0KCLDw+ckI8BlaFRBg4fOTEeAztCogwMLnJyPAZ2hVQICFz0+WgF9+mSMVlsaUmUkCvi5Fs2axMjNJgO4geG1cyvzUtF63Ds2gWTTTVsypPpcANaSGP7Y3T8VPzaBZ2hihh2p+axUj75tSzdtDQKvNsUFAoHSv0cvG96Mfq+YdAfv4BGo/aiziGQFj4KKyXhAQhXKwDgIGwUWlPQToQhN9lY/8F0NPLc0SxWd6HQlQw7rQRF/lpze/sYBm0UwbX6/9eG81CVDDe3HVvn+u0rAEVOm1p88yu/mqAnpkpcYiIBX/jf+KSOaPAARkE0hen2sAApIJJC/PDkDABAKFSrIDkmUhAAHJBJKXZwcgIJlA8vLsAAQkE0henh1wAgHfk3t418trB/y4IAHdoFtiLAnQHQQBDZ9iXu1mzaKZTtHQXhMSoBg1/NTeVD8/tRk0S3upcTwE1Oj2gl0iIFkqAhCQTCB5eXYAApIJJC/PDkBAMoHk5dkBpgA3HQEuQTMfASZANx0BLkEzHwEmQDcdAS5BMx8BJkA3HQH/Jzj9dwsI+LcAPWUp+NMf4V0lQMNUehJfvU6HL/crBAi+htFPldbkfENghQDBf7NkwNsLlVgh4EK44kdBQDzTrooI6MIVH4yAeKZdFRHQhSs+GAHxTLsqIqALV3wwAuKZdlVEQBeu+GAExDPtqtghoKsuwQcJIOAgqFlhCJhF9mBdBBwENSsMAbPIHqyLgIOgZoUhYBbZg3URcBDUrLAVAvTs7qz+y9ddIeCKT+JHiX9dIUB3Rejp9aiml9aZtJj+VhCT+x8AAAD//1pxfk4AAAAGSURBVAMAs97HPeJhn7gAAAAASUVORK5CYII=';
@@ -65,6 +71,7 @@ function frame(opts: { title: string; preheader: string; card: string }) {
 <tr><td class="card pad" style="background:#ffffff;border-radius:24px;padding:48px;font-family:${font};color:#000000">${opts.card}</td></tr>
 <tr><td class="foot" style="padding:24px 48px 0;font-family:${font};font-size:12px;line-height:1.5;color:${muted}">
 <div style="font-weight:500">Eigen</div>
+<div style="padding-top:8px">Antworten auf diese Mail kommen nicht an. Fragen an <a href="mailto:${contactEmail}" style="color:#4d4d4d;text-decoration:underline">${contactEmail}</a>.</div>
 <div style="padding-top:8px"><a href="${site}/rechtliches#impressum" style="color:#4d4d4d;text-decoration:underline">Impressum</a>&nbsp;&nbsp;&nbsp;&nbsp;<a href="${site}/rechtliches#datenschutz" style="color:#4d4d4d;text-decoration:underline">Datenschutz</a></div>
 </td></tr>
 </table>
@@ -126,6 +133,7 @@ ${rule}
 		'Nicht selbst eingetragen? Dann diese Mail einfach ignorieren, ohne Bestätigung wird die Adresse nach sieben Tagen gelöscht.',
 		'',
 		'Eigen',
+		noReply,
 		`Impressum: ${config.publicUrl}/rechtliches#impressum`,
 		`Datenschutz: ${config.publicUrl}/rechtliches#datenschutz`,
 	].join('\n');
