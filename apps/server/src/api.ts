@@ -96,16 +96,22 @@ async function joinWaitlist(req: Request, ip: string) {
 
 	const sql = await database();
 	const token = crypto.randomUUID();
+	// Neu eingetragen (kein Konflikt, xmax = 0): Ereignis „joined“ in den Verlauf, ohne Adresse.
 	const [row] = await sql`
-		INSERT INTO waitlist (email, plan, token) VALUES (${email}, ${plan}, ${token})
-		ON CONFLICT (email) DO UPDATE SET
-			plan = CASE WHEN waitlist.mailed_at > now() - interval '10 minutes' OR waitlist.confirmed_at IS NOT NULL
-				THEN waitlist.plan ELSE EXCLUDED.plan END,
-			new_plan = CASE
-				WHEN waitlist.mailed_at > now() - interval '10 minutes' THEN waitlist.new_plan
-				WHEN waitlist.confirmed_at IS NOT NULL AND EXCLUDED.plan <> waitlist.plan THEN EXCLUDED.plan
-			END
-		RETURNING token, confirmed_at, mailed_at, plan, new_plan
+		WITH up AS (
+			INSERT INTO waitlist (email, plan, token) VALUES (${email}, ${plan}, ${token})
+			ON CONFLICT (email) DO UPDATE SET
+				plan = CASE WHEN waitlist.mailed_at > now() - interval '10 minutes' OR waitlist.confirmed_at IS NOT NULL
+					THEN waitlist.plan ELSE EXCLUDED.plan END,
+				new_plan = CASE
+					WHEN waitlist.mailed_at > now() - interval '10 minutes' THEN waitlist.new_plan
+					WHEN waitlist.confirmed_at IS NOT NULL AND EXCLUDED.plan <> waitlist.plan THEN EXCLUDED.plan
+				END
+			RETURNING token, confirmed_at, mailed_at, plan, new_plan, (xmax = 0) AS inserted
+		), ev AS (
+			INSERT INTO waitlist_events (kind, plan) SELECT 'joined', plan FROM up WHERE inserted
+		)
+		SELECT * FROM up
 	`;
 	// Plan: Unbestätigt gilt der neue gleich (bestätigt wird ohnehin noch), bestätigt wartet er in
 	// new_plan auf den Link. Innerhalb der 10 Minuten nach einer Mail ändert sich nichts, damit der
@@ -189,10 +195,21 @@ async function confirmWaitlist(url: URL) {
 	if (!databaseReady()) return page('Gerade nicht erreichbar', 'Bitte später noch einmal.', 'Der Link funktioniert, die Warteliste antwortet nur gerade nicht. Bitte den Link später noch einmal öffnen.', 503);
 	const token = tokenOf(url);
 	const sql = await database();
+	// Ein Befehl: bestätigen und, nur beim ersten Mal (prev sieht den Stand davor), das Ereignis
+	// „confirmed“ in den Verlauf schreiben. Ein späterer Klick auf denselben Link zählt nicht.
 	const rows = token
 		? await sql`
-				UPDATE waitlist SET confirmed_at = coalesce(confirmed_at, now()), plan = coalesce(new_plan, plan), new_plan = NULL
-				WHERE token = ${token} RETURNING email
+				WITH prev AS (
+					SELECT token, confirmed_at IS NULL AS first FROM waitlist WHERE token = ${token} FOR UPDATE
+				), done AS (
+					UPDATE waitlist w SET confirmed_at = coalesce(w.confirmed_at, now()),
+						plan = coalesce(w.new_plan, w.plan), new_plan = NULL
+					FROM prev WHERE w.token = prev.token
+					RETURNING w.email, w.plan, prev.first
+				), ev AS (
+					INSERT INTO waitlist_events (kind, plan) SELECT 'confirmed', plan FROM done WHERE first
+				)
+				SELECT email FROM done
 			`
 		: [];
 	// Mit Schlüssel: Die Seite „Eingetragen“ bietet damit gleich das Austragen an.
@@ -214,7 +231,10 @@ async function leaveWaitlist(req: Request, url: URL) {
 	const token = tokenOf(url);
 	if (!token) return wantsJson ? json(400, { error: 'token' }) : redirect('/warteliste');
 	const sql = await database();
-	await sql`DELETE FROM waitlist WHERE token = ${token}`;
+	await sql`
+		WITH gone AS (DELETE FROM waitlist WHERE token = ${token} RETURNING plan, confirmed_at IS NOT NULL AS confirmed)
+		INSERT INTO waitlist_events (kind, plan, confirmed) SELECT 'left', plan, confirmed FROM gone
+	`;
 	return wantsJson ? json(200, { ok: true }) : redirect('/warteliste?ausgetragen');
 }
 
