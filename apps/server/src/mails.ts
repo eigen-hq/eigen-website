@@ -45,8 +45,8 @@ function accentText(text: string) {
 }
 
 /** Rahmen: graue Fläche, Karte 600 px, Fuß. preheader erscheint in der Vorschau der Postfächer.
- *  leave: Link zum Austragen, sichtbar im Fuß (Datenschutz: „Link zum Abmelden in jeder Mail“),
- *  derselbe wie im Kopf List-Unsubscribe. */
+ *  leave: Link zum Austragen, sichtbar im Fuß rechts neben Impressum und Datenschutz wie auf der
+ *  Website (Datenschutz: „Link zum Abmelden in jeder Mail“), derselbe wie im Kopf List-Unsubscribe. */
 function frame(opts: { title: string; preheader: string; card: string; leave: string }) {
 	const site = config.publicUrl;
 	return `<!doctype html>
@@ -74,8 +74,10 @@ function frame(opts: { title: string; preheader: string; card: string; leave: st
 <tr><td class="foot" style="padding:24px 48px 0;font-family:${font};font-size:12px;line-height:1.5;color:${muted}">
 <div style="font-weight:500">Eigen</div>
 <div style="padding-top:8px">Antworten auf diese Mail kommen nicht an. Fragen an <a href="mailto:${contactEmail}" style="color:#4d4d4d;text-decoration:underline">${contactEmail}</a>.</div>
-<div style="padding-top:8px"><a href="${escape(opts.leave)}" style="color:#4d4d4d;text-decoration:underline">Von der Warteliste austragen</a></div>
-<div style="padding-top:8px"><a href="${site}/rechtliches#impressum" style="color:#4d4d4d;text-decoration:underline">Impressum</a>&nbsp;&nbsp;&nbsp;&nbsp;<a href="${site}/rechtliches#datenschutz" style="color:#4d4d4d;text-decoration:underline">Datenschutz</a></div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:8px"><tr>
+<td style="font-family:${font};font-size:12px;line-height:1.5"><a href="${site}/rechtliches#impressum" style="color:#4d4d4d;text-decoration:underline">Impressum</a>&nbsp;&nbsp;&nbsp;&nbsp;<a href="${site}/rechtliches#datenschutz" style="color:#4d4d4d;text-decoration:underline">Datenschutz</a></td>
+<td align="right" style="font-family:${font};font-size:12px;line-height:1.5"><a href="${escape(opts.leave)}" style="color:#4d4d4d;text-decoration:underline">Austragen</a></td>
+</tr></table>
 </td></tr>
 </table>
 </td></tr></table>
