@@ -171,7 +171,8 @@ async function confirmWaitlist(url: URL) {
 	const rows = token
 		? await sql`UPDATE waitlist SET confirmed_at = coalesce(confirmed_at, now()) WHERE token = ${token} RETURNING email`
 		: [];
-	return redirect(rows.length ? '/warteliste?bestaetigt' : '/warteliste?abgelaufen');
+	// Mit Schlüssel: Die Seite „Eingetragen“ bietet damit gleich das Austragen an.
+	return redirect(rows.length ? `/warteliste?bestaetigt=${token}` : '/warteliste?abgelaufen');
 }
 
 /** Abmelden leitet auf die Seite der Warteliste, die gleich per POST austrägt: Virenscanner in

@@ -4,8 +4,8 @@
  * „Vielen Dank“ drehen (slogan[data-done], HeroWords). Beim Schließen des Panels wieder zurück.
  * Am Dokument gelauscht, eingebunden von HeroLayout: Der Panel-Inhalt kommt bei nicht direkt
  * aufgerufenen Seiten erst beim Öffnen aus dem <template>, ein Skript darin liefe nie.
- * Aus den Links der Mail (der Server leitet dahin): Bestätigen → /warteliste?bestaetigt (oder
- * ?abgelaufen); Abmelden → /warteliste?austragen=<token>: Die Seite löscht gleich beim Laden (POST,
+ * Aus den Links der Mail (der Server leitet dahin): Bestätigen → /warteliste?bestaetigt=<token> (oder
+ * ?abgelaufen), „Eingetragen“ bietet mit dem Schlüssel unten das Austragen an; Abmelden → /warteliste?austragen=<token>: Die Seite löscht gleich beim Laden (POST,
  * Virenscanner rufen den Link nur ab und führen kein Skript aus) und zeigt „Ausgetragen“; schlägt
  * das fehl, „Nicht ausgetragen“ mit dem Grund und einem Knopf für den nächsten Versuch.
  * Eintragen geht an die API der Website (apps/server, POST /api/waitlist): Sie speichert Adresse
@@ -80,13 +80,23 @@ function fromLink() {
 	const params = new URLSearchParams(location.search);
 	const token = params.get('austragen');
 	if (token) {
-		leaveToken = token;
+		setLeaveToken(token);
 		show('left');
 		void leave();
 		return;
 	}
 	const view = (['bestaetigt', 'abgelaufen', 'ausgetragen'] as const).find((key) => params.has(key));
 	if (view) show(view === 'bestaetigt' ? 'confirmed' : view === 'abgelaufen' ? 'expired' : 'left');
+	// Bestätigt mit Schlüssel: Link zum Austragen zeigen (trägt beim Klick gleich aus).
+	const confirmed = view === 'bestaetigt' ? (params.get('bestaetigt') ?? '') : '';
+	setLeaveToken(/^[0-9a-f-]{36}$/.test(confirmed) ? confirmed : '', view === 'bestaetigt');
+}
+
+/** Schlüssel zum Austragen; mit inFooter zeigen Fußzeile und Sheet „Austragen“ (LegalLinks,
+ *  PagePanel über html[data-waitlist-leave]). */
+function setLeaveToken(token: string, inFooter = false) {
+	leaveToken = token;
+	root.toggleAttribute('data-waitlist-leave', Boolean(token) && inFooter);
 }
 const dropQuery = () => history.replaceState(history.state, '', `${location.pathname}${location.hash}`);
 
@@ -109,12 +119,14 @@ async function leave(button?: HTMLButtonElement) {
 	busy = false;
 	if (button) button.disabled = false;
 	if (code >= 200 && code < 300) {
-		leaveToken = '';
+		setLeaveToken('');
 		dropQuery();
 		show('left');
 		return;
 	}
 	show('leave');
+	// Dort steht der Knopf für den nächsten Versuch, der Link in der Fußzeile wäre doppelt.
+	root.removeAttribute('data-waitlist-leave');
 	if (status) {
 		status.textContent =
 			code === 400
@@ -175,7 +187,7 @@ onPage((signal) => {
 			if (panel?.hasAttribute('data-open')) return;
 			show('form');
 			if (location.search) dropQuery();
-			leaveToken = '';
+			setLeaveToken('');
 			const form = panel?.querySelector<HTMLFormElement>('[data-waitlist-form]');
 			form?.reset();
 			syncPlan();
@@ -200,6 +212,12 @@ onPage((signal) => {
 			const button = target?.closest?.<HTMLButtonElement>('[data-waitlist-leave]');
 			if (button) {
 				void leave(button);
+				return;
+			}
+			if (target?.closest?.('[data-waitlist-unsubscribe]')) {
+				event.preventDefault();
+				event.stopPropagation();
+				void leave();
 				return;
 			}
 			if (!target?.closest?.('[data-waitlist-again]')) return;

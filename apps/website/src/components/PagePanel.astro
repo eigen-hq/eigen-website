@@ -47,6 +47,8 @@ const { path, title, docTitle, open = false } = Astro.props;
 		     Ende jeder Seite, wie die Hinweise unter Preise. -->
 		<nav class="legal" aria-label="Rechtliches">
 			{legalLinks.map((l) => <a href={l.href}>{l.label}</a>)}
+			<!-- Wie LegalLinks: nur auf „Eingetragen“ aus dem Link der Mail (waitlist.ts). -->
+			<a class="leave" href="/warteliste" data-waitlist-unsubscribe>Austragen</a>
 		</nav>
 	</div>
 </section>
@@ -118,6 +120,33 @@ const { path, title, docTitle, open = false } = Astro.props;
 		display: none;
 	}
 
+	/* „Austragen“ (Warteliste, „Eingetragen“ aus dem Link der Mail; waitlist.ts setzt
+	   html[data-waitlist-leave]): Desktop unten im Panel, im Look der Fußzeile des Sheets, rechts. */
+	.legal .leave {
+		display: none;
+	}
+
+	:global(html[data-waitlist-leave]) .legal {
+		position: absolute;
+		inset: auto var(--panel-pad) var(--panel-pad);
+		display: flex;
+		justify-content: flex-end;
+		padding-top: var(--space-4);
+		border-top: 1px solid var(--color-border-subtle);
+		font-size: var(--text-14);
+		line-height: 1.4;
+	}
+
+	:global(html[data-waitlist-leave]) .legal a {
+		display: none;
+		color: var(--color-text-tertiary);
+		text-underline-offset: 3px;
+	}
+
+	:global(html[data-waitlist-leave]) .legal .leave {
+		display: inline;
+	}
+
 	/* Mobil: Sheet von unten. Ganz offen steht es knapp unter der Kopfzeile (darüber nur die
 	   Menüzeile der Seite). Untere Raste: nur Kopf und erste Überschrift schauen heraus, --sheet-low
 	   setzt HeroWords. Ab --sheet-menu (Fotokopf wie SignUp: 300 − 32 radius-lg − 120) steht das
@@ -157,6 +186,21 @@ const { path, title, docTitle, open = false } = Astro.props;
 		.legal a {
 			color: var(--color-text-tertiary);
 			text-underline-offset: 3px;
+		}
+
+		/* Mit „Austragen“: Impressum und Datenschutz links, Austragen rechts. */
+		:global(html[data-waitlist-leave]) .legal {
+			position: static;
+			justify-content: flex-start;
+			padding-top: var(--space-4);
+		}
+
+		:global(html[data-waitlist-leave]) .legal a {
+			display: inline;
+		}
+
+		:global(html[data-waitlist-leave]) .legal .leave {
+			margin-left: auto;
 		}
 
 		/* --keyboard (scripts/keyboard.ts): Höhe der Bildschirmtastatur, solange ein Feld im Panel
