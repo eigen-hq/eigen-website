@@ -108,7 +108,7 @@ async function joinWaitlist(req: Request, ip: string) {
 	try {
 		await sendMail({
 			to: email,
-			...waitlistConfirm({ email, plan, confirm }),
+			...waitlistConfirm({ email, plan, confirm, leave }),
 			headers: {
 				'List-Unsubscribe': `<${leave}>`,
 				'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',

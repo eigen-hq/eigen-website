@@ -44,8 +44,10 @@ function accentText(text: string) {
 		.join('');
 }
 
-/** Rahmen: graue Fläche, Karte 600 px, Fuß. preheader erscheint in der Vorschau der Postfächer. */
-function frame(opts: { title: string; preheader: string; card: string }) {
+/** Rahmen: graue Fläche, Karte 600 px, Fuß. preheader erscheint in der Vorschau der Postfächer.
+ *  leave: Link zum Austragen, sichtbar im Fuß (Datenschutz: „Link zum Abmelden in jeder Mail“),
+ *  derselbe wie im Kopf List-Unsubscribe. */
+function frame(opts: { title: string; preheader: string; card: string; leave: string }) {
 	const site = config.publicUrl;
 	return `<!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -72,6 +74,7 @@ function frame(opts: { title: string; preheader: string; card: string }) {
 <tr><td class="foot" style="padding:24px 48px 0;font-family:${font};font-size:12px;line-height:1.5;color:${muted}">
 <div style="font-weight:500">Eigen</div>
 <div style="padding-top:8px">Antworten auf diese Mail kommen nicht an. Fragen an <a href="mailto:${contactEmail}" style="color:#4d4d4d;text-decoration:underline">${contactEmail}</a>.</div>
+<div style="padding-top:8px"><a href="${escape(opts.leave)}" style="color:#4d4d4d;text-decoration:underline">Von der Warteliste austragen</a></div>
 <div style="padding-top:8px"><a href="${site}/rechtliches#impressum" style="color:#4d4d4d;text-decoration:underline">Impressum</a>&nbsp;&nbsp;&nbsp;&nbsp;<a href="${site}/rechtliches#datenschutz" style="color:#4d4d4d;text-decoration:underline">Datenschutz</a></div>
 </td></tr>
 </table>
@@ -111,7 +114,7 @@ const button = (href: string, label: string) => `
 const rule = '<div style="margin-top:32px;height:1px;line-height:1px;font-size:1px;background:#e6e6e6">&nbsp;</div>';
 
 /** Bestätigung (Double-Opt-in): erste und bis zum Start einzige Mail. */
-export function waitlistConfirm(opts: { email: string; plan: string; confirm: string }) {
+export function waitlistConfirm(opts: { email: string; plan: string; confirm: string; leave: string }) {
 	const email = escape(opts.email);
 	const card = `${head('Fast geschafft', 'Nur noch ein Klick.', button(opts.confirm, 'Adresse bestätigen'))}
 <div style="padding-top:32px;font-size:16px;line-height:1.5;color:#000">Vielen Dank für das Interesse an Eigen. Ein Klick auf den Knopf, und die Adresse <span style="font-weight:500">${email}</span> steht auf der Warteliste. Zum Start kommt eine Mail, vorher keine weiteren Nachrichten.</div>
@@ -134,6 +137,7 @@ ${rule}
 		'',
 		'Eigen',
 		noReply,
+		`Von der Warteliste austragen: ${opts.leave}`,
 		`Impressum: ${config.publicUrl}/rechtliches#impressum`,
 		`Datenschutz: ${config.publicUrl}/rechtliches#datenschutz`,
 	].join('\n');
@@ -141,7 +145,7 @@ ${rule}
 	return {
 		subject: 'Warteliste von Eigen: Adresse bestätigen',
 		text,
-		html: frame({ title: 'Adresse bestätigen', preheader: 'Ein Klick, dann steht die Adresse auf der Warteliste.', card }),
+		html: frame({ title: 'Adresse bestätigen', preheader: 'Ein Klick, dann steht die Adresse auf der Warteliste.', card, leave: opts.leave }),
 		attachments: [logoAttachment],
 	};
 }
