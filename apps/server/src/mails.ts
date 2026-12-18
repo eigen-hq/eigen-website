@@ -114,13 +114,23 @@ const button = (href: string, label: string) => `
 const rule = '<div style="margin-top:32px;height:1px;line-height:1px;font-size:1px;background:#e6e6e6">&nbsp;</div>';
 
 /** Bestätigung (Double-Opt-in): erste und bis zum Start einzige Mail. again: Die Adresse war schon
- *  bestätigt und trägt sich noch einmal ein; dieselbe Mail, im Kleingedruckten ein Hinweis darauf. */
-export function waitlistConfirm(opts: { email: string; plan: string; confirm: string; leave: string; again?: boolean }) {
+ *  bestätigt und trägt sich noch einmal ein; dieselbe Mail, im Kleingedruckten ein Hinweis darauf.
+ *  'plan': mit anderem Plan, der erst nach dem Klick gilt (plan ist dann der neue). */
+export function waitlistConfirm(opts: {
+	email: string;
+	plan: string;
+	confirm: string;
+	leave: string;
+	again?: 'same' | 'plan';
+}) {
 	const email = escape(opts.email);
 	// Kleingedrucktes: Schon bestätigt, dann der Hinweis darauf (die sieben Tage gelten dann nicht).
-	const fine = opts.again
-		? 'Diese Adresse stand bereits auf der Warteliste. Nicht selbst eingetragen? Dann diese Mail einfach ignorieren.'
-		: 'Nicht selbst eingetragen? Dann diese Mail einfach ignorieren, ohne Bestätigung wird die Adresse nach sieben Tagen gelöscht.';
+	const fine =
+		opts.again === 'plan'
+			? 'Diese Adresse stand bereits auf der Warteliste. Der neue Plan gilt nach dem Klick auf den Knopf, bis dahin bleibt alles wie bisher. Nicht selbst eingetragen? Dann diese Mail einfach ignorieren.'
+			: opts.again === 'same'
+				? 'Diese Adresse stand bereits auf der Warteliste. Nicht selbst eingetragen? Dann diese Mail einfach ignorieren.'
+				: 'Nicht selbst eingetragen? Dann diese Mail einfach ignorieren, ohne Bestätigung wird die Adresse nach sieben Tagen gelöscht.';
 	const card = `${head('Fast geschafft', 'Nur noch ein Klick.', button(opts.confirm, 'Adresse bestätigen'))}
 <div style="padding-top:32px;font-size:16px;line-height:1.5;color:#000">Vielen Dank für das Interesse an Eigen. Ein Klick auf den Knopf, und die Adresse <span style="font-weight:500">${email}</span> steht auf der Warteliste. Zum Start kommt eine Mail, vorher keine weiteren Nachrichten.</div>
 ${interest(opts.plan)}

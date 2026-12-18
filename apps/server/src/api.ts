@@ -2,9 +2,10 @@
  * API der Website unter /api (nur bei SITE=website):
  *
  *   POST /api/waitlist              { email, plan }  → 200 { ok: true }; schickt den Bestätigungslink,
- *                                   auch an schon bestätigte Adressen (mit Hinweis), höchstens
- *                                   alle 10 Minuten; unbestätigt zählen die sieben Tage ab der Mail
- *   GET  /api/waitlist/confirm?t=   bestätigt den Eintrag (Link aus der Mail) → 303 auf
+ *                                   auch an schon bestätigte Adressen (mit Hinweis; ein neuer Plan
+ *                                   gilt erst nach dem Link), höchstens alle 10 Minuten;
+ *                                   unbestätigt zählen die sieben Tage ab der Mail
+ *   GET  /api/waitlist/confirm?t=   bestätigt den Eintrag bzw. den neuen Plan (Link aus der Mail) → 303 auf
  *                                   /warteliste?bestaetigt=<token> bzw. ?abgelaufen
  *   GET  /api/waitlist/leave?t=     → 303 auf /warteliste?austragen=…: die Seite trägt per POST aus
  *   POST /api/waitlist/leave?t=     löscht den Eintrag (Abmeldung, jederzeit); mit Accept JSON
@@ -97,21 +98,32 @@ async function joinWaitlist(req: Request, ip: string) {
 	const token = crypto.randomUUID();
 	const [row] = await sql`
 		INSERT INTO waitlist (email, plan, token) VALUES (${email}, ${plan}, ${token})
-		ON CONFLICT (email) DO UPDATE SET plan = EXCLUDED.plan
-		RETURNING token, confirmed_at, mailed_at
+		ON CONFLICT (email) DO UPDATE SET
+			plan = CASE WHEN waitlist.mailed_at > now() - interval '10 minutes' OR waitlist.confirmed_at IS NOT NULL
+				THEN waitlist.plan ELSE EXCLUDED.plan END,
+			new_plan = CASE
+				WHEN waitlist.mailed_at > now() - interval '10 minutes' THEN waitlist.new_plan
+				WHEN waitlist.confirmed_at IS NOT NULL AND EXCLUDED.plan <> waitlist.plan THEN EXCLUDED.plan
+			END
+		RETURNING token, confirmed_at, mailed_at, plan, new_plan
 	`;
+	// Plan: Unbestätigt gilt der neue gleich (bestätigt wird ohnehin noch), bestätigt wartet er in
+	// new_plan auf den Link. Innerhalb der 10 Minuten nach einer Mail ändert sich nichts, damit der
+	// Link genau das bestätigt, was in der Mail steht.
 	// Eben erst angeschrieben: nicht gleich noch eine Mail.
 	if (row.mailed_at && Date.now() - new Date(row.mailed_at).getTime() < minutes(10)) return json(200, { ok: true });
 	// Schon bestätigt: dieselbe Mail wie beim ersten Mal, mit kleinem Hinweis. Die Seite antwortet
 	// in jedem Fall gleich (verrät nicht, wer eingetragen ist), die Antwort steht nur im Postfach.
-	const again = Boolean(row.confirmed_at);
+	// Ein anderer Plan wartet in new_plan, bis der Link der Mail ihn bestätigt; bis dahin bleibt
+	// der bisherige, die Adresse bleibt auf der Liste.
+	const again = !row.confirmed_at ? undefined : row.new_plan ? ('plan' as const) : ('same' as const);
 
 	const confirm = `${config.publicUrl}/api/waitlist/confirm?t=${row.token}`;
 	const leave = `${config.publicUrl}/api/waitlist/leave?t=${row.token}`;
 	try {
 		await sendMail({
 			to: email,
-			...waitlistConfirm({ email, plan, confirm, leave, again }),
+			...waitlistConfirm({ email, plan: row.new_plan ?? row.plan, confirm, leave, again }),
 			headers: {
 				'List-Unsubscribe': `<${leave}>`,
 				'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
@@ -178,7 +190,10 @@ async function confirmWaitlist(url: URL) {
 	const token = tokenOf(url);
 	const sql = await database();
 	const rows = token
-		? await sql`UPDATE waitlist SET confirmed_at = coalesce(confirmed_at, now()) WHERE token = ${token} RETURNING email`
+		? await sql`
+				UPDATE waitlist SET confirmed_at = coalesce(confirmed_at, now()), plan = coalesce(new_plan, plan), new_plan = NULL
+				WHERE token = ${token} RETURNING email
+			`
 		: [];
 	// Mit Schlüssel: Die Seite „Eingetragen“ bietet damit gleich das Austragen an.
 	return redirect(rows.length ? `/warteliste?bestaetigt=${token}` : '/warteliste?abgelaufen');

@@ -1,6 +1,7 @@
 /**
  * Datenbank der Website (needs.database, Postgres über Bun.sql). Nur die Warteliste: Adresse,
- * Plan, Bestätigung. Kontaktanfragen werden nicht gespeichert, sie gehen nur per Mail raus.
+ * Plan, Bestätigung. new_plan: Plan, den eine schon bestätigte Adresse neu gewählt hat; gilt erst,
+ * wenn sie den Link der Mail anklickt (api.ts). Kontaktanfragen werden nicht gespeichert, sie gehen nur per Mail raus.
  */
 import { SQL } from 'bun';
 import { config, databaseReady } from './config';
@@ -22,6 +23,7 @@ export function database(): Promise<SQL> {
 				confirmed_at timestamptz
 			)
 		`
+			.then(() => db!`ALTER TABLE waitlist ADD COLUMN IF NOT EXISTS new_plan text`)
 			.then(() => db!)
 			.catch((error) => {
 				// Beim nächsten Aufruf neu versuchen (Datenbank startet vielleicht gerade).
