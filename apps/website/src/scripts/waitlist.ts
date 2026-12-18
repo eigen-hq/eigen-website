@@ -4,9 +4,9 @@
  * „Vielen Dank“ drehen (slogan[data-done], HeroWords). Beim Schließen des Panels wieder zurück.
  * Am Dokument gelauscht, eingebunden von HeroLayout: Der Panel-Inhalt kommt bei nicht direkt
  * aufgerufenen Seiten erst beim Öffnen aus dem <template>, ein Skript darin liefe nie.
- * Aus den Links der Mail (der Server leitet dahin): Bestätigen → /warteliste?bestaetigt=<token> (oder
- * ?abgelaufen), „Eingetragen“ bietet mit dem Schlüssel unten das Austragen an; Abmelden → /warteliste?austragen=<token>: Die Seite löscht gleich beim Laden (POST,
- * Virenscanner rufen den Link nur ab und führen kein Skript aus) und zeigt „Ausgetragen“; schlägt
+ * Aus den Links der Mail (der Server leitet dahin): Bestätigen → /warteliste?bestaetigt=<token>
+ * (oder ?abgelaufen), „Eingetragen“ zeigt mit dem Schlüssel „Austragen“ in der Fußzeile des Panels;
+ * Abmelden → /warteliste?austragen=<token>: Die Seite löscht gleich beim Laden (POST, Virenscanner rufen den Link nur ab und führen kein Skript aus) und zeigt „Ausgetragen“; schlägt
  * das fehl, „Nicht ausgetragen“ mit dem Grund und einem Knopf für den nächsten Versuch.
  * Eintragen geht an die API der Website (apps/server, POST /api/waitlist): Sie speichert Adresse
  * und Plan und schickt einen Bestätigungslink (Double-Opt-in). Erst wenn sie das bestätigt, zeigt
@@ -92,8 +92,8 @@ function fromLink() {
 	setLeaveToken(/^[0-9a-f-]{36}$/.test(confirmed) ? confirmed : '', view === 'bestaetigt');
 }
 
-/** Schlüssel zum Austragen; mit inFooter zeigen Fußzeile und Sheet „Austragen“ (LegalLinks,
- *  PagePanel über html[data-waitlist-leave]). */
+/** Schlüssel zum Austragen; mit inFooter zeigt die Fußzeile des Panels „Austragen“ (PagePanel,
+ *  über html[data-waitlist-leave]). */
 function setLeaveToken(token: string, inFooter = false) {
 	leaveToken = token;
 	root.toggleAttribute('data-waitlist-leave', Boolean(token) && inFooter);
@@ -201,6 +201,8 @@ onPage((signal) => {
 		openObserver.disconnect();
 		clearTimeout(resetTimer);
 		motion?.stop();
+		// Seite verlassen: „Austragen“ nicht in die Fußzeile der nächsten Seite mitnehmen.
+		setLeaveToken('');
 	});
 	requestAnimationFrame(() => (syncPlan(), takeEmail(), fromLink()));
 

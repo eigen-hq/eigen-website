@@ -1,9 +1,11 @@
 /**
  * API der Website unter /api (nur bei SITE=website):
  *
- *   POST /api/waitlist              { email, plan }  → 200 { ok: true }; schickt den Bestätigungslink
+ *   POST /api/waitlist              { email, plan }  → 200 { ok: true }; schickt den Bestätigungslink,
+ *                                   auch an schon bestätigte Adressen (mit Hinweis), höchstens
+ *                                   alle 10 Minuten; unbestätigt zählen die sieben Tage ab der Mail
  *   GET  /api/waitlist/confirm?t=   bestätigt den Eintrag (Link aus der Mail) → 303 auf
- *                                   /warteliste?bestaetigt bzw. ?abgelaufen
+ *                                   /warteliste?bestaetigt=<token> bzw. ?abgelaufen
  *   GET  /api/waitlist/leave?t=     → 303 auf /warteliste?austragen=…: die Seite trägt per POST aus
  *   POST /api/waitlist/leave?t=     löscht den Eintrag (Abmeldung, jederzeit); mit Accept JSON
  *                                   → { ok: true }, sonst → 303 auf /warteliste?ausgetragen
@@ -98,17 +100,18 @@ async function joinWaitlist(req: Request, ip: string) {
 		ON CONFLICT (email) DO UPDATE SET plan = EXCLUDED.plan
 		RETURNING token, confirmed_at, mailed_at
 	`;
-	// Schon bestätigt: nichts verschicken, Antwort wie sonst (verrät nicht, wer eingetragen ist).
-	if (row.confirmed_at) return json(200, { ok: true });
-	// Unbestätigt und eben erst angeschrieben: nicht gleich noch eine Mail.
+	// Eben erst angeschrieben: nicht gleich noch eine Mail.
 	if (row.mailed_at && Date.now() - new Date(row.mailed_at).getTime() < minutes(10)) return json(200, { ok: true });
+	// Schon bestätigt: dieselbe Mail wie beim ersten Mal, mit kleinem Hinweis. Die Seite antwortet
+	// in jedem Fall gleich (verrät nicht, wer eingetragen ist), die Antwort steht nur im Postfach.
+	const again = Boolean(row.confirmed_at);
 
 	const confirm = `${config.publicUrl}/api/waitlist/confirm?t=${row.token}`;
 	const leave = `${config.publicUrl}/api/waitlist/leave?t=${row.token}`;
 	try {
 		await sendMail({
 			to: email,
-			...waitlistConfirm({ email, plan, confirm, leave }),
+			...waitlistConfirm({ email, plan, confirm, leave, again }),
 			headers: {
 				'List-Unsubscribe': `<${leave}>`,
 				'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
@@ -119,7 +122,13 @@ async function joinWaitlist(req: Request, ip: string) {
 		console.error('waitlist mail failed', error);
 		return json(502, { error: 'mail' });
 	}
-	await sql`UPDATE waitlist SET mailed_at = now() WHERE email = ${email}`;
+	// Unbestätigt: Die sieben Tage bis zum Löschen (pruneUnconfirmed) zählen ab dieser Mail, wie sie
+	// es sagt. Bestätigt: Eintrag und Bestätigung bleiben (Nachweis der Einwilligung).
+	await sql`
+		UPDATE waitlist SET mailed_at = now(),
+			created_at = CASE WHEN confirmed_at IS NULL THEN now() ELSE created_at END
+		WHERE email = ${email}
+	`;
 	return json(200, { ok: true });
 }
 

@@ -113,14 +113,19 @@ const button = (href: string, label: string) => `
 
 const rule = '<div style="margin-top:32px;height:1px;line-height:1px;font-size:1px;background:#e6e6e6">&nbsp;</div>';
 
-/** Bestätigung (Double-Opt-in): erste und bis zum Start einzige Mail. */
-export function waitlistConfirm(opts: { email: string; plan: string; confirm: string; leave: string }) {
+/** Bestätigung (Double-Opt-in): erste und bis zum Start einzige Mail. again: Die Adresse war schon
+ *  bestätigt und trägt sich noch einmal ein; dieselbe Mail, im Kleingedruckten ein Hinweis darauf. */
+export function waitlistConfirm(opts: { email: string; plan: string; confirm: string; leave: string; again?: boolean }) {
 	const email = escape(opts.email);
+	// Kleingedrucktes: Schon bestätigt, dann der Hinweis darauf (die sieben Tage gelten dann nicht).
+	const fine = opts.again
+		? 'Diese Adresse stand bereits auf der Warteliste. Nicht selbst eingetragen? Dann diese Mail einfach ignorieren.'
+		: 'Nicht selbst eingetragen? Dann diese Mail einfach ignorieren, ohne Bestätigung wird die Adresse nach sieben Tagen gelöscht.';
 	const card = `${head('Fast geschafft', 'Nur noch ein Klick.', button(opts.confirm, 'Adresse bestätigen'))}
 <div style="padding-top:32px;font-size:16px;line-height:1.5;color:#000">Vielen Dank für das Interesse an Eigen. Ein Klick auf den Knopf, und die Adresse <span style="font-weight:500">${email}</span> steht auf der Warteliste. Zum Start kommt eine Mail, vorher keine weiteren Nachrichten.</div>
 ${interest(opts.plan)}
 ${rule}
-<div style="padding-top:32px;font-size:13px;line-height:1.5;color:${muted}">Nicht selbst eingetragen? Dann diese Mail einfach ignorieren, ohne Bestätigung wird die Adresse nach sieben Tagen gelöscht.</div>`;
+<div style="padding-top:32px;font-size:13px;line-height:1.5;color:${muted}">${escape(fine)}</div>`;
 
 	const text = [
 		'Fast geschafft',
@@ -133,7 +138,7 @@ ${rule}
 		'',
 		'Zum Start kommt eine Mail, vorher keine weiteren Nachrichten.',
 		'',
-		'Nicht selbst eingetragen? Dann diese Mail einfach ignorieren, ohne Bestätigung wird die Adresse nach sieben Tagen gelöscht.',
+		fine,
 		'',
 		'Eigen',
 		noReply,
