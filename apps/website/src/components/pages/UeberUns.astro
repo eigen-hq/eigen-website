@@ -127,6 +127,27 @@ const story: Station[] = [
 	},
 ];
 
+/** Strukturierte Daten: die Gründer als Personen der Firma Eigen (gleiche @id wie die Organisation
+ *  auf Home, Base.astro), mit ihren Profilen und dem Studium. Ordnet Eigen für Suchmaschinen und
+ *  KI-Assistenten echten Menschen in Berlin zu. */
+const home = new URL('/', Astro.site ?? 'https://eigen-platform.com').href;
+const structured = {
+	'@context': 'https://schema.org',
+	'@type': 'Organization',
+	'@id': `${home}#organization`,
+	name: 'Eigen',
+	url: home,
+	foundingLocation: { '@type': 'Place', name: 'Berlin' },
+	founder: team.map((p) => ({
+		'@type': 'Person',
+		name: p.name,
+		jobTitle: p.role,
+		worksFor: { '@id': `${home}#organization` },
+		alumniOf: { '@type': 'CollegeOrUniversity', name: 'Technische Universität Berlin', url: 'https://www.tu.berlin' },
+		sameAs: p.links.map((l) => l.href),
+	})),
+};
+
 ---
 
 <article class="chapter" id="vision" data-chapter>
@@ -256,6 +277,7 @@ const story: Station[] = [
 </article>
 {/* Blog vorerst ausgeblendet (navigation.ts). Zum Aktivieren PlatzhalterKapitel wieder importieren:
 <PlatzhalterKapitel id="blog" label="Blog" page="Über uns" /> */}
+<script type="application/ld+json" is:inline set:html={JSON.stringify(structured)} />
 
 <style>
 	/* Kapitel wie auf der Produkt-Seite: so hoch wie ihr Inhalt, das nächste dockt direkt an. */

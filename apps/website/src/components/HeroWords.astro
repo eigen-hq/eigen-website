@@ -44,11 +44,14 @@ interface Props {
 		label?: string;
 		links: { label: string; labelDone?: string; href: string; lead?: string; leadDone?: string }[];
 	};
+	/** Satz hinter dem Slogan, nur für Screenreader und Suchmaschinen (sichtbar bleibt „Dein Eigen“
+	 *  mit dem Rad): was Eigen ist, danach die Wörter im Rad. */
+	claim?: string;
 	/** Offene Seite (HeroLayout): Menü (bzw. Konto) steht schon offen, auf ihrem Bereich. */
 	page?: string;
 }
 
-const { lead = 'Dein Eigen', words, hrefs = [], start = 0, downloads = [], menu = [], account, page } = Astro.props;
+const { lead = 'Dein Eigen', claim, words, hrefs = [], start = 0, downloads = [], menu = [], account, page } = Astro.props;
 // Liste verdoppeln: so liegen die Wortsprünge am Ende des Rads im unsichtbaren Bereich.
 const items = [...words, ...words];
 
@@ -92,7 +95,7 @@ const Lead = page ? 'p' : 'h1';
 <!-- data-init: Seite direkt aufgerufen → Menü erst nach dem Einrichten einblenden (Script). -->
 <div class="slogan" data-slogan data-mode={startMode} data-init={page ? '' : undefined}>
 	<div class="lead-wrap">
-		<Lead class="lead" data-vt="lead">{lead}<span class="sr-only">: {words.join(', ')}</span></Lead>
+		<Lead class="lead" data-vt="lead">{lead}<span class="sr-only">: {claim ? `${claim} ` : ''}{words.join(', ')}</span></Lead>
 		<slot />
 	</div>
 	<span

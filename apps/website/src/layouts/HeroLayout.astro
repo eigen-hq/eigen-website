@@ -74,7 +74,7 @@ const meta = current ? metaFor(current.path, current.title) : home;
 	<Header page={current?.title} />
 	<main class="hero" data-hero data-home-title={home.title}>
 		<HeroBackground />
-		<HeroWords words={words} hrefs={wordHrefs} start={2} downloads={downloads} menu={navigation} account={account} page={current?.path}>
+		<HeroWords claim={home.claim} words={words} hrefs={wordHrefs} start={2} downloads={downloads} menu={navigation} account={account} page={current?.path}>
 			<!-- In der Download-Auswahl steht hier „Zurück“ (einziger Weg zurück außer Esc). -->
 			<button type="button" class="dl-toggle" data-download-toggle aria-label="Herunterladen">
 				<span class="dl-toggle-label" data-dl-label="open" aria-hidden="true">Herunterladen</span>

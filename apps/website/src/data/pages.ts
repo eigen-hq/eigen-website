@@ -26,29 +26,34 @@ export interface PageMeta {
 	index: boolean;
 }
 
-export const home: PageMeta = {
-	title: 'Eigen – Die Platform für die eigene IT',
+/** Startseite: sichtbar nur „Dein Eigen“ mit dem Rad (bleibt clean). Was Eigen ist, steht darum hier:
+ *  Eigen ersetzt die IT-Abteilung, als offene Software, die der Firma gehört (Vision, Über uns).
+ *  Titel und Beschreibung für Suchergebnisse, claim als unsichtbarer Satz in der Überschrift
+ *  (HeroWords, für Screenreader und Suchmaschinen). Suchbegriffe je Seite: docs/seo-keywords.md. */
+export const home: PageMeta & { claim: string } = {
+	title: 'Eigen – Die komplette IT-Plattform für kleine Unternehmen',
 	description:
-		'Ein Befehl installiert Eigen: Apps per Git-Push oder Docker deployen, dazu Mail mit eigener Domain, Kalender und Kontakte. Auf eigenen Servern oder bei uns in Deutschland.',
+		'Konten, Zugänge, Mail mit eigener Domain, Backups und Updates in einer Plattform: Eigen ersetzt die IT-Abteilung, ohne zusätzliches Personal. Open Source.',
+	claim: 'die komplette IT-Plattform für kleine Unternehmen.',
 	index: true,
 };
 
 /** Texte für Seiten mit eigenem Inhalt (aus ihrem Inhalt zusammengefasst). */
 const written: Record<string, Omit<PageMeta, 'index'>> = {
 	'/faq': {
-		title: 'FAQ: häufige Fragen zu Plänen und Abrechnung – Eigen',
+		title: 'FAQ: Fragen zu IT, Daten und Kosten – Eigen',
 		description:
-			'Antworten auf häufige Fragen zu Eigen: was als Person zählt, was in welchem Plan steckt, wie bezahlt wird, Planwechsel und Kündigung. Durchsuchbar.',
+			'Was Eigen übernimmt, wo die Daten liegen, Mail mit eigener Domain, Selbst-Hosten, Pläne, Bezahlung und Kündigung: Antworten auf häufige Fragen.',
 	},
 	'/produkt': {
-		title: 'Produkt: Platform und Workspace – Eigen',
+		title: 'Produkt: die ganze IT an einem Ort – Eigen',
 		description:
-			'Konten, Zugänge und Updates ohne IT-Abteilung, Mail und Kalender unter eigener Domain in den Apps, die schon da sind, gesteuert mit der KI nach Wahl. Open Source.',
+			'Eigen übernimmt Konten, Zugänge, Mailserver, Backups und Updates. Dazu Open-Source-Apps per Klick und Mail, Kalender und Dateien unter der eigenen Domain.',
 	},
 	'/preise': {
-		title: 'Preise: Kostenlos, Pro und Business – Eigen',
+		title: 'Preise: kostenlos starten, ab 8 € pro Person – Eigen',
 		description:
-			'Eigen kostenlos starten: @eigen-mail Adresse, 100 GB Speicher, Platform und Workspace für bis zu 5 Personen. Mit eigener Domain ab 8 € pro Person.',
+			'Kostenlose E-Mail-Adresse mit 100 GB Speicher, Platform und Workspace für bis zu 5 Personen. Mit eigener Domain ab 8 € pro Person, monatlich kündbar.',
 	},
 	'/rechtliches': {
 		title: 'Rechtliches: Impressum, Datenschutz, AGB und AVV – Eigen',
@@ -56,9 +61,9 @@ const written: Record<string, Omit<PageMeta, 'index'>> = {
 			'Impressum, Datenschutzerklärung, AGB und AVV von Eigen. Die Website setzt keine Cookies, nutzt kein Tracking und lädt nichts von Dritten.',
 	},
 	'/ueber-uns': {
-		title: 'Über uns: Vision und Team aus Berlin – Eigen',
+		title: 'Über uns: digitale Souveränität aus Berlin – Eigen',
 		description:
-			'Software gehört denen, die sie nutzen. Robert Hofmann und Marcel Heidebrecht bauen Eigen in Berlin, Platform und Workspace offen auf GitHub.',
+			'Software gehört denen, die sie nutzen: eigene IT statt gemieteter. Robert Hofmann und Marcel Heidebrecht bauen Eigen in Berlin, offen auf GitHub.',
 	},
 	'/signin': {
 		title: 'Anmelden – Eigen',
@@ -85,6 +90,18 @@ export function metaFor(path: string, title: string): PageMeta {
 		index: !!section && indexable(path),
 	};
 }
+
+/** Letzte inhaltliche Änderung je Seite (Sitemap, lastmod), auch an Titel oder Beschreibung. Bei
+ *  jeder solchen Änderung das Datum nachziehen: Google nutzt lastmod nur, solange es stimmt. Ohne
+ *  Eintrag steht kein Datum in der Sitemap (das Build-Image hat keinen Git-Verlauf). */
+export const updated: Record<string, string> = {
+	'/': '2026-12-19',
+	'/faq': '2026-12-19',
+	'/preise': '2026-12-19',
+	'/produkt': '2026-12-19',
+	'/rechtliches': '2026-12-18',
+	'/ueber-uns': '2026-12-19',
+};
 
 /** Pfade für die Sitemap: Home und jede Seite mit eigenem Inhalt. */
 export const indexedPaths = ['/', ...navigation.filter((s) => indexable(s.href)).map((s) => s.href)];

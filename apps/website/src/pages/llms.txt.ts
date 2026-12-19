@@ -37,7 +37,7 @@ export const GET: APIRoute = ({ site }) => {
 
 > ${home.description}
 
-Eigen ist eine Plattform für die IT einer Firma: Konten, Zugänge, Mail mit eigener Domain, Kalender, Kontakte, Dateien und Office (Workspace), dazu eigene Apps per Git-Push oder Docker (Platform). Gehostet in Deutschland oder auf eigenen Servern, Open Source auf GitHub.
+Eigen ist die IT-Abteilung kleiner Unternehmen als Produkt, Ende zu Ende, ohne dafür Leute einzustellen: Konten, Zugänge, Mail mit eigener Domain, Kalender, Kontakte, Dateien und Office (Workspace), dazu eigene Apps per Git-Push oder Docker (Platform). Gehostet in Deutschland oder auf eigenen Servern, Open Source auf GitHub.
 
 ## Seiten
 
