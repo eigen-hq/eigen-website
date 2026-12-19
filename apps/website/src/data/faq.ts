@@ -43,8 +43,13 @@ export const faq: Faq[] = [
 	},
 	{
 		topic: 'Grundlagen',
+		q: 'Was gehört zu Eigen Workspace?',
+		a: 'Sender für Mail, Chat und Calls, dazu Kalender, Cloud als Cloud-Speicher für Dateien und Ordner und die Office-Apps Writer für Dokumente, Slider für Präsentationen und Reader für PDFs und Formulare. Alle nutzen dieselben Konten und denselben Login. Der Speicher fasst 100 GB im Plan Kostenlos, 1 TB mit Pro und 3 TB mit Business.',
+	},
+	{
+		topic: 'Grundlagen',
 		q: 'Welche Apps lassen sich mit Eigen nutzen?',
-		a: 'Eigen Workspace bringt Mail, Kalender, Dateien, Dokumente und Chat mit. Weitere Open-Source-Apps kommen mit einem Klick aus dem Katalog, alle mit demselben Login, gesichert und aktualisiert. Eigene Apps kommen per Git-Push oder Docker-Image dazu, mit Domain und HTTPS.',
+		a: 'Neben Eigen Workspace kommen weitere Open-Source-Apps mit einem Klick aus dem Katalog dazu, alle mit demselben Login, gesichert und aktualisiert. Eigene Apps kommen per Git-Push oder Docker-Image dazu, mit Domain und HTTPS.',
 	},
 	{
 		topic: 'Grundlagen',

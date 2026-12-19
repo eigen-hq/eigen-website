@@ -48,7 +48,7 @@ const written: Record<string, Omit<PageMeta, 'index'>> = {
 	'/produkt': {
 		title: 'Produkt: die ganze IT an einem Ort – Eigen',
 		description:
-			'Eigen übernimmt Konten, Zugänge, Mailserver, Backups und Updates. Dazu Open-Source-Apps per Klick und Mail, Kalender und Dateien unter der eigenen Domain.',
+			'Eigen übernimmt Konten, Zugänge, Mailserver, Backups und Updates. Dazu Eigen Workspace mit Mail, Kalender, Cloud-Speicher und Office für das ganze Team.',
 	},
 	'/preise': {
 		title: 'Preise: kostenlos starten, ab 8 € pro Person – Eigen',

@@ -4,6 +4,9 @@
  * Icon, Name und ein Satz. Rastet App für App ein, die nächste schaut am Rand hervor.
  * Icons aus eigen-office (brand/logo/icon/<app>-app-icon.png, auf 512 px verkleinert). Solver
  * kommt noch und hat bisher nur sein Zeichen, kein App-Icon: es steht auf einer hellen Kachel.
+ * Je Satz zuerst die Kategorie (Cloud-Speicher, Dokumente, Chat), danach wie: so findet die Seite
+ * auch, wer nach der Kategorie statt nach dem App-Namen sucht (docs/seo-keywords.md). Icons bleiben
+ * ohne Alt-Text, Name und Satz stehen direkt daneben.
  */
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
@@ -21,11 +24,11 @@ interface App {
 }
 
 const apps: App[] = [
-	{ name: 'Cloud', text: 'Dateien und Ordner, eigene und die des Teams', icon: cloud },
+	{ name: 'Cloud', text: 'Cloud-Speicher für Dateien und Ordner, eigene und die des Teams', icon: cloud },
 	{ name: 'Slider', text: 'Präsentationen, gemeinsam bearbeitet', icon: slider },
 	{ name: 'Writer', text: 'Dokumente, gemeinsam geschrieben', icon: writer },
 	{ name: 'Reader', text: 'PDFs und Formulare, gemeinsam ausgefüllt', icon: reader },
-	{ name: 'Sender', text: 'Gespräche und Mail', icon: sender },
+	{ name: 'Sender', text: 'Chat, Calls und Mail', icon: sender },
 	{ name: 'Solver', text: 'Kommt bald' },
 ];
 ---

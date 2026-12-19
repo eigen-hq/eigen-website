@@ -30,6 +30,33 @@ import Datenweg from '../produkt/Datenweg.astro';
 import OpenSource from './OpenSource.astro';
 import FuerEntwickler from './FuerEntwickler.astro';
 
+/** Strukturierte Daten: Eigen Workspace als eigenes Produkt der Firma Eigen (gleiche @id wie auf Home),
+ *  mit den Funktionen nach Kategorie. Hilft Suchmaschinen und KI-Assistenten, Workspace als Office- und
+ *  Cloud-Software einzuordnen, obwohl es nur ein Kapitel der Seite ist. Preise stehen bei Preise. */
+const home = new URL('/', Astro.site ?? 'https://eigen-platform.com').href;
+const structured = {
+	'@context': 'https://schema.org',
+	'@type': 'SoftwareApplication',
+	name: 'Eigen Workspace',
+	url: `${new URL('/produkt', home).href}#workspace`,
+	applicationCategory: 'BusinessApplication',
+	operatingSystem: 'Web',
+	description:
+		'Mail, Kalender, Cloud-Speicher, Office, Chat und Calls für das ganze Team, unter der eigenen Domain. Open Source, gehostet in Deutschland.',
+	featureList: [
+		'Mail und Kalender, auch in Outlook, Apple Mail und auf dem Smartphone',
+		'Cloud-Speicher für Dateien und Ordner',
+		'Dokumente, gemeinsam geschrieben',
+		'Präsentationen, gemeinsam bearbeitet',
+		'PDFs und Formulare, gemeinsam ausgefüllt',
+		'Chat und Calls',
+		'Assistent mit Claude, ChatGPT, Le Chat oder eigenem Modell',
+	],
+	license: 'https://www.gnu.org/licenses/agpl-3.0.html',
+	offers: { '@type': 'Offer', name: 'Kostenlos', price: '0', priceCurrency: 'EUR', url: new URL('/preise#kostenlos', home).href },
+	publisher: { '@id': `${home}#organization` },
+};
+
 ---
 
 <h1 class="sr-only">Produkt: Eigen Platform und Workspace</h1>
@@ -60,7 +87,7 @@ import FuerEntwickler from './FuerEntwickler.astro';
 	<header class="head">
 		<PanelTitle level={2} title="Eigen Workspace" hint="Läuft in den Apps, die schon da sind" />
 		<p class="text">
-			Mail, Kalender, Dateien, Dokumente und Chat für das ganze Team, unter der eigenen Domain. Eigen setzt auf
+			Mail, Kalender, Cloud-Speicher, Office, Chat und Calls für das ganze Team, unter der eigenen Domain. Eigen setzt auf
 			offene Standards: Wer lieber mit dem Apple-Kalender, mit Outlook oder der Mail-App auf dem Smartphone arbeitet, verbindet sie
 			einfach.
 		</p>
@@ -91,6 +118,7 @@ import FuerEntwickler from './FuerEntwickler.astro';
 
 <OpenSource />
 <FuerEntwickler />
+<script type="application/ld+json" is:inline set:html={JSON.stringify(structured)} />
 
 <style>
 	/* Kapitel folgen direkt aufeinander wie bei Preise (nicht eins pro Panelhöhe), Seite liest sich am Stück. */
