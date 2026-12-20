@@ -12,7 +12,8 @@ ist die Lösung, nicht ein Dienstleister: darum kein „wir übernehmen“. Eige
 ## Regeln für Texte
 
 - Gesucht wird **„kleine Unternehmen“**, nicht „kleine Firmen“ oder „KMU“. In Titeln und Beschreibungen darum „Unternehmen“; im Fließtext darf es wechseln.
-- **„IT-Abteilung ersetzen“ sucht niemand** (keine Vorschläge). Gesucht wird „ohne IT-Abteilung“, „IT-Abteilung auslagern“, „externe IT-Abteilung“. „Ohne IT-Abteilung“ passt zu Eigen und steht darum vorn.
+- **„IT-Abteilung ersetzen“ sucht niemand** (keine Vorschläge). Gesucht wird „ohne IT-Abteilung“, „IT-Abteilung auslagern“, „externe IT-Abteilung“. „Ohne IT-Abteilung“ passt zu Eigen und steht darum vorn. Unter „externe IT“ schlägt Google Dienstleister, Abteilung und Betreuung vor; „externe IT-Abteilung“ passt davon am besten (Produkt, FAQ), bei „IT-Betreuung“ und „IT-Dienstleister“ suchen die meisten einen Anbieter vor Ort.
+- **„Eigene IT“ sucht niemand** (Vorschläge nur zu Italienisch und iTunes). Es bleibt Botschaft (Unterzeile auf Produkt, Über uns), kein Suchbegriff.
 - **Microsoft und Google nicht als Konkurrenz nennen**, solange Eigen das nicht ehrlich einlösen kann. Suchen nach „Microsoft 365 Alternative“ und Co. sind stark, bleiben aber vorerst liegen (siehe unten).
 - **Keine Seiten nur für Suchbegriffe** und keine KI-Massentexte: Google wertet dünne oder austauschbare Seiten ab. Begriffe kommen in echte Texte, die ohnehin auf der Seite stehen.
 - **„E-Mail mit eigener Domain“** und **„Firmen-E-Mail-Adresse erstellen (kostenlos)“** gehören zu den häufigsten konkreten Suchen. Das ist der Einstieg über den kostenlosen Plan.
@@ -26,7 +27,7 @@ ist die Lösung, nicht ein Dienstleister: darum kein „wir übernehmen“. Eige
 | Thema | Suchphrasen (Auswahl, aus Google-Vorschlägen) | Seite |
 |---|---|---|
 | IT für kleine Unternehmen | IT für kleine Unternehmen, IT-Lösungen für kleine Unternehmen, IT-Betreuung für kleine Unternehmen (Kosten), IT-Dienstleister für kleine Unternehmen, IT-Support für kleine Unternehmen, Cloud für kleine Unternehmen | Start, Produkt |
-| Ohne IT-Abteilung | IT-Abteilung auslagern, externe IT-Abteilung, IT-Outsourcing Anbieter, Managed IT Services | Start, Produkt |
+| Ohne IT-Abteilung | IT-Abteilung auslagern, externe IT-Abteilung, externe IT-Betreuung, externe IT-Dienstleister, interne IT-Abteilung, IT-Outsourcing Anbieter, Managed IT Services | Start, Produkt |
 | Alternativen zu Microsoft und Google (vorerst nicht) | Microsoft 365 Alternative (Europa, Open Source), Office 365 Alternative Deutschland, Google Workspace Alternative Europa, Teams Alternative (Open Source, self hosted), Slack Alternative, Dropbox Alternative Deutschland, weg von Microsoft 365, Nextcloud Alternative | später, wenn Workspace so weit ist |
 | Mail mit eigener Domain | E-Mail mit eigener Domain (erstellen, kostenlos), E-Mail-Adresse mit eigener Domain, Firmen-E-Mail-Adresse erstellen (kostenlos), E-Mail-Hosting mit eigener Domain, eigener Mailserver mit Domain | Produkt, Preise |
 | Kosten | IT-Kosten pro Mitarbeiter, IT-Betreuung Kosten, kostenlos | Preise, FAQ |
@@ -42,9 +43,9 @@ Nicht verfolgen: „IT-Abteilung“ allein (Jobs, Gehälter, Unis), „Workspace
 | Seite | Titel | Trägt die Begriffe |
 |---|---|---|
 | Start | Eigen – Die komplette IT-Plattform für kleine Unternehmen | IT für kleine Unternehmen, komplette IT-Plattform, IT-Lösungen für kleine Unternehmen, ersetzt die IT-Abteilung, ohne zusätzliches Personal, Mail mit eigener Domain, Backups und Updates, Open Source |
-| Produkt | Produkt: die ganze IT an einem Ort – Eigen | Konten, Zugänge, Mailserver, Backups, Updates, Apps, Mail mit eigener Domain; Workspace: Cloud-Speicher, Office, Chat und Calls (Kapiteltext, App-Reihe, strukturierte Daten) |
+| Produkt | Produkt: die ganze IT an einem Ort – Eigen | Konten, Zugänge, Mailserver, Backups, Updates, Apps, Mail mit eigener Domain, externe IT-Abteilung; Workspace: Cloud-Speicher, Office, Chat und Calls (Kapiteltext, App-Reihe, strukturierte Daten) |
 | Preise | Preise: kostenlos starten, ab 8 € pro Person – Eigen | kostenlos, E-Mail-Adresse, eigene Domain, Kosten pro Person |
-| FAQ | FAQ: Fragen zu IT, Daten und Kosten – Eigen | IT-Dienstleister, Mail mit eigener Domain, Outlook, Daten in Deutschland, selbst hosten, Kosten, Kündigung |
+| FAQ | FAQ: Fragen zu IT, Daten und Kosten – Eigen | IT-Dienstleister, externe IT-Abteilung, Mail mit eigener Domain, Outlook, Daten in Deutschland, selbst hosten, Kosten, Kündigung |
 | Über uns | Über uns: digitale Souveränität aus Berlin – Eigen | digitale Souveränität, eigene IT statt gemieteter, Berlin |
 | Rechtliches | unverändert | Impressum, Datenschutz, AGB, AVV |
 

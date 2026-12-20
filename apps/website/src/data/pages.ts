@@ -96,9 +96,9 @@ export function metaFor(path: string, title: string): PageMeta {
  *  Eintrag steht kein Datum in der Sitemap (das Build-Image hat keinen Git-Verlauf). */
 export const updated: Record<string, string> = {
 	'/': '2026-12-19',
-	'/faq': '2026-12-19',
+	'/faq': '2026-12-20',
 	'/preise': '2026-12-19',
-	'/produkt': '2026-12-19',
+	'/produkt': '2026-12-20',
 	'/rechtliches': '2026-12-18',
 	'/ueber-uns': '2026-12-19',
 };

@@ -33,6 +33,11 @@ export const faq: Faq[] = [
 	},
 	{
 		topic: 'Grundlagen',
+		q: 'Was unterscheidet Eigen von einer externen IT-Abteilung?',
+		a: 'Eine externe IT-Abteilung ist ein Dienstleister: Wenn etwas zu tun ist, beauftragt das Unternehmen Menschen, die sich darum kümmern. Eigen ist Service as a Software, also die IT-Abteilung als Produkt. Konten, Zugänge, Mailserver, Backups und Updates erledigt die Software selbst, und was nebenher anfällt, übernimmt ein KI-Agent, der Ops-Agent. So haben auch kleine Unternehmen alles, was sonst eine IT-Abteilung macht, ohne eine einzustellen oder zu beauftragen. Klappt trotzdem einmal etwas nicht, ist der Support von Eigen erreichbar.',
+	},
+	{
+		topic: 'Grundlagen',
 		q: 'Wie bekommt ein Unternehmen eine E-Mail-Adresse mit eigener Domain?',
 		a: 'Die Domain bringt das Unternehmen selbst mit. Ab Pro betreibt Eigen darüber den Mailserver, Postfächer wie info@firma.de inklusive, und auch die Apps laufen unter der Domain. Im Plan Kostenlos gibt es eine @eigen-mail Adresse.',
 	},
