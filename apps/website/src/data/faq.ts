@@ -29,7 +29,7 @@ export const faq: Faq[] = [
 	{
 		topic: 'Grundlagen',
 		q: 'Braucht ein Unternehmen mit Eigen noch eine IT-Abteilung oder einen IT-Dienstleister?',
-		a: 'Für den laufenden Betrieb nicht. Eigen legt Konten an und sperrt sie wieder, vergibt Zugänge, betreibt den Mailserver, sichert jede Nacht und spielt Updates ein. Was sonst nebenher anfällt, erledigt der Ops-Agent. Geräte verwaltet Eigen noch nicht. Geplant ist: Das Unternehmen kauft seine Geräte selbst, und sobald die Eigen-App darauf installiert ist, verwaltet die Platform das Gerät mit.',
+		a: 'Für den laufenden Betrieb nicht. Eigen legt Konten an und sperrt sie wieder, vergibt Zugänge, betreibt den Mailserver, sichert jede Nacht und spielt Updates ein. Was sonst nebenher anfällt, erledigt der Ops-Agent. Auch die Geräte des Teams verwaltet Eigen mit. Dafür genügt die Eigen-App, egal wo das Gerät gekauft wurde.',
 	},
 	{
 		topic: 'Grundlagen',
