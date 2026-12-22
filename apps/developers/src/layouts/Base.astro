@@ -5,6 +5,7 @@
  */
 import '@fontsource-variable/plus-jakarta-sans';
 import '../styles/global.css';
+import Analytics from '../../../website/src/components/Analytics.astro';
 import jakartaLatin from '@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2?url';
 import { getImage } from 'astro:assets';
 import logoMark from '@eigen/brand/logo-mark.svg';
@@ -125,6 +126,7 @@ const structured = JSON.stringify({
 				}
 			})();
 		</script>
+		<Analytics id="324c7909-aefa-4f91-98b0-9695fedc0613" domain="developer.eigen-platform.com" />
 	</head>
 	<body>
 		<slot />

@@ -2,6 +2,7 @@
 import '@fontsource-variable/plus-jakarta-sans';
 import '@fontsource-variable/plus-jakarta-sans/wght-italic.css';
 import '../styles/global.css';
+import Analytics from '../components/Analytics.astro';
 // Haupt-Schrift vorladen: kein Umspringen von Slogan/Menü beim ersten Laden.
 import jakartaLatin from '@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2?url';
 import { ClientRouter } from 'astro:transitions';
@@ -106,7 +107,10 @@ const structured =
 				// selbst (HeroWords setzt __heroPop). Muss vor dem Router laufen, der sonst die Seite
 				// neu aufbaut: dieses Script läuft vor seinem Modul, also kommt der Listener zuerst.
 				addEventListener('popstate', (event) => {
-					if (window.__heroPop?.(event)) event.stopImmediatePropagation();
+					if (!window.__heroPop?.(event)) return;
+					event.stopImmediatePropagation();
+					// Auch der Besuchszähler (Analytics.astro) hört das Ereignis dann nicht, replaceState schon.
+					history.replaceState(history.state, '', location.href);
 				});
 				// Fokus-Ring nur bei Tastatur-Navigation (Tab): Chrome zeigt ihn sonst auch, wenn ein
 				// angeklicktes Element danach eine Taste bekommt (z. B. Leertaste fürs Menü). Klick/Tipp
@@ -165,6 +169,7 @@ const structured =
 				});
 			})();
 		</script>
+		<Analytics id="3faba6e0-bd71-4bc8-b1ac-3ea907370f7c" domain="eigen-platform.com" />
 	</head>
 	<body>
 		<slot />

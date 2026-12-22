@@ -17,6 +17,7 @@ import { mailMotion, type MailMotion } from './mail-motion';
 import { waitlistEmailKey, waitlistPath } from '../data/launch';
 import { apiBase } from '../data/api';
 import { contactEmail } from '../data/contact';
+import { track, trackOnce } from './analytics';
 
 const root = document.documentElement;
 const panelOf = () => document.querySelector<HTMLElement>(`[data-page-panel="${waitlistPath}"]`);
@@ -38,6 +39,8 @@ function takeEmail() {
 	if (!input) return;
 	sessionStorage.removeItem(waitlistEmailKey);
 	input.value = email;
+	// Umami zählt den Seitenaufruf erst nach 300 ms: der Anfang muss danach kommen, sonst reißt der Trichter.
+	setTimeout(() => trackOnce('waitlist', 'waitlist_start'), 500);
 }
 
 let motion: MailMotion | null = null;
@@ -86,7 +89,11 @@ function fromLink() {
 		return;
 	}
 	const view = (['bestaetigt', 'abgelaufen', 'ausgetragen'] as const).find((key) => params.has(key));
-	if (view) show(view === 'bestaetigt' ? 'confirmed' : view === 'abgelaufen' ? 'expired' : 'left');
+	if (view) {
+		const result = view === 'bestaetigt' ? 'confirmed' : view === 'abgelaufen' ? 'expired' : 'left';
+		show(result);
+		track('waitlist_link', { result });
+	}
 	// Bestätigt mit Schlüssel: Link zum Austragen zeigen (trägt beim Klick gleich aus).
 	const confirmed = view === 'bestaetigt' ? (params.get('bestaetigt') ?? '') : '';
 	setLeaveToken(/^[0-9a-f-]{36}$/.test(confirmed) ? confirmed : '', view === 'bestaetigt');
@@ -122,9 +129,11 @@ async function leave(button?: HTMLButtonElement) {
 		setLeaveToken('');
 		dropQuery();
 		show('left');
+		track('waitlist_link', { result: 'left' });
 		return;
 	}
 	show('leave');
+	track('waitlist_link', { result: 'leave_failed' });
 	// Dort steht der Knopf für den nächsten Versuch, der Link in der Fußzeile wäre doppelt.
 	root.removeAttribute('data-waitlist-leave');
 	if (status) {
@@ -144,6 +153,9 @@ async function join(form: HTMLFormElement, value: string) {
 	const plan = form.querySelector<HTMLInputElement>('input[name="plan"]:checked')?.value ?? 'kostenlos';
 	if (button) button.disabled = true;
 	form.setAttribute('aria-busy', 'true');
+	// Passwort-Manager füllen das Feld per Skript, das zählt analytics.ts nicht als Eingabe.
+	trackOnce('waitlist', 'waitlist_start');
+	track('waitlist_submit', { plan });
 	let code = 0;
 	try {
 		const res = await fetch(`${apiBase}/api/waitlist`, {
@@ -162,12 +174,14 @@ async function join(form: HTMLFormElement, value: string) {
 		const email = panelOf()?.querySelector<HTMLElement>('[data-waitlist-email]');
 		if (email) email.textContent = value;
 		show('done');
+		track('waitlist_joined', { plan });
 		return;
 	}
 	if (status) {
 		status.textContent = failure(code);
 		status.classList.add('is-error');
 	}
+	track('waitlist_error', { reason: code === 400 ? 'invalid' : code === 429 ? 'rate_limit' : 'unavailable' });
 }
 
 onPage((signal) => {
@@ -264,6 +278,7 @@ onPage((signal) => {
 			}
 			if (!valid) {
 				input.focus();
+				track('waitlist_error', { reason: 'invalid' });
 				return;
 			}
 			void join(form, value);

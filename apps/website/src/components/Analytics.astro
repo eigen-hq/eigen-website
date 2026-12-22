@@ -1,0 +1,65 @@
+---
+/**
+ * Besuchsstatistik mit Umami auf dem eigenen Server (insights.eigen-platform.com): ohne Cookies,
+ * ohne Dritte. Steht im <head> beider Seiten, je mit eigener Kennung. Die Ereignisse dazu:
+ * scripts/analytics.ts. Was hier mitgeht, steht in der Datenschutzerklärung (Rechtliches.astro).
+ *
+ * data-domains: gezählt wird nur auf der echten Adresse, nicht lokal. Umami wartet nicht auf den
+ * Filter: Er muss als Inline-Skript vor dem Zähler stehen, sonst gingen die Adressen ungekürzt raus.
+ */
+interface Props {
+	id: string;
+	domain: string;
+}
+
+const { id, domain } = Astro.props;
+---
+
+<script is:inline>
+	(() => {
+		// Auf der Developer-Seite öffnen Seiten der Website als Panel, die Adresse bleibt dabei „/“.
+		const panel = () => document.querySelector('[data-wp] [data-page-panel][data-open]')?.dataset.pagePanel;
+		const path = (value) => value.replace(/(.)\/$/, '$1');
+		window.eigenPath = () => panel() ?? path(location.pathname);
+
+		// Von Adressen bleiben nur Pfad und utm_*: In den Links der Warteliste steht ein Schlüssel.
+		const clean = (value) => {
+			const url = new URL(value, location.href);
+			for (const key of [...url.searchParams.keys()]) if (!key.startsWith('utm_')) url.searchParams.delete(key);
+			url.hash = '';
+			url.pathname = path(url.pathname);
+			return url;
+		};
+
+		let last = '';
+		window.eigenBeforeSend = (type, payload) => {
+			try {
+				const url = clean(payload.url);
+				// Ladezeiten gehören zur Seite selbst, nicht zum Panel darüber.
+				if (type === 'event') url.pathname = panel() ?? url.pathname;
+				const next = { ...payload, url: url.href, referrer: payload.referrer && clean(payload.referrer).href };
+				if (type !== 'event' || payload.name) return next;
+				// Nur Anker oder Schlüssel geändert: kein neuer Seitenaufruf.
+				if (url.pathname === last) return null;
+				if (last) next.referrer = location.origin + last;
+				last = url.pathname;
+				return next;
+			} catch {
+				return null;
+			}
+		};
+	})();
+</script>
+<script
+	is:inline
+	async
+	src="https://insights.eigen-platform.com/script.js"
+	data-website-id={id}
+	data-domains={domain}
+	data-before-send="eigenBeforeSend"
+	data-exclude-hash="true"
+	data-performance="true"
+	data-do-not-track="true"></script>
+<script>
+	import '../scripts/analytics';
+</script>

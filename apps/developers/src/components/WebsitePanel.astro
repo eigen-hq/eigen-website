@@ -49,6 +49,7 @@ const pages = [
 	import '../../../website/src/scripts/savings';
 	import '../../../website/src/scripts/faq';
 	import '../../../website/src/scripts/waitlist';
+	import { track } from '../../../website/src/scripts/analytics';
 	import { website } from '../lib/links';
 
 	// Fokus-Ring nur bei Tab (wie Base.astro der Website); Klick oder Tipp blendet ihn aus.
@@ -119,6 +120,8 @@ const pages = [
 			toChapter(panel, hash, 'instant');
 			openPanel = panel;
 			document.title = panel.dataset.docTitle ?? pageTitle;
+			// Die Adresse bleibt „/“: als eigenen Seitenaufruf zählen (Pfad des Panels, Analytics.astro).
+			track();
 			panel.querySelector<HTMLElement>('[data-page-close]')?.focus({ preventScroll: true });
 		}
 
@@ -131,6 +134,7 @@ const pages = [
 			root!.removeAttribute('data-open');
 			outside().forEach((el) => (el.inert = false));
 			document.title = pageTitle;
+			track();
 			// Erst wenn das Panel draußen ist, darf die Seite wieder scrollen.
 			unlock = window.setTimeout(() => {
 				document.documentElement.removeAttribute('data-wp-open');

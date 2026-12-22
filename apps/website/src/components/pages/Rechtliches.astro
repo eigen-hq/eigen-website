@@ -16,12 +16,13 @@
  * Livegang alle in `anbieter`, `hoster` und `rechenzentrum` ausfüllen: die Seite steht bereits
  * im Index (pages.ts).
  *
- * Stand: Seite ohne Cookies, ohne Tracking, ohne Dienste Dritter; Schrift und Bilder vom
- * eigenen Server. Kontaktformular und Warteliste laufen über den Server der Website (apps/server)
+ * Stand: Seite ohne Cookies, ohne Dienste Dritter; Schrift, Bilder und Besuchsstatistik (Umami,
+ * components/Analytics.astro, scripts/analytics.ts) vom eigenen Server. Was die Statistik erfasst, steht unten. Kontaktformular und Warteliste laufen über den Server der Website (apps/server)
  * und stehen unten; was dort steht (gespeicherte Angaben, 7 Tage, 24 Stunden, Sicherungen),
- * muss zu apps/server/src passen. Jede Mail an die Warteliste braucht den Link zum Abmelden. Kommen Anmeldung, Sprachaufnahme im Kontakt, Newsletter oder Analyse dazu,
+ * muss zu apps/server/src passen. Jede Mail an die Warteliste braucht den Link zum Abmelden. Kommen Anmeldung, Sprachaufnahme im Kontakt oder Newsletter dazu,
  * muss die Datenschutzerklärung erweitert werden.
  */
+import Button from '../Button.astro';
 import Angabe from '../panel/Angabe.astro';
 import PanelTitle from '../panel/PanelTitle.astro';
 import { contactEmail } from '../../data/contact';
@@ -112,16 +113,16 @@ const stand = 'Dezember 2026';
 </article>
 
 <article class="chapter" id="datenschutz" data-chapter>
-	<PanelTitle level={2} title="Datenschutz" hint="Keine Cookies, kein Tracking" tone="muted" />
+	<PanelTitle level={2} title="Datenschutz" hint="Keine Cookies, keine Daten an Dritte" tone="muted" />
 
 	<div class="legal-text">
 		<section>
 			<h3>Kurz gesagt</h3>
 			<p>
-				Diese Website setzt keine Cookies und nutzt weder Analyse- noch Werbedienste. Schriften und Bilder liegen auf
-				unserem eigenen Server, beim Besuch werden keine Daten an Dritte übertragen. Verarbeitet werden nur die Daten,
-				die für den Betrieb der Website technisch nötig sind, und was jemand selbst ins Kontaktformular oder in die
-				Warteliste einträgt.
+				Diese Website setzt keine Cookies und nutzt keine Werbedienste. Schriften, Bilder und die Besuchsstatistik
+				liegen auf unserem eigenen Server, beim Besuch werden keine Daten an Dritte übertragen. Verarbeitet werden nur
+				die Daten, die für den Betrieb der Website technisch nötig sind, eine Statistik darüber, wie die Website
+				genutzt wird, und was jemand selbst ins Kontaktformular oder in die Warteliste einträgt.
 			</p>
 		</section>
 
@@ -153,6 +154,39 @@ const stand = 'Dezember 2026';
 				Warteliste, Kontaktformular) und nimmt Mails an unsere Adressen an. Dabei protokolliert er Absender,
 				Empfänger und Zeitpunkt jeder Mail, um die Zustellung zu sichern und Missbrauch zu erkennen (Art. 6 Abs. 1
 				lit. f DSGVO). Auch diese Logs werden nach <Angabe value={hoster.logTage} /> Tagen gelöscht.
+			</p>
+		</section>
+
+		<section>
+			<h3>Besuchsstatistik</h3>
+			<p>
+				Um die Website zu verbessern, zählen wir, welche Seiten und Kapitel gelesen und welche Funktionen genutzt
+				werden. Das gilt für eigen-platform.com und developer.eigen-platform.com. Die Statistik führt die freie
+				Software Umami auf demselben Server wie die Website, niemand sonst bekommt die Daten.
+			</p>
+			<p>
+				Erfasst werden die aufgerufene und die zuvor besuchte Seite, Browser, Betriebssystem, Art des Geräts,
+				Bildschirmgröße, Sprache, das Land, Ladezeiten und Aktionen, etwa ein Klick auf
+				„Registrieren“, eine geöffnete Frage oder ein abgeschicktes Formular. Mail-Adressen, Nachrichten und Suchtexte
+				gehören nicht dazu.
+			</p>
+			<p>
+				Damit mehrere Aufrufe als ein Besuch zählen, bildet der Server aus IP-Adresse und Browserkennung einen
+				Prüfwert, aus dem sich die IP-Adresse nicht ablesen lässt. Die IP-Adresse selbst speichert die Statistik nicht.
+				Die Zahlen behalten wir, solange wir sie brauchen, um die Nutzung über die Zeit zu vergleichen.
+			</p>
+			<p>
+				Rechtsgrundlage ist unser berechtigtes Interesse an einer Website, die gut funktioniert (Art. 6 Abs. 1 lit. f
+				DSGVO). Widersprechen geht jederzeit: mit dem Knopf hier, mit der Einstellung „Do Not Track“ im Browser oder
+				per Mail an <Angabe value={anbieter.email} />. Der Knopf merkt sich die Wahl im Speicher des Browsers
+				(localStorage) und gilt nur für diesen Browser und die Adresse, auf der er gedrückt wird.
+			</p>
+			<p class="opt-out">
+				<Button variant="secondary" size="s" data-analytics-toggle>
+					<span class="counted">Meinen Besuch nicht zählen</span>
+					<span class="uncounted">Meinen Besuch wieder zählen</span>
+				</Button>
+				<span role="status"><span class="uncounted">Dieser Browser wird nicht gezählt.</span></span>
 			</p>
 		</section>
 
@@ -222,7 +256,7 @@ const stand = 'Dezember 2026';
 		<section>
 			<h3>Cookies</h3>
 			<p>
-				Diese Website setzt keine Cookies und kein Tracking. Nur wer bei Anmelden oder Registrieren eine
+				Diese Website setzt keine Cookies. Nur wer bei Anmelden oder Registrieren eine
 				Mail-Adresse eingibt, bevor Eigen startet, landet bei der Warteliste: Für diesen Weg merkt sich der Browser
 				die Adresse kurz im Speicher der laufenden Sitzung (sessionStorage), die Warteliste übernimmt sie und löscht
 				sie dort. Sie verlässt dabei das Gerät nicht. Das ist für den gewünschten Dienst unbedingt nötig, eine
@@ -602,6 +636,19 @@ const stand = 'Dezember 2026';
 	.legal-text a {
 		color: var(--color-text-primary);
 		text-underline-offset: 3px;
+	}
+
+	/* Widerspruch: html[data-analytics-off] setzt scripts/analytics.ts. */
+	.opt-out {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-3);
+	}
+
+	:global(html:not([data-analytics-off])) .uncounted,
+	:global(html[data-analytics-off]) .counted {
+		display: none;
 	}
 
 	.stand {

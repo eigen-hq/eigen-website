@@ -12,6 +12,7 @@
  * beim Schließen des Panels und beim Seitenwechsel.
  */
 import { onPage } from './page';
+import { track, trackOnce } from './analytics';
 import type { answerFor as AnswerFor } from './contact-answers';
 import { mascot as createMascot, type Mascot, type Mood, type Spot } from './contact-mascot';
 import type GetCaretCoordinates from 'textarea-caret';
@@ -555,6 +556,7 @@ async function beginLive(v: View) {
 	live = state;
 	setPaused(state, false);
 	setState('live');
+	trackOnce('contact-voice', 'contact_start', { mode: 'voice' });
 	// Fokus war auf dem Knopf, der jetzt verschwindet: auf „Fertig“ setzen.
 	if (v.form.contains(document.activeElement) || document.activeElement === document.body)
 		$<HTMLButtonElement>('[data-contact-done]', v.form)?.focus({ preventScroll: true });
@@ -722,7 +724,9 @@ async function send(form: HTMLFormElement) {
 		email.focus();
 		return;
 	}
-	const topic = form.querySelector<HTMLInputElement>('input[name="topic"]:checked')?.value;
+	const topicInput = form.querySelector<HTMLInputElement>('input[name="topic"]:checked');
+	const topic = topicInput?.value;
+	const topicId = topicInput?.dataset.topic ?? 'none';
 	const data = { email: email.value.trim(), message: message.value.trim(), ...(topic ? { topic } : {}) };
 
 	// Ohne erreichbare API: Mailprogramm mit der fertigen Nachricht.
@@ -731,6 +735,7 @@ async function send(form: HTMLFormElement) {
 		const subject = topic ? `Anfrage: ${topic}` : 'Anfrage';
 		location.href = `mailto:${contactEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 		setStatus('Das Mailprogramm öffnet sich mit der Nachricht. Dort nur noch absenden.');
+		track('contact_error', { reason: 'mail_app' });
 	};
 	setStatus('Wird gesendet …');
 	try {
@@ -747,9 +752,11 @@ async function send(form: HTMLFormElement) {
 		if ([404, 405, 502, 503].includes(res.status)) return viaMailApp();
 		if (res.status === 429) {
 			setStatus('Gerade zu viele Nachrichten. Bitte in einer Stunde noch einmal oder direkt per Mail.', true);
+			track('contact_error', { reason: 'rate_limit' });
 			return;
 		}
 		if (!res.ok) throw new Error(`send ${res.status}`);
+		track('contact_sent', { topic: topicId });
 		// Gesendet: alles zurück auf Anfang, damit Weiter-Erzählen nicht die alte Anfrage fortsetzt.
 		form.reset();
 		clearConversation();
@@ -758,6 +765,7 @@ async function send(form: HTMLFormElement) {
 		setStatus('Vielen Dank, die Nachricht ist angekommen. Wir melden uns per Mail.');
 	} catch {
 		setStatus(`Die Nachricht konnte nicht gesendet werden. Bitte direkt an ${contactEmail} schreiben.`, true);
+		track('contact_error', { reason: 'failed' });
 	}
 }
 

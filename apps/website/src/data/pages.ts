@@ -58,7 +58,7 @@ const written: Record<string, Omit<PageMeta, 'index'>> = {
 	'/rechtliches': {
 		title: 'Rechtliches: Impressum, Datenschutz, AGB und AVV – Eigen',
 		description:
-			'Impressum, Datenschutzerklärung, AGB und AVV von Eigen. Die Website setzt keine Cookies, nutzt kein Tracking und lädt nichts von Dritten.',
+			'Impressum, Datenschutzerklärung, AGB und AVV von Eigen. Die Website setzt keine Cookies, lädt nichts von Dritten und zählt Besuche nur auf dem eigenen Server.',
 	},
 	'/ueber-uns': {
 		title: 'Über uns: digitale Souveränität aus Berlin – Eigen',
