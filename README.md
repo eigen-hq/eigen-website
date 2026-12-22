@@ -13,3 +13,17 @@ die Website die API unter `/api` (Warteliste, Kontaktformular). Umgebung mit Bei
 `.env.example`. Auf Eigen braucht die App `eigen-website` dafür `needs.database` (Postgres →
 `DATABASE_URL`) und `needs.mail` (→ `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`,
 `MAIL_FROM`). Ohne beides startet sie trotzdem; die Seiten laufen wie gehabt.
+
+## Rechner dazubuchen
+
+Zellen, die wir betreiben, buchen hier weitere Rechner (`apps/server/src/cells.ts` und `booking.ts`,
+Buchungsseite `/buchen`): ein Mensch einzeln, oder die Zelle selbst bis zu einem Budget, das er
+einmal festlegt. Größen und Preise stehen nur in `apps/website/src/data/machines.ts`, bezahlt wird
+über `apps/server/src/payments.ts`. Gestartet werden die Rechner vom Programm `provision` in
+eigen-hosting; beide teilen den Schlüssel `HOSTING_ACCESS` (geheime Einstellung der App). Zum
+Ausprobieren ohne Rechnung: `PAYMENT=test`, nie auf der echten Seite, dort könnte sonst jeder ohne
+Geld „bezahlen“. Test gegen eine leere Datenbank:
+
+```
+cd apps/server && TEST_DATABASE_URL=postgres://… bun test
+```

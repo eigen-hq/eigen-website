@@ -1,0 +1,49 @@
+// Beim Bauen eingebettet (bun build), im Image liegt nur server.js.
+import logoSvg from '../../../packages/brand/logo-mark.svg' with { type: 'text' };
+
+export const escape = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+
+/** Kleine Seite, ohne Skript: Buchen (booking.ts), und die Links der Warteliste, solange die Datenbank fehlt, im Stil der Mail: graue
+ *  Fläche, weiße Karte mit Logo, Titel und grauer Unterzeile (mails.ts, Figma „Warteliste / Mail“). */
+export function page(title: string, hint: string, text: string, status = 200, action = '') {
+	return new Response(
+		`<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>${escape(title)} | Eigen</title><link rel="icon" href="/favicon.svg?v=2">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#f2f2f2;color:#000;
+font:16px/1.5 'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+main{width:100%;max-width:600px;background:#fff;border-radius:24px;padding:48px;animation:in .5s cubic-bezier(.2,.7,.2,1) both}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.logo{display:flex;align-items:center;gap:12px;font-size:20px;font-weight:600;color:#000;text-decoration:none}
+.logo svg{width:24px;height:24px}
+h1{margin:32px 0 0;font-size:28px;font-weight:400;line-height:1.5}
+.hint{margin:8px 0 0;color:#808080}
+.text{margin:32px 0 0}
+form{margin:32px 0 0}
+button{font:inherit;font-weight:500;padding:12px 24px;border:0;border-radius:999px;background:#000;color:#fff;cursor:pointer;transition:opacity .2s}
+button:hover{opacity:.85}
+fieldset{margin:32px 0 0;padding:0;border:0;display:grid;gap:8px}
+.size{position:relative;display:grid;grid-template-columns:1fr auto;gap:0 16px;padding:16px 20px;border-radius:16px;background:#f2f2f2;cursor:pointer}
+.size b{font-weight:500}.size span{color:#666;font-size:14px}.size b+b,.size span+span{text-align:right;font-variant-numeric:tabular-nums}
+.size input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.size:has(input:checked){background:#000;color:#fff}.size:has(input:checked) span{color:#c4c4c4}
+.size:has(input:focus-visible),button:focus-visible,.field:focus-visible{outline:2px solid #000;outline-offset:2px}
+details{margin:8px 0 0}summary{padding:8px 0;font-size:14px;color:#666;cursor:pointer}details[open] summary{margin-bottom:4px}details .size+.size{margin-top:8px}
+.field{display:block;width:100%;margin:8px 0 16px;padding:12px 20px;border:0;border-radius:999px;background:#f2f2f2;font:inherit;color:#000}
+.fine{margin:16px 0 0;font-size:13px;color:#666}.fine a{color:#000}
+.facts{margin:32px 0 0;padding:8px 20px;border-radius:16px;background:#f2f2f2}
+.facts div{display:flex;justify-content:space-between;gap:16px;padding:8px 0}.facts dt{color:#666}.facts dd{margin:0;text-align:right;font-weight:500}
+.go{display:inline-block;margin:32px 0 0;padding:12px 24px;border-radius:999px;background:#000;color:#fff;text-decoration:none;font-weight:500}
+.quiet{background:#f2f2f2;color:#000}
+.back{margin-top:32px;font-size:13px;color:#808080}
+.back a{color:#000;font-weight:500}
+@media (max-width:620px){body{padding:0;place-items:stretch}main{border-radius:0;padding:32px 24px}}
+@media (prefers-reduced-motion:reduce){main{animation:none}button{transition:none}}
+</style></head>
+<body><main><a class="logo" href="/" aria-label="Eigen – Startseite">${logoSvg}<span>Eigen</span></a>
+<h1>${escape(title)}</h1><p class="hint">${escape(hint)}</p>${text && `<p class="text">${escape(text)}</p>`}${action}
+<p class="back"><a href="/">Zur Startseite</a></p></main></body></html>`,
+		{ status, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer', 'X-Robots-Tag': 'noindex' } },
+	);
+}

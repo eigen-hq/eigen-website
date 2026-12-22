@@ -47,7 +47,7 @@ function accentText(text: string) {
 /** Rahmen: graue Fläche, Karte 600 px, Fuß. preheader erscheint in der Vorschau der Postfächer.
  *  leave: Link zum Austragen, sichtbar im Fuß rechts neben Impressum und Datenschutz wie auf der
  *  Website (Datenschutz: „Link zum Abmelden in jeder Mail“), derselbe wie im Kopf List-Unsubscribe. */
-function frame(opts: { title: string; preheader: string; card: string; leave: string }) {
+function frame(opts: { title: string; preheader: string; card: string; leave?: string }) {
 	const site = config.publicUrl;
 	return `<!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -76,7 +76,7 @@ function frame(opts: { title: string; preheader: string; card: string; leave: st
 <div style="padding-top:8px">Antworten auf diese Mail kommen nicht an. Fragen an <a href="mailto:${contactEmail}" style="color:#4d4d4d;text-decoration:underline">${contactEmail}</a>.</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:8px"><tr>
 <td style="font-family:${font};font-size:12px;line-height:1.5"><a href="${site}/rechtliches#impressum" style="color:#4d4d4d;text-decoration:underline">Impressum</a>&nbsp;&nbsp;&nbsp;&nbsp;<a href="${site}/rechtliches#datenschutz" style="color:#4d4d4d;text-decoration:underline">Datenschutz</a></td>
-<td align="right" style="font-family:${font};font-size:12px;line-height:1.5"><a href="${escape(opts.leave)}" style="color:#4d4d4d;text-decoration:underline">Austragen</a></td>
+${opts.leave ? `<td align="right" style="font-family:${font};font-size:12px;line-height:1.5"><a href="${escape(opts.leave)}" style="color:#4d4d4d;text-decoration:underline">Austragen</a></td>` : ''}
 </tr></table>
 </td></tr>
 </table>
@@ -102,10 +102,13 @@ const head = (title: string, hint: string, action = '') => `
 </tr></table>`;
 
 /** Kasten „Interesse an“ mit dem Plan rechts. */
-const interest = (plan: string) => `
+const interest = (plan: string) => fact('Interesse an', planLabel(plan));
+
+/** Kasten mit einer Angabe: links grau, was es ist, rechts der Wert. */
+const fact = (label: string, value: string) => `
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:32px;background:#f2f2f2;border-radius:16px">
-<tr><td style="padding:16px 20px;font-size:14px;line-height:1.5;color:${muted}">Interesse an</td>
-<td align="right" style="padding:16px 20px;font-size:16px;line-height:1.5;font-weight:500;color:#000">${escape(planLabel(plan))}</td></tr></table>`;
+<tr><td style="padding:16px 20px;font-size:14px;line-height:1.5;color:${muted}">${escape(label)}</td>
+<td align="right" style="padding:16px 20px;font-size:16px;line-height:1.5;font-weight:500;color:#000">${escape(value)}</td></tr></table>`;
 
 /** Knopf wie „Registrieren“ auf der Website: schwarz, rund. */
 const button = (href: string, label: string) => `
@@ -163,6 +166,56 @@ ${rule}
 		subject: 'Warteliste von Eigen: Adresse bestätigen',
 		text,
 		html: frame({ title: 'Adresse bestätigen', preheader: 'Ein Klick, dann steht die Adresse auf der Warteliste.', card, leave: opts.leave }),
+		attachments: [logoAttachment],
+	};
+}
+
+const paragraph = (text: string) => `<div style="padding-top:32px;font-size:16px;line-height:1.5;color:#000">${escape(text)}</div>`;
+const small = (text: string) => `${rule}\n<div style="padding-top:32px;font-size:13px;line-height:1.5;color:${muted}">${escape(text)}</div>`;
+const imprint = () => ['Eigen', noReply, `Impressum: ${config.publicUrl}/rechtliches#impressum`, `Datenschutz: ${config.publicUrl}/rechtliches#datenschutz`];
+
+/** Rechner dazubuchen: Link zur Bestellung (booking.ts). */
+export function bookingLink(opts: { link: string; machine: string; price: string }) {
+	const intro = 'Für die Zelle ist ein weiterer Rechner vorgemerkt. Der Knopf führt zur Übersicht, erst dort wird bestellt.';
+	const fine = 'Der Link gilt eine Stunde. Nicht selbst angefragt? Dann diese Mail einfach ignorieren, es wird nichts bestellt.';
+	return {
+		subject: 'Rechner für die Zelle: ansehen und bestellen',
+		text: [intro.replace('Der Knopf', 'Dieser Link'), '', opts.link, '', `${opts.machine}: ${opts.price} im Monat, inkl. MwSt.`, '', fine, '', ...imprint()].join('\n'),
+		html: frame({
+			title: 'Rechner für die Zelle',
+			preheader: `${opts.machine}: ${opts.price} im Monat.`,
+			card: `${head('Mehr Platz für die Zelle', 'Nur noch ein Klick.', button(opts.link, 'Ansehen'))}\n${paragraph(intro)}\n${fact(opts.machine, `${opts.price} im Monat`)}\n${small(fine)}`,
+		}),
+		attachments: [logoAttachment],
+	};
+}
+
+/** Rechner dazubuchen: Link zum Budget, bis zu dem die Zelle selbst bucht. */
+export function budgetLink(opts: { link: string; budget: string }) {
+	const intro = 'Für die Zelle ist ein Budget vorgemerkt. Bis dahin bucht sie selbst Rechner dazu, wenn es eng wird. Der Knopf führt zur Übersicht, erst dort wird es festgelegt.';
+	const fine = 'Der Link gilt eine Stunde. Nicht selbst angefragt? Dann diese Mail einfach ignorieren, es wird nichts festgelegt.';
+	return {
+		subject: 'Budget für die Zelle: ansehen und festlegen',
+		text: [intro.replace('Der Knopf', 'Dieser Link'), '', opts.link, '', `Budget: bis ${opts.budget} im Monat, inkl. MwSt.`, '', fine, '', ...imprint()].join('\n'),
+		html: frame({
+			title: 'Budget für die Zelle',
+			preheader: `Bis ${opts.budget} im Monat.`,
+			card: `${head('Die Zelle bucht selbst', 'Nur noch ein Klick.', button(opts.link, 'Ansehen'))}\n${paragraph(intro)}\n${fact('Budget', `bis ${opts.budget} im Monat`)}\n${small(fine)}`,
+		}),
+		attachments: [logoAttachment],
+	};
+}
+
+/** Rechner dazubuchen: Bestätigung der Bestellung. */
+export function bookingDone(opts: { company: string; machine: string; price: string; name: string; /** Gesetzt, wenn die Zelle selbst gebucht hat. */ budget?: string }) {
+	const intro = opts.budget
+		? `Der Platz in der Zelle von ${opts.company} wurde knapp, deshalb hat sie einen Rechner dazugebucht, im Budget von ${opts.budget} im Monat. In etwa zehn Minuten steht er als ${opts.name} in der Zelle, zu tun ist nichts.`
+		: `Der Rechner für ${opts.company} ist bestellt. In etwa zehn Minuten steht er als ${opts.name} in der Zelle, zu tun ist nichts mehr.`;
+	const fine = 'Berechnet wird auf den Tag, ab der Ankunft in der Zelle. Kündigen geht jederzeit: den Rechner in der Console unter Machines hergeben, damit enden die Kosten. Preis inkl. MwSt.';
+	return {
+		subject: opts.budget ? `Die Zelle von ${opts.company} hat einen Rechner dazugebucht` : `Bestellt: ein weiterer Rechner für ${opts.company}`,
+		text: [intro, '', `${opts.machine}: ${opts.price} im Monat`, '', fine, '', ...imprint()].join('\n'),
+		html: frame({ title: 'Bestellt', preheader: intro, card: `${head('Bestellt', 'Der Rest geht von allein.')}\n${paragraph(intro)}\n${fact(opts.machine, `${opts.price} im Monat`)}\n${small(fine)}` }),
 		attachments: [logoAttachment],
 	};
 }

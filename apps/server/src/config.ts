@@ -11,6 +11,8 @@
  *   MAIL_FROM                         {{ .mail.from }} (der Server der Zelle nimmt nur genau diese Adresse)
  *   CONTACT_TO                        wohin Kontaktanfragen gehen (Standard contact@eigen-platform.com)
  *   WAITLIST_COUNT_ACCESS             Schlüssel für GET /api/waitlist/count (leer: Route aus)
+ *   HOSTING_ACCESS                    Schlüssel für /api/hosting (Programm provision in eigen-hosting; leer: Route aus)
+ *   PAYMENT                           wie bezahlt wird (payments.ts): invoice (Standard) oder test
  */
 const env = process.env;
 
@@ -36,6 +38,9 @@ export const config = {
 	contactTo: env.CONTACT_TO || 'contact@eigen-platform.com',
 	/** Schlüssel für die Anzahl der Warteliste (Anzeige im Büro). Leer: Route gibt es nicht. */
 	waitlistCountToken: env.WAITLIST_COUNT_ACCESS || '',
+	/** Schlüssel des Programms, das gebuchte Rechner startet (eigen-hosting, provision). Leer: Route gibt es nicht. */
+	hostingToken: env.HOSTING_ACCESS || '',
+	payment: env.PAYMENT || 'invoice',
 };
 
 export const mailReady = () => Boolean(config.mail.host && config.mail.from);

@@ -16,6 +16,8 @@
  *                                   → { confirmed, pending }; nur Zahlen, keine Adressen.
  *                                   404, solange WAITLIST_COUNT_ACCESS nicht gesetzt ist
  *
+ *   /api/cell/*, /api/hosting/*     Rechner dazubuchen (cells.ts); die Seite dazu ist /buchen (booking.ts)
+ *
  * 503, solange Datenbank oder Mail fehlen: Die Seite fällt dann zurück (Kontakt öffnet das
  * Mailprogramm, die Warteliste sagt, dass sie gerade nicht erreichbar ist). Keine Antwort verrät,
  * ob eine Adresse schon eingetragen ist.
@@ -24,63 +26,12 @@ import { config, databaseReady, mailReady } from './config';
 import { database } from './db';
 import { sendMail } from './mail';
 import { waitlistConfirm } from './mails';
-// Beim Bauen eingebettet (bun build), im Image liegt nur server.js.
-import logoSvg from '../../../packages/brand/logo-mark.svg' with { type: 'text' };
+import { cellApi, hostingApi } from './cells';
+import { json, limited, body, minutes, validEmail, sameSecret, bearer } from './http';
+import { page } from './page';
 import { contactTopics } from '../../website/src/data/contact';
 
-const json = (status: number, body: unknown, headers?: Record<string, string>) =>
-	new Response(JSON.stringify(body), {
-		status,
-		headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...headers },
-	});
-
-const emailPattern = /^[^\s@<>()",;:\\]{1,64}@[^\s@<>()",;:\\]+\.[a-z]{2,}$/i;
-const validEmail = (value: unknown): value is string =>
-	typeof value === 'string' && value.length <= 254 && emailPattern.test(value);
-
-// ---------- Begrenzung je Absender ----------
-
-const hits = new Map<string, number[]>();
-
-/** true, wenn `key` in `windowMs` schon `max` Mal kam. Im Speicher: reicht für einen Server. */
-function limited(key: string, max: number, windowMs: number) {
-	const now = Date.now();
-	const recent = (hits.get(key) ?? []).filter((t) => now - t < windowMs);
-	if (recent.length >= max) {
-		hits.set(key, recent);
-		return true;
-	}
-	recent.push(now);
-	hits.set(key, recent);
-	return false;
-}
-
-// IP- und Mail-Adressen höchstens 24 Stunden im Speicher (steht so im Datenschutz): Zeiten
-// älter als ein Tag fallen alle zehn Minuten heraus, leere Einträge ganz.
-setInterval(() => {
-	const now = Date.now();
-	for (const [key, times] of hits) {
-		const recent = times.filter((t) => now - t < 24 * 3600_000);
-		if (recent.length) hits.set(key, recent);
-		else hits.delete(key);
-	}
-}, 10 * 60_000).unref();
-
-async function body(req: Request, maxBytes: number): Promise<Record<string, unknown> | null> {
-	if (!(req.headers.get('Content-Type') ?? '').includes('application/json')) return null;
-	const text = await req.text();
-	if (text.length > maxBytes) return null;
-	try {
-		const value = JSON.parse(text);
-		return value && typeof value === 'object' ? value : null;
-	} catch {
-		return null;
-	}
-}
-
 // ---------- Warteliste ----------
-
-const minutes = (n: number) => n * 60_000;
 
 async function joinWaitlist(req: Request, ip: string) {
 	if (!databaseReady() || !mailReady()) return json(503, { error: 'unavailable' });
@@ -150,39 +101,6 @@ async function joinWaitlist(req: Request, ip: string) {
 	return json(200, { ok: true });
 }
 
-/** Kleine Seite, solange die Datenbank fehlt (sonst führen die Links auf /warteliste), im Stil der Mail: graue
- *  Fläche, weiße Karte mit Logo, Titel und grauer Unterzeile (mails.ts, Figma „Warteliste / Mail“). */
-function page(title: string, hint: string, text: string, status = 200, action = '') {
-	const escape = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
-	return new Response(
-		`<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex"><title>${escape(title)} | Eigen</title><link rel="icon" href="/favicon.svg?v=2">
-<style>
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#f2f2f2;color:#000;
-font:16px/1.5 'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
-main{width:100%;max-width:600px;background:#fff;border-radius:24px;padding:48px;animation:in .5s cubic-bezier(.2,.7,.2,1) both}
-@keyframes in{from{opacity:0;transform:translateY(8px)}}
-.logo{display:flex;align-items:center;gap:12px;font-size:20px;font-weight:600;color:#000;text-decoration:none}
-.logo svg{width:24px;height:24px}
-h1{margin:32px 0 0;font-size:28px;font-weight:400;line-height:1.5}
-.hint{margin:8px 0 0;color:#808080}
-.text{margin:32px 0 0}
-form{margin:32px 0 0}
-button{font:inherit;font-weight:500;padding:12px 24px;border:0;border-radius:999px;background:#000;color:#fff;cursor:pointer;transition:opacity .2s}
-button:hover{opacity:.85}
-.back{display:inline-block;margin-top:32px;font-size:13px;color:#808080}
-.back a{color:#000;font-weight:500}
-@media (max-width:620px){body{padding:0;place-items:stretch}main{border-radius:0;padding:32px 24px}}
-@media (prefers-reduced-motion:reduce){main{animation:none}button{transition:none}}
-</style></head>
-<body><main><a class="logo" href="/" aria-label="Eigen – Startseite">${logoSvg}<span>Eigen</span></a>
-<h1>${escape(title)}</h1><p class="hint">${escape(hint)}</p><p class="text">${escape(text)}</p>${action}
-<p class="back"><a href="/">Zur Startseite</a></p></main></body></html>`,
-		{ status, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } },
-	);
-}
-
 const tokenOf = (url: URL) => {
 	const t = url.searchParams.get('t') ?? '';
 	return /^[0-9a-f-]{36}$/.test(t) ? t : '';
@@ -243,12 +161,7 @@ async function leaveWaitlist(req: Request, url: URL) {
 async function countWaitlist(req: Request) {
 	const secret = config.waitlistCountToken;
 	if (!secret) return json(404, { error: 'not found' });
-	const given = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '');
-	const a = new TextEncoder().encode(given);
-	const b = new TextEncoder().encode(secret);
-	let diff = a.length ^ b.length;
-	for (let i = 0; i < b.length; i++) diff |= (a[i] ?? 0) ^ b[i];
-	if (diff !== 0) return json(401, { error: 'unauthorized' });
+	if (!sameSecret(bearer(req), secret)) return json(401, { error: 'unauthorized' });
 	if (!databaseReady()) return json(503, { error: 'unavailable' });
 	const sql = await database();
 	const [row] = await sql`
@@ -310,6 +223,8 @@ export async function api(req: Request, url: URL, ip: string): Promise<Response>
 		else if (route === 'POST /api/contact') res = await contact(req, ip);
 		else if (route === 'GET /api/waitlist/count') res = await countWaitlist(req);
 		else if (route === 'GET /api/health') res = json(200, { waitlist: databaseReady() && mailReady(), contact: mailReady() });
+		else if (url.pathname.startsWith('/api/cell/')) res = await cellApi(req, url);
+		else if (url.pathname.startsWith('/api/hosting/')) res = await hostingApi(req, url);
 		else res = json(404, { error: 'not found' });
 	} catch (error) {
 		console.error(error);
