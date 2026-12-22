@@ -223,11 +223,10 @@ export async function hostingApi(req: Request, url: URL): Promise<Response> {
 		const busy = new Set<string>();
 		for (const m of rows) {
 			const ready = m.state === 'booked' && m.join_key && new Date(m.join_until).getTime() > Date.now() + 10 * 60_000;
-			// Steht nur in der Liste, was es beim Anbieter geben soll oder gerade weg muss.
-			if (m.state === 'booked' && !ready) continue;
 			const late = m.state === 'starting' && m.looks >= 4;
-			const action = ready ? 'start' : m.state === 'left' ? 'remove' : late ? 'restart' : m.state === 'failed' ? 'gone' : 'keep';
-			if (action !== 'keep' && action !== 'gone') busy.add(m.cell);
+			// none: Beim Anbieter soll davon nichts stehen, auch kein Rest eines Fehlversuchs.
+			const action = ready ? 'start' : m.state === 'left' ? 'remove' : late ? 'restart' : m.state === 'booked' || m.state === 'failed' ? 'none' : 'keep';
+			if (action !== 'keep' && action !== 'none') busy.add(m.cell);
 			const list = cells.get(m.cell) ?? [];
 			list.push({ id: m.id, name: machineName(m.cell, m.number), size: m.size, action, ...(ready ? { script: m.join_script, key: m.join_key } : {}) });
 			cells.set(m.cell, list);
