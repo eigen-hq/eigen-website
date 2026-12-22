@@ -10,6 +10,7 @@
  *   GET  /api/cell/machines             gebuchte Rechner, Preis, Speicher im Plan
  *   PUT  /api/cell/machines/<id>/join   { script, key, expiresAt } Schlüssel für den Beitritt
  *   PUT  /api/cell/machines/<id>/state  { state: joining | joined | left }
+ *   PUT  /api/cell/ports                { ports: ["25565/tcp"] } was ihre Apps nach außen öffnen → { open }, was davon schon durchkommt
  *   POST /api/cell/result               was auf der Zelle läuft (fleet.ts)
  *
  * Das Programm provision (eigen-hosting) hält die Zugänge zu den Anbietern, startet und löscht die
@@ -17,6 +18,7 @@
  *   PUT    /api/hosting/cells/<name>    { company, contacts, files?, token?, early? } eine Zelle anlegen oder ändern; early: unsere eigene Produktion, sie bekommt Releases zuerst
  *   DELETE /api/hosting/cells/<name>    die Zelle ist nicht mehr bei uns
  *   GET    /api/hosting/work            was zu tun ist, je Zelle
+ *   PUT    /api/hosting/ports/<name>    { ports, open } die Firewall ist so weit, oder { ports, problem }
  *   PUT    /api/hosting/machines/<id>   { state: starting | booked | failed | ended, problem? }; left mit problem: Er lässt sich nicht löschen
  *   GET    /api/hosting/billing?month=2026-12
  *   GET    /api/hosting/fleet, PUT /api/hosting/releases/<version>  Zellen und Releases (fleet.ts)
@@ -54,6 +56,10 @@ export const describe = (m: MachineSize) => `${m.memory} GB Arbeitsspeicher, ${m
 /** Name des Rechners in der Zelle und beim Anbieter: der erste heißt dort anders, der zweite ist die 2. */
 export const machineName = (cell: string, number: number) => `${cell}-${number}`;
 
+/** Ports wie 25565/tcp, jeder einmal und immer in derselben Reihenfolge; null: Das sind keine. */
+const portList = (v: unknown): string[] | null =>
+	Array.isArray(v) && v.length <= 1000 && v.every((p) => typeof p === 'string' && /^[1-9]\d{0,4}\/(tcp|udp)$/.test(p) && parseInt(p) <= 65535) ? [...new Set(v as string[])].sort() : null;
+
 // ---------- Zelle ----------
 
 export async function cellApi(req: Request, url: URL): Promise<Response> {
@@ -81,6 +87,14 @@ export async function cellApi(req: Request, url: URL): Promise<Response> {
 		// Weniger ausgeben darf jeder Admin der Zelle, mehr nur, wer für sie bestellen darf (booking.ts).
 		await sql`UPDATE cells SET budget = NULL WHERE name = ${cell.name}`;
 		return json(200, { ok: true });
+	}
+
+	if (route === 'PUT ports') {
+		const data = await body(req, 20_000);
+		const ports = portList(data?.ports);
+		if (!ports) return json(400, { error: 'ports' });
+		await sql`UPDATE cells SET ports = ${sql.array(ports, 'TEXT')} WHERE name = ${cell.name}`;
+		return json(200, { open: ports.filter((p) => cell.ports_open.includes(p)) });
 	}
 
 	if (route === 'POST result') return report(cell, await body(req, 20_000));
@@ -213,13 +227,16 @@ export async function hostingApi(req: Request, url: URL): Promise<Response> {
 	if (route === 'DELETE cells') {
 		// Mit der Zelle gehen ihre Rechner (tofu destroy im Ordner des Kunden).
 		await sql`UPDATE machines SET state = 'ended', join_key = NULL, left_at = coalesce(left_at, now()), changed_at = now() WHERE cell = ${id ?? ''} AND state <> 'ended'`;
-		const done = await sql`UPDATE cells SET ended_at = now(), budget = NULL WHERE name = ${id ?? ''} AND ended_at IS NULL RETURNING name`;
+		const done = await sql`UPDATE cells SET ended_at = now(), budget = NULL, ports = '{}', ports_done = '{}', ports_open = '{}', ports_problem = NULL WHERE name = ${id ?? ''} AND ended_at IS NULL RETURNING name`;
 		return done.length ? json(200, { ok: true }) : json(404, { error: 'not found' });
 	}
 	if (route === 'GET work') {
 		const rows = await sql`SELECT m.* FROM machines m JOIN cells c ON c.name = m.cell AND c.ended_at IS NULL WHERE m.state NOT IN ('unpaid', 'ended') ORDER BY m.cell, m.number`;
-		const cells = new Map<string, object[]>();
-		const busy = new Set<string>();
+		// Ging es zuletzt nicht, versucht provision es alle zehn Minuten wieder, nicht bei jedem Durchgang.
+		const firewalls = await sql`SELECT name, ports FROM cells WHERE ended_at IS NULL AND ports <> ports_done AND (ports_problem IS NULL OR ports_at < now() - interval '10 minutes')`;
+		const ports = new Map<string, string[]>(firewalls.map((c: Record<string, any>) => [c.name, [...c.ports]]));
+		const cells = new Map<string, object[]>(firewalls.map((c: Record<string, any>) => [c.name, []]));
+		const busy = new Set<string>(ports.keys());
 		for (const m of rows) {
 			const ready = m.state === 'booked' && m.join_key && new Date(m.join_until).getTime() > Date.now() + 10 * 60_000;
 			const late = m.state === 'starting' && m.looks >= 4;
@@ -230,7 +247,23 @@ export async function hostingApi(req: Request, url: URL): Promise<Response> {
 			list.push({ id: m.id, name: machineName(m.cell, m.number), size: m.size, action, ...(ready ? { script: m.join_script, key: m.join_key } : {}) });
 			cells.set(m.cell, list);
 		}
-		return json(200, { cells: [...cells].filter(([name]) => busy.has(name)).map(([name, machines]) => ({ name, machines })) });
+		return json(200, { cells: [...cells].filter(([name]) => busy.has(name)).map(([name, machines]) => ({ name, machines, ...(ports.has(name) ? { ports: ports.get(name) } : {}) })) });
+	}
+	if (route === 'PUT ports') {
+		const data = await body(req, 40_000);
+		const ports = portList(data?.ports);
+		const problem = typeof data?.problem === 'string' ? data.problem.slice(0, 300) : null;
+		const open = problem ? [] : portList(data?.open);
+		if (!ports || !open) return json(400, { error: 'ports' });
+		const [was] = await sql`SELECT ports_problem FROM cells WHERE name = ${id ?? ''} AND ended_at IS NULL`;
+		if (!was) return json(404, { error: 'not found' });
+		if (problem) {
+			await sql`UPDATE cells SET ports_problem = ${problem}, ports_at = now() WHERE name = ${id!}`;
+			if (!was.ports_problem) await tellUs(`Ports der Zelle ${id} lassen sich nicht öffnen`, `Apps der Zelle ${id} brauchen ${ports.join(', ') || 'keine Ports mehr'}, und die Firewall beim Anbieter lässt sich nicht ändern.\n\n${problem}\n\nprovision versucht es alle zehn Minuten weiter.`);
+		} else {
+			await sql`UPDATE cells SET ports_done = ${sql.array(ports, 'TEXT')}, ports_open = ${sql.array(open, 'TEXT')}, ports_problem = NULL, ports_at = now() WHERE name = ${id!}`;
+		}
+		return json(200, { ok: true });
 	}
 	if (route === 'PUT machines' && isId(id)) {
 		const data = await body(req, 5_000);

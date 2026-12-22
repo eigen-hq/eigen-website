@@ -4,7 +4,7 @@
  * wenn sie den Link der Mail anklickt (api.ts). Kontaktanfragen werden nicht gespeichert, sie gehen nur per Mail raus.
  * waitlist_events: Verlauf ohne Personendaten (eingetragen, bestätigt, ausgetragen, unbestätigt
  * gelöscht; mit Plan), damit die Entwicklung der Warteliste sichtbar bleibt, auch wenn Einträge gelöscht werden.
- * Dazu die gebuchten Rechner (machinesSchema unten) und der Stand der Zellen (fleetSchema).
+ * Dazu die gebuchten Rechner (machinesSchema unten), der Stand der Zellen (fleetSchema) und ihre Ports (portsSchema).
  */
 import { SQL } from 'bun';
 import { config, databaseReady } from './config';
@@ -108,6 +108,20 @@ const fleetSchema = `
 	);
 `;
 
+/**
+ * Ports, die Apps einer Zelle nach außen öffnen (cells.ts). ports: was die Zelle zuletzt gemeldet hat.
+ * ports_done: bis zu welcher Meldung provision die Firewall des Anbieters nachgezogen hat, ports_open: was
+ * davon offen ist. ports_problem: warum es zuletzt nicht ging.
+ */
+const portsSchema = `
+	ALTER TABLE cells
+		ADD COLUMN IF NOT EXISTS ports text[] NOT NULL DEFAULT '{}',
+		ADD COLUMN IF NOT EXISTS ports_done text[] NOT NULL DEFAULT '{}',
+		ADD COLUMN IF NOT EXISTS ports_open text[] NOT NULL DEFAULT '{}',
+		ADD COLUMN IF NOT EXISTS ports_problem text,
+		ADD COLUMN IF NOT EXISTS ports_at timestamptz;
+`;
+
 let db: SQL | null = null;
 let ready: Promise<SQL> | null = null;
 
@@ -138,6 +152,7 @@ export function database(): Promise<SQL> {
 			`)
 			.then(() => db!.unsafe(machinesSchema))
 			.then(() => db!.unsafe(fleetSchema))
+			.then(() => db!.unsafe(portsSchema))
 			.then(() => db!)
 			.catch((error) => {
 				// Beim nächsten Aufruf neu versuchen (Datenbank startet vielleicht gerade).

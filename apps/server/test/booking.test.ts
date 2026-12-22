@@ -230,3 +230,38 @@ run('ein Release läuft erst bei uns, dann bei den Kunden, und hält an, wenn es
 	expect(mails.map((m) => m.text).join()).toMatch(/gamma/);
 	expect(mails.map((m) => m.text).join()).not.toMatch(/delta|beta/);
 });
+
+run('ein Port, den eine App braucht, geht beim Anbieter von selbst auf', async () => {
+	const token = 'the-key-of-the-cell-ports';
+	const says = (ports: unknown) => call('cell', 'PUT', 'ports', { ports } as object, token);
+	const work = async () => (await call('hosting', 'GET', 'work')).body.cells.filter((c: { name: string }) => c.name === 'ports');
+	await call('hosting', 'PUT', 'cells/ports', { company: 'Ports GmbH', contacts: ['p@ports.example'], token });
+	expect(await work()).toEqual([]);
+	for (const wrong of [undefined, ['25565'], ['0/tcp'], ['70000/udp'], ['1-9/tcp'], [22]]) expect((await says(wrong)).status).toBe(400);
+	expect(await says(['5060/udp', '25565/tcp', '5060/udp'])).toEqual({ status: 200, body: { open: [] } });
+	expect(await work()).toEqual([{ name: 'ports', machines: [], ports: ['25565/tcp', '5060/udp'] }]);
+
+	// Geht es nicht, erfahren wir es einmal, und der nächste Versuch wartet.
+	mails.length = 0;
+	const problem = { ports: ['25565/tcp', '5060/udp'], problem: 'Zu viele Regeln.' };
+	for (let i = 0; i < 2; i++) await call('hosting', 'PUT', 'ports/ports', problem);
+	expect(mails).toHaveLength(1);
+	expect(mails[0]!.text).toMatch(/25565\/tcp, 5060\/udp[^]*Zu viele Regeln/);
+	expect(await work()).toEqual([]);
+	await sql`UPDATE cells SET ports_at = now() - interval '11 minutes' WHERE name = 'ports'`;
+	expect(await work()).toHaveLength(1);
+
+	// Während provision arbeitet, kommt einer dazu: Der ist noch offen.
+	await says(['25565/tcp', '5060/udp', '9000/tcp']);
+	expect((await call('hosting', 'PUT', 'ports/ports', { ports: ['25565/tcp', '5060/udp'], open: ['25565/tcp', '5060/udp'] })).status).toBe(200);
+	expect((await says(['25565/tcp', '5060/udp', '9000/tcp'])).body).toEqual({ open: ['25565/tcp', '5060/udp'] });
+	expect(await work()).toHaveLength(1);
+	// Einen, den provision nie öffnet, versucht es nicht wieder.
+	await call('hosting', 'PUT', 'ports/ports', { ports: ['25565/tcp', '5060/udp', '9000/tcp'], open: ['25565/tcp', '5060/udp'] });
+	expect(await work()).toEqual([]);
+	await says([]);
+	expect(await work()).toMatchObject([{ ports: [] }]);
+	expect((await call('hosting', 'PUT', 'ports/nobody', { ports: [], open: [] })).status).toBe(404);
+	await call('hosting', 'DELETE', 'cells/ports');
+	expect(await work()).toEqual([]);
+});
