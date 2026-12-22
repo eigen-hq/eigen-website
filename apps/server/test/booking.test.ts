@@ -1,6 +1,6 @@
 /**
- * Der ganze Weg eines dazugebuchten Rechners, von der Console bis zum Ende der Kosten, gegen eine
- * leere Postgres und einen Mailserver, der nur mitliest:
+ * Der ganze Weg eines dazugebuchten Rechners, von der Console bis zum Ende der Kosten, und der eines
+ * Releases, von der eigenen Produktion bis zu den Kunden, gegen eine leere Postgres und einen Mailserver, der nur mitliest:
  *   TEST_DATABASE_URL=postgres://… bun test
  */
 import { afterAll, beforeAll, expect, test } from 'bun:test';
@@ -31,6 +31,7 @@ const smtp = createServer((socket) => {
 
 let cells: typeof import('../src/cells');
 let pages: typeof import('../src/booking');
+let fleet: typeof import('../src/fleet');
 let sql: Bun.SQL;
 const base = 'https://eigen.test';
 const cellKey = 'the-key-of-the-cell-acme';
@@ -44,8 +45,9 @@ beforeAll(async () => {
 	});
 	cells = await import('../src/cells');
 	pages = await import('../src/booking');
+	fleet = await import('../src/fleet');
 	sql = await (await import('../src/db')).database();
-	await sql`TRUNCATE cells, bookings, booking_links, machines`;
+	await sql`TRUNCATE cells, bookings, booking_links, machines, releases, release_failures`;
 });
 afterAll(() => void smtp.close());
 
@@ -156,4 +158,75 @@ run('die Zelle bucht selbst, bis zum Budget', async () => {
 	expect((await call('hosting', 'DELETE', 'cells/acme')).status).toBe(200);
 	expect((await call('cell', 'GET', 'machines')).status).toBe(401);
 	await cells.pruneBookings();
+});
+
+run('ein Release läuft erst bei uns, dann bei den Kunden, und hält an, wenn es irgendwo zurückgeht', async () => {
+	await sql`TRUNCATE cells, bookings, booking_links, machines, releases, release_failures`;
+	mails.length = 0;
+	const cell = async (name: string, early = false) =>
+		expect((await call('hosting', 'PUT', `cells/${name}`, { company: name, contacts: ['anna@acme.example'], token: `the-key-of-the-cell-${name}`, early })).status).toBe(200);
+	const says = async (name: string, data: object) => expect((await call('cell', 'POST', 'result', { state: 'ready', healthy: true, ...data }, `the-key-of-the-cell-${name}`)).status).toBe(200);
+	const verdict = async (version: string, urgent = '') => ((await (await fleet.releaseApi(new URL(`${base}/api/releases/${version}${urgent}`))).json()) as any).verdict;
+	const later = (hours: number) => sql`UPDATE cells SET well_since = well_since - ${`${hours} hours`}::interval`;
+	await cell('eigen', true);
+	await cell('acme');
+	await cell('beta');
+	expect((await fleet.releaseApi(new URL(`${base}/api/releases/latest`))).status).toBe(404);
+	expect((await call('cell', 'POST', 'result', { release: 'v0.6.0' })).status).toBe(400);
+
+	// Der Kunde hat es vor uns: Das zählt nicht. Bei uns muss es einen Tag lang laufen, ohne Störung.
+	await says('acme', { release: 'v0.6.0' });
+	await says('beta', { release: 'v0.5.0' });
+	expect(await verdict('v0.6.0')).toBe('wait');
+	await says('eigen', { release: 'v0.6.0' });
+	await later(3);
+	expect(await verdict('v0.6.0')).toBe('wait');
+	expect(await verdict('v0.6.0', '?urgent=1')).toBe('go');
+	await sql`UPDATE releases SET passed_at = NULL`;
+	await later(30);
+	await says('eigen', { release: 'v0.6.0', healthy: false });
+	expect(await verdict('v0.6.0')).toBe('wait');
+	await says('eigen', { release: 'v0.6.0' });
+	expect(await verdict('v0.6.0')).toBe('wait');
+	await later(25);
+	await sql`UPDATE cells SET heard_at = now() - interval '4 hours'`;
+	expect(await verdict('v0.6.0')).toBe('wait');
+	await says('eigen', { release: 'v0.6.0' });
+	expect(await verdict('v0.6.0')).toBe('go');
+	// Ein neues Release fängt von vorn an, das alte bleibt frei.
+	await says('eigen', { release: 'v0.7.0', from: 'v0.6.0' });
+	expect([await verdict('v0.6.0'), await verdict('v0.7.0')]).toEqual(['go', 'wait']);
+	expect(mails).toHaveLength(0);
+
+	// Geht es bei einem Kunden zurück, hält es an, und wir hören es einmal.
+	for (let i = 0; i < 2; i++) await says('beta', { release: 'v0.5.0', wentBack: { release: 'v0.6.0', error: 'Sign-in: did not start' } });
+	expect(await verdict('v0.6.0')).toBe('stop');
+	expect(mails).toHaveLength(1);
+	expect(mails[0]!.text).toContain('Sign-in: did not start');
+	expect((await call('hosting', 'PUT', 'releases/v0.6.0', { verdict: 'maybe' })).status).toBe(400);
+	expect((await call('hosting', 'PUT', 'releases/v0.6.0', { verdict: 'go', why: 'only beta, its disk was full' })).body.verdict).toBe('go');
+	expect(await verdict('v0.6.0')).toBe('go');
+	await call('hosting', 'PUT', 'releases/v0.6.0', { verdict: 'auto' });
+	expect(await verdict('v0.6.0')).toBe('stop');
+	// Unter vielen hält einer nicht alle auf.
+	await sql`INSERT INTO cells (name, company, contacts, token_hash, release) SELECT 'c' || n, 'c', '{}', 'c' || n, 'v0.6.0' FROM generate_series(1, 30) n`;
+	expect(await verdict('v0.6.0')).toBe('go');
+	const seen = (await call('hosting', 'GET', 'fleet')).body;
+	expect(seen.cells[0]).toMatchObject({ name: 'eigen', early: true, release: 'v0.7.0', healthy: true, silent: false });
+	expect(seen.releases).toMatchObject([{ version: 'v0.7.0', verdict: 'wait', cells: 1 }, { version: 'v0.6.0', verdict: 'go', cells: 31, wentBack: [{ cell: 'beta' }] }, { version: 'v0.5.0' }]);
+
+	// Stündlich: wer verstummt, wer zurückbleibt, was hängen bleibt. Jedes einmal.
+	await cell('gamma');
+	await says('gamma', { release: 'v0.5.0' });
+	await cell('delta');
+	await says('delta', { release: 'v0.5.0', held: true });
+	mails.length = 0;
+	await sql`UPDATE cells SET heard_at = now() - interval '2 days' WHERE name = 'acme'`;
+	await sql`UPDATE releases SET passed_at = passed_at - interval '11 days', first_seen_at = first_seen_at - interval '11 days'`;
+	for (let i = 0; i < 2; i++) await fleet.watchFleet();
+	const subjects = mails.map((m) => /^(\S+) .*(meldet sich nicht|zuletzt|seit über zehn Tagen|seit Tagen)/m.exec(m.text)?.[0] ?? m.text);
+	expect(mails).toHaveLength(3);
+	expect(subjects.join()).toMatch(/acme/);
+	expect(mails.map((m) => m.text).join()).toMatch(/gamma/);
+	expect(mails.map((m) => m.text).join()).not.toMatch(/delta|beta/);
 });

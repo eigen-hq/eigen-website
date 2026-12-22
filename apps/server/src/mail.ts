@@ -48,3 +48,9 @@ export async function sendMail(mail: Mail) {
 		headers: mail.headers,
 	});
 }
+
+/** Post an uns: Hier muss ein Mensch nachsehen. */
+export async function tellUs(subject: string, text: string) {
+	if (!mailReady()) return console.error(subject, text);
+	await sendMail({ to: config.contactTo, subject, text }).catch((error) => console.error('mail to us failed', subject, error));
+}

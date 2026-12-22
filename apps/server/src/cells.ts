@@ -10,14 +10,16 @@
  *   GET  /api/cell/machines             gebuchte Rechner, Preis, Speicher im Plan
  *   PUT  /api/cell/machines/<id>/join   { script, key, expiresAt } Schlüssel für den Beitritt
  *   PUT  /api/cell/machines/<id>/state  { state: joining | joined | left }
+ *   POST /api/cell/result               was auf der Zelle läuft (fleet.ts)
  *
  * Das Programm provision (eigen-hosting) hält die Zugänge zu den Anbietern, startet und löscht die
  * Rechner; sein Schlüssel ist HOSTING_ACCESS:
- *   PUT    /api/hosting/cells/<name>    { company, contacts, files?, token? } eine Zelle anlegen oder ändern
+ *   PUT    /api/hosting/cells/<name>    { company, contacts, files?, token?, early? } eine Zelle anlegen oder ändern; early: unsere eigene Produktion, sie bekommt Releases zuerst
  *   DELETE /api/hosting/cells/<name>    die Zelle ist nicht mehr bei uns
  *   GET    /api/hosting/work            was zu tun ist, je Zelle
  *   PUT    /api/hosting/machines/<id>   { state: starting | booked | failed | ended, problem? }; left mit problem: Er lässt sich nicht löschen
  *   GET    /api/hosting/billing?month=2026-12
+ *   GET    /api/hosting/fleet, PUT /api/hosting/releases/<version>  Zellen und Releases (fleet.ts)
  *
  * Weg eines Rechners: unpaid → booked (bezahlt, wartet auf den Schlüssel der Zelle) → starting →
  * joining → joined → left (die Zelle hat ihn hergegeben) → ended. Dazwischen failed. Bezahlt wird
@@ -25,10 +27,11 @@
  */
 import { euro } from '../../website/src/data/tiers';
 import { fitting, machineSizes, maxMachines, vat, type MachineSize } from '../../website/src/data/machines';
-import { config, databaseReady, mailReady } from './config';
+import { config, databaseReady } from './config';
 import { database } from './db';
+import { decide, fleet, report } from './fleet';
 import { bearer, body, json, sameSecret, validEmail } from './http';
-import { sendMail } from './mail';
+import { sendMail, tellUs } from './mail';
 import { bookingDone } from './mails';
 import { payment } from './payments';
 
@@ -50,12 +53,6 @@ const spec = (m: MachineSize, price = m.price) => ({ memory: m.memory * GB, cpu:
 export const describe = (m: MachineSize) => `${m.memory} GB Arbeitsspeicher, ${m.cpu} Kerne, ${m.disk} GB Speicher`;
 /** Name des Rechners in der Zelle und beim Anbieter: der erste heißt dort anders, der zweite ist die 2. */
 export const machineName = (cell: string, number: number) => `${cell}-${number}`;
-
-/** Post an uns: Hier muss ein Mensch nachsehen. */
-async function tellUs(subject: string, text: string) {
-	if (!mailReady()) return console.error(subject, text);
-	await sendMail({ to: config.contactTo, subject, text }).catch((error) => console.error('mail to us failed', subject, error));
-}
 
 // ---------- Zelle ----------
 
@@ -85,6 +82,8 @@ export async function cellApi(req: Request, url: URL): Promise<Response> {
 		await sql`UPDATE cells SET budget = NULL WHERE name = ${cell.name}`;
 		return json(200, { ok: true });
 	}
+
+	if (route === 'POST result') return report(cell, await body(req, 20_000));
 
 	if (route === 'GET machines') {
 		// Beitritt überfällig: Nur wenn die Zelle seitdem mehrmals gefragt und nichts vom Beitritt
@@ -206,9 +205,9 @@ export async function hostingApi(req: Request, url: URL): Promise<Response> {
 		if (token ? !/^[A-Za-z0-9._~+/=-]{20,}$/.test(token) : !have) return json(400, { error: 'token' });
 		const tokenHash = token ? hash(token) : have.token_hash;
 		await sql`
-			INSERT INTO cells (name, company, contacts, files, token_hash)
-			VALUES (${id}, ${data.company.trim()}, ${sql.array(contacts, 'TEXT')}, ${files}, ${tokenHash})
-			ON CONFLICT (name) DO UPDATE SET company = EXCLUDED.company, contacts = EXCLUDED.contacts, files = EXCLUDED.files, token_hash = EXCLUDED.token_hash, ended_at = NULL`;
+			INSERT INTO cells (name, company, contacts, files, token_hash, early)
+			VALUES (${id}, ${data.company.trim()}, ${sql.array(contacts, 'TEXT')}, ${files}, ${tokenHash}, ${data.early === true})
+			ON CONFLICT (name) DO UPDATE SET early = EXCLUDED.early, company = EXCLUDED.company, contacts = EXCLUDED.contacts, files = EXCLUDED.files, token_hash = EXCLUDED.token_hash, ended_at = NULL`;
 		return json(200, { ok: true });
 	}
 	if (route === 'DELETE cells') {
@@ -258,6 +257,8 @@ export async function hostingApi(req: Request, url: URL): Promise<Response> {
 			await tellUs(`Rechner ${machineName(m.cell, m.number)} lässt sich nicht löschen`, `Die Zelle ${m.cell} hat ihn hergegeben und zahlt nicht mehr, beim Anbieter läuft er weiter.\n\n${problem}\n\nprovision versucht es weiter.`);
 		return json(200, { ok: true, state: m.state });
 	}
+	if (route === 'GET fleet') return fleet();
+	if (route === 'PUT releases') return decide(req, id);
 	if (route === 'GET billing') {
 		const month = url.searchParams.get('month') ?? '';
 		if (!/^20\d\d-(0[1-9]|1[0-2])$/.test(month)) return json(400, { error: 'month' });

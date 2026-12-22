@@ -17,6 +17,7 @@
  *                                   404, solange WAITLIST_COUNT_ACCESS nicht gesetzt ist
  *
  *   /api/cell/*, /api/hosting/*     Rechner dazubuchen (cells.ts); die Seite dazu ist /buchen (booking.ts)
+ *   GET  /api/releases/<version>    ob Kunden ein Release der Plattform schon bekommen (fleet.ts)
  *
  * 503, solange Datenbank oder Mail fehlen: Die Seite fällt dann zurück (Kontakt öffnet das
  * Mailprogramm, die Warteliste sagt, dass sie gerade nicht erreichbar ist). Keine Antwort verrät,
@@ -27,6 +28,7 @@ import { database } from './db';
 import { sendMail } from './mail';
 import { waitlistConfirm } from './mails';
 import { cellApi, hostingApi } from './cells';
+import { releaseApi } from './fleet';
 import { json, limited, body, minutes, validEmail, sameSecret, bearer } from './http';
 import { page } from './page';
 import { contactTopics } from '../../website/src/data/contact';
@@ -225,6 +227,7 @@ export async function api(req: Request, url: URL, ip: string): Promise<Response>
 		else if (route === 'GET /api/health') res = json(200, { waitlist: databaseReady() && mailReady(), contact: mailReady() });
 		else if (url.pathname.startsWith('/api/cell/')) res = await cellApi(req, url);
 		else if (url.pathname.startsWith('/api/hosting/')) res = await hostingApi(req, url);
+		else if (req.method === 'GET' && url.pathname.startsWith('/api/releases/')) res = await releaseApi(url);
 		else res = json(404, { error: 'not found' });
 	} catch (error) {
 		console.error(error);
