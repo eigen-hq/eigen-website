@@ -27,3 +27,13 @@ Geld „bezahlen“. Test gegen eine leere Datenbank:
 ```
 cd apps/server && TEST_DATABASE_URL=postgres://… bun test
 ```
+
+## Releases der Plattform und Stand der Zellen
+
+Jede Zelle holt sich neue Releases selbst, unsere eigene Produktion zuerst
+(`apps/server/src/fleet.ts`). Hier melden sich alle Zellen stündlich, und hier steht, ob ein Release
+schon zu den Kunden darf: `GET /api/releases/<version>` sagt `wait`, `go` oder `stop`, ein Workflow in
+eigen-platform fragt danach und schaltet das Release auf GitHub frei oder nimmt es zurück. Frei ist
+es nach einem Tag ohne Störung auf der eigenen Produktion, und es hält an, wenn eine Zelle davon
+zurückgeht. Mail an uns kommt bei jedem Rückfall, wenn eine Zelle verstummt oder zurückbleibt. Ansehen
+und von Hand entscheiden: `provision cells` und `provision release` in eigen-hosting.

@@ -8,6 +8,7 @@ import { booking } from './booking';
 import { config, databaseReady, mailReady } from './config';
 import { pruneUnconfirmed } from './db';
 import { pruneBookings } from './cells';
+import { watchFleet } from './fleet';
 import { staticFiles } from './static';
 
 const serve = staticFiles(`${config.root}/${config.site}`);
@@ -44,7 +45,7 @@ console.log(
 );
 
 if (withApi && databaseReady()) {
-	const prune = () => Promise.all([pruneUnconfirmed(), pruneBookings()]).catch((error) => console.error('prune failed', error));
+	const prune = () => Promise.all([pruneUnconfirmed(), pruneBookings(), watchFleet()]).catch((error) => console.error('hourly work failed', error));
 	prune();
 	// Stündlich, damit „nach sieben Tagen gelöscht“ (Datenschutz, Mail) auf die Stunde stimmt.
 	setInterval(prune, 3600_000).unref();

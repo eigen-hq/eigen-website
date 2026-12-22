@@ -4,7 +4,7 @@
  * wenn sie den Link der Mail anklickt (api.ts). Kontaktanfragen werden nicht gespeichert, sie gehen nur per Mail raus.
  * waitlist_events: Verlauf ohne Personendaten (eingetragen, bestätigt, ausgetragen, unbestätigt
  * gelöscht; mit Plan), damit die Entwicklung der Warteliste sichtbar bleibt, auch wenn Einträge gelöscht werden.
- * Dazu die gebuchten Rechner (machinesSchema unten).
+ * Dazu die gebuchten Rechner (machinesSchema unten) und der Stand der Zellen (fleetSchema).
  */
 import { SQL } from 'bun';
 import { config, databaseReady } from './config';
@@ -72,6 +72,42 @@ const machinesSchema = `
 	);
 `;
 
+/**
+ * Wie es den Zellen geht und welches Release sie bekommen (fleet.ts). early: unsere eigene Produktion.
+ * well_since: seit wann sie mit diesem Release ohne Störung läuft. *_told: Darüber ging schon Post an uns.
+ * releases: passed_at hat die eigene Produktion bestanden, verdict steht nur, wenn ein Mensch entschieden hat.
+ */
+const fleetSchema = `
+	ALTER TABLE cells
+		ADD COLUMN IF NOT EXISTS early boolean NOT NULL DEFAULT false,
+		ADD COLUMN IF NOT EXISTS state text,
+		ADD COLUMN IF NOT EXISTS problem text,
+		ADD COLUMN IF NOT EXISTS release text,
+		ADD COLUMN IF NOT EXISTS release_since timestamptz,
+		ADD COLUMN IF NOT EXISTS healthy boolean,
+		ADD COLUMN IF NOT EXISTS well_since timestamptz,
+		ADD COLUMN IF NOT EXISTS held boolean NOT NULL DEFAULT false,
+		ADD COLUMN IF NOT EXISTS heard_at timestamptz,
+		ADD COLUMN IF NOT EXISTS silent_told boolean NOT NULL DEFAULT false,
+		ADD COLUMN IF NOT EXISTS late_told text;
+	CREATE TABLE IF NOT EXISTS releases (
+		version text PRIMARY KEY,
+		first_seen_at timestamptz NOT NULL DEFAULT now(),
+		passed_at timestamptz,
+		verdict text CHECK (verdict IN ('go', 'stop')),
+		why text,
+		decided_at timestamptz,
+		wait_told boolean NOT NULL DEFAULT false
+	);
+	CREATE TABLE IF NOT EXISTS release_failures (
+		version text NOT NULL REFERENCES releases(version) DEFERRABLE INITIALLY DEFERRED,
+		cell text NOT NULL REFERENCES cells(name),
+		error text,
+		at timestamptz NOT NULL DEFAULT now(),
+		PRIMARY KEY (version, cell)
+	);
+`;
+
 let db: SQL | null = null;
 let ready: Promise<SQL> | null = null;
 
@@ -101,6 +137,7 @@ export function database(): Promise<SQL> {
 				)
 			`)
 			.then(() => db!.unsafe(machinesSchema))
+			.then(() => db!.unsafe(fleetSchema))
 			.then(() => db!)
 			.catch((error) => {
 				// Beim nächsten Aufruf neu versuchen (Datenbank startet vielleicht gerade).
