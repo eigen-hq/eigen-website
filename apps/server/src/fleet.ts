@@ -1,5 +1,5 @@
 /**
- * Wie es den Zellen geht, die wir betreiben, und welches Release sie bekommen (eigen-platform, E-710).
+ * Wie es den Zellen geht, die wir betreiben, und welches Release sie bekommen (eigen-platform, E-750).
  *
  * Jede Zelle holt sich Releases selbst. Unsere eigene Produktion (early) nimmt ein Release sofort,
  * alle anderen erst, wenn es auf GitHub das neueste ist. Das wird es hier: Jede Stunde fragt ein
