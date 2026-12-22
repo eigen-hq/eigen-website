@@ -4,8 +4,10 @@
  * Startet immer, auch ohne Datenbank und Mail (config.ts).
  */
 import { api } from './api';
+import { booking } from './booking';
 import { config, databaseReady, mailReady } from './config';
 import { pruneUnconfirmed } from './db';
+import { pruneBookings } from './cells';
 import { staticFiles } from './static';
 
 const serve = staticFiles(`${config.root}/${config.site}`);
@@ -26,6 +28,7 @@ const server = Bun.serve({
 	async fetch(req, server) {
 		const url = new URL(req.url);
 		if (withApi && (url.pathname === '/api' || url.pathname.startsWith('/api/'))) return api(req, url, clientIp(req, server));
+		if (withApi && (url.pathname === '/buchen' || url.pathname.startsWith('/buchen/'))) return booking(req, url, clientIp(req, server));
 		if (req.method !== 'GET' && req.method !== 'HEAD') return new Response('Methode nicht erlaubt', { status: 405, headers: { Allow: 'GET, HEAD' } });
 		return serve(req, url.pathname);
 	},
@@ -41,7 +44,7 @@ console.log(
 );
 
 if (withApi && databaseReady()) {
-	const prune = () => pruneUnconfirmed().catch((error) => console.error('prune failed', error));
+	const prune = () => Promise.all([pruneUnconfirmed(), pruneBookings()]).catch((error) => console.error('prune failed', error));
 	prune();
 	// Stündlich, damit „nach sieben Tagen gelöscht“ (Datenschutz, Mail) auf die Stunde stimmt.
 	setInterval(prune, 3600_000).unref();
