@@ -3,10 +3,10 @@
  * Absender ist immer genau die Adresse der App (MAIL_FROM), sonst lehnt der Server ab; wer
  * geschrieben hat, steht bei Kontaktanfragen in Reply-To.
  */
-import nodemailer from 'nodemailer';
+import nodemailer, { type Transporter } from 'nodemailer';
 import { config, mailReady } from './config';
 
-let transport: nodemailer.Transporter | null = null;
+let transport: Transporter | null = null;
 
 function transporter() {
 	if (!transport) {
