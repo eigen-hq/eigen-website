@@ -18,7 +18,7 @@
  */
 import { databaseReady } from './config';
 import { database } from './db';
-import { body, json } from './http';
+import { body, json, limited } from './http';
 import { tellUs } from './mail';
 
 const hour = 3600_000;
@@ -63,10 +63,10 @@ export async function report(cell: Row, data: Record<string, unknown> | null): P
 			well_since = CASE WHEN NOT ${well} THEN NULL WHEN release = ${release} THEN coalesce(well_since, now()) ELSE now() END
 		WHERE name = ${cell.name}`;
 	if (isVersion(release)) await sql`INSERT INTO releases (version) VALUES (${release}) ON CONFLICT DO NOTHING`;
-	if (problem && cell.state !== 'failed') await tellUs(`Installation von ${cell.name} hängt`, `Die Zelle ${cell.name} (${cell.company}) ist bei der Installation stehen geblieben.\n\n${problem}`);
+	if (problem && cell.state !== 'failed') await tellOf(cell,`Installation von ${cell.name} hängt`, `Die Zelle ${cell.name} (${cell.company}) ist bei der Installation stehen geblieben.\n\n${problem}`);
 
 	const back = data.wentBack as Row | undefined;
-	if (isVersion(back?.release)) {
+	if (isVersion(back?.release) && (await wasOurs(cell, back.release))) {
 		const error = text(back.error, 1000);
 		const fresh = await sql`
 			WITH known AS (INSERT INTO releases (version) VALUES (${back.release}) ON CONFLICT DO NOTHING)
@@ -74,13 +74,27 @@ export async function report(cell: Row, data: Record<string, unknown> | null): P
 		if (fresh.length) {
 			const now = await verdictOf(back.release, false);
 			const what = now.verdict === 'stop' ? 'Es hält damit überall an: Keine weitere Zelle bekommt es.' : 'Die anderen Zellen bekommen es weiter.';
-			await tellUs(
+			await tellOf(
+				cell,
 				`${back.release} ging auf ${cell.name} zurück`,
 				`Die Zelle ${cell.name} (${cell.company}) hat das Update auf ${back.release} nicht geschafft. ${release ? `Sie läuft mit ${release} weiter.` : ''}\n\n${error ?? 'Ohne Angabe.'}\n\n${what}\n\nAnders entscheiden: provision release ${back.release} go | stop | auto`,
 			);
 		}
 	}
 	return json(200, { ok: true });
+}
+
+/** Kunden bekommen ein Release nach der eigenen Produktion. Was dort noch nicht lief, hält eine Zelle auch nicht auf. */
+async function wasOurs(cell: Row, version: string) {
+	const sql = await database();
+	const own = await sql`SELECT release FROM cells WHERE early AND ended_at IS NULL`;
+	return cell.early || !own.length || own.some((c: Row) => isVersion(c.release) && !newer(version, c.release));
+}
+
+/** Post an uns über das, was eine Zelle meldet: höchstens zehnmal am Tag, sonst füllt eine allein das Postfach. */
+async function tellOf(cell: Row, subject: string, text: string) {
+	if (limited(`told:${cell.name}`, 10, 24 * hour)) return console.error('not mailed', subject);
+	await tellUs(subject, text);
 }
 
 // ---------- Wer es bekommt ----------
@@ -113,7 +127,8 @@ export async function verdictOf(version: string, urgent: boolean): Promise<Verdi
 		const ran = Date.now() - time(cell.well_since);
 		if (ran < need) return say('wait', `it runs well on our own production for ${hours(ran)} of ${hours(need)} hours`);
 	}
-	await sql`UPDATE releases SET passed_at = now() WHERE version = ${version} AND passed_at IS NULL`;
+	// Festgehalten wird nur die ganze Probe: Ob es eilt, sagt, wer fragt, und fragen kann jeder.
+	if (!urgent) await sql`UPDATE releases SET passed_at = now() WHERE version = ${version} AND passed_at IS NULL`;
 	return say('go', 'it ran well on our own production');
 }
 

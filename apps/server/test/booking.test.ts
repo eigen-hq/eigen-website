@@ -181,8 +181,9 @@ run('ein Release läuft erst bei uns, dann bei den Kunden, und hält an, wenn es
 	await says('eigen', { release: 'v0.6.0' });
 	await later(3);
 	expect(await verdict('v0.6.0')).toBe('wait');
+	// Eine Sicherheitslücke probiert kürzer. Die Frage danach kann jeder stellen, sie gibt sonst nichts frei.
 	expect(await verdict('v0.6.0', '?urgent=1')).toBe('go');
-	await sql`UPDATE releases SET passed_at = NULL`;
+	expect(await verdict('v0.6.0')).toBe('wait');
 	await later(30);
 	await says('eigen', { release: 'v0.6.0', healthy: false });
 	expect(await verdict('v0.6.0')).toBe('wait');
@@ -196,7 +197,15 @@ run('ein Release läuft erst bei uns, dann bei den Kunden, und hält an, wenn es
 	// Ein neues Release fängt von vorn an, das alte bleibt frei.
 	await says('eigen', { release: 'v0.7.0', from: 'v0.6.0' });
 	expect([await verdict('v0.6.0'), await verdict('v0.7.0')]).toEqual(['go', 'wait']);
+	// Eine Zelle hält kein Release auf, das es bei uns noch gar nicht gab, und füllt uns nicht das Postfach.
+	await says('acme', { release: 'v0.6.0', wentBack: { release: 'v0.8.0', error: 'no' } });
+	expect((await sql`SELECT version FROM releases WHERE version = 'v0.8.0'`).length).toBe(0);
 	expect(mails).toHaveLength(0);
+	for (let i = 0; i < 20; i++) await says('acme', { release: 'v0.6.0', wentBack: { release: `v0.1.${i}`, error: 'no' } });
+	expect(mails).toHaveLength(10);
+	await sql`DELETE FROM release_failures`;
+	await sql`DELETE FROM releases WHERE version LIKE 'v0.1.%'`;
+	mails.length = 0;
 
 	// Geht es bei einem Kunden zurück, hält es an, und wir hören es einmal.
 	for (let i = 0; i < 2; i++) await says('beta', { release: 'v0.5.0', wentBack: { release: 'v0.6.0', error: 'Sign-in: did not start' } });
