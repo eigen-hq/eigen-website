@@ -26,6 +26,8 @@ function clientIp(req: Request, server: Bun.Server<undefined>) {
 
 const server = Bun.serve({
 	port: config.port,
+	// Die größte Eingabe sind die Ports einer Zelle (cells.ts). Mehr liest der Server gar nicht erst ein.
+	maxRequestBodySize: 200_000,
 	async fetch(req, server) {
 		const url = new URL(req.url);
 		if (withApi && (url.pathname === '/api' || url.pathname.startsWith('/api/'))) return api(req, url, clientIp(req, server));

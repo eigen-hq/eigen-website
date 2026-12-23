@@ -19,7 +19,6 @@ export function staticFiles(root: string) {
 	const cache = new Map<string, Entry | null>();
 
 	async function find(path: string): Promise<Entry | null> {
-		if (cache.has(path)) return cache.get(path)!;
 		let decoded: string;
 		try {
 			decoded = decodeURIComponent(path);
@@ -28,6 +27,8 @@ export function staticFiles(root: string) {
 		}
 		const clean = normalize(decoded).replace(/^(\.\.(\/|$))+/, '');
 		if (clean.includes('\0') || clean.split('/').includes('..')) return null;
+		// Gemerkt je Datei, nicht je Schreibweise der Adresse: Davon gibt es für jede beliebig viele.
+		if (cache.has(clean)) return cache.get(clean)!;
 		const candidates = clean.endsWith('/') ? [`${clean}index.html`] : [clean, `${clean}.html`, `${clean}/index.html`];
 		let entry: Entry | null = null;
 		for (const candidate of candidates) {
@@ -42,7 +43,7 @@ export function staticFiles(root: string) {
 		}
 		// Nur Treffer und eine begrenzte Zahl Fehlschläge merken, damit Abfragen ins Leere den
 		// Speicher nicht füllen.
-		if (entry || cache.size < 5000) cache.set(path, entry);
+		if (entry || cache.size < 5000) cache.set(clean, entry);
 		return entry;
 	}
 
