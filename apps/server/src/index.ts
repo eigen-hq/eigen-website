@@ -9,6 +9,7 @@ import { config, databaseReady, mailReady } from './config';
 import { pruneUnconfirmed } from './db';
 import { pruneBookings } from './cells';
 import { watchFleet } from './fleet';
+import { broken } from './page';
 import { staticFiles } from './static';
 
 const serve = staticFiles(`${config.root}/${config.site}`);
@@ -37,7 +38,7 @@ const server = Bun.serve({
 	},
 	error(error) {
 		console.error(error);
-		return new Response('Serverfehler', { status: 500 });
+		return broken();
 	},
 });
 

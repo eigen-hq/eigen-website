@@ -5,6 +5,7 @@
  * ändern sich im laufenden Image nie).
  */
 import { join, normalize } from 'node:path';
+import { notFound } from './page';
 
 const compressible = /^(text\/|application\/(javascript|json|xml|manifest\+json)|image\/svg\+xml)/;
 
@@ -50,11 +51,7 @@ export function staticFiles(root: string) {
 	return async function serve(req: Request, path: string): Promise<Response> {
 		const entry = await find(path);
 		if (!entry) {
-			const missing = await find('/404');
-			return new Response(missing ? missing.file : 'Nicht gefunden', {
-				status: 404,
-				headers: { 'Content-Type': missing ? missing.type : 'text/plain; charset=utf-8' },
-			});
+			return notFound(req);
 		}
 		const headers = new Headers({ 'Content-Type': entry.type, ETag: entry.etag, Vary: 'Accept-Encoding' });
 		headers.set('Cache-Control', path.startsWith('/_astro/') ? 'public, max-age=31536000, immutable' : 'no-cache');

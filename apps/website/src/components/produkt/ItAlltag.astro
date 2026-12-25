@@ -51,7 +51,7 @@ const nacht: { time: string; icon: IconName; text: string }[] = [
 ];
 ---
 
-<ul class="stories" id="verwaltung" aria-label="Geschichten aus dem Alltag, und wie Eigen sie erledigt">
+<ul class="stories" id="verwaltung" aria-label="Geschichten aus dem Alltag, und wie Eigen sie erledigt" tabindex="0">
 	<li class="story" data-reveal>
 		<p class="frage">„Lena fängt Montag an. Bitte alles für sie einrichten.“</p>
 		<div class="beleg kommt">
@@ -63,7 +63,7 @@ const nacht: { time: string; icon: IconName; text: string }[] = [
 					<span class="klein">lena@krume.de</span>
 				</span>
 			</div>
-			<span class="apps" aria-label="Zugang zu Mail, Cloud, Writer, Passwörtern, Penpot und drei weiteren Apps">
+			<span class="apps" role="img" aria-label="Zugang zu Mail, Cloud, Writer, Passwörtern, Penpot und drei weiteren Apps">
 				{
 					apps.map((a, j) => (
 						<span class:list={['app', a.plain && 'plain']} style={`--j: ${j}`}>
@@ -91,7 +91,7 @@ const nacht: { time: string; icon: IconName; text: string }[] = [
 					<span class="klein mail">jonas@krume.de</span>
 				</span>
 			</div>
-			<span class="apps" aria-label="Kein Zugang mehr zu acht Apps">
+			<span class="apps" role="img" aria-label="Kein Zugang mehr zu acht Apps">
 				{
 					apps.map((a, j) => (
 						<span class:list={['app', a.plain && 'plain']} style={`--j: ${j}`}>
@@ -139,7 +139,7 @@ const nacht: { time: string; icon: IconName; text: string }[] = [
 				<span class="kachel plain"><img src={vaultwarden.src} alt="" width="20" height="20" /></span>
 				<span class="wer">
 					<span class="name">Kundenportal</span>
-					<span class="klein punkte" aria-label="Passwort, verborgen">••••••••••••</span>
+					<span class="klein punkte" role="img" aria-label="Passwort, verborgen">••••••••••••</span>
 				</span>
 			</div>
 			<span class="geteilt">
@@ -304,6 +304,7 @@ const nacht: { time: string; icon: IconName; text: string }[] = [
 	/* App-Kacheln: Eigen-Icons sind selbst Kacheln, Katalog-Logos stehen auf einer hellen. */
 	.apps {
 		display: flex;
+		flex-wrap: wrap;
 		gap: 6px;
 	}
 

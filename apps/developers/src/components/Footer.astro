@@ -53,6 +53,8 @@ const meadow = await getImage({ src: heroPhoto, width: 480, format: 'webp' });
 		<div class="bar">
 			<span>Gehostet in Deutschland</span>
 			<a class="top-link" href="#top">Nach oben <Icon name="arrow-right" size={14} /></a>
+			<!-- Leisten, Wind und schimmernde Schrift auf der ganzen Seite (still.ts). -->
+			<button class="still" type="button" data-still-toggle>Bewegung anhalten</button>
 		</div>
 	</div>
 </footer>
@@ -147,7 +149,22 @@ const meadow = await getImage({ src: heroPhoto, width: 480, format: 'webp' });
 		font-weight: var(--weight-medium);
 	}
 
+	.still {
+		padding: 0;
+		border: 0;
+		background: none;
+		font: inherit;
+		cursor: pointer;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.still {
+			display: none;
+		}
+	}
+
 	.col a,
+	.still,
 	.top-link {
 		color: var(--color-dark-text-secondary);
 		text-decoration: none;
@@ -155,6 +172,7 @@ const meadow = await getImage({ src: heroPhoto, width: 480, format: 'webp' });
 	}
 
 	.col a:hover,
+	.still:hover,
 	.top-link:hover {
 		color: var(--color-dark-text);
 	}
@@ -185,7 +203,7 @@ const meadow = await getImage({ src: heroPhoto, width: 480, format: 'webp' });
 		rotate: -90deg;
 	}
 
-	a:focus-visible {
+	:is(a, button):focus-visible {
 		outline: 2px solid var(--color-dark-text);
 		outline-offset: 3px;
 	}

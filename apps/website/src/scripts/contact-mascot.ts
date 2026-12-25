@@ -12,6 +12,7 @@
  * Eine Schleife je Maskottchen, läuft nur, solange es sichtbar ist und sich etwas bewegt; in
  * Ruhe schläft sie bis zum nächsten Blinzeln. stop() beendet sie.
  */
+import { isStill } from '@eigen/brand/still';
 import { blink } from './mail-motion';
 
 /** Wohin und wie groß (Pixel, relativ zum Elternelement des Maskottchens). */
@@ -306,7 +307,7 @@ export function mascot(el: HTMLElement): Mascot | null {
 			// Schlafen bis zum nächsten Blinzeln (nur als Gesicht, sonst bis zum nächsten Anstoß).
 			frame = 0;
 			sleptAt = performance.now();
-			if (m.face > 0.5 && !reduce) sleepTimer = window.setTimeout(wake, Math.max(0, nextBlink - t) * 1000);
+			if (m.face > 0.5 && !reduce && !isStill()) sleepTimer = window.setTimeout(wake, Math.max(0, nextBlink - t) * 1000);
 		} else frame = requestAnimationFrame(loop);
 	};
 	function wake() {

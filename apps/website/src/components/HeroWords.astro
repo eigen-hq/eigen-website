@@ -17,6 +17,10 @@
  * Konto-Modus (Anmelden/Registrieren, z. B. über die Buttons im Header): genauso, „Dein Eigen“
  * dreht an seiner Stelle zu „Sign“, daneben „In“ / „Up“. Jedes der beiden ist eine eigene Seite
  * im Panel; Drehen am Rad wechselt die Seite. Schließen führt zurück zu „Dein Eigen“.
+ * Ohne Maus: Das Rad ist ein Halt für Tab. Bei den Produkten ein Drehfeld (spinbutton, das Wort ist
+ * sein Wert), sonst eine Gruppe von Links; gedrehte Wörter nennt dann data-wheel-said. Was man
+ * drücken kann, steht in data-wheel-hint. Der Ring liegt um das Wort, das Enter öffnet (data-aim).
+ * Wer so eine Seite öffnet, beginnt an ihrer Überschrift; Schließen führt zurück ans Rad.
  */
 import type { DownloadPlatform } from '../data/downloads';
 import type { NavSection } from '../data/navigation';
@@ -104,8 +108,11 @@ const Lead = page ? 'p' : 'h1';
 		data-start={start}
 		data-count={words.length}
 		tabindex="0"
-		role="group"
-		aria-label="Produkte durchblättern"
+		{...startMode === 'products'
+			? { role: 'spinbutton', 'aria-valuemin': 1, 'aria-valuemax': words.length, 'aria-valuenow': start + 1, 'aria-valuetext': words[start] }
+			: { role: 'group' }}
+		aria-label={startMode === 'products' ? 'Produkte durchblättern' : 'Menü durchblättern'}
+		aria-describedby="wheel-hint"
 	>
 		<span class="track track-products" data-track="products" aria-hidden="true">
 			{items.map((word, i) => <span class="word" data-vt="word" data-href={hrefs[i % words.length]} style={initial[i]}>{word}</span>)}
@@ -118,7 +125,7 @@ const Lead = page ? 'p' : 'h1';
 						// Handy/Tablet: Link führt in den App-Store, nichts wird heruntergeladen → kein Icon.
 						const store = p.device === 'mobile';
 						return (
-							<Tag class="word" data-dl-word data-vt="word" data-platform={p.id} data-device={p.device} href={p.href} tabindex={p.href ? -1 : undefined} draggable="false" style={styleAt(i - dlStart)}>
+							<Tag class="word" data-dl-word data-vt="word" data-platform={p.id} data-name={p.name} data-device={p.device} href={p.href} tabindex={p.href ? -1 : undefined} draggable="false" style={styleAt(i - dlStart)}>
 								<span class="label">{p.label}</span>
 								{p.href && !store && (
 									<span class="dl-icon" aria-hidden="true" style={`--dl-glyph: url("${downloadIcon}")`} />
@@ -168,7 +175,7 @@ const Lead = page ? 'p' : 'h1';
 						))}
 					</nav>
 					{menu.map((section, c) => (
-						<span class="variants" data-menu-mid={c}>
+						<span class="variants" data-menu-mid={c} role="group" aria-label={section.title}>
 							{section.links.map((link, i) => (
 								<a class="word" data-menu-word data-vt="word" href={link.href} tabindex="-1" draggable="false" style={styleAt(i)}>
 									<span class="label">{link.label}</span>
@@ -232,6 +239,8 @@ const Lead = page ? 'p' : 'h1';
 			)
 		}
 	</span>
+	<span id="wheel-hint" data-wheel-hint hidden></span>
+	<span class="sr-only" role="status" data-wheel-said></span>
 </div>
 <script is:inline>
 	// Zeile schon vor dem ersten Bild mittig setzen und das aktive Wort benennen (Base.astro),
@@ -567,6 +576,13 @@ const Lead = page ? 'p' : 'h1';
 		backface-visibility: hidden;
 	}
 
+	/* Tastatur: Ring um das Wort, das Enter öffnet, statt um die ganze Fläche des Rads. */
+	.wheel:focus-visible .word[data-aim] {
+		outline: 2px solid currentColor;
+		outline-offset: 0.12em;
+		border-radius: 0.1em;
+	}
+
 	/* Produktwort in der Mitte führt zu seiner Stelle (data-href): zeigt sich als klickbar. */
 	.track-products .word[data-href][data-active] {
 		cursor: pointer;
@@ -682,14 +698,18 @@ const Lead = page ? 'p' : 'h1';
 		pointer-events: none;
 		opacity: 0;
 		filter: blur(6px);
+		/* Auch für Screenreader weg: Man hört die Reihe, die man sieht. */
+		visibility: hidden;
 		transition:
 			opacity var(--dur-short) ease,
-			filter var(--dur-short) ease;
+			filter var(--dur-short) ease,
+			visibility var(--dur-short);
 	}
 
 	.variants.is-shown {
 		opacity: 1;
 		filter: none;
+		visibility: visible;
 	}
 
 	.variants.is-shown > .word {
@@ -705,6 +725,16 @@ const Lead = page ? 'p' : 'h1';
 		white-space: nowrap;
 	}
 
+	/* Mehr Kontrast im Gerät eingestellt: dunkler Schein hinter den Wörtern, die Nachbarn kräftig
+	   (OPACITY im Script). */
+	@media (prefers-contrast: more) {
+		.slogan {
+			text-shadow:
+				0 0 0.15em rgb(0 0 0 / 0.9),
+				0 0 0.5em rgb(0 0 0 / 0.8);
+		}
+	}
+
 	@media (prefers-reduced-motion: reduce) {
 		.track,
 		.lead {
@@ -718,10 +748,12 @@ const Lead = page ? 'p' : 'h1';
 <script>
 	import { onPage } from '../scripts/page';
 
+	import { isStill } from '@eigen/brand/still';
+
 	const AUTO_MS = 2600;
-	const IDLE_MS = 5000;
-	// Deckkraft nach Abstand zur Mitte: 1 / .7 / .5 / .3, danach aus.
-	const OPACITY = [1, 0.7, 0.5, 0.3, 0];
+	// Deckkraft nach Abstand zur Mitte: 1 / .7 / .5 / .3, danach aus. Wer im Gerät mehr Kontrast
+	// eingestellt hat, sieht die Nachbarn fast so kräftig wie das Wort in der Mitte.
+	const OPACITY = matchMedia('(prefers-contrast: more)').matches ? [1, 0.9, 0.9, 0.9, 0] : [1, 0.7, 0.5, 0.3, 0];
 	// Abstand zwischen Plattform-Wort und seiner Wortreihe, in em.
 	const COLUMN_GAP = 0.3;
 	/** Zeitkonstanten der Federn (ms), passend zu --dur-short / --dur-medium (fertig nach ~3 τ). */
@@ -803,7 +835,7 @@ const Lead = page ? 'p' : 'h1';
 				el.style.opacity = opacity.toFixed(3);
 				// Unsichtbare Wörter sollen keine Klicks abfangen.
 				const hidden = opacity < 0.01;
-				if (hidden !== w.lastOpacity[i] < 0.01) el.style.visibility = hidden ? 'hidden' : '';
+				el.style.visibility = hidden ? 'hidden' : '';
 				w.lastOpacity[i] = opacity;
 			}
 		}
@@ -877,6 +909,8 @@ const Lead = page ? 'p' : 'h1';
 		const toggle = slogan.querySelector<HTMLElement>('[data-download-toggle]');
 		const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 		const wide = window.matchMedia('(min-width: 721px)');
+		const hint = slogan.querySelector<HTMLElement>('[data-wheel-hint]');
+		const said = slogan.querySelector<HTMLElement>('[data-wheel-said]');
 
 		const products = makeWheel(productsTrack, true, Number(root.dataset.start ?? 0));
 		// Nur die Plattformen fürs eigene Gerät: Handy/Tablet → App-Stores, sonst Desktop.
@@ -970,7 +1004,6 @@ const Lead = page ? 'p' : 'h1';
 		let pageDur = 0;
 		let column: 'os' | 'variants' = 'os'; // Tastatur: welche Download-Reihe dreht
 		let menuCol = 0; // Tastatur im Menü: 0 Bereiche, 1 Links
-		let lastInput = -Infinity;
 		// Ruhephase ohne Auto-Schritt (Laden, Rückkehr per Zurück-Button).
 		let quietUntil = performance.now() + AUTO_MS;
 		let frame = 0;
@@ -1248,6 +1281,55 @@ const Lead = page ? 'p' : 'h1';
 			if (!frame) frame = requestAnimationFrame(tick);
 		}
 
+		/** Reihe, die Pfeiltasten drehen und in der Enter öffnet. */
+		function keyWheel(): Wheel {
+			if (mode === 'menu') return menuWheelOf(menuCol) ?? cats;
+			if (mode === 'account') return acct;
+			if (mode === 'products') return products;
+			return (column === 'variants' && groupAt(activeIndex(os))?.wheel) || os;
+		}
+		/** Name eines Worts, wie man ihn vorliest: ausgeschrieben („Windows“, im Bild steht „Win“). */
+		const nameOf = (el?: HTMLElement) =>
+			// Konto: Die Wörter „In“ und „Up“ sagen allein nichts, die Seite daneben schon.
+			(mode === 'account' ? openPanel?.dataset.title : undefined) ?? el?.dataset.name ?? el?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
+		let aimed: HTMLElement | undefined;
+		/** Ring, Wert und Hinweis am Rad folgen dem Wort, das Enter gerade öffnet. */
+		function syncAim() {
+			const w = keyWheel();
+			const el = w.els[activeIndex(w)];
+			// Die Warteliste steht allein im Rad: nichts zu drehen, also auch kein Halt für Tab.
+			root.tabIndex = mode === 'account' && el?.hasAttribute('data-solo') ? -1 : 0;
+			if (el !== aimed) {
+				aimed?.removeAttribute('data-aim');
+				el?.setAttribute('data-aim', '');
+				aimed = el;
+			}
+			const turns = mode === 'products';
+			const count = Number(root.dataset.count) || products.total;
+			root.setAttribute('role', turns ? 'spinbutton' : 'group');
+			for (const [name, value] of Object.entries({ min: 1, max: count, now: (activeIndex(products) % count) + 1, text: nameOf(el) })) {
+				if (turns) root.setAttribute(`aria-value${name}`, String(value));
+				else root.removeAttribute(`aria-value${name}`);
+			}
+			if (!hint) return;
+			const keys = {
+				products: 'Pfeil nach oben und unten dreht, Enter öffnet.',
+				menu: 'Pfeil nach oben und unten wählt, Pfeil nach rechts führt zu den Kapiteln, Enter öffnet.',
+				account: 'Pfeil nach oben und unten wechselt die Seite.',
+				download: `Pfeil nach oben und unten wählt, Pfeil nach rechts führt zu den Fassungen${osTrack?.querySelector('a[href]') ? ', Enter lädt herunter' : ''}.`,
+			}[mode];
+			hint.textContent = mode === 'products' ? keys : `${nameOf(el)}. ${keys}`;
+		}
+		/** Mit Pfeiltasten gedreht: das Wort nennen (bei den Produkten tut das der Wert des Rads). */
+		function sayAim() {
+			syncAim();
+			if (!said || mode === 'products') return;
+			const w = keyWheel();
+			// Im Konto zählt die Warteliste nicht mit, sie steht allein.
+			const total = w.els.filter((el) => !el.hasAttribute('data-solo')).length;
+			said.textContent = `${nameOf(w.els[activeIndex(w)])}, ${activeIndex(w) + 1} von ${total}`;
+		}
+
 		function moveTo(w: Wheel, next: number) {
 			w.target = clampTarget(w, next);
 			if (w === os) updateVariants();
@@ -1258,12 +1340,16 @@ const Lead = page ? 'p' : 'h1';
 				const path = link && pathOf(link);
 				if (path && path !== openPanel?.dataset.pagePanel) openPage(new URL(link.href));
 			}
+			if (w === keyWheel()) syncAim();
 			kick();
 		}
 
+		/** Jemand dreht selbst: Das Rad läuft danach nicht mehr von allein weiter (WCAG 2.2.2), erst
+		 *  das Logo bringt es wieder in Gang (spinHome). */
+		let taken = false;
 		function touch() {
-			lastInput = performance.now();
 			spinning = false;
+			if (mode === 'products') taken = true;
 		}
 
 		/** Logo auf Home: Seite nicht neu aufbauen (sähe nach Wortwechsel aus), stattdessen
@@ -1277,6 +1363,7 @@ const Lead = page ? 'p' : 'h1';
 			const min = count > 3 ? 2 : 1;
 			const d = count > 1 ? min + Math.floor(Math.random() * (count - min)) : 0;
 			spinning = true;
+			taken = false;
 			moveTo(products, base + d);
 			// Nach der Drehung erst in Ruhe stehen lassen.
 			quietUntil = performance.now() + AUTO_MS * 2;
@@ -1288,7 +1375,12 @@ const Lead = page ? 'p' : 'h1';
 		/** Bereich der offenen Seite trägt data-current ; Kopfzeile zeigt die Ansicht. */
 		function markCurrent() {
 			const path = openPanel?.dataset.pagePanel;
-			cats.els.forEach((el) => el.toggleAttribute('data-current', !!path && pathOf(el) === path));
+			cats.els.forEach((el) => {
+				const current = !!path && pathOf(el) === path;
+				el.toggleAttribute('data-current', current);
+				if (current) el.setAttribute('aria-current', 'page');
+				else el.removeAttribute('aria-current');
+			});
 			document.body.dataset.heroMode = openPanel && mode === 'menu' ? 'page' : mode;
 			if (path) document.body.dataset.page = path;
 			else delete document.body.dataset.page;
@@ -1321,6 +1413,29 @@ const Lead = page ? 'p' : 'h1';
 				chapterJump = null;
 				return false;
 			}
+			return true;
+		}
+
+		/** Zuletzt mit der Maus gedrückt? Dann bleibt die Tastatur, wo sie ist (Pfeile drehen weiter das
+		 *  Menü). Tastatur, Screenreader und Finger beginnen an der Überschrift der geöffneten Seite. */
+		let byMouse = false;
+		/** Von hier wurde die Seite geöffnet, dorthin führt das Schließen zurück. */
+		let cameFrom: Element | null = null;
+		function readPage(panel: HTMLElement, hash: string) {
+			const at = hash.length > 1 ? panel.querySelector<HTMLElement>(`[id="${CSS.escape(hash.slice(1))}"]`) : null;
+			const headings = 'h1, h2, h3';
+			const first = at?.matches(headings) ? at : (at?.querySelector<HTMLElement>(headings) ?? at ?? panel.querySelector<HTMLElement>(headings));
+			if (!first) return;
+			first.tabIndex = -1;
+			first.focus({ preventScroll: true });
+		}
+		/** Seite über einen Link öffnen: openPage, danach liest man dort weiter. */
+		function follow(url: URL, keepDock = true) {
+			const from = document.activeElement;
+			const wasOpen = !!openPanel;
+			if (!openPage(url, true, keepDock)) return false;
+			if (!wasOpen) cameFrom = from;
+			if (!byMouse && openPanel) readPage(openPanel, url.hash);
 			return true;
 		}
 
@@ -1399,6 +1514,7 @@ const Lead = page ? 'p' : 'h1';
 		 *  Konto gibt es nur mit Seite: dort zurück zu „Dein Eigen“. */
 		function closePage(push = true) {
 			if (!openPanel) return;
+			const inside = openPanel.contains(document.activeElement);
 			openPanel.removeAttribute('data-open');
 			openPanel.inert = true;
 			openPanel = null;
@@ -1408,6 +1524,12 @@ const Lead = page ? 'p' : 'h1';
 			document.body.setAttribute('data-word-delay', '');
 			if (mode === 'account') setMode('products', true);
 			markCurrent();
+			// Die Tastatur stand in der Seite, die gerade geht: zurück dorthin, wo sie herkam.
+			if (inside) {
+				const back = cameFrom instanceof HTMLElement && cameFrom.isConnected && cameFrom !== document.body && !cameFrom.closest('[inert]') ? cameFrom : root;
+				back.focus({ preventScroll: true });
+			}
+			cameFrom = null;
 			if (push && location.pathname !== '/') history.pushState(historyState(), '', '/');
 			kick();
 		}
@@ -1607,7 +1729,8 @@ const Lead = page ? 'p' : 'h1';
 					spinHome();
 				} else if (panelFor(url.pathname)) {
 					event.preventDefault();
-					openPage(url, true, false);
+					if (event.detail === 0) byMouse = false; // Enter oder Screenreader
+					follow(url, false);
 				}
 			},
 			{ signal, capture: true },
@@ -1618,8 +1741,10 @@ const Lead = page ? 'p' : 'h1';
 		const onPop = () => {
 			const url = new URL(location.href);
 			if (url.pathname !== '/' && !panelFor(url.pathname)) return false;
+			const inside = !!openPanel?.contains(document.activeElement);
 			if (url.pathname === '/') closePage(false);
 			else openPage(url, false);
+			if (inside && openPanel) readPage(openPanel, url.hash);
 			return true;
 		};
 		const win = window as Window & { __heroPop?: () => boolean };
@@ -1679,6 +1804,7 @@ const Lead = page ? 'p' : 'h1';
 				'aria-label',
 				{ products: 'Produkte durchblättern', download: 'Betriebssystem wählen', menu: 'Menü durchblättern', account: acctTrack?.dataset.label ?? 'Anmelden oder Registrieren' }[next],
 			);
+			if (said) said.textContent = '';
 			// Zurück bei den Produkten: nicht sofort weiterdrehen.
 			if (next === 'products') quietUntil = performance.now() + AUTO_MS;
 			if (next === 'menu') {
@@ -1689,6 +1815,7 @@ const Lead = page ? 'p' : 'h1';
 			}
 			updateVariants();
 			updateMenu();
+			syncAim();
 			kick();
 		}
 
@@ -1775,15 +1902,14 @@ const Lead = page ? 'p' : 'h1';
 			const url = new URL(href, location.href);
 			if (!panelFor(url.pathname)) return false;
 			touch();
-			openPage(url, true, false);
-			return true;
+			return follow(url, false);
 		}
 		function tapOpen(word: HTMLElement) {
 			const link = word.closest('a.word') as HTMLAnchorElement | null;
 			const path = link && pathOf(link);
 			if (!path || !panelFor(path)) return;
 			tapOpened = true;
-			openPage(new URL(link.href));
+			follow(new URL(link.href));
 		}
 		// Links (Bereiche, Kapitel, Downloads) nicht als Link ziehen – sonst bricht der Browser das Drehen ab.
 		slogan.addEventListener('dragstart', (event) => event.preventDefault());
@@ -1853,7 +1979,8 @@ const Lead = page ? 'p' : 'h1';
 			const link = (event.target as HTMLElement).closest('a.word');
 			if (!link) return;
 			if (tapOpened) return void event.preventDefault(); // schon beim Loslassen geöffnet
-			if (keyboardClick) keyboardClick = false;
+			if (event.detail === 0) byMouse = false; // Screenreader drücken ohne Zeiger
+			if (keyboardClick || event.detail === 0) keyboardClick = false;
 			else if (dragged || mode === 'products' || (!pressedActive && !linkMode())) return void event.preventDefault();
 			if (!linkMode()) return;
 			// Menüwort: seine Seite öffnet als Panel (Kapitel: Panel scrollt hin).
@@ -1861,12 +1988,20 @@ const Lead = page ? 'p' : 'h1';
 			const path = pathOf(link);
 			if (path && panelFor(path)) {
 				event.preventDefault();
-				openPage(new URL((link as HTMLAnchorElement).href));
+				follow(new URL((link as HTMLAnchorElement).href));
 			}
 		});
 
 		// Ziehen zählt nur für den Klick direkt danach; jeder neue Druck woanders setzt es zurück.
-		document.addEventListener('pointerdown', () => ((dragged = false), (tapOpened = false)), { signal, capture: true });
+		document.addEventListener(
+			'pointerdown',
+			(event) => {
+				dragged = tapOpened = false;
+				byMouse = event.pointerType === 'mouse';
+			},
+			{ signal, capture: true },
+		);
+		document.addEventListener('keydown', () => (byMouse = false), { signal, capture: true });
 
 		// Herunterladen und Menü wechseln nur über ihren Knopf („Zurück“ bzw. Menü), die Leertaste
 		// oder Esc – nie per Klick daneben.
@@ -1939,9 +2074,13 @@ const Lead = page ? 'p' : 'h1';
 			if (event.key === 'Escape' && mode === 'download') return setMode('products');
 			if (mode === 'products' && event.key === 'Enter' && openProduct()) return void event.preventDefault();
 			if (mode === 'menu') {
-				if (event.key === 'ArrowRight') menuCol = menuWheelOf(menuCol + 1) ? menuCol + 1 : menuCol;
-				else if (event.key === 'ArrowLeft') menuCol = Math.max(0, menuCol - 1);
-				else if (event.key === 'Enter') {
+				if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+					const col = event.key === 'ArrowLeft' ? 0 : menuWheelOf(1)?.total ? 1 : 0;
+					if (col !== menuCol) {
+						menuCol = col;
+						sayAim();
+					}
+				} else if (event.key === 'Enter') {
 					const w = menuWheelOf(menuCol) ?? cats;
 					const link = w.els[activeIndex(w)];
 					if (link instanceof HTMLAnchorElement) {
@@ -1953,9 +2092,13 @@ const Lead = page ? 'p' : 'h1';
 				}
 			}
 			if (mode === 'download') {
-				if (event.key === 'ArrowRight' && groupAt(activeIndex(os))?.shown) column = 'variants';
-				else if (event.key === 'ArrowLeft') column = 'os';
-				else if (event.key === 'Enter') {
+				if (event.key === 'ArrowRight' && groupAt(activeIndex(os))?.shown) {
+					column = 'variants';
+					sayAim();
+				} else if (event.key === 'ArrowLeft') {
+					column = 'os';
+					sayAim();
+				} else if (event.key === 'Enter') {
 					const w = groupAt(activeIndex(os))?.wheel ?? os;
 					const link = w.els[activeIndex(w)];
 					if (link instanceof HTMLAnchorElement) {
@@ -1970,25 +2113,18 @@ const Lead = page ? 'p' : 'h1';
 			if (!dir) return;
 			event.preventDefault();
 			touch();
-			const w =
-				mode === 'menu'
-					? (menuWheelOf(menuCol) ?? cats)
-					: mode === 'account'
-						? acct
-						: mode === 'products'
-						? products
-						: column === 'variants'
-							? (groupAt(activeIndex(os))?.wheel ?? os)
-							: os;
+			const w = keyWheel();
 			moveTo(w, Math.round(w.target) + dir);
+			sayAim();
 		});
 
-		// Automatisch weiter, solange niemand dreht (nur bei den Produkten)
+		// Automatisch weiter, solange niemand dreht (nur bei den Produkten). Steht, solange die Tastatur
+		// auf dem Rad oder die Maus auf dem Wort in der Mitte ist, sonst dreht es sich darunter weg.
+		const held = () => root.matches(':focus-visible') || !!productsTrack?.querySelector('.word[data-active]:hover');
 		if (!reduced) {
 			const auto = window.setInterval(() => {
-				if (document.hidden || dragY !== null || mode !== 'products') return;
-				const now = performance.now();
-				if (now - lastInput < IDLE_MS || now < quietUntil) return;
+				if (document.hidden || dragY !== null || mode !== 'products' || taken || isStill() || held()) return;
+				if (performance.now() < quietUntil) return;
 				moveTo(products, Math.round(products.target) + 1);
 			}, AUTO_MS);
 			signal.addEventListener('abort', () => clearInterval(auto));
@@ -2089,6 +2225,7 @@ const Lead = page ? 'p' : 'h1';
 			{ signal },
 		);
 		measure();
+		syncAim();
 		render(true);
 		// Seite direkt aufgerufen (oder per Zurück vom Router geladen): Menü sofort neben das
 		// Panel, dann weich einblenden (data-init hält es bis hierher unsichtbar).

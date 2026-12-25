@@ -4,6 +4,7 @@
  * aufgerufenen Seiten im <template> des Panels (PagePanel), ein Skript darin liefe nie. Darum am
  * Dokument gelauscht, eingebunden von HeroLayout.
  */
+import { markField } from './field';
 import { onPage } from './page';
 import { prelaunch, waitlistEmailKey, waitlistPath } from '../data/launch';
 
@@ -82,7 +83,10 @@ onPage((signal) => {
 			status.textContent = input.checkValidity()
 				? 'Danke! Der Magic-Link folgt, sobald die Anmeldung live ist.'
 				: 'Bitte gib eine gültige E-Mail-Adresse ein.';
-			status.classList.toggle('is-error', !input.checkValidity());
+			const wrong = !input.checkValidity();
+			status.classList.toggle('is-error', wrong);
+			markField(input, status, wrong);
+			if (wrong) input.focus();
 		},
 		{ signal, capture: true },
 	);

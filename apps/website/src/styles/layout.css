@@ -7,7 +7,7 @@
 	/* Verlauf oben übers Foto auf dem Handy (Statusleiste): folgt dem Hell/Dunkel-Modus des Geräts. */
 	--color-chrome: #fff;
 	/* Slogan „Dein Eigen …“ / „SignUp“: wächst mit, mobil kleiner (siehe unten). */
-	--text-slogan: clamp(40px, 4.45vw, var(--text-64));
+	--text-slogan: clamp(2.5rem, 4.45vw, var(--text-64));
 }
 
 @media (prefers-color-scheme: dark) {

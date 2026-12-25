@@ -12,6 +12,7 @@
  * und Plan und schickt einen Bestätigungslink (Double-Opt-in). Erst wenn sie das bestätigt, zeigt
  * die Seite „Eingetragen“. Ohne erreichbare API sagt die Statuszeile das, es wird nichts vorgetäuscht.
  */
+import { markField } from './field';
 import { onPage } from './page';
 import { mailMotion, type MailMotion } from './mail-motion';
 import { waitlistEmailKey, waitlistPath } from '../data/launch';
@@ -276,6 +277,7 @@ onPage((signal) => {
 				status.textContent = valid ? '' : 'Bitte eine gültige Mail-Adresse eingeben.';
 				status.classList.toggle('is-error', !valid);
 			}
+			markField(input, status, !valid);
 			if (!valid) {
 				input.focus();
 				track('waitlist_error', { reason: 'invalid' });

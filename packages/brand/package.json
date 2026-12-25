@@ -8,6 +8,7 @@
     "./Icon.astro": "./Icon.astro",
     "./icons": "./icons.ts",
     "./favicon": "./favicon.ts",
+    "./still": "./still.ts",
     "./logo-mark.svg": "./logo-mark.svg",
     "./photos/*": "./photos/*"
   },

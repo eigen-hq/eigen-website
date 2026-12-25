@@ -123,6 +123,7 @@ const plans = [{ id: '', title: 'Kostenlos' }, ...signupPlans.map((t) => ({ id: 
 	/* Beide Ansichten übereinander im selben Feld: Wechsel blendet über, nichts springt. */
 	.waitlist {
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		min-height: var(--chapter-min);
 	}
 
@@ -293,6 +294,13 @@ const plans = [{ id: '', title: 'Kostenlos' }, ...signupPlans.map((t) => ({ id: 
 
 		.plans {
 			gap: var(--layout-tight);
+		}
+
+		/* Sehr große Schrift (rem misst hier die Einstellung im Browser): untereinander. */
+		@media (max-width: 18rem) {
+			.plans {
+				grid-template-columns: 1fr;
+			}
 		}
 
 		/* Schmal: runder Knopf mit Pfeil statt „Eintragen“. */

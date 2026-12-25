@@ -102,6 +102,7 @@ const meta = current ? metaFor(current.path, current.title) : home;
 
 <script>
 	// Skripte für Panel-Inhalte gehören hierher, nicht in die Seiten-Komponenten (PagePanel).
+	import { listenForStill } from '@eigen/brand/still';
 	import '../scripts/auth';
 	import '../scripts/waitlist';
 	import '../scripts/contact';
@@ -112,6 +113,8 @@ const meta = current ? metaFor(current.path, current.title) : home;
 	import '../scripts/plan';
 	import '../scripts/savings';
 	import '../scripts/faq';
+
+	listenForStill();
 </script>
 
 <style>
@@ -150,7 +153,8 @@ const meta = current ? metaFor(current.path, current.title) : home;
 		transition:
 			translate var(--vt-slide) var(--vt-ease),
 			opacity var(--dur-short) ease,
-			filter var(--dur-short) ease;
+			filter var(--dur-short) ease,
+			visibility var(--dur-short);
 	}
 
 	@media (min-width: 1071px) {
@@ -163,7 +167,8 @@ const meta = current ? metaFor(current.path, current.title) : home;
 		.hero :global([data-copy-root]) {
 			transition:
 				opacity var(--dur-short) ease,
-				filter var(--dur-short) ease;
+				filter var(--dur-short) ease,
+				visibility var(--dur-short);
 		}
 	}
 
@@ -175,7 +180,8 @@ const meta = current ? metaFor(current.path, current.title) : home;
 		:global(body[data-page]) .hero :global([data-copy-root]) {
 			opacity: 0;
 			filter: blur(6px);
-			pointer-events: none;
+			/* Ganz weg, sonst hält die Tastatur auf etwas, das man nicht sieht. */
+			visibility: hidden;
 		}
 	}
 
@@ -190,6 +196,8 @@ const meta = current ? metaFor(current.path, current.title) : home;
 		font-size: calc(var(--text-20) * var(--fit, 1));
 		font-weight: var(--weight-regular);
 		line-height: normal;
+		/* Liegt auf dem hellen Gras: leichter Schatten wie bei Impressum und Datenschutz (LegalLinks). */
+		text-shadow: 0 0 12px rgb(0 0 0 / 0.35);
 		cursor: pointer;
 		/* Beide Wörter übereinander, Wechsel dreht an Ort und Stelle (HeroWords). */
 		display: inline-grid;

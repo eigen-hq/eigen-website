@@ -20,13 +20,11 @@ html {
 }
 
 /* Die Hero-Seite (Home, Seiten, Konto) ist ein fester Bildschirm, kein Dokument: Das Foto ragt auf dem iPhone
-   unter Safaris Leiste (HeroLayout --bleed), Scrollen ist gesperrt. Mit zwei Fingern gezoomt
-   ließ Safari den Ausschnitt trotzdem verschieben – man wischte ins Schwarze darunter, und die
-   Seite blieb verschoben. Darum dort kein Zoomen mit zwei Fingern und kein Überscrollen; Wischen
-   innerhalb der Panels bleibt. (Safari ignoriert user-scalable=no; touch-action und das
-   gesturestart-Abfangen in Base.astro wirken.) */
+   unter Safaris Leiste (HeroLayout --bleed), Scrollen ist gesperrt, Wischen innerhalb der Panels
+   bleibt. Zoomen mit zwei Fingern geht (WCAG 1.4.4). Safari lässt den Ausschnitt dabei
+   verschieben: Sobald wieder herausgezoomt ist, setzt Base.astro die Seite zurück an den Anfang. */
 html:has(.hero) {
-	touch-action: pan-x pan-y;
+	touch-action: pan-x pan-y pinch-zoom;
 	overscroll-behavior: none;
 }
 
@@ -36,6 +34,12 @@ html:has(.hero) {
 html:not([data-keynav]) :focus-visible,
 html:not([data-keynav]) :focus-visible * {
 	outline: none !important;
+}
+
+/* Überschrift, an der die Tastatur nach dem Öffnen einer Seite beginnt (HeroWords): nur ein Anfang zum
+   Lesen, nichts zum Drücken, darum ohne Ring. */
+:is(h1, h2, h3)[tabindex='-1']:focus-visible {
+	outline: none;
 }
 
 /* Handy: Rand ums Foto (Ecken oben, Überscrollen) in der Farbe des Geräte-Modus. iPhone-Safari

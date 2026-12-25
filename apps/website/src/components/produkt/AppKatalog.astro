@@ -212,6 +212,7 @@ const more: { logo: ImageMetadata; name: string; bleed?: boolean }[] = [
 		gap: var(--space-3);
 		padding: 2px var(--space-3) 4px 0;
 		animation: katalog-run 30s linear infinite;
+		animation-play-state: var(--loop);
 	}
 
 	.strip:hover .track {
@@ -225,11 +226,14 @@ const more: { logo: ImageMetadata; name: string; bleed?: boolean }[] = [
 	}
 
 	@media (prefers-reduced-motion: reduce) {
+		/* Steht: alle Zeichen untereinander statt in einer Leiste, die man schieben müsste. */
 		.strip {
-			overflow-x: auto;
+			mask-image: none;
 		}
 
 		.track {
+			flex: 1;
+			flex-wrap: wrap;
 			animation: none;
 		}
 

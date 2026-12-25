@@ -6,6 +6,7 @@
 'use client';
 
 import React, { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { isStill } from '@eigen/brand/still';
 import './LogoLoop.css';
 
 export type LogoItem =
@@ -739,7 +740,7 @@ const createEngine = (
     const travel = Math.sign(cfg.speed) || 1;
     const paused = st.focused || (st.hovered && cfg.hoverValue !== undefined);
     const pausedSpeed = st.focused ? 0 : (cfg.hoverValue ?? 0);
-    let target = st.reduced ? 0 : paused ? pausedSpeed * travel * cfg.dirSign : cfg.speed * cfg.dirSign;
+    let target = st.reduced || isStill() ? 0 : paused ? pausedSpeed * travel * cfg.dirSign : cfg.speed * cfg.dirSign;
     if (cfg.scrollBoost > 0 && !st.reduced) {
       st.scrollVel *= Math.exp(-dt / 0.18);
       if (Math.abs(st.scrollVel) > 1) busy = true;
@@ -762,7 +763,7 @@ const createEngine = (
         st.move = null;
         st.hold = stepTiming(paused ? pausedSpeed : cfg.speed).hold;
       }
-    } else if (cfg.step && !st.reduced) {
+    } else if (cfg.step && !st.reduced && !isStill()) {
       const speed = paused ? pausedSpeed : cfg.speed;
       st.velocity = 0;
       if (speed) {

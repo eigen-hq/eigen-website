@@ -9,6 +9,8 @@ const norm = (text: string) =>
 		.normalize('NFD')
 		.replace(/[̀-ͯ]/g, '');
 
+let counting = 0;
+
 function filter(root: Element, query: string) {
 	const words = norm(query).split(/\s+/).filter(Boolean);
 	let hits = 0;
@@ -34,6 +36,12 @@ function filter(root: Element, query: string) {
 		topic.toggleAttribute('data-off', !topic.querySelector('[data-faq-item]:not([data-off])'));
 	});
 	root.querySelector('[data-faq-empty]')?.toggleAttribute('data-off', hits > 0);
+	// Vorlesen erst, wenn das Tippen ruht, sonst spricht jeder Buchstabe dazwischen.
+	clearTimeout(counting);
+	const count = root.querySelector('[data-faq-count]');
+	counting = window.setTimeout(() => {
+		if (count) count.textContent = !words.length ? '' : hits === 0 ? 'Keine passende Frage gefunden' : hits === 1 ? '1 Frage gefunden' : `${hits} Fragen gefunden`;
+	}, 600);
 }
 
 document.addEventListener('input', (e) => {

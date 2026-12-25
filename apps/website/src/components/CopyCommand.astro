@@ -83,7 +83,15 @@ const { command, href = developers } = Astro.props;
 		bottom: calc(max(var(--layout-edge), env(safe-area-inset-bottom)) + 100lvh - 100svh + var(--bleed, 0px));
 		z-index: 2;
 		display: flex;
-		max-width: calc(100% - 2 * var(--layout-edge));
+		/* Links auf derselben Linie steht Rechtliches (LegalLinks, --legal breit). Mit größerer Schrift
+		   kürzt der Befehl, statt darüberzuliegen; kopiert wird er immer ganz. */
+		--legal: 19rem;
+		max-width: calc(100% - 2 * var(--layout-edge) - var(--legal));
+	}
+
+	:global(body[data-page]) .copy {
+		--legal: 11rem;
+		max-width: calc(100% - 2 * var(--layout-edge) - var(--legal) - var(--side-panel));
 	}
 
 	/* Pille wie ein kleiner weißer Button (Button.astro, inverse, s), innen zwei Klickflächen. */
