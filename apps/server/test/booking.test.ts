@@ -9,6 +9,7 @@ import { createServer } from 'node:net';
 const databaseUrl = process.env.TEST_DATABASE_URL;
 const run = databaseUrl ? test : test.skip;
 const mails: { to: string; text: string }[] = [];
+let postDown = false;
 const smtp = createServer((socket) => {
 	let data = false;
 	let to = '';
@@ -21,7 +22,7 @@ const smtp = createServer((socket) => {
 				mails.push({ to, text: text.replace(/=\n/g, '').replace(/=([0-9A-F]{2})/g, (_, h) => String.fromCharCode(parseInt(h, 16))) });
 				[data, text] = [false, ''];
 				socket.write('250 ok\r\n');
-			} else if (/^EHLO|^HELO|^MAIL|^RSET/i.test(line)) socket.write('250 ok\r\n');
+			} else if (/^EHLO|^HELO|^MAIL|^RSET/i.test(line)) socket.write(postDown && /^MAIL/i.test(line) ? '451 later\r\n' : '250 ok\r\n');
 			else if (/^RCPT/i.test(line)) { to = /<(.*)>/.exec(line)?.[1] ?? ''; socket.write('250 ok\r\n'); }
 			else if (/^DATA/i.test(line)) { data = true; socket.write('354 go\r\n'); }
 			else if (/^QUIT/i.test(line)) socket.end('221 bye\r\n');
@@ -34,6 +35,7 @@ let pages: typeof import('../src/booking');
 let fleet: typeof import('../src/fleet');
 let sql: Bun.SQL;
 const base = 'https://eigen.test';
+const day = 24 * 3600_000;
 const cellKey = 'the-key-of-the-cell-acme';
 
 beforeAll(async () => {
@@ -230,14 +232,28 @@ run('ein Release läuft erst bei uns, dann bei den Kunden, und hält an, wenn es
 	await cell('delta');
 	await says('delta', { release: 'v0.5.0', held: true });
 	mails.length = 0;
-	await sql`UPDATE cells SET heard_at = now() - interval '2 days' WHERE name = 'acme'`;
+	await sql`UPDATE cells SET heard_at = now() - interval '4 hours' WHERE name = 'acme'`;
 	await sql`UPDATE releases SET passed_at = passed_at - interval '11 days', first_seen_at = first_seen_at - interval '11 days'`;
-	for (let i = 0; i < 2; i++) await fleet.watchFleet();
+	// Geht die Post nicht raus, ist nichts gesagt: Die nächste Stunde sagt es.
+	postDown = true;
+	await fleet.watchFleet(day);
+	expect(mails).toHaveLength(0);
+	postDown = false;
+	// Waren wir selbst weg, ist noch keine Zelle verstummt.
+	await fleet.watchFleet(0);
+	expect(mails.map((m) => m.text).join()).not.toMatch(/meldet sich nicht/);
+	for (let i = 0; i < 2; i++) await fleet.watchFleet(day);
 	const subjects = mails.map((m) => /^(\S+) .*(meldet sich nicht|zuletzt|seit über zehn Tagen|seit Tagen)/m.exec(m.text)?.[0] ?? m.text);
 	expect(mails).toHaveLength(3);
 	expect(subjects.join()).toMatch(/acme/);
 	expect(mails.map((m) => m.text).join()).toMatch(/gamma/);
 	expect(mails.map((m) => m.text).join()).not.toMatch(/delta|beta/);
+
+	// Kommt sie wieder, sagt das eine Mail, und danach ist es wie vorher.
+	mails.length = 0;
+	for (let i = 0; i < 2; i++) await says('acme', {});
+	expect(mails).toHaveLength(1);
+	expect(mails[0]!.text).toMatch(/acme .*ist wieder da/);
 });
 
 run('ein Port, den eine App braucht, geht beim Anbieter von selbst auf', async () => {
