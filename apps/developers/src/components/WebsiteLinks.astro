@@ -1,0 +1,15 @@
+---
+/**
+ * Inhalt der Website auf der Developer-Seite (WebsitePanel): Seine Links meinen die Website („/preise“),
+ * hier bekommen sie darum deren volle Adresse. Sonst zeigten sie auf developer.eigen-platform.com/preise,
+ * das es nicht gibt: für Suchmaschinen, beim Öffnen im neuen Tab und beim Vorladen. Der Pfeil zum
+ * Schließen (data-page-close) bleibt, er führt nirgends hin.
+ */
+import { website } from '../lib/links';
+
+const html = (await Astro.slots.render('default')).replace(/<a\s[^>]*>/g, (tag) =>
+	/\sdata-page-close\b/.test(tag) ? tag : tag.replace(/(\shref=")(?=\/(?!\/))/, `$1${website}`),
+);
+---
+
+<Fragment set:html={html} />

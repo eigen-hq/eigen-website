@@ -20,6 +20,7 @@ import { content, metaFor } from '../../../website/src/data/pages';
 import { navigation } from '../../../website/src/data/navigation';
 import { waitlistPath } from '../../../website/src/data/launch';
 import Warteliste from '../../../website/src/components/pages/Warteliste.astro';
+import WebsiteLinks from './WebsiteLinks.astro';
 
 const pages = [
 	...navigation.filter((s) => content[s.href]).map((s) => ({ path: s.href, title: s.title, Content: content[s.href] })),
@@ -29,13 +30,15 @@ const pages = [
 
 <div class="wp" data-wp>
 	<div class="wp-backdrop" data-wp-backdrop aria-hidden="true"></div>
-	{
-		pages.map(({ path, title, Content }) => (
-			<PagePanel path={path} title={title} docTitle={metaFor(path, title).title}>
-				<Content />
-			</PagePanel>
-		))
-	}
+	<WebsiteLinks>
+		{
+			pages.map(({ path, title, Content }) => (
+				<PagePanel path={path} title={title} docTitle={metaFor(path, title).title}>
+					<Content />
+				</PagePanel>
+			))
+		}
+	</WebsiteLinks>
 </div>
 
 <script>
@@ -83,7 +86,8 @@ const pages = [
 			scroller.scrollTo({ top: Math.min(top, scroller.scrollHeight - scroller.clientHeight), behavior });
 		}
 
-		/** Seite der Website hinter einem Link: volle Adresse (Footer) oder Pfad wie in den Seiten („/preise“). */
+		/** Seite der Website hinter einem Link: volle Adresse (Footer, WebsiteLinks) oder Pfad, wie ihn die
+		 *  Skripte der Website setzen (contact.ts: „/faq“). */
 		function targetOf(link: HTMLAnchorElement) {
 			if (link.target === '_blank') return null;
 			const raw = link.getAttribute('href') ?? '';

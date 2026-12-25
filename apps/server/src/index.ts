@@ -12,7 +12,8 @@ import { watchFleet } from './fleet';
 import { broken } from './page';
 import { staticFiles } from './static';
 
-const serve = staticFiles(`${config.root}/${config.site}`);
+// Das Image enthält beide Seiten: Die Developer-Seite schickt Pfade der Website dorthin (static.ts).
+const serve = staticFiles(`${config.root}/${config.site}`, config.site === 'developers' ? { root: `${config.root}/website`, url: config.publicUrl } : undefined);
 const withApi = config.site === 'website';
 
 /** Adresse des Besuchers: hinter dem Ingress der Zelle steht sie in X-Real-IP / X-Forwarded-For. */

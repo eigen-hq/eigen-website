@@ -7,6 +7,10 @@ import { staticFiles } from '../src/static';
 
 const dir = mkdtempSync(join(tmpdir(), 'static-'));
 mkdirSync(join(dir, 'website'));
+mkdirSync(join(dir, 'developers'));
+writeFileSync(join(dir, 'developers', 'index.html'), 'Developer');
+writeFileSync(join(dir, 'website', 'preise.html'), 'Preise');
+writeFileSync(join(dir, 'website', 'llms.txt'), 'Website');
 writeFileSync(join(dir, 'geheim.html'), 'nicht für draußen');
 writeFileSync(join(dir, 'website', 'index.html'), '<p>Start</p>'.repeat(200));
 
@@ -26,4 +30,20 @@ test('eine Datei liegt einmal im Speicher, wie ihre Adresse auch geschrieben ist
 	} finally {
 		Bun.gzipSync = zip;
 	}
+});
+
+test('Seiten der Website, auf der Developer-Domain aufgerufen, führen dauerhaft zur Website', async () => {
+	const serve = staticFiles(join(dir, 'developers'), { root: join(dir, 'website'), url: 'https://eigen.test' });
+	const get = (path: string) => serve(new Request(`https://developer.eigen.test${path}`), new URL(`https://developer.eigen.test${path}`).pathname);
+	const moved = await get('/preise?plan=pro');
+	expect(moved.status).toBe(301);
+	expect(moved.headers.get('Location')).toBe('https://eigen.test/preise?plan=pro');
+	// Eigene Seiten bleiben, was es nirgends gibt oder keine Seite ist, bleibt 404.
+	expect((await get('/')).status).toBe(200);
+	for (const path of ['/gibt-es-nicht', '/llms.txt']) expect((await get(path)).status).toBe(404);
+	// Das Ziel liegt immer auf der Website, auch bei Adressen mit zwei Schrägstrichen.
+	const twice = await serve(new Request('https://developer.eigen.test/'), '//preise');
+	if (twice.status === 301) expect(new URL(twice.headers.get('Location')!).host).toBe('eigen.test');
+	// Die Website selbst leitet nicht weiter.
+	expect((await staticFiles(join(dir, 'website'))(new Request('https://eigen.test/'), '/weg')).status).toBe(404);
 });

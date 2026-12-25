@@ -16,10 +16,11 @@ interface Entry {
 	gzip?: Uint8Array;
 }
 
-export function staticFiles(root: string) {
+/** Dateien eines Ordners nach Adresse, gemerkt im Speicher. */
+function finder(root: string) {
 	const cache = new Map<string, Entry | null>();
 
-	async function find(path: string): Promise<Entry | null> {
+	return async function find(path: string): Promise<Entry | null> {
 		let decoded: string;
 		try {
 			decoded = decodeURIComponent(path);
@@ -46,11 +47,28 @@ export function staticFiles(root: string) {
 		// Speicher nicht füllen.
 		if (entry || cache.size < 5000) cache.set(clean, entry);
 		return entry;
-	}
+	};
+}
+
+/**
+ * sibling: die andere Seite der Marke, mit Ordner und Adresse. Fehlt hier eine Seite, die es dort gibt,
+ * geht es dauerhaft dorthin (developer.eigen-platform.com/preise → eigen-platform.com/preise): Die
+ * Developer-Seite bettet Seiten der Website ein, und Google probiert deren Pfade auch auf ihrer Domain.
+ */
+export function staticFiles(root: string, sibling?: { root: string; url: string }) {
+	const find = finder(root);
+	const findThere = sibling && finder(sibling.root);
 
 	return async function serve(req: Request, path: string): Promise<Response> {
 		const entry = await find(path);
 		if (!entry) {
+			const there = await findThere?.(path);
+			if (sibling && there?.type.startsWith('text/html')) {
+				const target = new URL(sibling.url);
+				target.pathname = path;
+				target.search = new URL(req.url).search;
+				return new Response(null, { status: 301, headers: { Location: target.href, 'Cache-Control': 'no-cache' } });
+			}
 			return notFound(req);
 		}
 		const headers = new Headers({ 'Content-Type': entry.type, ETag: entry.etag, Vary: 'Accept-Encoding' });
