@@ -37,7 +37,9 @@ const structured = {
 		</button>
 	</div>
 
-	<p class="faq-empty" data-faq-empty data-off aria-live="polite">Keine passende Frage gefunden</p>
+	<p class="faq-empty" data-faq-empty data-off>Keine passende Frage gefunden</p>
+	<!-- Wie viele Fragen nach dem Tippen übrig sind; wer sieht, sieht es an der Liste. -->
+	<p class="sr-only" role="status" data-faq-count></p>
 
 	{
 		topics.map((topic) => (
@@ -106,6 +108,15 @@ const structured = {
 
 	/* Suchfeld mit eigenem Löschen-X (grau wie die Plus-Zeichen) statt des blauen Browser-X;
 	   es blendet weich ein, sobald etwas im Feld steht (scripts/faq.ts setzt data-filled). */
+	.sr-only {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
+		white-space: nowrap;
+	}
+
 	.faq-field {
 		position: relative;
 		display: flex;

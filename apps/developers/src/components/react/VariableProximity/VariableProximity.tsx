@@ -18,6 +18,7 @@ import {
   type HTMLAttributes,
   type RefObject
 } from 'react';
+import { isStill } from '@eigen/brand/still';
 import './VariableProximity.css';
 
 type Falloff = 'linear' | 'exponential' | 'gaussian';
@@ -276,7 +277,7 @@ const VariableProximity = forwardRef<HTMLSpanElement, VariableProximityProps>((p
       }
 
       if (nearAny) lastNear = now;
-      const idle = waving && visible && !nearAny && now - lastNear > 500;
+      const idle = waving && !isStill() && visible && !nearAny && now - lastNear > 500;
       const goal = idle ? 1 : 0;
       waveMix += (goal - waveMix) * (1 - Math.exp(-delta / 600));
       if (Math.abs(goal - waveMix) < 0.002) waveMix = goal;

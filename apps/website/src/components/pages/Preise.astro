@@ -497,6 +497,7 @@ const structured = {
 		background-size: 300% 100%;
 		clip-path: inset(0 calc(100% - var(--pos-apps)) 0 0 round 2px);
 		animation: accent-shimmer var(--accent-shimmer-time) linear infinite;
+		animation-play-state: var(--loop);
 	}
 
 	/* Beide Regler liegen übereinander; nur die Griffe fangen Klicks, Personen liegt oben. */
@@ -560,6 +561,7 @@ const structured = {
 			var(--gradient-accent-loop) border-box;
 		background-size: 100% 100%, 300% 100%;
 		animation: accent-shimmer var(--accent-shimmer-time) linear infinite;
+		animation-play-state: var(--loop);
 	}
 
 	.range-apps::-moz-range-thumb {
@@ -569,6 +571,7 @@ const structured = {
 			var(--gradient-accent-loop) border-box;
 		background-size: 100% 100%, 300% 100%;
 		animation: accent-shimmer var(--accent-shimmer-time) linear infinite;
+		animation-play-state: var(--loop);
 	}
 
 	.range:active::-webkit-slider-thumb {
@@ -600,6 +603,17 @@ const structured = {
 	.saving-row > * {
 		min-height: 0;
 		overflow: hidden;
+	}
+
+	/* Schmal oder sehr große Schrift: Betrag unter den Posten. */
+	@media (max-width: 20rem) {
+		.saving-row {
+			grid-template-columns: 1fr;
+		}
+
+		.saving-row[data-off] {
+			grid-auto-rows: 0;
+		}
 	}
 
 	.saving-row[data-off] {

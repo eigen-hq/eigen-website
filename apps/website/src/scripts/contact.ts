@@ -11,6 +11,7 @@
  * Mikro, Sitzung, Schreibmaschine und Maskottchen hören auf bei Fertig, nach der Höchstdauer,
  * beim Schließen des Panels und beim Seitenwechsel.
  */
+import { markField } from './field';
 import { onPage } from './page';
 import { track, trackOnce } from './analytics';
 import type { answerFor as AnswerFor } from './contact-answers';
@@ -716,11 +717,13 @@ async function send(form: HTMLFormElement) {
 	if (!message || !email) return;
 	if (!message.value.trim()) {
 		setStatus('Bitte zuerst schreiben oder erzählen, worum es geht.', true);
+		markField(message, $('[data-contact-status]', form), true);
 		message.focus();
 		return;
 	}
 	if (!email.value.trim() || !email.checkValidity()) {
 		setStatus('Bitte eine gültige Mail-Adresse eingeben, damit wir antworten können.', true);
+		markField(email, $('[data-contact-status]', form), true);
 		email.focus();
 		return;
 	}

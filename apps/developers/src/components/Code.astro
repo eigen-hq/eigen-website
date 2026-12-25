@@ -12,10 +12,12 @@ interface Props {
 	lang: 'yaml' | 'ts';
 	marks?: Record<string, [number, number]>;
 	numbers?: boolean;
+	/** Name für Screenreader. Lange Zeilen scrollen quer, auch mit den Pfeiltasten (darum ein Halt für Tab). */
+	label: string;
 	class?: string;
 }
 
-const { code, lang, marks = {}, numbers = true, class: className } = Astro.props;
+const { code, lang, marks = {}, numbers = true, label, class: className } = Astro.props;
 const lines = (lang === 'yaml' ? highlightYaml : highlightTs)(code.replace(/^\n|\n\s*$/g, ''));
 const markOf = (n: number) =>
 	Object.entries(marks)
@@ -24,7 +26,7 @@ const markOf = (n: number) =>
 		.join(' ') || undefined;
 ---
 
-<pre class:list={['code', { 'with-numbers': numbers }, className]} data-code><code>{lines.map((html, i) => <span class="line" data-mark={markOf(i + 1)}>{numbers && <span class="num" aria-hidden="true">{i + 1}</span>}<span class="src" set:html={html || ' '} /></span>)}</code></pre>
+<pre class:list={['code', { 'with-numbers': numbers }, className]} data-code tabindex="0" role="region" aria-label={label}><code>{lines.map((html, i) => <span class="line" data-mark={markOf(i + 1)}>{numbers && <span class="num" aria-hidden="true">{i + 1}</span>}<span class="src" set:html={html || ' '} /></span>)}</code></pre>
 
 <style>
 	.code {
@@ -37,6 +39,11 @@ const markOf = (n: number) =>
 		color: var(--color-dark-text-secondary);
 		tab-size: 2;
 		scrollbar-width: none;
+	}
+
+	.code:focus-visible {
+		outline: 2px solid var(--color-dark-text);
+		outline-offset: -2px;
 	}
 
 	.code::-webkit-scrollbar {
@@ -64,7 +71,7 @@ const markOf = (n: number) =>
 		width: 2.5ch;
 		margin-right: var(--space-4);
 		text-align: right;
-		color: var(--color-dark-text-tertiary);
+		color: var(--color-dark-text-secondary);
 		opacity: 0.6;
 		user-select: none;
 	}

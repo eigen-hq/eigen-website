@@ -17,6 +17,7 @@ import {
   type PointerEvent,
   type SVGProps
 } from 'react';
+import { isStill } from '@eigen/brand/still';
 import './CurvedLoop.css';
 
 export type CurvedLoopShape = 'arc' | 'wave' | 'circle' | 'line';
@@ -283,7 +284,7 @@ const CurvedLoop: FC<CurvedLoopProps> = ({
       if (!dragRef.current.active) {
         const { speed: base, pauseOnHover: pause, scrollBoost: boost } = settingsRef.current;
         const sign = directionRef.current === 'right' ? 1 : -1;
-        const halted = reduceMotion || (pause && hoverRef.current);
+        const halted = reduceMotion || isStill() || (pause && hoverRef.current);
         const target = halted ? 0 : sign * base * 60;
         const extra = halted ? 0 : sign * scroll.level * boost * 0.3;
         velocityRef.current += (target - velocityRef.current) * (1 - Math.exp(-dt * 3));

@@ -105,6 +105,7 @@ img {
 	background-clip: text;
 	-webkit-background-clip: text;
 	animation: accent-shimmer var(--accent-shimmer-time) linear infinite;
+	animation-play-state: var(--loop);
 }
 
 @media (prefers-reduced-motion: reduce) {

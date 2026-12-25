@@ -8,10 +8,13 @@
  * Bewegung, nur solange der Footer zu sehen ist:
  * - Kommt er ins Fenster, wachsen die Zellen von unten nach oben heraus: erst die Hügel, dann das
  *   Zeichen.
- * - Danach geht ein leichter Wind über Hügel und Zeichen: die Helligkeit wandert in Wellen.
+ * - Danach geht ein leichter Wind über Hügel und Zeichen: die Helligkeit wandert in Wellen
+ *   („Bewegung anhalten“ im Footer stellt ihn ab).
  * - Unter dem Cursor hellen Zellen und Punkte auf, überall im Footer.
  * Reduzierte Bewegung: gleich fertig, ohne Wind und Licht.
  */
+import { isStill } from '@eigen/brand/still';
+
 const MARK_CELLS = 64; // Zellen auf die Breite des Zeichens (32 Einheiten, also 2 je Einheit)
 const GAP = 0.14; // Lücke zwischen den Zellen, Anteil der Zelle
 const STEPS = 7; // Stufen je Farbkanal nach dem Raster
@@ -239,7 +242,7 @@ export function initArt(canvas: HTMLCanvasElement) {
 			const grow = reduced ? 1 : ease(Math.min(1, Math.max(0, (t - delay[i]) / CELL_MS)));
 			if (grow <= 0) continue;
 			// Wind: eine helle Welle läuft schräg über Hügel und Zeichen.
-			let glow = reduced ? 0 : Math.max(0, Math.sin(now * 0.0011 - x * 0.16 + y * 0.07)) ** 3 * 0.14;
+			let glow = reduced || isStill() ? 0 : Math.max(0, Math.sin(now * 0.0011 - x * 0.16 + y * 0.07)) ** 3 * 0.14;
 			if (light.a > 0.01) {
 				const d = Math.hypot(x + 0.5 - lx, y + 0.5 - ly) / r;
 				if (d < 1) glow += (1 - d) * (1 - d) * 0.3 * light.a;

@@ -11,6 +11,9 @@ import { legalLinks as links } from '../data/navigation';
 
 <nav class="legal" aria-label="Rechtliches">
 	{links.map((l) => <a href={l.href}>{l.label}</a>)}
+	<!-- Das Rad im Hero (still.ts). Auf einer offenen Seite steht der Knopf an ihrem Ende (PagePanel).
+	     Handy: kein Platz neben „Menü“, dort hält das Rad an, sobald man es dreht. -->
+	<button class="still" type="button" data-still-toggle>Bewegung anhalten</button>
 </nav>
 
 <style>
@@ -29,19 +32,44 @@ import { legalLinks as links } from '../data/navigation';
 		line-height: normal;
 		transition:
 			opacity var(--dur-short) ease,
-			filter var(--dur-short) ease;
+			filter var(--dur-short) ease,
+			visibility var(--dur-short);
 	}
 
 	/* Weiß übers Foto; leichter Schatten hält es auf hellem Gras lesbar. */
-	a {
+	.still {
+		padding: 0;
+		border: 0;
+		background: none;
+		font: inherit;
+		cursor: pointer;
+	}
+
+	:global(body[data-page]) .still {
+		display: none;
+	}
+
+	@media (max-width: 820px), (prefers-reduced-motion: reduce) {
+		.still {
+			display: none;
+		}
+	}
+
+	a,
+	.still {
 		color: var(--color-text-inverse);
 		text-decoration: none;
 		text-shadow: 0 0 12px rgb(0 0 0 / 0.35);
 		transition: opacity var(--dur-short) ease;
 	}
 
-	a:hover {
+	:is(a, .still):hover {
 		opacity: 0.75;
+	}
+
+	:is(a, .still):focus-visible {
+		outline: 2px solid currentColor;
+		outline-offset: 4px;
 	}
 
 	/* Direkt aufgerufene Seite: steht gleich an ihrem Platz (HeroWords). */
@@ -68,7 +96,8 @@ import { legalLinks as links } from '../data/navigation';
 		:global(body[data-page]) .legal {
 			opacity: 0;
 			filter: blur(4px);
-			pointer-events: none;
+			/* Ganz weg, sonst hält die Tastatur auf etwas, das man nicht sieht. */
+			visibility: hidden;
 		}
 	}
 </style>

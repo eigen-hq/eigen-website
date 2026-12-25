@@ -162,7 +162,7 @@ const betrieb = [
 							<span>cell.yaml</span>
 							<span class="card-path">acme/zeiterfassung</span>
 						</div>
-						<Code code={heroYaml} lang="yaml" />
+						<Code code={heroYaml} lang="yaml" label="Beispiel für cell.yaml" />
 					</div>
 				</div>
 			</section>
@@ -425,6 +425,13 @@ const betrieb = [
 		gap: var(--space-6);
 	}
 
+	/* Schmal oder sehr große Schrift: „GitHub“ bleibt ganz im Bild, Docs stehen auch im Footer. */
+	@media (max-width: 22rem) {
+		.nav-doc {
+			display: none;
+		}
+	}
+
 	/* ---------- Hero ---------- */
 	.hero {
 		position: relative;
@@ -536,6 +543,9 @@ const betrieb = [
 		background-clip: text;
 		-webkit-background-clip: text;
 		animation: accent-shimmer var(--accent-shimmer-time) linear infinite;
+		animation-play-state: var(--loop);
+		/* Farbige Schrift über hellen Wolken (Handy): ein Schein hebt sie ab. */
+		filter: drop-shadow(0 0 0.35em rgb(0 0 0 / 0.55));
 	}
 
 	.hero-text {
@@ -563,7 +573,8 @@ const betrieb = [
 	.hero-card {
 		border: 1px solid var(--color-glass-stroke);
 		border-radius: var(--radius-lg);
-		background: rgb(0 0 0 / 0.45);
+		/* Dunkel genug, dass auch Kommentare und Zeilennummern über der hellen Wiese lesbar sind. */
+		background: rgb(0 0 0 / 0.62);
 		backdrop-filter: blur(20px);
 		-webkit-backdrop-filter: blur(20px);
 		overflow: hidden;
@@ -580,7 +591,7 @@ const betrieb = [
 	}
 
 	.card-path {
-		color: var(--color-dark-text-tertiary);
+		color: var(--color-dark-text-secondary);
 	}
 
 	/* Auf schmalen Handys lieber seitlich scrollen als Kommentare abschneiden. */

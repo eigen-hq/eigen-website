@@ -9,7 +9,6 @@ const dir = mkdtempSync(join(tmpdir(), 'static-'));
 mkdirSync(join(dir, 'website'));
 writeFileSync(join(dir, 'geheim.html'), 'nicht für draußen');
 writeFileSync(join(dir, 'website', 'index.html'), '<p>Start</p>'.repeat(200));
-writeFileSync(join(dir, 'website', '404.html'), 'Nicht da');
 
 test('eine Datei liegt einmal im Speicher, wie ihre Adresse auch geschrieben ist', async () => {
 	const zip = Bun.gzipSync;

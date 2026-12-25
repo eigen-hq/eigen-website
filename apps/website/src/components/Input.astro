@@ -17,7 +17,7 @@ const { class: className, ...rest } = Astro.props;
 		min-width: 0;
 		height: var(--size-control-m);
 		padding: 0 var(--space-4);
-		border: 1px solid transparent;
+		border: 1px solid var(--color-border-field);
 		border-radius: var(--radius-full);
 		background: var(--color-bg-muted);
 		color: var(--color-text-primary);
@@ -32,7 +32,8 @@ const { class: className, ...rest } = Astro.props;
 	}
 
 	.input:focus-visible {
-		border-color: var(--color-text-tertiary);
+		border-color: var(--color-text-primary);
+		box-shadow: 0 0 0 1px var(--color-text-primary);
 	}
 
 	/* Touch: Safari zoomt bei Feldern unter 16 px beim Antippen heran und nicht wieder heraus

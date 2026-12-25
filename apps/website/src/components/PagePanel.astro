@@ -45,11 +45,13 @@ const { path, title, docTitle, open = false } = Astro.props;
 		</div>
 		<!-- Handy: das Sheet verdeckt Impressum und Datenschutz auf dem Foto (LegalLinks) → hier am
 		     Ende jeder Seite, wie die Hinweise unter Preise. -->
-		<nav class="legal" aria-label="Rechtliches">
+		<nav class="legal" aria-label="Rechtliches, am Ende der Seite">
 			{legalLinks.map((l) => <a href={l.href}>{l.label}</a>)}
 			<!-- Wie LegalLinks: nur auf „Eingetragen“ aus dem Link der Mail (waitlist.ts). -->
 			<a class="leave" href="/warteliste" data-waitlist-unsubscribe>Austragen</a>
 		</nav>
+		<!-- Laufleisten und schimmernde Schrift (still.ts); auf Home steht der Knopf in LegalLinks. -->
+		<button class="still" type="button" data-still-toggle>Bewegung anhalten</button>
 	</div>
 </section>
 
@@ -147,6 +149,33 @@ const { path, title, docTitle, open = false } = Astro.props;
 		display: inline;
 	}
 
+	/* Leise am Ende der Seite, im Rand unten: Kurze Seiten passen weiter ohne Scrollen ins Panel. */
+	.still {
+		display: block;
+		margin: var(--space-4) 0 calc(-1 * var(--space-4) - 1.4em);
+		padding: 0;
+		border: 0;
+		background: none;
+		color: var(--color-text-tertiary);
+		font: inherit;
+		font-size: var(--text-14);
+		line-height: 1.4;
+		text-decoration: underline;
+		text-underline-offset: 3px;
+		cursor: pointer;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.still {
+			display: none;
+		}
+	}
+
+	:is(.legal a, .still):focus-visible {
+		outline: 2px solid var(--color-text-primary);
+		outline-offset: 2px;
+	}
+
 	/* Mobil: Sheet von unten. Ganz offen steht es knapp unter der Kopfzeile (darüber nur die
 	   Menüzeile der Seite). Untere Raste: nur Kopf und erste Überschrift schauen heraus, --sheet-low
 	   setzt HeroWords. Ab --sheet-menu (Fotokopf wie SignUp: 300 − 32 radius-lg − 120) steht das
@@ -174,8 +203,9 @@ const { path, title, docTitle, open = false } = Astro.props;
 		   Startseite). Danach kommt nur noch der Rand. */
 		.legal {
 			display: flex;
+			flex-wrap: wrap;
 			justify-content: space-between;
-			gap: var(--space-6);
+			gap: var(--space-3) var(--space-6);
 			margin-top: var(--space-16);
 			padding-top: var(--space-4);
 			border-top: 1px solid var(--color-border-subtle);
@@ -186,6 +216,10 @@ const { path, title, docTitle, open = false } = Astro.props;
 		.legal a {
 			color: var(--color-text-tertiary);
 			text-underline-offset: 3px;
+		}
+
+		.still {
+			margin-bottom: 0;
 		}
 
 		/* Mit „Austragen“: Impressum und Datenschutz links, Austragen rechts. */

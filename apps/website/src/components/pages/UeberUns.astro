@@ -168,7 +168,7 @@ const structured = {
 	</div>
 
 	<section class="promises" aria-labelledby="promises-title">
-		<h3 id="promises-title">Daran halten wir uns</h3>
+		<h2 id="promises-title">Daran halten wir uns</h2>
 		<ul>
 			{
 				promises.map((p) => (
@@ -501,7 +501,7 @@ const structured = {
 	}
 
 	/* Leiste: zwei gleiche Reihen hintereinander, die um eine Reihenbreite wandern; am Rand
-	   blendet sie aus. Hover hält an. Ohne Bewegungswunsch steht sie und lässt sich wischen. */
+	   blendet sie aus. Hover und Tastatur halten an. Ohne Bewegungswunsch steht sie und lässt sich wischen. */
 	.partner-strip {
 		display: flex;
 		overflow: hidden;
@@ -516,9 +516,10 @@ const structured = {
 		padding: 0 var(--space-4) 0 0;
 		list-style: none;
 		animation: partner-run calc(var(--slots) * 3s) linear infinite;
+		animation-play-state: var(--loop);
 	}
 
-	.partner-strip:hover .partner-track {
+	.partner-strip:is(:hover, :focus-within) .partner-track {
 		animation-play-state: paused;
 	}
 
@@ -595,7 +596,7 @@ const structured = {
 		gap: var(--space-3);
 	}
 
-	.promises h3 {
+	.promises h2 {
 		font-size: var(--text-16);
 		font-weight: var(--weight-medium);
 	}

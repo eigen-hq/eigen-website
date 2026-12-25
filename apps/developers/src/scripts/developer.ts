@@ -3,11 +3,14 @@
  * Abspielen ihrer Bilder, Kopieren des Install-Befehls, Pixelbild im Hero. Eine Seite ohne
  * Seitenwechsel: läuft einmal beim Laden.
  */
+import { listenForStill } from '@eigen/brand/still';
 import { initPixels } from './pixels';
 import { initArt } from './art';
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const root = document.querySelector<HTMLElement>('.dev');
+
+listenForStill();
 
 if (root) {
 	// ---------- Kopfzeile: Glas erst, wenn etwas darunter liegt; aktives Kapitel hell ----------

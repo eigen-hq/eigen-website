@@ -23,9 +23,10 @@ const planTitle: Record<string, string> = { kostenlos: 'Kostenlos', pro: 'Pro', 
 export const planLabel = (plan: string) => planTitle[plan] ?? plan.charAt(0).toUpperCase() + plan.slice(1);
 
 const font = "'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif";
-const muted = '#808080';
-/** Akzentfarben der Marke (packages/brand/tokens.css): Grün, Blau, Gelb, Rot. */
-const ACCENT = ['#0a8540', '#0b77c9', '#c48a00', '#dc2238'];
+/** Grau, das auch im Fuß auf der grauen Fläche gut zu lesen ist (5.1:1, WCAG 1.4.3). */
+const muted = '#666666';
+/** Akzentfarben der Marke für Schrift (packages/brand/tokens.css): Grün, Blau, Gelb, Rot. */
+const ACCENT = ['#0a8540', '#0b77c9', '#9a6c00', '#dc2238'];
 
 /** Ein Text im Akzent-Verlauf ohne CSS-Verlauf: jeder Buchstabe in seiner Farbe, von Grün bis Rot. */
 function accentText(text: string) {
@@ -96,7 +97,7 @@ const head = (title: string, hint: string, action = '') => `
 </tr></table>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:32px"><tr>
 <td class="split" width="100%" style="vertical-align:top">
-<div style="font-size:28px;line-height:1.5;color:#000">${escape(title)}</div>
+<h1 style="margin:0;font-size:28px;line-height:1.5;font-weight:400;color:#000">${escape(title)}</h1>
 <div style="padding-top:8px"><span class="accent" style="font-size:16px;line-height:1.5;font-weight:500">${accentText(hint)}</span></div>
 </td>${action ? `\n<td class="split side" style="vertical-align:top;padding-left:24px;white-space:nowrap">${action}</td>` : ''}
 </tr></table>`;
@@ -174,46 +175,46 @@ const paragraph = (text: string) => `<div style="padding-top:32px;font-size:16px
 const small = (text: string) => `${rule}\n<div style="padding-top:32px;font-size:13px;line-height:1.5;color:${muted}">${escape(text)}</div>`;
 const imprint = () => ['Eigen', noReply, `Impressum: ${config.publicUrl}/rechtliches#impressum`, `Datenschutz: ${config.publicUrl}/rechtliches#datenschutz`];
 
-/** Rechner dazubuchen: Link zur Bestellung (booking.ts). */
+/** Server dazubuchen: Link zur Bestellung (booking.ts). */
 export function bookingLink(opts: { link: string; machine: string; price: string }) {
-	const intro = 'Für die Zelle ist ein weiterer Rechner vorgemerkt. Der Knopf führt zur Übersicht, erst dort wird bestellt.';
+	const intro = 'Für die Plattform ist ein weiterer Server vorgemerkt. Der Knopf führt zur Übersicht, erst dort wird bestellt.';
 	const fine = 'Der Link gilt eine Stunde. Nicht selbst angefragt? Dann diese Mail einfach ignorieren, es wird nichts bestellt.';
 	return {
-		subject: 'Rechner für die Zelle: ansehen und bestellen',
+		subject: 'Server für die Plattform: ansehen und bestellen',
 		text: [intro.replace('Der Knopf', 'Dieser Link'), '', opts.link, '', `${opts.machine}: ${opts.price} im Monat, inkl. MwSt.`, '', fine, '', ...imprint()].join('\n'),
 		html: frame({
-			title: 'Rechner für die Zelle',
+			title: 'Server für die Plattform',
 			preheader: `${opts.machine}: ${opts.price} im Monat.`,
-			card: `${head('Mehr Platz für die Zelle', 'Nur noch ein Klick.', button(opts.link, 'Ansehen'))}\n${paragraph(intro)}\n${fact(opts.machine, `${opts.price} im Monat`)}\n${small(fine)}`,
+			card: `${head('Mehr Platz für die Plattform', 'Nur noch ein Klick.', button(opts.link, 'Ansehen'))}\n${paragraph(intro)}\n${fact(opts.machine, `${opts.price} im Monat`)}\n${small(fine)}`,
 		}),
 		attachments: [logoAttachment],
 	};
 }
 
-/** Rechner dazubuchen: Link zum Budget, bis zu dem die Zelle selbst bucht. */
+/** Server dazubuchen: Link zum Budget, bis zu dem die Plattform selbst bucht. */
 export function budgetLink(opts: { link: string; budget: string }) {
-	const intro = 'Für die Zelle ist ein Budget vorgemerkt. Bis dahin bucht sie selbst Rechner dazu, wenn es eng wird. Der Knopf führt zur Übersicht, erst dort wird es festgelegt.';
+	const intro = 'Für die Plattform ist ein Budget vorgemerkt. Bis dahin bucht sie selbst Server dazu, wenn es eng wird. Der Knopf führt zur Übersicht, erst dort wird es festgelegt.';
 	const fine = 'Der Link gilt eine Stunde. Nicht selbst angefragt? Dann diese Mail einfach ignorieren, es wird nichts festgelegt.';
 	return {
-		subject: 'Budget für die Zelle: ansehen und festlegen',
+		subject: 'Budget für die Plattform: ansehen und festlegen',
 		text: [intro.replace('Der Knopf', 'Dieser Link'), '', opts.link, '', `Budget: bis ${opts.budget} im Monat, inkl. MwSt.`, '', fine, '', ...imprint()].join('\n'),
 		html: frame({
-			title: 'Budget für die Zelle',
+			title: 'Budget für die Plattform',
 			preheader: `Bis ${opts.budget} im Monat.`,
-			card: `${head('Die Zelle bucht selbst', 'Nur noch ein Klick.', button(opts.link, 'Ansehen'))}\n${paragraph(intro)}\n${fact('Budget', `bis ${opts.budget} im Monat`)}\n${small(fine)}`,
+			card: `${head('Die Plattform bucht selbst', 'Nur noch ein Klick.', button(opts.link, 'Ansehen'))}\n${paragraph(intro)}\n${fact('Budget', `bis ${opts.budget} im Monat`)}\n${small(fine)}`,
 		}),
 		attachments: [logoAttachment],
 	};
 }
 
-/** Rechner dazubuchen: Bestätigung der Bestellung. */
-export function bookingDone(opts: { company: string; machine: string; price: string; name: string; /** Gesetzt, wenn die Zelle selbst gebucht hat. */ budget?: string }) {
+/** Server dazubuchen: Bestätigung der Bestellung. */
+export function bookingDone(opts: { company: string; machine: string; price: string; name: string; /** Gesetzt, wenn die Plattform selbst gebucht hat. */ budget?: string }) {
 	const intro = opts.budget
-		? `Der Platz in der Zelle von ${opts.company} wurde knapp, deshalb hat sie einen Rechner dazugebucht, im Budget von ${opts.budget} im Monat. In etwa zehn Minuten steht er als ${opts.name} in der Zelle, zu tun ist nichts.`
-		: `Der Rechner für ${opts.company} ist bestellt. In etwa zehn Minuten steht er als ${opts.name} in der Zelle, zu tun ist nichts mehr.`;
-	const fine = 'Berechnet wird auf den Tag, ab der Ankunft in der Zelle. Kündigen geht jederzeit: den Rechner in der Console unter Machines hergeben, damit enden die Kosten. Preis inkl. MwSt.';
+		? `Der Platz in der Plattform von ${opts.company} wurde knapp, deshalb hat sie einen Server dazugebucht, im Budget von ${opts.budget} im Monat. In etwa zehn Minuten gehört er als ${opts.name} zur Plattform, zu tun ist nichts.`
+		: `Der Server für ${opts.company} ist bestellt. In etwa zehn Minuten gehört er als ${opts.name} zur Plattform, zu tun ist nichts mehr.`;
+	const fine = 'Berechnet wird auf den Tag, ab dem Moment, in dem er zur Plattform gehört. Kündigen geht jederzeit: den Server in der Console unter „Server“ zurückgeben, damit enden die Kosten. Preis inkl. MwSt.';
 	return {
-		subject: opts.budget ? `Die Zelle von ${opts.company} hat einen Rechner dazugebucht` : `Bestellt: ein weiterer Rechner für ${opts.company}`,
+		subject: opts.budget ? `Die Plattform von ${opts.company} hat einen Server dazugebucht` : `Bestellt: ein weiterer Server für ${opts.company}`,
 		text: [intro, '', `${opts.machine}: ${opts.price} im Monat`, '', fine, '', ...imprint()].join('\n'),
 		html: frame({ title: 'Bestellt', preheader: intro, card: `${head('Bestellt', 'Der Rest geht von allein.')}\n${paragraph(intro)}\n${fact(opts.machine, `${opts.price} im Monat`)}\n${small(fine)}` }),
 		attachments: [logoAttachment],

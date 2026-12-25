@@ -85,9 +85,11 @@ const done = 400 + diff.length * 60 + 500;
 
 	.file {
 		display: flex;
+		flex-wrap: wrap;
 		justify-content: space-between;
-		gap: var(--space-4);
+		gap: 0 var(--space-4);
 		padding: var(--space-2) var(--space-4);
+		overflow-wrap: anywhere;
 		border-radius: var(--radius-sm);
 		background: rgb(255 255 255 / 0.06);
 		font-family: var(--font-mono);

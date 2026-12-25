@@ -80,7 +80,7 @@ run('ein Mensch bucht, die Zelle nimmt den Rechner auf und gibt ihn wieder her',
 	const asked = await call('cell', 'POST', 'bookings', { need, return: 'https://console.acme.example/machines' });
 	expect(asked).toMatchObject({ status: 201, body: { machine: { price: 59, memory: 16 * 2 ** 30 } } });
 	const b = asked.body.id as string;
-	expect((await page(`/buchen?b=${b}`)).text).toContain('Dieser Rechner passt.');
+	expect((await page(`/buchen?b=${b}`)).text).toContain('Dieser Server passt.');
 
 	// Wer nicht bestellen darf, bekommt keine Mail, und die Seite verrät es nicht.
 	const other = await page('/buchen', { b, email: 'eve@evil.example', size: 'm' });
@@ -120,7 +120,7 @@ run('ein Mensch bucht, die Zelle nimmt den Rechner auf und gibt ihn wieder her',
 	expect((await page(`/buchen?b=${b}`)).text).toContain('Bestellt');
 
 	await joined(id);
-	expect((await page(`/buchen?b=${b}`)).text).toContain('Der Rechner ist da');
+	expect((await page(`/buchen?b=${b}`)).text).toContain('Der Server ist da');
 	// Zurück geht nichts: Was in der Zelle ist, startet nicht noch einmal.
 	expect((await call('hosting', 'PUT', `machines/${id}`, { state: 'booked' })).status).toBe(409);
 	await sql`UPDATE machines SET joined_at = '2026-11-21T12:00:00Z'`;
@@ -136,7 +136,7 @@ run('die Zelle bucht selbst, bis zum Budget', async () => {
 	const book = (request: string) => call('cell', 'POST', 'bookings', { need, request, withinBudget: true });
 	expect((await book('request-1')).status).toBe(409);
 	const { id: b } = (await call('cell', 'POST', 'budget', { return: 'https://console.acme.example/machines' })).body;
-	expect((await page(`/buchen?b=${b}`)).text).toContain('Die Zelle bucht selbst');
+	expect((await page(`/buchen?b=${b}`)).text).toContain('Die Plattform bucht selbst');
 	await page('/buchen', { b, email: 'anna@acme.example', size: 'm' });
 	expect((await page(link().pathname + link().search)).text).toContain('Budget verbindlich festlegen');
 	expect((await book('request-1')).status).toBe(409);
