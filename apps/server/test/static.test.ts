@@ -44,6 +44,9 @@ test('Seiten der Website, auf der Developer-Domain aufgerufen, führen dauerhaft
 	// Das Ziel liegt immer auf der Website, auch bei Adressen mit zwei Schrägstrichen.
 	const twice = await serve(new Request('https://developer.eigen.test/'), '//preise');
 	if (twice.status === 301) expect(new URL(twice.headers.get('Location')!).host).toBe('eigen.test');
+	// Falsch eingestellt (Adresse der Website zeigt hierher): 404 statt einer Schleife.
+	const loop = staticFiles(join(dir, 'developers'), { root: join(dir, 'website'), url: 'https://developer.eigen.test' });
+	expect((await loop(new Request('https://developer.eigen.test/preise'), '/preise')).status).toBe(404);
 	// Die Website selbst leitet nicht weiter.
 	expect((await staticFiles(join(dir, 'website'))(new Request('https://eigen.test/'), '/weg')).status).toBe(404);
 });

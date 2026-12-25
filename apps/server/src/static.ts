@@ -63,10 +63,12 @@ export function staticFiles(root: string, sibling?: { root: string; url: string 
 		const entry = await find(path);
 		if (!entry) {
 			const there = await findThere?.(path);
-			if (sibling && there?.type.startsWith('text/html')) {
+			const from = new URL(req.url);
+			// Zeigt die Adresse aus Versehen hierher (PUBLIC_URL), bleibt es bei 404 statt im Kreis zu leiten.
+			if (sibling && there?.type.startsWith('text/html') && new URL(sibling.url).host !== from.host) {
 				const target = new URL(sibling.url);
 				target.pathname = path;
-				target.search = new URL(req.url).search;
+				target.search = from.search;
 				return new Response(null, { status: 301, headers: { Location: target.href, 'Cache-Control': 'no-cache' } });
 			}
 			return notFound(req);
