@@ -49,8 +49,17 @@ export async function sendMail(mail: Mail) {
 	});
 }
 
-/** Post an uns: Hier muss ein Mensch nachsehen. */
-export async function tellUs(subject: string, text: string) {
-	if (!mailReady()) return console.error(subject, text);
-	await sendMail({ to: config.contactTo, subject, text }).catch((error) => console.error('mail to us failed', subject, error));
+/** Post an uns: Hier muss ein Mensch nachsehen. false, wenn sie nicht rausging: Wer sich merkt, dass er etwas gesagt hat, sagt es dann später noch einmal. */
+export async function tellUs(subject: string, text: string): Promise<boolean> {
+	if (!mailReady()) {
+		console.error(subject, text);
+		return false;
+	}
+	try {
+		await sendMail({ to: config.contactTo, subject, text });
+		return true;
+	} catch (error) {
+		console.error('mail to us failed', subject, error);
+		return false;
+	}
 }

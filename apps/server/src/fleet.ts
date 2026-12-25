@@ -24,9 +24,8 @@ import { tellUs } from './mail';
 const hour = 3600_000;
 /** So lange läuft ein Release ohne Störung auf der eigenen Produktion, bevor Kunden es bekommen. */
 const trial = { usual: 24 * hour, urgent: 2 * hour };
-/** Die Zelle meldet sich stündlich. Älter als das zählt „gesund“ nicht mehr, nach einem Tag sehen wir nach. */
+/** Die Zelle meldet sich stündlich. Älter als das zählt „gesund“ nicht mehr, und wir sehen nach. */
 const freshFor = 3 * hour;
-const silentAfter = 26 * hour;
 /** Die Zelle verteilt sich über drei Nächte und wartet höchstens sieben Tage, danach stimmt etwas nicht. */
 const lateAfter = 10 * 24 * hour;
 const stuckAfter = 4 * 24 * hour;
@@ -64,6 +63,9 @@ export async function report(cell: Row, data: Record<string, unknown> | null): P
 		WHERE name = ${cell.name}`;
 	if (isVersion(release)) await sql`INSERT INTO releases (version) VALUES (${release}) ON CONFLICT DO NOTHING`;
 	if (problem && cell.state !== 'failed') await tellOf(cell,`Installation von ${cell.name} hängt`, `Die Zelle ${cell.name} (${cell.company}) ist bei der Installation stehen geblieben.\n\n${problem}`);
+
+	// Ohne Grenze: Das gibt es nur einmal je Stille, die wir gesagt haben.
+	if (cell.silent_told) await tellUs(`${cell.name} meldet sich wieder`, `Die Zelle ${cell.name} (${cell.company}) ist wieder da. Still war sie seit ${new Date(cell.heard_at).toISOString()}. Es ist nichts zu tun.`);
 
 	const back = data.wentBack as Row | undefined;
 	if (isVersion(back?.release) && (await wasOurs(cell, back.release))) {
@@ -151,7 +153,7 @@ export async function fleet(): Promise<Response> {
 	return json(200, {
 		cells: cells.map((c: Row) => ({
 			name: c.name, company: c.company, early: c.early, release: c.release, since: iso(c.release_since), state: c.state,
-			healthy: c.healthy, held: c.held, heardAt: iso(c.heard_at), silent: !!c.heard_at && Date.now() - time(c.heard_at) > silentAfter, problem: c.problem,
+			healthy: c.healthy, held: c.held, heardAt: iso(c.heard_at), silent: !!c.heard_at && Date.now() - time(c.heard_at) > freshFor, problem: c.problem,
 		})),
 		releases: await Promise.all(versions.map(async (r: Row) => ({
 			...(await verdictOf(r.version, false)), firstSeen: iso(r.first_seen_at),
@@ -175,28 +177,34 @@ export async function decide(req: Request, version: string | undefined): Promise
 }
 
 /** Stündlich: verstummte Zellen, Zellen, die zurückbleiben, und Releases, die hängen bleiben. Je Fall eine Mail. */
-export async function watchFleet() {
+export async function watchFleet(up = process.uptime() * 1000) {
 	if (!databaseReady()) return;
 	const sql = await database();
 	const ago = (ms: number) => new Date(Date.now() - ms);
-	const silent = await sql`UPDATE cells SET silent_told = true WHERE ended_at IS NULL AND NOT silent_told AND heard_at < ${ago(silentAfter)} RETURNING *`;
-	for (const c of silent as Row[]) await tellUs(`${c.name} meldet sich nicht`, `Die Zelle ${c.name} (${c.company}) hat sich zuletzt am ${new Date(c.heard_at).toISOString()} gemeldet, sonst tut sie es stündlich. Läuft der Server?`);
+	// Gemerkt wird erst, was rausging: Fällt gerade auch die Post aus, sagt es die nächste Stunde.
+	// Und waren wir selbst weg, konnte keine Zelle etwas sagen: Erst hat jede ihre Stunde.
+	const silent = up < 1.5 * hour ? [] : await sql`SELECT * FROM cells WHERE ended_at IS NULL AND NOT silent_told AND heard_at < ${ago(freshFor)}`;
+	for (const c of silent as Row[]) {
+		if (await tellUs(`${c.name} meldet sich nicht`, `Die Zelle ${c.name} (${c.company}) hat sich zuletzt am ${new Date(c.heard_at).toISOString()} gemeldet, sonst tut sie es stündlich. Läuft der Server?\n\nSobald sie sich wieder meldet, kommt noch eine Mail.`))
+			await sql`UPDATE cells SET silent_told = true WHERE name = ${c.name} AND heard_at < ${ago(freshFor)}`;
+	}
 
 	const passed = await sql`SELECT version FROM releases WHERE coalesce(CASE WHEN verdict = 'go' THEN decided_at END, passed_at) < ${ago(lateAfter)} AND verdict IS DISTINCT FROM 'stop'`;
 	const due = (passed as Row[]).map((r) => r.version as string).reduce((best, v) => (!best || newer(v, best) ? v : best), '');
 	if (due && (await verdictOf(due, false)).verdict === 'go') {
 		const cells = await sql`SELECT * FROM cells WHERE ended_at IS NULL AND NOT held AND NOT silent_told AND late_told IS DISTINCT FROM ${due} AND NOT EXISTS (SELECT 1 FROM release_failures f WHERE f.cell = cells.name AND f.version = ${due})`;
 		for (const c of (cells as Row[]).filter((c) => isVersion(c.release) && newer(due, c.release))) {
-			await sql`UPDATE cells SET late_told = ${due} WHERE name = ${c.name}`;
-			await tellUs(`${c.name} bleibt auf ${c.release}`, `${due} ist seit über zehn Tagen für alle da, die Zelle ${c.name} (${c.company}) läuft noch mit ${c.release} und hat nicht gesagt, dass sie es so will.`);
+			if (await tellUs(`${c.name} bleibt auf ${c.release}`, `${due} ist seit über zehn Tagen für alle da, die Zelle ${c.name} (${c.company}) läuft noch mit ${c.release} und hat nicht gesagt, dass sie es so will.`))
+				await sql`UPDATE cells SET late_told = ${due} WHERE name = ${c.name}`;
 		}
 	}
 
-	const waiting = await sql`UPDATE releases SET wait_told = true WHERE NOT wait_told AND verdict IS NULL AND passed_at IS NULL AND first_seen_at < ${ago(stuckAfter)} RETURNING version`;
+	const waiting = await sql`SELECT version FROM releases WHERE NOT wait_told AND verdict IS NULL AND passed_at IS NULL AND first_seen_at < ${ago(stuckAfter)}`;
 	const [own] = await sql`SELECT release FROM cells WHERE early AND ended_at IS NULL LIMIT 1`;
 	for (const { version } of waiting as Row[]) {
 		const now = await verdictOf(version, false);
 		// Nur das Release, auf dem die eigene Produktion steht: Ein überholtes braucht niemand mehr.
-		if (now.verdict === 'wait' && own?.release === version) await tellUs(`${version} kommt nicht bei den Kunden an`, `Das Release läuft seit Tagen auf der eigenen Produktion und ist nicht frei: ${now.why}.\n\nVon Hand freigeben: provision release ${version} go`);
+		if (now.verdict !== 'wait' || own?.release !== version || await tellUs(`${version} kommt nicht bei den Kunden an`, `Das Release läuft seit Tagen auf der eigenen Produktion und ist nicht frei: ${now.why}.\n\nVon Hand freigeben: provision release ${version} go`))
+			await sql`UPDATE releases SET wait_told = true WHERE version = ${version}`;
 	}
 }
