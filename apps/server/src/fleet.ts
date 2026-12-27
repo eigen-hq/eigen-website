@@ -13,8 +13,9 @@
  *
  * Die Regel: Läuft ein Release auf der eigenen Produktion einen Tag lang ohne Störung, bekommen es
  * die Kunden. Geht eine Zelle davon zurück, hält es an; sind schon viele Zellen darauf, erst ab
- * jeder zwanzigsten. Post an uns kommt bei jedem Rückfall, wenn eine Zelle verstummt oder zurückbleibt
- * und wenn ein Release hängen bleibt.
+ * jeder zwanzigsten. Gibt es keine eigene Produktion, ist es gleich frei: Der Update-Test, ohne den
+ * kein Release herauskommt, ist dann die ganze Probe. Post an uns kommt bei jedem Rückfall, wenn eine
+ * Zelle verstummt oder zurückbleibt und wenn ein Release hängen bleibt.
  */
 import { databaseReady } from './config';
 import { database } from './db';
@@ -119,7 +120,9 @@ export async function verdictOf(version: string, urgent: boolean): Promise<Verdi
 	// Einmal freigegeben bleibt es dabei: Eine Störung der Produktion am Tag danach nimmt den Kunden nichts weg.
 	if (known?.passed_at) return say('go', 'it ran well on our own production');
 
-	const early = await sql`SELECT * FROM cells WHERE early AND ended_at IS NULL AND release = ${version}`;
+	const own = await sql`SELECT * FROM cells WHERE early AND ended_at IS NULL`;
+	if (!own.length) return say('go', 'it passed its update test, and we have no production of our own to try it on first');
+	const early = own.filter((c: Row) => c.release === version);
 	if (!early.length) return say('wait', 'our own production does not run it yet');
 	const need = urgent ? trial.urgent : trial.usual;
 	const hours = (ms: number) => Math.floor(ms / hour);
