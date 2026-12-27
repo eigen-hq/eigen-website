@@ -170,8 +170,12 @@ run('ein Release läuft erst bei uns, dann bei den Kunden, und hält an, wenn es
 	const says = async (name: string, data: object) => expect((await call('cell', 'POST', 'result', { state: 'ready', healthy: true, ...data }, `the-key-of-the-cell-${name}`)).status).toBe(200);
 	const verdict = async (version: string, urgent = '') => ((await (await fleet.releaseApi(new URL(`${base}/api/releases/${version}${urgent}`))).json()) as any).verdict;
 	const later = (hours: number) => sql`UPDATE cells SET well_since = well_since - ${`${hours} hours`}::interval`;
-	await cell('eigen', true);
+	// Ohne eigene Produktion probiert es niemand vorher: Es ist gleich frei. Mit ihr beginnt die Probe, auch bevor sie sich meldet.
+	expect(await verdict('v0.6.0')).toBe('go');
 	await cell('acme');
+	expect(await verdict('v0.6.0')).toBe('go');
+	await cell('eigen', true);
+	expect(await verdict('v0.6.0')).toBe('wait');
 	await cell('beta');
 	expect((await fleet.releaseApi(new URL(`${base}/api/releases/latest`))).status).toBe(404);
 	expect((await call('cell', 'POST', 'result', { release: 'v0.6.0' })).status).toBe(400);
