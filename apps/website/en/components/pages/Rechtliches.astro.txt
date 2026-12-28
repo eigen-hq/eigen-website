@@ -1,0 +1,446 @@
+Robert Hofmann und Marcel Heidebrecht
+  Robert Hofmann and Marcel Heidebrecht
+
+Deutschland (Nürnberg)
+  Germany (Nuremberg)
+
+Berliner Beauftragte für Datenschutz und Informationsfreiheit, Alt-Moabit 59–61, 10555 Berlin
+  Berlin Commissioner for Data Protection and Freedom of Information (Berliner Beauftragte für Datenschutz und Informationsfreiheit), Alt-Moabit 59–61, 10555 Berlin, Germany
+
+Dezember 2026
+  December 2026
+
+Rechtliches: Impressum, Datenschutz, AGB und AVV
+  Legal: Imprint, Privacy, Terms and DPA
+
+Das ist eine Übersetzung. Rechtlich gilt die deutsche Fassung.
+  This is a translation. The German version is legally binding.
+
+Angaben gemäß § 5 DDG
+  Information according to § 5 DDG (German Digital Services Act)
+
+Anbieter
+  Provider
+
+<br /> Deutschland
+  <br /> Germany
+
+Gründung
+  Founding
+
+Eigen ist ein Gründungsvorhaben. Bis zur Gründung der Gesellschaft betreiben die beiden Gründer die Website als Privatpersonen.
+  Eigen is a startup in the process of being founded. Until the company is founded, the two founders run this website as private individuals.
+
+E-Mail:
+  Email:
+
+<br /> Kontaktformular:
+  <br /> Contact form:
+
+Über uns, Kontakt
+  About, Contact
+
+Verantwortlich für den Inhalt
+  Responsible for the content
+
+nach § 18 Abs. 2 MStV:
+  according to § 18 (2) MStV:
+
+, Anschrift wie oben.
+  , address as above.
+
+Verbraucherstreitbeilegung
+  Consumer dispute resolution
+
+Wir sind nicht bereit und nicht verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.
+  We are neither willing nor obliged to take part in dispute resolution proceedings before a consumer arbitration board.
+
+Keine Cookies, keine Daten an Dritte
+  No cookies, no data to third parties
+
+Kurz gesagt
+  In short
+
+Diese Website setzt keine Cookies und nutzt keine Werbedienste. Schriften, Bilder und die Besuchsstatistik liegen auf unserem eigenen Server, beim Besuch werden keine Daten an Dritte übertragen. Verarbeitet werden nur die Daten, die für den Betrieb der Website technisch nötig sind, eine Statistik darüber, wie die Website genutzt wird, und was jemand selbst ins Kontaktformular oder in die Warteliste einträgt.
+  This website sets no cookies and uses no advertising services. Fonts, images and visitor statistics are on our own server, and no data is sent to third parties when you visit. We only process the data that is technically needed to run the website, statistics on how the website is used, and what you enter yourself in the contact form or the waitlist.
+
+Verantwortlicher
+  Controller
+
+<br /> E-Mail:
+  <br /> Email:
+
+Hosting und Server-Logs
+  Hosting and server logs
+
+Die Website läuft bei
+  The website runs at
+
+. Die Server stehen in
+  . The servers are located in
+
+. Mit dem Hoster besteht ein Vertrag zur Auftragsverarbeitung nach Art. 28 DSGVO.
+  . We have a data processing agreement with the host under Art. 28 GDPR.
+
+Bei jedem Aufruf speichert der Server automatisch: IP-Adresse, Datum und Uhrzeit, aufgerufene Adresse, zuvor besuchte Seite (Referrer), Browser und Betriebssystem. Das ist nötig, um die Website auszuliefern und gegen Angriffe zu schützen. Rechtsgrundlage ist unser berechtigtes Interesse an einem sicheren Betrieb (Art. 6 Abs. 1 lit. f DSGVO). Die Logs werden nach
+  On every request, the server automatically stores: IP address, date and time, requested address, previously visited page (referrer), browser and operating system. This is needed to deliver the website and to protect it against attacks. The legal basis is our legitimate interest in secure operation (Art. 6 (1) (f) GDPR). The logs are deleted after
+
+Tagen gelöscht.
+  days.
+
+Auf demselben Server läuft unser Mailserver. Er verschickt die Mails der Website (Bestätigung der Warteliste, Kontaktformular) und nimmt Mails an unsere Adressen an. Dabei protokolliert er Absender, Empfänger und Zeitpunkt jeder Mail, um die Zustellung zu sichern und Missbrauch zu erkennen (Art. 6 Abs. 1 lit. f DSGVO). Auch diese Logs werden nach
+  Our mail server runs on the same server. It sends the website’s emails (waitlist confirmation, contact form) and receives emails to our addresses. It logs the sender, recipient and time of each email to ensure delivery and detect abuse (Art. 6 (1) (f) GDPR). These logs are also deleted after
+
+Besuchsstatistik
+  Visitor statistics
+
+Um die Website zu verbessern, zählen wir, welche Seiten und Kapitel gelesen und welche Funktionen genutzt werden. Das gilt für eigen-platform.com und developer.eigen-platform.com. Die Statistik führt die freie Software Umami auf demselben Server wie die Website, niemand sonst bekommt die Daten.
+  To improve the website, we count which pages and chapters are read and which features are used. This applies to eigen-platform.com and developer.eigen-platform.com. The statistics are kept by the free software Umami on the same server as the website, and nobody else receives the data.
+
+Erfasst werden die aufgerufene und die zuvor besuchte Seite, Browser, Betriebssystem, Art des Geräts, Bildschirmgröße, Sprache, das Land, Ladezeiten und Aktionen, etwa ein Klick auf „Registrieren“, eine geöffnete Frage oder ein abgeschicktes Formular. Mail-Adressen, Nachrichten und Suchtexte gehören nicht dazu.
+  We record the requested page and the previously visited page, browser, operating system, type of device, screen size, language, country, loading times and actions such as a click on “Sign up”, an opened question or a submitted form. Email addresses, messages and search terms are not included.
+
+Damit mehrere Aufrufe als ein Besuch zählen, bildet der Server aus IP-Adresse und Browserkennung einen Prüfwert, aus dem sich die IP-Adresse nicht ablesen lässt. Die IP-Adresse selbst speichert die Statistik nicht. Die Zahlen behalten wir, solange wir sie brauchen, um die Nutzung über die Zeit zu vergleichen.
+  So that several requests count as one visit, the server derives a check value from the IP address and browser identifier, from which the IP address cannot be read. The statistics do not store the IP address itself. We keep the figures for as long as we need them to compare usage over time.
+
+Rechtsgrundlage ist unser berechtigtes Interesse an einer Website, die gut funktioniert (Art. 6 Abs. 1 lit. f DSGVO). Widersprechen geht jederzeit: mit dem Knopf hier, mit der Einstellung „Do Not Track“ im Browser oder per Mail an
+  The legal basis is our legitimate interest in a website that works well (Art. 6 (1) (f) GDPR). You can object at any time: with the button here, with the “Do Not Track” setting in your browser, or by email to
+
+. Der Knopf merkt sich die Wahl im Speicher des Browsers (localStorage) und gilt nur für diesen Browser und die Adresse, auf der er gedrückt wird.
+  . The button remembers your choice in the browser’s storage (localStorage) and only applies to this browser and the address where you press it.
+
+Meinen Besuch nicht zählen
+  Don’t count my visit
+
+Meinen Besuch wieder zählen
+  Count my visit again
+
+Dieser Browser wird nicht gezählt.
+  This browser is not counted.
+
+Sicherungen
+  Backups
+
+Der Server sichert seine Daten jeden Tag verschlüsselt auf einen Speicher bei
+  Every day the server backs up its data, encrypted, to storage at
+
+in Deutschland, damit nach einem Ausfall nichts verloren geht (Art. 6 Abs. 1 lit. f DSGVO). Jede Sicherung wird nach {hoster.backupTage} Tagen gelöscht. Gelöschte Daten, etwa eine abgemeldete Adresse, sind deshalb noch bis zu {hoster.backupTage} Tage in den Sicherungen enthalten und verschwinden dann von selbst. Aus einer Sicherung holen wir sie nur zurück, wenn der Server ausfällt, und löschen sie dann erneut.
+  in Germany, so that nothing is lost after an outage (Art. 6 (1) (f) GDPR). Each backup is deleted after {hoster.backupTage} days. Deleted data, such as an address that was unsubscribed, therefore remains in the backups for up to {hoster.backupTage} days and then disappears by itself. We only restore it from a backup if the server fails, and then delete it again.
+
+Kontakt per E-Mail
+  Contact by email
+
+Bei einer Anfrage per E-Mail verarbeiten wir Adresse und Nachricht, um zu antworten (Art. 6 Abs. 1 lit. b DSGVO bei Anfragen zu einem Vertrag, sonst lit. f). Wir löschen die Daten, wenn die Anfrage erledigt ist und keine gesetzliche Aufbewahrungspflicht besteht.
+  When you contact us by email, we process your address and message in order to reply (Art. 6 (1) (b) GDPR for inquiries about a contract, otherwise (f)). We delete the data once the inquiry is settled and no statutory retention period applies.
+
+Kontaktformular
+  Contact form
+
+Über das Kontaktformular verarbeiten wir die Mail-Adresse, die Nachricht und das gewählte Thema. Sie gehen als Mail an unser Postfach auf dem Server der Website, eine Datenbank speichert sie nicht. Rechtsgrundlage und Löschung wie bei Kontakt per E-Mail.
+  Through the contact form we process your email address, your message and the topic you choose. They are sent as an email to our mailbox on the website’s server and are not stored in a database. The legal basis and deletion are the same as for contact by email.
+
+Gegen Missbrauch hält der Server die IP-Adresse höchstens 24 Stunden im Arbeitsspeicher, um zu viele Anfragen in kurzer Zeit abzuweisen (Art. 6 Abs. 1 lit. f DSGVO). Sie wird nirgends gespeichert.
+  To prevent abuse, the server keeps the IP address in memory for up to 24 hours so that it can reject too many requests in a short time (Art. 6 (1) (f) GDPR). It is not stored anywhere.
+
+Für die Warteliste speichern wir auf dem Server der Website die Mail-Adresse, den gewählten Plan (bei einem Wechsel bis zur Bestätigung auch den neuen), die Zeitpunkte von Eintrag, Bestätigungsmail und Bestätigung sowie einen zufälligen Schlüssel für die Links in den Mails. Nach dem Eintragen kommt eine Mail mit einem Link zur Bestätigung (Double-Opt-in), erst danach steht die Adresse auf der Liste. Ohne Bestätigung löschen wir den Eintrag nach sieben Tagen.
+  For the waitlist we store on the website’s server your email address, the plan you chose (if you change it, also the new one until you confirm it), the times of sign-up, confirmation email and confirmation, and a random key for the links in the emails. After you sign up, you receive an email with a confirmation link (double opt-in), and only then is your address on the list. Without confirmation, we delete the entry after seven days.
+
+Bestätigte Adressen bekommen nur Mails zum Start von Eigen. Die Daten bleiben gespeichert, bis die Einwilligung widerrufen wird, längstens drei Monate nach dem Start. Die Zeitpunkte von Eintrag und Bestätigung dienen als Nachweis der Einwilligung (Art. 7 Abs. 1 DSGVO).
+  Confirmed addresses only receive emails about the launch of Eigen. The data is stored until you withdraw your consent, and for no longer than three months after the launch. The times of sign-up and confirmation serve as proof of consent (Art. 7 (1) GDPR).
+
+Rechtsgrundlage ist die Einwilligung (Art. 6 Abs. 1 lit. a DSGVO). Sie lässt sich jederzeit widerrufen, über den Link zum Abmelden in jeder Mail oder per Mail an
+  The legal basis is your consent (Art. 6 (1) (a) GDPR). You can withdraw it at any time, using the unsubscribe link in every email or by email to
+
+. Die Adresse wird dann sofort von der Liste gelöscht, in den Sicherungen steht sie noch bis zu {hoster.backupTage} Tage.
+  . Your address is then deleted from the list immediately and remains in the backups for up to {hoster.backupTage} days.
+
+Gegen Missbrauch hält der Server beim Eintragen die IP-Adresse und die Mail-Adresse höchstens 24 Stunden im Arbeitsspeicher, um zu viele Versuche abzuweisen (Art. 6 Abs. 1 lit. f DSGVO). Sie werden dafür nirgends gespeichert.
+  To prevent abuse, the server keeps the IP address and the email address in memory for up to 24 hours when you sign up, so that it can reject too many attempts (Art. 6 (1) (f) GDPR). They are not stored anywhere for this purpose.
+
+Sobald die Gründer die Gesellschaft für Eigen gegründet haben, übernimmt sie die Warteliste und ist dann Verantwortliche. Die Adressen gehen nur dafür an sie über und werden weiter nur für Mails zum Start genutzt. Wer das nicht möchte, kann sich vorher jederzeit abmelden.
+  Once the founders have founded the company for Eigen, it takes over the waitlist and becomes the controller. The addresses are transferred to it for this purpose only and continue to be used only for emails about the launch. If you do not want this, you can unsubscribe at any time beforehand.
+
+Diese Website setzt keine Cookies. Nur wer bei Anmelden oder Registrieren eine Mail-Adresse eingibt, bevor Eigen startet, landet bei der Warteliste: Für diesen Weg merkt sich der Browser die Adresse kurz im Speicher der laufenden Sitzung (sessionStorage), die Warteliste übernimmt sie und löscht sie dort. Sie verlässt dabei das Gerät nicht. Das ist für den gewünschten Dienst unbedingt nötig, eine Einwilligung braucht es dafür nicht (§ 25 Abs. 2 Nr. 2 TDDDG).
+  This website sets no cookies. Only if you enter an email address under Sign in or Sign up before Eigen launches do you get to the waitlist: for this step, your browser briefly remembers the address in the storage of the current session (sessionStorage), and the waitlist picks it up and deletes it there. It does not leave your device in the process. This is strictly necessary for the service you requested and requires no consent (§ 25 (2) no. 2 TDDDG).
+
+Rechte
+  Your rights
+
+Jede betroffene Person hat jederzeit das Recht auf
+  You have the right at any time to
+
+Auskunft über die zu ihr gespeicherten Daten (Art. 15 DSGVO),
+  access the data stored about you (Art. 15 GDPR),
+
+Berichtigung falscher Daten (Art. 16 DSGVO),
+  have incorrect data corrected (Art. 16 GDPR),
+
+Löschung (Art. 17 DSGVO),
+  have your data erased (Art. 17 GDPR),
+
+Einschränkung der Verarbeitung (Art. 18 DSGVO),
+  have processing restricted (Art. 18 GDPR),
+
+Datenübertragbarkeit (Art. 20 DSGVO),
+  receive your data in a portable format (Art. 20 GDPR),
+
+Widerspruch gegen Verarbeitungen auf Grundlage berechtigter Interessen (Art. 21 DSGVO).
+  object to processing based on legitimate interests (Art. 21 GDPR).
+
+Eine E-Mail an
+  An email to
+
+genügt.
+  is enough.
+
+Beschwerde
+  Complaints
+
+Beschwerden gehen an eine Datenschutz-Aufsichtsbehörde (Art. 77 DSGVO), zum Beispiel an die für uns zuständige Behörde:
+  You can lodge a complaint with a data protection authority (Art. 77 GDPR), for example with the one responsible for us:
+
+Stand: {stand}
+  As of: {stand}
+
+Allgemeine Geschäftsbedingungen
+  Terms and Conditions
+
+1. Geltungsbereich
+  1. Scope
+
+Diese Bedingungen gelten für alle Verträge über die Nutzung von Eigen Platform und Eigen Workspace (zusammen „Eigen“) zwischen
+  These terms apply to all contracts for the use of Eigen Platform and Eigen Workspace (together “Eigen”) between
+
+(Anbieter) und den Kundinnen und Kunden. Sie gelten für Verbraucher und für Unternehmen, soweit unten nichts anderes steht. Abweichende Bedingungen der Kunden gelten nur, wenn der Anbieter ihnen schriftlich zustimmt.
+  (the Provider) and its customers. They apply to consumers and businesses unless stated otherwise below. Deviating terms of a customer only apply if the Provider agrees to them in writing.
+
+2. Vertragsschluss und Konto
+  2. Conclusion of contract and account
+
+Der Vertrag kommt mit der Registrierung auf der Website zustande. Die Angaben bei der Registrierung müssen vollständig und richtig sein. Zugangsdaten sind geheim zu halten. Wird ein Einzelvertrag geschlossen, gelten diese Bedingungen ergänzend.
+  The contract is concluded upon registration on the website. The details given at registration must be complete and correct. Login credentials must be kept secret. If an individual contract is concluded, these terms apply in addition.
+
+3. Leistungen
+  3. Services
+
+Welche Leistungen ein Tarif (auf der Website „Plan“ genannt, etwa Kostenlos, Pro oder Business) umfasst, also Speicher, Leistung für Apps und Services und Zahl der Personen, steht auf der Seite
+  The services included in a plan (such as Free, Pro or Business), meaning storage, power for apps and services and number of people, are listed on the page
+
+in der zum Vertragsschluss gültigen Fassung. Der Anbieter entwickelt Eigen weiter und darf Funktionen ändern, solange die vereinbarten Leistungen eines Tarifs erhalten bleiben.
+  in the version valid at the time the contract is concluded. The Provider continues to develop Eigen and may change features as long as the agreed services of a plan are maintained.
+
+4. Preise und Mindestabnahme
+  4. Prices and minimum quantity
+
+Alle Preise sind Bruttopreise und enthalten die gesetzliche Umsatzsteuer. Bezahlte Tarife kosten einen Betrag pro Person und Monat. Als Person zählt jedes Konto mit Zugang zum Workspace.
+  All prices are gross prices and include statutory VAT. Paid plans cost an amount per person per month. Every account with access to Workspace counts as a person.
+
+Pro wird für mindestens 5 Personen berechnet und kostet höchstens 200 € pro Workspace und Monat.
+  Pro is billed for at least 5 people and costs no more than €200 per workspace per month.
+
+Business wird für mindestens 10 Personen berechnet.
+  Business is billed for at least 10 people.
+
+Kostenlos ist für bis zu 5 Personen ohne Entgelt nutzbar.
+  Free can be used by up to 5 people at no charge.
+
+5. Abrechnung und Zahlung
+  5. Billing and payment
+
+Abgerechnet wird monatlich im Voraus. Bezahlt wird über den Zahlungsdienstleister Stripe, per Kreditkarte, SEPA-Lastschrift oder einer der beim Bezahlen angebotenen Wallets wie Apple Pay oder Google Pay. Kommen Personen dazu, wird der Betrag anteilig für den laufenden Abrechnungszeitraum berechnet. Fallen Personen weg, sinkt der Betrag ab dem nächsten Zeitraum. Die Rechnung kommt per E-Mail.
+  Billing is monthly in advance. Payment is made through the payment provider Stripe, by credit card, SEPA direct debit or one of the wallets offered at checkout, such as Apple Pay or Google Pay. If people are added, the amount is charged pro rata for the current billing period. If people are removed, the amount decreases from the next period. The invoice is sent by email.
+
+6. Laufzeit, Tarifwechsel und Kündigung
+  6. Term, change of plan and cancellation
+
+Kostenlos läuft unbefristet und lässt sich jederzeit beenden. Bezahlte Tarife laufen einen Monat und verlängern sich jeweils um diesen Zeitraum, wenn sie nicht bis zum Ende des Zeitraums gekündigt werden. Gekündigt wird im Konto oder per E-Mail an
+  Free runs indefinitely and can be ended at any time. Paid plans run for one month and renew for the same period unless canceled by the end of the period. Cancel in your account or by email to
+
+. Ein Wechsel in einen größeren Tarif gilt sofort, ein Wechsel in einen kleineren ab dem nächsten Zeitraum.
+  . A change to a larger plan takes effect immediately, a change to a smaller one from the next period.
+
+Nach dem Vertragsende bleiben die Daten 30 Tage zum Export abrufbar und werden danach gelöscht.
+  After the contract ends, the data remains available for export for 30 days and is then deleted.
+
+7. Faire Nutzung
+  7. Fair use
+
+Speicher und Leistung eines Tarifs sind für Apps und Services in Eigen bestimmt. Nicht erlaubt sind insbesondere das Schürfen von Kryptowährungen, der Weiterverkauf der Leistung als allgemeiner Rechen- oder Speicherdienst, massenhafter Versand unerwünschter Mails, Angriffe auf andere Systeme und rechtswidrige Inhalte. Bei einem Verstoß weist der Anbieter darauf hin und setzt eine Frist. Bei schweren Verstößen oder Gefahr für andere Kunden darf er den Zugang sofort sperren.
+  The storage and power of a plan are intended for apps and services in Eigen. In particular, the following are not permitted: mining cryptocurrencies, reselling the power as a general computing or storage service, sending unsolicited bulk email, attacks on other systems, and unlawful content. In the event of a violation, the Provider points it out and sets a deadline. In the event of serious violations or danger to other customers, it may block access immediately.
+
+8. Datensicherung und Verfügbarkeit
+  8. Backups and availability
+
+Backups sind in jedem Tarif enthalten. Eine bestimmte Verfügbarkeit sagt der Anbieter nur in einem Einzelvertrag zu.
+  Backups are included in every plan. The Provider only guarantees a specific availability in an individual contract.
+
+9. Daten und Datenschutz
+  9. Data and privacy
+
+Die Daten in Eigen gehören den Kunden. Der Anbieter verarbeitet sie nur, um die Leistungen zu erbringen. Für Unternehmen, die personenbezogene Daten in Eigen verarbeiten, schließt der Anbieter einen Vertrag zur Auftragsverarbeitung nach Art. 28 DSGVO, siehe
+  The data in Eigen belongs to the customers. The Provider processes it only to provide the services. With businesses that process personal data in Eigen, the Provider concludes a data processing agreement under Art. 28 GDPR, see
+
+. Wie der Anbieter selbst mit Daten umgeht, steht unter{' '}
+  . How the Provider itself handles data is described under{' '}
+
+10. Haftung
+  10. Liability
+
+Der Anbieter haftet unbeschränkt bei Vorsatz und grober Fahrlässigkeit, bei Verletzung von Leben, Körper oder Gesundheit und nach dem Produkthaftungsgesetz. Bei leichter Fahrlässigkeit haftet er nur für die Verletzung wesentlicher Vertragspflichten und begrenzt auf den vertragstypischen, vorhersehbaren Schaden. Im Übrigen ist die Haftung ausgeschlossen.
+  The Provider is liable without limitation for intent and gross negligence, for injury to life, body or health, and under the German Product Liability Act. For slight negligence, it is liable only for the breach of essential contractual obligations and limited to the foreseeable damage typical for this type of contract. Otherwise, liability is excluded.
+
+11. Widerrufsbelehrung für Verbraucher
+  11. Right of withdrawal for consumers
+
+<strong>Widerrufsrecht</strong>
+  <strong>Right of withdrawal</strong>
+
+Sie haben das Recht, binnen vierzehn Tagen ohne Angabe von Gründen diesen Vertrag zu widerrufen. Die Widerrufsfrist beträgt vierzehn Tage ab dem Tag des Vertragsabschlusses.
+  You have the right to withdraw from this contract within 14 days without giving any reason. The withdrawal period will expire after 14 days from the day of the conclusion of the contract.
+
+Um Ihr Widerrufsrecht auszuüben, müssen Sie uns (
+  To exercise the right of withdrawal, you must inform us (
+
+, E-Mail:
+  , email:
+
+) mittels einer eindeutigen Erklärung (z. B. ein mit der Post versandter Brief oder eine E-Mail) über Ihren Entschluss, diesen Vertrag zu widerrufen, informieren. Sie können dafür das unten stehende Muster-Widerrufsformular verwenden, das jedoch nicht vorgeschrieben ist. Zur Wahrung der Widerrufsfrist reicht es aus, dass Sie die Mitteilung über die Ausübung des Widerrufsrechts vor Ablauf der Widerrufsfrist absenden.
+  ) of your decision to withdraw from this contract by an unequivocal statement (e.g. a letter sent by post or an email). You may use the model withdrawal form below, but it is not obligatory. To meet the withdrawal deadline, it is sufficient for you to send your communication concerning your exercise of the right of withdrawal before the withdrawal period has expired.
+
+<strong>Folgen des Widerrufs</strong>
+  <strong>Effects of withdrawal</strong>
+
+Wenn Sie diesen Vertrag widerrufen, haben wir Ihnen alle Zahlungen, die wir von Ihnen erhalten haben, unverzüglich und spätestens binnen vierzehn Tagen ab dem Tag zurückzuzahlen, an dem die Mitteilung über Ihren Widerruf dieses Vertrags bei uns eingegangen ist. Für diese Rückzahlung verwenden wir dasselbe Zahlungsmittel, das Sie bei der ursprünglichen Transaktion eingesetzt haben, es sei denn, mit Ihnen wurde ausdrücklich etwas anderes vereinbart; in keinem Fall werden Ihnen wegen dieser Rückzahlung Entgelte berechnet.
+  If you withdraw from this contract, we shall reimburse to you all payments received from you, without undue delay and in any event not later than 14 days from the day on which we are informed about your decision to withdraw from this contract. We will carry out such reimbursement using the same means of payment as you used for the initial transaction, unless you have expressly agreed otherwise; in any event, you will not incur any fees as a result of such reimbursement.
+
+Haben Sie verlangt, dass die Dienstleistungen während der Widerrufsfrist beginnen sollen, so haben Sie uns einen angemessenen Betrag zu zahlen, der dem Anteil der bis zu dem Zeitpunkt, zu dem Sie uns von der Ausübung des Widerrufsrechts hinsichtlich dieses Vertrags unterrichten, bereits erbrachten Dienstleistungen im Vergleich zum Gesamtumfang der im Vertrag vorgesehenen Dienstleistungen entspricht.
+  If you requested to begin the performance of services during the withdrawal period, you shall pay us an amount which is in proportion to what has been provided until you have communicated us your withdrawal from this contract, in comparison with the full coverage of the contract.
+
+<strong>Muster-Widerrufsformular</strong>
+  <strong>Model withdrawal form</strong>
+
+(Wenn Sie den Vertrag widerrufen wollen, dann füllen Sie bitte dieses Formular aus und senden Sie es zurück.)
+  (Complete and return this form only if you wish to withdraw from the contract.)
+
+Hiermit widerrufe(n) ich/wir (*) den von mir/uns (*) abgeschlossenen Vertrag über die Erbringung der folgenden Dienstleistung (*)
+  I/We (*) hereby give notice that I/We (*) withdraw from my/our (*) contract for the provision of the following service (*)
+
+Bestellt am (*)
+  Ordered on (*)
+
+Name des/der Verbraucher(s)
+  Name of consumer(s)
+
+Anschrift des/der Verbraucher(s)
+  Address of consumer(s)
+
+Unterschrift des/der Verbraucher(s) (nur bei Mitteilung auf Papier)
+  Signature of consumer(s) (only if this form is notified on paper)
+
+Datum
+  Date
+
+(*) Unzutreffendes streichen.
+  (*) Delete as appropriate.
+
+12. Änderungen
+  12. Changes
+
+Der Anbieter kann diese Bedingungen und die Preise mit einer Frist von sechs Wochen ändern. Die Änderung wird per E-Mail angekündigt. Wer nicht einverstanden ist, kann bis zum Wirksamwerden ohne Kosten kündigen.
+  The Provider may change these terms and the prices with six weeks’ notice. The change is announced by email. If you do not agree, you can cancel free of charge until it takes effect.
+
+13. Schlussbestimmungen
+  13. Final provisions
+
+Es gilt deutsches Recht unter Ausschluss des UN-Kaufrechts. Bei Verbrauchern gilt diese Rechtswahl nur, soweit zwingende Vorschriften ihres Wohnsitzstaats nicht entgegenstehen. Gerichtsstand für Kaufleute ist der Sitz des Anbieters. Der Anbieter ist nicht verpflichtet und nicht bereit, an einem Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.
+  German law applies, excluding the UN Convention on Contracts for the International Sale of Goods. For consumers, this choice of law only applies insofar as mandatory provisions of their country of residence do not conflict with it. The place of jurisdiction for merchants is the Provider’s registered office. The Provider is neither obliged nor willing to take part in dispute resolution proceedings before a consumer arbitration board.
+
+Vertrag zur Auftragsverarbeitung nach Art. 28 DSGVO
+  Data processing agreement under Art. 28 GDPR
+
+1. Gegenstand und Geltung
+  1. Subject and scope
+
+Dieser Vertrag regelt, wie der Anbieter personenbezogene Daten im Auftrag des Kunden verarbeitet, wenn der Kunde Eigen nutzt. Er ist Teil der
+  This agreement governs how the Provider processes personal data on behalf of the Customer when the Customer uses Eigen. It is part of the
+
+und gilt für Unternehmen mit dem Vertragsschluss, ohne gesonderte Unterschrift. Er läuft so lange wie der Vertrag über Eigen.
+  and applies to businesses from the conclusion of the contract, without a separate signature. It runs for as long as the contract for Eigen.
+
+2. Art, Zweck und Umfang
+  2. Nature, purpose and extent
+
+Der Anbieter betreibt Eigen für den Kunden: Konten und Anmeldung, E-Mail, Dateien, Dokumente, Kalender, Anrufe, installierte Apps, Backups und Updates. Er verarbeitet die Daten nur dafür und nur so lange, wie der Kunde Eigen nutzt.
+  The Provider runs Eigen for the Customer: accounts and login, email, files, documents, calendars, calls, installed apps, backups and updates. It processes the data only for this purpose and only for as long as the Customer uses Eigen.
+
+Betroffen sind alle Daten, die der Kunde und seine Nutzer in Eigen speichern, zum Beispiel Namen, Kontaktdaten, Inhalte von Mails und Dateien, Termine und Protokolle der Anmeldung. Betroffene Personen sind vor allem Beschäftigte, Kunden, Lieferanten und andere Kontakte des Kunden.
+  This covers all data that the Customer and its users store in Eigen, for example names, contact details, contents of emails and files, appointments and login records. The data subjects are mainly the Customer’s employees, customers, suppliers and other contacts.
+
+3. Weisungen
+  3. Instructions
+
+Der Anbieter verarbeitet die Daten nur nach Weisung des Kunden. Weisungen sind dieser Vertrag und die Einstellungen, die der Kunde in Eigen vornimmt, etwa welche Apps laufen und welche KI mitlesen darf. Hält der Anbieter eine Weisung für rechtswidrig, sagt er das dem Kunden sofort.
+  The Provider processes the data only on the Customer’s instructions. The instructions are this agreement and the settings the Customer makes in Eigen, such as which apps run and which AI may read along. If the Provider considers an instruction unlawful, it informs the Customer immediately.
+
+4. Ort der Verarbeitung
+  4. Place of processing
+
+Eigen läuft in Rechenzentren in Deutschland. Daten verlassen die Europäische Union nur, wenn der Kunde einen Dienst außerhalb einschaltet (Punkt 6).
+  Eigen runs in data centers in Germany. Data only leaves the European Union if the Customer turns on a service outside it (section 6).
+
+5. Vertraulichkeit und Sicherheit
+  5. Confidentiality and security
+
+Wer beim Anbieter Zugriff auf Daten hat, ist zur Vertraulichkeit verpflichtet. Der Anbieter trifft technische und organisatorische Maßnahmen nach Art. 32 DSGVO, unter anderem:
+  Anyone at the Provider with access to data is bound to confidentiality. The Provider takes technical and organizational measures under Art. 32 GDPR, including:
+
+Verschlüsselung bei der Übertragung und auf den Datenträgern,
+  encryption in transit and at rest,
+
+Zugriff nur für Personen, die ihn für den Betrieb brauchen, mit Protokoll,
+  access only for people who need it for operations, with a log,
+
+tägliche Backups an einem zweiten Standort in Deutschland,
+  daily backups at a second location in Germany,
+
+Sicherheitsupdates automatisch und zeitnah,
+  automatic and prompt security updates,
+
+getrennte Daten je Kunde.
+  separate data for each customer.
+
+6. Unterauftragsverarbeiter
+  6. Subprocessors
+
+Der Kunde ist einverstanden, dass der Anbieter diese Unterauftragsverarbeiter einsetzt. Neue kündigt der Anbieter vier Wochen vorher per E-Mail an; der Kunde kann aus wichtigem Grund widersprechen.
+  The Customer agrees that the Provider uses these subprocessors. The Provider announces new ones by email four weeks in advance; the Customer may object for good cause.
+
+: Rechenzentrum in Deutschland, immer.
+  : data center in Germany, always.
+
+Anthropic (Claude), OpenAI (ChatGPT), Mistral AI (Le Chat): nur, wenn der Kunde den Dienst für den Assistenten einschaltet, und nur für die Inhalte, die der Assistent dafür weitergibt.
+  Anthropic (Claude), OpenAI (ChatGPT), Mistral AI (Le Chat): only if the Customer turns on the service for the assistant, and only for the content the assistant passes on for it.
+
+7. Unterstützung des Kunden
+  7. Supporting the Customer
+
+Der Anbieter hilft dem Kunden, Anfragen betroffener Personen zu beantworten (Auskunft, Berichtigung, Löschung, Übertragung), und unterstützt ihn bei Datenschutz-Folgenabschätzungen. Eine Verletzung des Schutzes personenbezogener Daten meldet er dem Kunden unverzüglich, spätestens nach 24 Stunden.
+  The Provider helps the Customer answer requests from data subjects (access, correction, erasure, portability) and supports it with data protection impact assessments. It reports a personal data breach to the Customer without undue delay, no later than after 24 hours.
+
+8. Nachweise und Kontrollen
+  8. Evidence and audits
+
+Der Anbieter gibt dem Kunden auf Anfrage die Informationen, die nötig sind, um die Einhaltung dieses Vertrags nachzuweisen. Kontrollen vor Ort sind nach Absprache mit angemessener Vorlaufzeit möglich.
+  On request, the Provider gives the Customer the information needed to demonstrate compliance with this agreement. On-site audits are possible by arrangement with reasonable notice.
+
+9. Ende der Verarbeitung
+  9. End of processing
+
+Nach Vertragsende kann der Kunde seine Daten noch 30 Tage exportieren. Danach löscht der Anbieter sie, auch in den Backups, soweit keine gesetzliche Pflicht zur Aufbewahrung besteht.
+  After the contract ends, the Customer can still export its data for 30 days. After that, the Provider deletes it, including from the backups, unless there is a legal obligation to retain it.
+
+Als PDF
+  As a PDF
+
+Wer den Vertrag unterschrieben für die eigenen Unterlagen braucht, bekommt ihn per E-Mail an{' '}
+  If you need a signed copy of the agreement for your records, request it by email from{' '}

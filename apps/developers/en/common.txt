@@ -1,0 +1,8 @@
+Katalog
+  Catalog
+
+Dateien
+  Files
+
+acme/zeiterfassung
+  acme/time-tracking

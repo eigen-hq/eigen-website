@@ -1,0 +1,12 @@
+---
+/**
+ * Dieselbe Seite in der anderen Sprache (scripts/language.ts hält Seite und Kapitel nach). Kein
+ * Umleiten nach der Browsersprache: Wer einem Link folgt, bekommt die Seite, die dahinter steht.
+ */
+import { counterpart } from '@eigen/words/paths';
+import { other } from '../data/lang';
+
+const path = Astro.url.pathname.replace(/(.)\/$/, '$1');
+---
+
+<a href={counterpart(path)} lang={other} hreflang={other} data-language data-astro-reload>English</a>

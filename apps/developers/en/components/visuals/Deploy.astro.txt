@@ -1,0 +1,41 @@
+Image bauen
+  Build image
+
+Pakete prüfen
+  Check packages
+
+Postgres anlegen
+  Create Postgres
+
+Login einrichten
+  Set up login
+
+Zertifikat holen
+  Get certificate
+
+Mo
+  Mon
+
+Di
+  Tue
+
+Mi
+  Wed
+
+Do
+  Thu
+
+Fr
+  Fri
+
+Dateien im Repository
+  Files in the repository
+
+Was Eigen erledigt
+  What Eigen does
+
+zeit.firma.de
+  time.acme.com
+
+Diese Woche
+  This week

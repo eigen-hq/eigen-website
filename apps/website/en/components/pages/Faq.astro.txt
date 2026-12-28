@@ -1,0 +1,8 @@
+FAQ: häufige Fragen zu Eigen
+  FAQ: common questions about Eigen
+
+Fragen und Antworten durchsuchen
+  Search questions and answers
+
+Suche leeren
+  Clear search

@@ -8,6 +8,8 @@ import jakartaLatin from '@fontsource-variable/plus-jakarta-sans/files/plus-jaka
 import { ClientRouter } from 'astro:transitions';
 import { getImage } from 'astro:assets';
 import ogSource from '../assets/og-image.png';
+import { counterpart } from '@eigen/words/paths';
+import { homePath, lang, other } from '../data/lang';
 import logoMark from '@eigen/brand/logo-mark.svg';
 
 interface Props {
@@ -24,14 +26,16 @@ const { title = 'Eigen', description = '', index = true } = Astro.props;
 const site = Astro.site ?? Astro.url;
 const path = Astro.url.pathname.replace(/(.)\/$/, '$1');
 const canonical = new URL(path, site).href;
+// Dieselbe Seite in der anderen Sprache; wer keine von beiden spricht, bekommt die englische (x-default).
+const translated = new URL(counterpart(path), site).href;
 // Vorschaubild (1200 × 630): Aufnahme der Startseite, Foto mit Logo und dem Wortrad um „Dein Eigen Platform“.
 const ogImage = await getImage({ src: ogSource, width: 1200, height: 630, format: 'jpg', quality: 85 });
 const ogImageUrl = new URL(ogImage.src, site).href;
 // Strukturierte Daten nur auf Home: wer hinter der Seite steht (Name, Adresse, Logo).
 const structured =
-	path === '/'
+	path === homePath
 		? JSON.stringify([
-				{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'Eigen', url: new URL('/', site).href },
+				{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'Eigen', url: canonical, inLanguage: lang },
 				{
 					'@context': 'https://schema.org',
 					'@type': 'Organization',
@@ -47,7 +51,7 @@ const structured =
 ---
 
 <!doctype html>
-<html lang="de">
+<html lang={lang}>
 	<head>
 		<meta charset="utf-8" />
 		<!-- Zoomen mit zwei Fingern bleibt erlaubt: Wer schlecht sieht, braucht es (WCAG 1.4.4). Beim
@@ -59,9 +63,18 @@ const structured =
 		<meta name="description" content={description} />
 		{!index && <meta name="robots" content="noindex" />}
 		<link rel="canonical" href={canonical} />
+		{
+			index && (
+				<>
+					<link rel="alternate" hreflang={lang} href={canonical} />
+					<link rel="alternate" hreflang={other} href={translated} />
+					<link rel="alternate" hreflang="x-default" href={lang === 'en' ? canonical : translated} />
+				</>
+			)
+		}
 		<meta property="og:type" content="website" />
 		<meta property="og:site_name" content="Eigen" />
-		<meta property="og:locale" content="de_DE" />
+		<meta property="og:locale" content={lang === 'en' ? 'en_US' : 'de_DE'} />
 		<meta property="og:title" content={title} />
 		<meta property="og:description" content={description} />
 		<meta property="og:url" content={canonical} />
@@ -69,7 +82,7 @@ const structured =
 		<meta property="og:image:width" content="1200" />
 		<meta property="og:image:height" content="630" />
 		<meta property="og:image:alt" content="Eigen: „Dein Eigen Platform“ über grüner Hügellandschaft, darüber und darunter Management, Code, Agent, Workspace, Cloud und Mail" />
-		<link rel="alternate" type="text/plain" href="/llms.txt" title="Zusammenfassung für KI-Assistenten" />
+		<link rel="alternate" type="text/plain" href={lang === 'en' ? '/en/llms.txt' : '/llms.txt'} title="Zusammenfassung für KI-Assistenten" />
 		<meta name="twitter:card" content="summary_large_image" />
 		{structured && <script type="application/ld+json" set:html={structured} />}
 		<link rel="preload" href={jakartaLatin} as="font" type="font/woff2" crossorigin />

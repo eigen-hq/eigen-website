@@ -17,6 +17,7 @@ import { onPage } from './page';
 import { mailMotion, type MailMotion } from './mail-motion';
 import { waitlistEmailKey, waitlistPath } from '../data/launch';
 import { apiBase } from '../data/api';
+import { lang } from '../data/lang';
 import { contactEmail } from '../data/contact';
 import { track, trackOnce } from './analytics';
 
@@ -162,7 +163,7 @@ async function join(form: HTMLFormElement, value: string) {
 		const res = await fetch(`${apiBase}/api/waitlist`, {
 			method: 'POST',
 			headers: { 'Content-Type': 'application/json' },
-			body: JSON.stringify({ email: value, plan }),
+			body: JSON.stringify({ email: value, plan, lang }),
 		});
 		code = res.status;
 	} catch {

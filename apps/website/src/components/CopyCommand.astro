@@ -1,5 +1,6 @@
 ---
 import Icon from '@eigen/brand/Icon.astro';
+import { homePath } from '../data/lang';
 
 interface Props {
 	command: string;
@@ -8,7 +9,7 @@ interface Props {
 }
 
 // Eigene Seite unter eigener Domain (apps/developers); lokal ihr Dev-Server (.env.development).
-const developers = import.meta.env.PUBLIC_DEVELOPERS_URL ?? 'https://developer.eigen-platform.com';
+const developers = new URL(homePath, import.meta.env.PUBLIC_DEVELOPERS_URL ?? 'https://developer.eigen-platform.com').href;
 const { command, href = developers } = Astro.props;
 ---
 

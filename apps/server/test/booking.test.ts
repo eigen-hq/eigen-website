@@ -5,6 +5,7 @@
  */
 import { afterAll, beforeAll, expect, test } from 'bun:test';
 import { createServer } from 'node:net';
+import { inLanguage } from '../src/language';
 
 const databaseUrl = process.env.TEST_DATABASE_URL;
 const run = databaseUrl ? test : test.skip;
@@ -137,10 +138,13 @@ run('die Zelle bucht selbst, bis zum Budget', async () => {
 	expect((await book('request-1')).status).toBe(409);
 	const { id: b } = (await call('cell', 'POST', 'budget', { return: 'https://console.acme.example/machines' })).body;
 	expect((await page(`/buchen?b=${b}`)).text).toContain('Die Plattform bucht selbst');
-	await page('/buchen', { b, email: 'anna@acme.example', size: 'm' });
+	await inLanguage('en', () => page('/buchen', { b, email: 'anna@acme.example', size: 'm' }));
+	expect(mails.at(-1)!.text).toContain('Budget for your platform');
 	expect((await page(link().pathname + link().search)).text).toContain('Budget verbindlich festlegen');
+	const english = (await inLanguage('en', () => page(link().pathname + link().search))).text;
+	for (const text of ['<html lang="en">', 'Set budget', 'up to €59 per month', '/en/legal#terms']) expect(english).toContain(text);
 	expect((await book('request-1')).status).toBe(409);
-	await page('/buchen/bestellen', { b, t: link().searchParams.get('t')! });
+	await inLanguage('en', () => page('/buchen/bestellen', { b, t: link().searchParams.get('t')! }));
 	expect((await call('cell', 'GET', 'machines')).body.budget).toEqual({ limit: 59, used: 0, currency: 'EUR' });
 
 	// Dieselbe Kennung ist dieselbe Bestellung, auch gleichzeitig; mehr als das Budget geht nicht.
@@ -152,7 +156,8 @@ run('die Zelle bucht selbst, bis zum Budget', async () => {
 	expect(now.budget.used).toBe(59);
 	expect(now.machines.filter((m: { state: string }) => m.state !== 'ended')).toMatchObject([{ name: 'acme-3', state: 'booked' }]);
 	expect(mails).toHaveLength(before + 1);
-	expect(mails.at(-1)!.text).toContain('dazugebucht');
+	// Bucht die Plattform später selbst, schreibt sie in der Sprache, in der das Budget festgelegt wurde.
+	expect(mails.at(-1)!.text).toContain('so it booked another server');
 
 	expect((await call('cell', 'DELETE', 'budget')).status).toBe(200);
 	expect((await call('cell', 'GET', 'machines')).body.budget).toBeUndefined();
@@ -160,6 +165,19 @@ run('die Zelle bucht selbst, bis zum Budget', async () => {
 	expect((await call('hosting', 'DELETE', 'cells/acme')).status).toBe(200);
 	expect((await call('cell', 'GET', 'machines')).status).toBe(401);
 	await cells.pruneBookings();
+});
+
+run('wer sich auf Englisch einträgt, bleibt auf Englisch', async () => {
+	await sql`DELETE FROM waitlist WHERE email = 'sam@example.com'`;
+	const { api } = await import('../src/api');
+	const ask = (path: string, init?: RequestInit) => api(new Request(base + path, init), new URL(base + path), '192.0.2.7');
+	const joined = await ask('/api/waitlist', { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: base }, body: JSON.stringify({ email: 'sam@example.com', plan: 'pro', lang: 'en' }) });
+	expect(joined.status).toBe(200);
+	expect(mails.at(-1)!.text).toContain('Click this link');
+	const links = [...mails.at(-1)!.text.matchAll(/https:\/\/eigen\.test(\/api\/waitlist\/\S+?)(?=["\s>])/g)].map((m) => m[1]!);
+	const to = async (part: string) => (await ask(links.find((l) => l.includes(part))!)).headers.get('Location');
+	expect(await to('confirm')).toMatch(/^\/en\/waitlist\?bestaetigt=/);
+	expect(await to('leave')).toMatch(/^\/en\/waitlist\?austragen=/);
 });
 
 run('ein Release läuft erst bei uns, dann bei den Kunden, und hält an, wenn es irgendwo zurückgeht', async () => {

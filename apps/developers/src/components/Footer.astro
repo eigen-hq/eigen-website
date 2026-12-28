@@ -8,6 +8,8 @@
 import { getImage } from 'astro:assets';
 import heroPhoto from '@eigen/brand/photos/hero-photo.jpg';
 import Icon from '@eigen/brand/Icon.astro';
+import { counterpart } from '@eigen/words/paths';
+import { homePath, other } from '../../../website/src/data/lang';
 import { website, legalLinks } from '../lib/links';
 
 interface Props {
@@ -46,6 +48,7 @@ const meadow = await getImage({ src: heroPhoto, width: 480, format: 'webp' });
 			<div class="col">
 				<h2>Rechtliches</h2>
 				{legalLinks.map((l) => <a href={l.href}>{l.label}</a>)}
+				<a href={counterpart(homePath)} lang={other} hreflang={other}>English</a>
 			</div>
 		</nav>
 		<!-- Platzhalter: hier zeichnet art.ts das Zeichen auf die Fläche dahinter. -->

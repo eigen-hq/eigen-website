@@ -14,6 +14,7 @@ COPY package.json bun.lock ./
 COPY apps/website/package.json apps/website/
 COPY apps/developers/package.json apps/developers/
 COPY packages/brand/package.json packages/brand/
+COPY packages/words/package.json packages/words/
 COPY apps/server/package.json apps/server/
 RUN bun install --frozen-lockfile
 COPY . .

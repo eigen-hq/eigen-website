@@ -1,0 +1,32 @@
+Passwörter sicher im Team teilen
+  Share passwords securely in the team
+
+Kunden buchen selbst einen Termin
+  Let customers book appointments
+
+Website und Newsletter
+  Website and newsletter
+
+Belege und Dokumente, durchsuchbar
+  Receipts and documents, searchable
+
+Umfragen und Formulare
+  Surveys and forms
+
+Katalog: Apps mit einem Klick hinzufügen
+  Catalog: add apps with one click
+
+Im Katalog suchen
+  Search the catalog
+
+Hinzugefügt
+  Added
+
+Hinzufügen
+  Add
+
+Und tausende weitere Open-Source-Apps
+  And thousands more open source apps
+
+Weitere Apps im Katalog: ${more.map((m) => m.name).join(', ')}
+  More apps in the catalog: ${more.map((m) => m.name).join(', ')}

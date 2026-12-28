@@ -1,0 +1,95 @@
+Herunterladen
+  Download
+
+Menü öffnen (Leertaste)
+  Open menu (space bar)
+
+Anmelden
+  Sign in
+
+Registrieren
+  Sign up
+
+Anmelden oder Registrieren
+  Sign in or sign up
+
+Rechtliches
+  Legal
+
+Bewegung anhalten
+  Pause motion
+
+Eingetragen
+  You’re in
+
+Austragen
+  Unsubscribe
+
+pro Person / Monat
+  per person / month
+
+Keine passende Frage gefunden
+  No matching question
+
+Für Entwickler
+  For developers
+
+Kontakt
+  Contact
+
+Datenschutz
+  Privacy
+
+Kommt bald
+  Coming soon
+
+Kostenlos
+  Free
+
+<em>@eigen-mail</em> Adresse
+  <em>@eigen-mail</em> address
+
+100 GB Speicher für den Workspace
+  100 GB of storage for Workspace
+
+Ersparnis
+  Savings
+
+AGB
+  Terms
+
+Dokumente, gemeinsam geschrieben
+  Documents, written together
+
+Präsentationen, gemeinsam bearbeitet
+  Presentations, edited together
+
+PDFs und Formulare, gemeinsam ausgefüllt
+  PDFs and forms, filled in together
+
+Impressum
+  Imprint
+
+Warteliste
+  Waitlist
+
+Preise
+  Pricing
+
+AVV
+  DPA
+
+An
+  To
+
+Heute
+  Today
+
+Partner
+  Partners
+
+Partner werden
+  Become a partner
+
+Assistent
+  Assistant

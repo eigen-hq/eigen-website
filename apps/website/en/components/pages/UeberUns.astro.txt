@@ -1,0 +1,89 @@
+Mitgründer
+  Co-founder
+
+Ich gestalte und baue Software, bei der zählt, wer sie nutzt und was sich damit erreichen lässt, ob Mensch oder Agent. Gelernt habe ich das in Web-Projekten für Unternehmen, vom ersten Entwurf bis in den Betrieb.
+  I design and build software that is about who uses it and what they can achieve with it, whether human or agent. I learned that in web projects for companies, from first draft to running system.
+
+Ich habe Unternehmen auf dem Weg in die Cloud beraten und ihre Infrastruktur betrieben. Heute baue ich KI-Agenten und Werkzeuge, die Arbeit verschwinden lassen, für Menschen genauso wie für andere Agenten.
+  I advised companies on their way to the cloud and ran their infrastructure. Today I build AI agents and tools that make work disappear, for people as well as for other agents.
+
+Offen
+  Open
+
+Platform und Workspace sind Open Source, jede Zeile liegt öffentlich auf GitHub.
+  Platform and Workspace are open source, every line is public on GitHub.
+
+Selbst betrieben kostet Eigen nichts, und der Plan Kostenlos läuft ohne Ablaufdatum.
+  Self-hosted, Eigen costs nothing, and the Free plan has no expiry date.
+
+Mitnehmbar
+  Portable
+
+Alle Daten lassen sich jederzeit exportieren. Mit dem offenen Code läuft Eigen auch auf eigenen Servern weiter.
+  You can export all your data at any time. With the open code, Eigen keeps running on your own servers.
+
+Keine Werbung, kein Handel mit Daten. Geld verdienen wir nur mit dem Betrieb.
+  No ads, no trading in data. We only make money from running Eigen.
+
+Zusammen gegründet: Platform und Workspace, offen auf GitHub
+  Founded together: Platform and Workspace, public on GitHub
+
+Verein
+  Student consultancy
+
+Die IT des Vereins mit aufgebaut, einer von uns als IT-Vorstand: Infrastruktur, Slack-Relayboard, Mitglieder- und Dokumentenverwaltung
+  Helped build the consultancy’s IT, one of us as board member for IT: infrastructure, a Slack relay board, member and document management
+
+Beratung
+  Consulting
+
+Eigene Beratungsprojekte bei Unternehmen geführt, vom Verein vermittelt, beide parallel mit eigener GbR
+  Ran our own consulting projects at companies, arranged through the student consultancy, each of us with his own partnership
+
+Webanwendungen für Kunden entwickelt, im selben Team
+  Built web applications for clients, on the same team
+
+Studium
+  University
+
+Wirtschaftsingenieurwesen studiert, beide mit Schwerpunkt IT
+  Studied industrial engineering and management, both with a focus on IT
+
+Technische Universität Berlin
+  Technical University of Berlin
+
+Software in eigener Hand
+  Software in your own hands
+
+Software gehört denen, die sie nutzen.
+  Software belongs to the people who use it.
+
+Heute mieten kleine Firmen ihre IT bei wenigen großen Anbietern. Die Daten liegen dort, Preise und Regeln bestimmen andere, und die übrige IT läuft nebenher mit.
+  Today, small companies rent their IT from a few large providers. That is where their data sits, others set the prices and the rules, and the rest of the IT gets done on the side.
+
+Wir wollen, dass jede Firma ihre eigene IT hat, so selbstverständlich wie ein eigenes Konto. Mit offener Software, die ihr gehört, und mit Agenten, die die Arbeit daran übernehmen statt einer IT-Abteilung.
+  We want every company to have its own IT, as naturally as it has its own bank account. With open software that belongs to it, and with agents that do the work instead of an IT department.
+
+Daran halten wir uns
+  What we stand by
+
+Zwei Entwickler aus Berlin
+  Two developers from Berlin
+
+Eigen entsteht in Berlin. Platform und Workspace bauen wir von Grund auf selbst, der Code liegt offen auf GitHub.
+  Eigen is made in Berlin. We build Platform and Workspace ourselves from the ground up, and the code is public on GitHub.
+
+Foto von ${person.name}
+  Photo of ${person.name}
+
+Unsere Geschichte als Team
+  Our story as a team
+
+Unsere Geschichte als Team, von heute zurück
+  Our story as a team, from today backwards
+
+Gemeinsam mit anderen
+  Together with others
+
+Dienstleister, App-Anbieter und Unterstützer, die Eigen mit uns voranbringen.
+  Service providers, app vendors and supporters who move Eigen forward with us.

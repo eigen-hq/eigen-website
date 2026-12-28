@@ -6,13 +6,14 @@
  */
 import type { HTMLAttributes } from 'astro/types';
 import Icon from '@eigen/brand/Icon.astro';
+import { homePath } from '../../data/lang';
 
 type Props = HTMLAttributes<'a'> & {
 	href?: string;
 	label?: string;
 };
 
-const { href = '/', label = 'Schließen', class: className, ...rest } = Astro.props;
+const { href = homePath, label = 'Schließen', class: className, ...rest } = Astro.props;
 ---
 
 <a class:list={['panel-close', className]} href={href} aria-label={label} {...rest}>

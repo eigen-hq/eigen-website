@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro';
+import { homePath } from '../../../website/src/data/lang';
 
 /**
  * llms.txt (llmstxt.org): kurze Zusammenfassung der Seite in Markdown für KI-Assistenten und
@@ -8,7 +9,7 @@ import type { APIRoute } from 'astro';
 const repo = 'https://github.com/eigen-hq/eigen-platform';
 
 export const GET: APIRoute = ({ site }) => {
-	const url = (path: string) => new URL(path, site).href;
+	const url = (path: string) => new URL(homePath + path.slice(1), site).href;
 	const body = `# Eigen für Entwickler
 
 > Eigen ist eine Plattform für die eigenen Apps einer Firma. Eine Datei im Repository der App (cell.yaml) beschreibt, was die App braucht: Login, Rollen, Mail, KI-Modelle, Datenbank, Speicher. Eigen richtet das beim Deploy ein, sichert es, hält es aktuell und überwacht es, gehostet in Deutschland oder auf dem eigenen Server. Plattform und Office sind Open Source unter AGPL.

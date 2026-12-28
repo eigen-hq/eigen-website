@@ -1,0 +1,23 @@
+mit ${t.title}, bis ${apps} Apps und Services
+  on ${t.title}, up to ${apps} apps and services
+
+kostenlos, bis 4 Apps und Services
+  on Free, up to 4 apps and services
+
+[rund ${euro(year)}]
+  [about ${euro(year)}]
+
+rund ${euro(year)}
+  about ${euro(year)}
+
+Personen
+  people
+
+1 bezahlte App oder Service
+  1 paid app or service
+
+${n} bezahlte Apps und Services
+  ${n} paid apps and services
+
+heute ${euro(Math.round(r.today))} im Monat, mit Eigen ${euro(r.eigen)}
+  ${euro(Math.round(r.today))} per month today, ${euro(r.eigen)} with Eigen

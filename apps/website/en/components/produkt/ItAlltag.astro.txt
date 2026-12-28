@@ -1,0 +1,59 @@
+Belege
+  Receipts
+
+Verträge
+  Contracts
+
+Personal
+  HR
+
+Backup fertig
+  Backup done
+
+14 Apps aktualisiert
+  14 apps updated
+
+Auf Lücken geprüft
+  Checked for vulnerabilities
+
+Geschichten aus dem Alltag, und wie Eigen sie erledigt
+  Everyday stories, and how Eigen handles them
+
+„Lena fängt Montag an. Bitte alles für sie einrichten.“
+  “Lena starts on Monday. Please set everything up for her.”
+
+Zugang zu Mail, Cloud, Writer, Passwörtern, Penpot und drei weiteren Apps
+  Access to Mail, Cloud, Writer, passwords, Penpot and three more apps
+
+„Jonas hat uns verlassen. Hat er noch Zugriff auf unsere Daten?“
+  “Jonas has left us. Can he still get to our data?”
+
+Kein Zugang mehr zu acht Apps
+  No more access to eight apps
+
+„Sieht die Steuerberaterin nur unsere Belege?“
+  “Does our tax advisor only see our receipts?”
+
+Gastzugang
+  Guest access
+
+kanzlei-roth.de, nur lesen
+  kanzlei-roth.de, view only
+
+„Wer kümmert sich um den Zugang zum Kundenportal?“
+  “Who looks after the login for the customer portal?”
+
+Kundenportal
+  Customer portal
+
+Passwort, verborgen
+  Password, hidden
+
+Mara verwaltet ihn, Lena nutzt ihn mit
+  Mara manages it, Lena can use it
+
+„Wer spielt eigentlich die Updates ein?“
+  “Who actually installs the updates?”
+
+„Nö, macht Eigen nachts.“
+  “No one. Eigen does it at night.”

@@ -1,4 +1,5 @@
 // Beim Bauen eingebettet (bun build), im Image liegt nur server.js.
+import { at, language, say } from './language';
 import logoSvg from '../../../packages/brand/logo-mark.svg' with { type: 'text' };
 
 export const escape = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -7,7 +8,7 @@ export const escape = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCode
  *  Fläche, weiße Karte mit Logo, Titel und grauer Unterzeile (mails.ts, Figma „Warteliste / Mail“). */
 export function page(title: string, hint: string, text: string, status = 200, action = '') {
 	return new Response(
-		`<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+		`<!doctype html><html lang="${language()}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><title>${escape(title)} | Eigen</title><link rel="icon" href="/favicon.svg?v=2">
 <style>
 *{box-sizing:border-box}
@@ -44,9 +45,9 @@ details{margin:8px 0 0}summary{padding:8px 0;font-size:.875rem;color:#666;cursor
 @media (prefers-reduced-motion:reduce){main{animation:none}button{transition:none}}
 @media (forced-colors:active){.size,button,.go{border:1px solid}.size:has(input:checked){outline:3px solid Highlight}}
 </style></head>
-<body><main><a class="logo" href="/" aria-label="Eigen – Startseite">${logoSvg}<span>Eigen</span></a>
+<body><main><a class="logo" href="${at('/')}" aria-label="${say('Eigen – Startseite', 'Eigen – Home')}">${logoSvg}<span>Eigen</span></a>
 <h1>${escape(title)}</h1><p class="hint">${escape(hint)}</p>${text && `<p class="text">${escape(text)}</p>`}${action}
-<p class="back"><a href="/">Zur Startseite</a></p></main></body></html>`,
+<p class="back"><a href="${at('/')}">${say('Zur Startseite', 'To the home page')}</a></p></main></body></html>`,
 		{ status, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer', 'X-Robots-Tag': 'noindex' } },
 	);
 }
@@ -54,7 +55,7 @@ details{margin:8px 0 0}summary{padding:8px 0;font-size:.875rem;color:#666;cursor
 /** Eine Adresse, die es nicht gibt. Nur wer eine Seite sehen will, bekommt eine; Bilder und Skripte reicht ein Wort. */
 export const notFound = (req: Request) =>
 	req.headers.get('Accept')?.includes('text/html')
-		? page('Diese Seite gibt es nicht', 'Vielleicht ist sie umgezogen.', 'In der Adresse steckt ein Tippfehler, oder der Link ist älter als die Seite. Von der Startseite geht es zu allem anderen.', 404)
-		: new Response('Nicht gefunden', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+		? page(say('Diese Seite gibt es nicht', 'This page doesn’t exist'), say('Vielleicht ist sie umgezogen.', 'It may have moved.'), say('In der Adresse steckt ein Tippfehler, oder der Link ist älter als die Seite. Von der Startseite geht es zu allem anderen.', 'There is a typo in the address, or the link is older than the page. The home page takes you to everything else.'), 404)
+		: new Response(say('Nicht gefunden', 'Not found'), { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
 
-export const broken = () => page('Das hat nicht geklappt', 'Der Fehler liegt bei uns.', 'Bitte in ein paar Minuten noch einmal versuchen.', 500);
+export const broken = () => page(say('Das hat nicht geklappt', 'That didn’t work'), say('Der Fehler liegt bei uns.', 'The problem is on our side.'), say('Bitte in ein paar Minuten noch einmal versuchen.', 'Try again in a few minutes.'), 500);

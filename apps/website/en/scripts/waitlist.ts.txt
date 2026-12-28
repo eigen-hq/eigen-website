@@ -1,0 +1,11 @@
+Bitte eine gültige Mail-Adresse eingeben.
+  Enter a valid email address.
+
+Gerade zu viele Versuche. Bitte in ein paar Minuten noch einmal.
+  Too many attempts right now. Try again in a few minutes.
+
+Die Warteliste ist gerade nicht erreichbar. Bitte später noch einmal versuchen oder an ${contactEmail} schreiben.
+  The waitlist can’t be reached right now. Try again later or write to ${contactEmail}.
+
+Der Link ist unvollständig. Bitte den ganzen Link aus der Mail öffnen.
+  The link is incomplete. Open the whole link from the email.

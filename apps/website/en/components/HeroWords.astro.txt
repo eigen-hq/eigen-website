@@ -1,0 +1,44 @@
+Dein Eigen
+  Your Eigen
+
+Produkte durchblättern
+  Browse products
+
+Menü durchblättern
+  Browse menu
+
+im Store öffnen
+  open in store
+
+für
+  for
+
+öffnen
+  open
+
+Hauptmenü
+  Main menu
+
+Pfeil nach oben und unten dreht, Enter öffnet.
+  Up and down arrows turn the wheel, Enter opens.
+
+Pfeil nach oben und unten wählt, Pfeil nach rechts führt zu den Kapiteln, Enter öffnet.
+  Up and down arrows select, right arrow goes to the chapters, Enter opens.
+
+Pfeil nach oben und unten wechselt die Seite.
+  Up and down arrows switch the page.
+
+Pfeil nach oben und unten wählt, Pfeil nach rechts führt zu den Fassungen${osTrack?.querySelector('a[href]') ? ', Enter lädt herunter' : ''}.
+  Up and down arrows select, right arrow goes to the versions${osTrack?.querySelector('a[href]') ? ', Enter downloads' : ''}.
+
+${nameOf(w.els[activeIndex(w)])}, ${activeIndex(w) + 1} von ${total}
+  ${nameOf(w.els[activeIndex(w)])}, ${activeIndex(w) + 1} of ${total}
+
+Zurück zu den Produkten
+  Back to products
+
+Menü schließen (Leertaste)
+  Close menu (space bar)
+
+Betriebssystem wählen
+  Choose operating system

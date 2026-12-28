@@ -1,0 +1,11 @@
+Start
+  Home
+
+Menü
+  Menu
+
+Konto
+  Account
+
+Konto und Sprache
+  Account and language

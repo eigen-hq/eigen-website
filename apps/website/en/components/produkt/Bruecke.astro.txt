@@ -1,0 +1,2 @@
+Workspace läuft auf Platform: dieselben Konten, derselbe Login
+  Workspace runs on Platform: the same accounts, the same login

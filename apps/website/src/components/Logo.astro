@@ -7,6 +7,7 @@
  * beim Seitenwechsel bleibt es einfach stehen.
  */
 import LogoMark from '@eigen/brand/logo-mark.svg';
+import { homePath } from '../data/lang';
 
 interface Props {
 	class?: string;
@@ -15,7 +16,7 @@ interface Props {
 const { class: className } = Astro.props;
 ---
 
-<a class:list={['logo', className]} href="/" aria-label="Eigen – Startseite">
+<a class:list={['logo', className]} href={homePath} aria-label="Eigen – Startseite">
 	<span class="logo-mark">
 		<!-- Inline-SVG in currentColor: Farbe kann mit dem Schriftzug blenden (Menü). -->
 		<LogoMark fill="currentColor" aria-hidden="true" />

@@ -27,7 +27,6 @@
  * joining → joined → left (die Zelle hat ihn hergegeben) → ended. Dazwischen failed. Bezahlt wird
  * von joined bis left, auf den Tag.
  */
-import { euro } from '../../website/src/data/tiers';
 import { fitting, machineSizes, maxMachines, vat, type MachineSize } from '../../website/src/data/machines';
 import { config, databaseReady } from './config';
 import { database } from './db';
@@ -35,6 +34,7 @@ import { decide, fleet, report } from './fleet';
 import { bearer, body, json, sameSecret, validEmail } from './http';
 import { sendMail, tellUs } from './mail';
 import { bookingDone } from './mails';
+import { inLanguage, language, money, say } from './language';
 import { payment } from './payments';
 
 const GB = 2 ** 30;
@@ -52,7 +52,7 @@ export const sizeOf = (size: string): MachineSize => {
 };
 const isId = (v: string | undefined): v is string => !!v && /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(v);
 const spec = (m: MachineSize, price = m.price) => ({ memory: m.memory * GB, cpu: m.cpu, disk: m.disk * GB, price, currency: 'EUR' });
-export const describe = (m: MachineSize) => `${m.memory} GB Arbeitsspeicher, ${m.cpu} Kerne, ${m.disk} GB Speicher`;
+export const describe = (m: MachineSize) => say(`${m.memory} GB Arbeitsspeicher, ${m.cpu} Kerne, ${m.disk} GB Speicher`, `${m.memory} GB of memory, ${m.cpu} cores, ${m.disk} GB of storage`);
 /** Name des Rechners in der Zelle und beim Anbieter: der erste heißt dort anders, der zweite ist die 2. */
 export const machineName = (cell: string, number: number) => `${cell}-${number}`;
 
@@ -164,12 +164,12 @@ export async function monthly(sql: Bun.SQL, cell: string): Promise<number> {
 
 /** Einen Rechner anlegen, unbezahlt. Eine Zelle nach der anderen: Nummer, Obergrenze und Budget
  *  zählen, was schon da ist. null: Es sind genug. */
-export async function addMachine(tx: Bun.SQL, cell: string, booking: string, size: MachineSize, by: string): Promise<{ id: string; number: number; state: string } | null> {
+export async function addMachine(tx: Bun.SQL, cell: string, booking: string, size: MachineSize, by: string, lang: string = language()): Promise<{ id: string; number: number; state: string } | null> {
 	const [count] = await tx`SELECT count(*) FILTER (WHERE state NOT IN ('ended', 'unpaid'))::int AS now, coalesce(max(number), 1)::int AS last FROM machines WHERE cell = ${cell}`;
 	if (count.now >= maxMachines) return null;
 	const [row] = await tx`
-		INSERT INTO machines (cell, booking, number, size, price, state, ordered_by)
-		VALUES (${cell}, ${booking}, ${count.last + 1}, ${size.size}, ${size.price}, 'unpaid', ${by}) RETURNING id, number, state`;
+		INSERT INTO machines (cell, booking, number, size, price, state, ordered_by, lang)
+		VALUES (${cell}, ${booking}, ${count.last + 1}, ${size.size}, ${size.price}, 'unpaid', ${by}, ${lang}) RETURNING id, number, state`;
 	return row;
 }
 
@@ -177,12 +177,12 @@ export async function addMachine(tx: Bun.SQL, cell: string, booking: string, siz
 async function orderWithinBudget(cell: Record<string, any>, size: MachineSize, request: string) {
 	const sql = await database();
 	const made = await sql.begin(async (tx) => {
-		const [now] = await tx`SELECT budget, budget_by FROM cells WHERE name = ${cell.name} FOR UPDATE`;
+		const [now] = await tx`SELECT budget, budget_by, budget_lang FROM cells WHERE name = ${cell.name} FOR UPDATE`;
 		const [again] = await tx`SELECT b.id AS booking, b.expires_at, m.id, m.number, m.state, m.size, m.price FROM bookings b JOIN machines m ON m.booking = b.id WHERE b.cell = ${cell.name} AND b.request = ${request}`;
 		if (again) return { ...again, by: now.budget_by };
 		if (!now.budget || (await monthly(tx, cell.name)) + size.price > Number(now.budget)) return null;
 		const [b] = await tx`INSERT INTO bookings (cell, size, request, expires_at) VALUES (${cell.name}, ${size.size}, ${request}, now() + ${`${bookingHours} hours`}::interval) RETURNING id, expires_at`;
-		const m = await addMachine(tx, cell.name, b.id, size, now.budget_by);
+		const m = await addMachine(tx, cell.name, b.id, size, now.budget_by, now.budget_lang);
 		// Nichts hängen lassen: Ohne Rechner auch keine Anfrage.
 		if (!m) await tx`DELETE FROM bookings WHERE id = ${b.id}`;
 		return m && { ...m, booking: b.id, expires_at: b.expires_at, size: size.size, price: size.price, by: now.budget_by };
@@ -329,7 +329,7 @@ export async function paidAndTold(machine: string, itself = false) {
 	const done = await sql`UPDATE machines SET state = 'booked', changed_at = now() WHERE id = ${machine} AND state = 'unpaid' RETURNING id`;
 	if (!done.length) return;
 	const [m] = await sql`SELECT m.*, c.company, c.budget FROM machines m JOIN cells c ON c.name = m.cell WHERE m.id = ${machine}`;
-	const mail = bookingDone({ company: m.company, machine: describe(sizeOf(m.size)), price: euro(Number(m.price)), name: machineName(m.cell, m.number), budget: itself ? euro(Number(m.budget)) : undefined });
+	const mail = inLanguage(m.lang, () => bookingDone({ company: m.company, machine: describe(sizeOf(m.size)), price: money(Number(m.price)), name: machineName(m.cell, m.number), budget: itself ? money(Number(m.budget)) : undefined }));
 	await sendMail({ to: m.ordered_by, ...mail, headers: { 'Auto-Submitted': 'auto-generated' } }).catch((error) => console.error('booking mail failed', machine, error));
 }
 

@@ -1,0 +1,29 @@
+${euro(p.perPerson)} pro Person und Monat
+  ${euro(p.perPerson)} per person per month
+
+mindestens ${p.people} Personen
+  at least ${p.people} people
+
+höchstens ${euro(p.cap)} im Monat
+  at most ${euro(p.cap)} per month
+
+- Kostenlos: 0 €. @eigen-mail Adresse, 100 GB Speicher, Platform und Workspace für bis zu 5 Personen.
+  - Free: €0. @eigen-mail address, 100 GB of storage, Platform and Workspace for up to 5 people.
+
+- ${t.title}: ${price(t.price)}. ${t.base ? `Alles aus ${t.base}, dazu: ` : ''}${t.benefits.map((b) => b.text).join(', ')}.
+  - ${t.title}: ${price(t.price)}. ${t.base ? `Everything in ${t.base}, plus: ` : ''}${t.benefits.map((b) => b.text).join(', ')}.
+
+Eigen ist die IT-Abteilung kleiner Unternehmen als Produkt, Ende zu Ende, ohne dafür Leute einzustellen: Konten, Zugänge, Mail mit eigener Domain, Kalender, Kontakte, Dateien und Office (Workspace), dazu eigene Apps per Git-Push oder Docker (Platform). Gehostet in Deutschland oder auf eigenen Servern, Open Source auf GitHub.
+  Eigen is the IT department of small businesses as a product, end to end, without hiring anyone for it: accounts, access, email on your own domain, calendar, contacts, files and office (Workspace), plus your own apps by Git push or Docker (Platform). Hosted in Germany or on your own servers, open source on GitHub.
+
+## Seiten
+  ## Pages
+
+## Pläne
+  ## Plans
+
+- [Eigen für Entwickler](https://developer.eigen-platform.com/): Apps auf Eigen bauen, Manifest cell.yaml, Dienste und Betrieb.
+  - [Eigen for developers](https://developer.eigen-platform.com/en): build apps on Eigen, the cell.yaml manifest, services and operations.
+
+- [Quellcode auf GitHub](https://github.com/eigen-hq)
+  - [Source code on GitHub](https://github.com/eigen-hq)

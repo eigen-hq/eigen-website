@@ -1,0 +1,8 @@
+Eigene Apps auf Eigen
+  Your own apps on Eigen
+
+Wer selbst Apps baut, bekommt Login, Rollen, Mail, KI-Modelle, Datenbank und Backups von Eigen. Die App sagt in einer Datei, was sie braucht. Für Entwickler ist das kostenlos.
+  If you build your own apps, Eigen gives you login, roles, email, AI models, a database and backups. The app says in one file what it needs. Free for developers.
+
+Von der Demo zum <strong>Launch</strong> mit einer <strong>Datei</strong>
+  From demo to <strong>launch</strong> with one <strong>file</strong>

@@ -1,0 +1,23 @@
+Dokumente
+  Documents
+
+Zeiterfassung
+  Time tracking
+
+Apps der Firma, mit derselben Anmeldung
+  The company’s apps, with the same login
+
+Lena Krämer, angemeldet mit dem Firmenkonto
+  Lena Krämer, signed in with the company account
+
+Gespräch mit dem Assistenten
+  Conversation with the assistant
+
+Bitte 2 Stunden für die Bäckerei Krämer eintragen.
+  Log 2 hours for the Krämer bakery, please.
+
+zeiterfassung_add_entry
+  time_tracking_add_entry
+
+Erledigt, auf das Projekt Krämer gebucht. Für Freitag fehlen noch 3 Stunden.
+  Done, booked to the Krämer project. Friday is still 3 hours short.

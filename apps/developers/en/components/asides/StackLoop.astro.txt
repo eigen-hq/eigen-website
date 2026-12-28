@@ -1,0 +1,5 @@
+Ein Repository genügt. Eigen erkennt, womit gebaut wird.
+  A repository is all it takes. Eigen detects what it is built with.
+
+Erkannte Dateien
+  Detected files

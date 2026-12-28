@@ -7,6 +7,7 @@
  *   test     eigene Zahlseite ohne Geld, um den Weg über eine Zahlseite auszuprobieren
  */
 import { config } from './config';
+import { say } from './language';
 
 export interface Order {
 	machine: string;
@@ -20,16 +21,16 @@ export interface Order {
 
 interface Payment {
 	/** Satz auf der Bestellseite. */
-	label: string;
+	label(): string;
 	start(order: Order): Promise<{ paid: true } | { redirect: string }>;
 	/** Ohne Menschen, wenn die Zelle in ihrem Budget selbst bucht: true, wenn der Rechner starten darf. */
 	charge(order: Omit<Order, 'back'>): Promise<boolean>;
 }
 
 const payments: Record<string, Payment> = {
-	invoice: { label: 'Monatlich auf Rechnung', start: async () => ({ paid: true }), charge: async () => true },
+	invoice: { label: () => say('Monatlich auf Rechnung', 'Monthly by invoice'), start: async () => ({ paid: true }), charge: async () => true },
 	test: {
-		label: 'Testzahlung, ohne Geld',
+		label: () => say('Testzahlung, ohne Geld', 'Test payment, no money'),
 		start: async (order) => ({ redirect: `/buchen/testzahlung?m=${order.machine}&zurueck=${encodeURIComponent(order.back)}` }),
 		charge: async () => true,
 	},
