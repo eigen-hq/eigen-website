@@ -1,0 +1,68 @@
+Gefragt: ${event.question}
+  Asked: ${event.question}
+
+Aus den
+  From the
+
+Antwort aus den FAQ zu: ${event.question}
+  Answer from the FAQ to: ${event.question}
+
+Die Spracheingabe ließ sich nicht starten. Die Nachricht lässt sich auch schreiben.
+  Voice input couldn’t start. You can also type your message.
+
+Kein Zugriff auf das Mikrofon. Die Nachricht lässt sich auch schreiben.
+  No access to the microphone. You can also type your message.
+
+Hört wieder zu. Die Zusammenfassung geht weiter.
+  Listening again. The summary continues.
+
+Hört zu. Die Zusammenfassung entsteht beim Sprechen.
+  Listening. The summary builds up as you speak.
+
+Weiter
+  Resume
+
+Pausiert. Das Mikrofon ist stumm.
+  Paused. The microphone is muted.
+
+Hört wieder zu.
+  Listening again.
+
+Noch nichts zu hören. Bitte erneut sprechen oder die Nachricht schreiben.
+  Nothing heard yet. Please speak again or type your message.
+
+Die Nachricht ist fertig. Bitte prüfen, Mail-Adresse ergänzen und senden.
+  Your message is ready. Check it, add your email address and send it.
+
+Fertig. Die Nachricht steht im Feld.
+  Done. The message is in the box.
+
+Die Verbindung ist abgebrochen. Bitte erneut sprechen oder die Nachricht schreiben.
+  The connection was lost. Please speak again or type your message.
+
+Bitte zuerst schreiben oder erzählen, worum es geht.
+  First write or say what it’s about.
+
+Bitte eine gültige Mail-Adresse eingeben, damit wir antworten können.
+  Enter a valid email address so that we can reply.
+
+Anfrage: ${topic}
+  Inquiry: ${topic}
+
+Anfrage
+  Inquiry
+
+Das Mailprogramm öffnet sich mit der Nachricht. Dort nur noch absenden.
+  Your mail app opens with the message. Just send it from there.
+
+Wird gesendet …
+  Sending …
+
+Gerade zu viele Nachrichten. Bitte in einer Stunde noch einmal oder direkt per Mail.
+  Too many messages right now. Try again in an hour or send us an email.
+
+Vielen Dank, die Nachricht ist angekommen. Wir melden uns per Mail.
+  Thank you, we’ve received your message. We’ll reply by email.
+
+Die Nachricht konnte nicht gesendet werden. Bitte direkt an ${contactEmail} schreiben.
+  The message couldn’t be sent. Please write to ${contactEmail}.

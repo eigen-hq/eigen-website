@@ -1,0 +1,59 @@
+Eigen – Die komplette IT-Plattform für kleine Unternehmen
+  Eigen – The complete IT platform for small businesses
+
+Konten, Zugänge, Mail mit eigener Domain, Backups und Updates in einer Plattform: Eigen ersetzt die IT-Abteilung, ohne zusätzliches Personal. Open Source.
+  Accounts, access, email on your own domain, backups and updates in one platform: Eigen replaces the IT department, with no extra staff. Open source.
+
+die komplette IT-Plattform für kleine Unternehmen.
+  the complete IT platform for small businesses.
+
+FAQ: Fragen zu IT, Daten und Kosten – Eigen
+  FAQ: IT, data and costs – Eigen
+
+Was Eigen übernimmt, wo die Daten liegen, Mail mit eigener Domain, Selbst-Hosten, Pläne, Bezahlung und Kündigung: Antworten auf häufige Fragen.
+  What Eigen takes care of, where the data is, email on your own domain, self-hosting, plans, payment and cancellation: answers to common questions.
+
+Produkt: die ganze IT an einem Ort – Eigen
+  Product: all your IT in one place – Eigen
+
+Eigen übernimmt Konten, Zugänge, Mailserver, Backups und Updates. Dazu Eigen Workspace mit Mail, Kalender, Cloud-Speicher und Office für das ganze Team.
+  Eigen takes care of accounts, access, mail server, backups and updates. Plus Eigen Workspace with mail, calendar, cloud storage and office for the whole team.
+
+Preise: kostenlos starten, ab 8 € pro Person – Eigen
+  Pricing: start free, from €8 per person – Eigen
+
+Kostenlose E-Mail-Adresse mit 100 GB Speicher, Platform und Workspace für bis zu 5 Personen. Mit eigener Domain ab 8 € pro Person, monatlich kündbar.
+  Free email address with 100 GB of storage, Platform and Workspace for up to 5 people. With your own domain from €8 per person, cancel monthly.
+
+Rechtliches: Impressum, Datenschutz, AGB und AVV – Eigen
+  Legal: Imprint, Privacy, Terms and DPA – Eigen
+
+Impressum, Datenschutzerklärung, AGB und AVV von Eigen. Die Website setzt keine Cookies, lädt nichts von Dritten und zählt Besuche nur auf dem eigenen Server.
+  Imprint, privacy policy, terms and DPA of Eigen. The website sets no cookies, loads nothing from third parties and counts visits only on its own server.
+
+Über uns: digitale Souveränität aus Berlin – Eigen
+  About: digital sovereignty from Berlin – Eigen
+
+Software gehört denen, die sie nutzen: eigene IT statt gemieteter. Robert Hofmann und Marcel Heidebrecht bauen Eigen in Berlin, offen auf GitHub.
+  Software belongs to the people who use it: your own IT instead of rented IT. Robert Hofmann and Marcel Heidebrecht build Eigen in Berlin, in the open on GitHub.
+
+Anmelden – Eigen
+  Sign in – Eigen
+
+Bei Eigen anmelden: mit Passkey, Google, Microsoft, Apple oder Magic-Link per E-Mail.
+  Sign in to Eigen: with a passkey, Google, Microsoft, Apple or a magic link by email.
+
+Warteliste – Eigen
+  Waitlist – Eigen
+
+Eigen startet in Kürze. Auf die Warteliste setzen und als Erstes erfahren, wann es losgeht.
+  Eigen launches soon. Join the waitlist and be the first to know when.
+
+Registrieren – Eigen
+  Sign up – Eigen
+
+Kostenlose Eigen Mail-Adresse mit 100 GB Speicher, inklusive Eigen Workspace mit Cloud, Meetings, Office und Messages.
+  Free Eigen Mail address with 100 GB of storage, including Eigen Workspace with Cloud, Meetings, Office and Messages.
+
+${title} bei Eigen: ${section?.links.map((l) => l.label).join(', ')}.
+  ${title} at Eigen: ${section?.links.map((l) => l.label).join(', ')}.

@@ -6,10 +6,11 @@
  * Auf der Seite für Entwickler selbst ist das Kapitel ausgeblendet (WebsitePanel.astro).
  */
 import Icon from '@eigen/brand/Icon.astro';
+import { homePath } from '../../data/lang';
 import PanelTitle from '../panel/PanelTitle.astro';
 
 // Eigene Seite unter eigener Domain; lokal ihr Dev-Server (.env.development).
-const developers = import.meta.env.PUBLIC_DEVELOPERS_URL ?? 'https://developer.eigen-platform.com';
+const developers = new URL(homePath, import.meta.env.PUBLIC_DEVELOPERS_URL ?? 'https://developer.eigen-platform.com').href;
 const host = new URL(developers).host;
 ---
 

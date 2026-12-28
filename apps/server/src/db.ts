@@ -70,6 +70,9 @@ const machinesSchema = `
 		left_at timestamptz,
 		UNIQUE (cell, number)
 	);
+	-- Sprache, in der jemand bestellt hat: Daran halten sich die Mails.
+	ALTER TABLE cells ADD COLUMN IF NOT EXISTS budget_lang text NOT NULL DEFAULT 'de';
+	ALTER TABLE machines ADD COLUMN IF NOT EXISTS lang text NOT NULL DEFAULT 'de';
 `;
 
 /**
@@ -139,7 +142,7 @@ export function database(): Promise<SQL> {
 				confirmed_at timestamptz
 			)
 		`
-			.then(() => db!`ALTER TABLE waitlist ADD COLUMN IF NOT EXISTS new_plan text`)
+			.then(() => db!`ALTER TABLE waitlist ADD COLUMN IF NOT EXISTS new_plan text, ADD COLUMN IF NOT EXISTS lang text NOT NULL DEFAULT 'de'`)
 			// kind: joined | confirmed | left | expired. confirmed: bei left, ob die Adresse bestätigt war.
 			.then(() => db!`
 				CREATE TABLE IF NOT EXISTS waitlist_events (

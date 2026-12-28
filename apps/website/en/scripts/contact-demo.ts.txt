@@ -1,0 +1,83 @@
+Hallo, wir sind eine kleine Agentur aus Leipzig, acht Personen.
+  Hi, we’re a small agency from Leipzig, eight people.
+
+Agentur aus Leipzig, 8 Personen
+  Agency from Leipzig, 8 people
+
+wir sind eine kleine Agentur aus Leipzig mit acht Personen.
+  we’re a small agency from Leipzig with eight people.
+
+Im Moment laufen Mail und Kalender über Google Workspace, dazu nutzen wir Slack.
+  Right now our mail and calendar run on Google Workspace, and we also use Slack.
+
+Heute: Google Workspace für Mail und Kalender, dazu Slack
+  Today: Google Workspace for mail and calendar, plus Slack
+
+Mail und Kalender laufen bei uns gerade über Google Workspace, für den Austausch im Team nutzen wir Slack.
+  Our mail and calendar currently run on Google Workspace, and we use Slack to talk within the team.
+
+Wir überlegen, das alles zu Eigen umzuziehen.
+  We’re thinking about moving all of that to Eigen.
+
+Wollen komplett zu Eigen wechseln
+  Want to switch to Eigen completely
+
+Was zählt bei euch eigentlich als Person, also zahlen wir auch für unsere Freelancer?
+  Who actually counts as a person, so do we pay for our freelancers too?
+
+Frage: Zählen Freelancer als Person?
+  Question: do freelancers count as a person?
+
+Zählen Freelancer bei euch als Person, zahlen wir also auch für sie?
+  Do freelancers count as a person, so do we pay for them too?
+
+Und wie wird bezahlt, geht das auch per Lastschrift?
+  And how do we pay, does direct debit work?
+
+Frage: Bezahlung per Lastschrift?
+  Question: payment by direct debit?
+
+Können wir per Lastschrift bezahlen?
+  Can we pay by direct debit?
+
+Am liebsten würden wir im Januar umsteigen und hätten gern vorher ein kurzes Gespräch.
+  Ideally we’d switch in January and have a short call before that.
+
+Wunsch: Umstieg im Januar, vorher kurzes Gespräch
+  Request: switch in January, short call before that
+
+Am liebsten würden wir im Januar umsteigen. Vorher hätten wir gern ein kurzes Gespräch mit euch.
+  Ideally we’d switch in January. We’d like to have a short call with you before that.
+
+Ach ja, in unseren Postfächern liegen ungefähr zehn Jahre Mails, die müssten mit.
+  Oh, and there are about ten years of email in our mailboxes, those need to come along.
+
+Alte Mails (etwa 10 Jahre) sollen mit umziehen
+  Old emails (about 10 years) should move too
+
+In unseren Postfächern liegen rund zehn Jahre Mails, die sollen mit umziehen.
+  There are about ten years of email in our mailboxes, and we’d like to move them too.
+
+Unsere Domain würden wir gern behalten.
+  We’d like to keep our domain.
+
+Eigene Domain soll bleiben
+  Keep our own domain
+
+Gibt es eigentlich auch eine kleine Einführung für das Team?
+  Is there a short introduction for the team as well?
+
+Frage: Einführung für das Team?
+  Question: introduction for the team?
+
+Gibt es eine kleine Einführung für das Team?
+  Is there a short introduction for the team?
+
+Das Demo-Beispiel ist hier zu Ende. Mit Fertig steht die Nachricht in der Box.
+  That’s the end of the demo example. Press Done to put the message in the box.
+
+${asks.length === 1 ? 'Dazu eine Frage:' : 'Dazu ein paar Fragen:'}\n${asks.map((a) => `– ${a}`).join('\n')}
+  ${asks.length === 1 ? 'One question:' : 'A few questions:'}\n${asks.map((a) => `– ${a}`).join('\n')}
+
+Hallo,\n\n${blocks.join('\n\n')}\n\nViele Grüße
+  Hello,\n\n${blocks.join('\n\n')}\n\nBest regards

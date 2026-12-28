@@ -1,0 +1,2 @@
+Platzhalter – hier entsteht der Abschnitt „{label}“ der Seite {page}.
+  Placeholder – this is where the section “{label}” of the page {page} will be.

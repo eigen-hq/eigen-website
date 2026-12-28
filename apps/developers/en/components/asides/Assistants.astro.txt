@@ -1,0 +1,2 @@
+und jeder andere MCP-Client, mit den Rechten der Person, die fragt.
+  and any other MCP client, with the permissions of the person asking.

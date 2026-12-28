@@ -1,0 +1,11 @@
+Ab {tier.price.people} Personen
+  From {tier.price.people} people
+
+, maximal
+  , capped at
+
+im Monat
+  per month
+
+Alles aus {tier.base}, dazu:
+  Everything in {tier.base}, plus:

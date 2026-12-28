@@ -1,0 +1,8 @@
+Plattform für eigene Apps einer Firma: Eine Datei (cell.yaml) beschreibt, was die App braucht. Eigen stellt Login, Rollen, Mail, KI-Modelle, Datenbank, Backups, Updates und Überwachung bereit, gehostet in Deutschland oder auf dem eigenen Server.
+  Platform for a company’s own apps: one file (cell.yaml) describes what the app needs. Eigen provides login, roles, mail, AI models, database, backups, updates and monitoring, hosted in Germany or on your own server.
+
+Eigen für Entwickler: Von der Demo zum Launch mit einer Datei, daneben das Manifest cell.yaml, dahinter eine Hügelwiese aus Pixeln
+  Eigen for developers: from demo to launch with one file, next to it the cell.yaml manifest, behind it a hilly meadow made of pixels
+
+Zusammenfassung für KI-Assistenten
+  Summary for AI assistants

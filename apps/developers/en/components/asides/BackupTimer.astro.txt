@@ -1,0 +1,2 @@
+bis zum nächsten Backup. Stündlich und zusätzlich vor jedem Update.
+  until the next backup. Hourly, and before every update.

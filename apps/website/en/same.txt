@@ -1,0 +1,93 @@
+Google
+Microsoft
+Apple
+Coming soon
+Store
+Eigen
+${panel.dataset.title} – Eigen
+Escape
+Enter
+Question
+Answer
+Demo
+Pause
+Go
+AGPL-3.0
+Open Source
+GitHub
+Web, Windows, macOS, Linux, iOS, Android
+Offer
+Eigen Workspace
+Web
+Eigen Platform
+Compliance
+Bülowstraße 59
+Hetzner Online GmbH
+Industriestraße 25, 91710 Gunzenhausen
+Cookies
+<strong>Eigen</strong>
+Robert Hofmann
+Website
+Marcel Heidebrecht
+Fair
+Company Consulting Team
+Software
+Sourcepark GmbH
+TU Berlin
+Organization
+Place
+Berlin
+Person
+Vision
+Team
+name@company.com
+Vaultwarden
+Cal.com
+Ghost
+Formbricks
+Immich
+Plausible
+Twenty
+Uptime Kuma
+Documenso
+Gitea
+Excalidraw
+Umami
+Vikunja
+Listmonk
+Cloud
+Slider
+Writer
+Reader
+Sender
+Solver
+Platform
+Workspace
+Claude
+Le Chat
+Lena
+lena@krume.de
+Jonas
+jonas@krume.de
+Win
+Windows
+Mac
+Intel
+App Store
+Linux
+Android
+Pro
+Business
+${title} – Eigen
+Tab
+Code
+Agent
+Mail
+Management
+Sign
+In
+Up
+Access
+Early
+Weiterleitung – Eigen
+Weiter zu Rechtliches

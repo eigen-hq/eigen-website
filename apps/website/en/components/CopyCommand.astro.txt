@@ -1,0 +1,8 @@
+Befehl kopieren: ${command}
+  Copy command: ${command}
+
+Für Entwickler: ${command}
+  For developers: ${command}
+
+Kopiert
+  Copied

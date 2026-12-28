@@ -1,0 +1,113 @@
+Office, Mail, Cloud und Meetings
+  Office, email, cloud and meetings
+
+13,60 €
+  €13.60
+
+pro Person
+  per person
+
+Login mit Single Sign-on, Rollen und Rechte
+  Login with single sign-on, roles and permissions
+
+5,70 €
+  €5.70
+
+IT-Betreuung für Konten, Apps und Updates
+  IT support for accounts, apps and updates
+
+50 €
+  €50
+
+Bezahlte Apps und Services
+  Paid apps and services
+
+5 €
+  €5
+
+pro Person und App
+  per person and app
+
+Server für eigene Apps, mit Betreuung
+  Managed server for your own apps
+
+150 €
+  €150
+
+pro Server
+  per server
+
+pro Person und Monat
+  per person per month
+
+Preise: Kostenlos, Pro und Business
+  Pricing: Free, Pro and Business
+
+Sofort loslegen, ohne Risiko
+  Start right away, risk-free
+
+0 €
+  €0
+
+Platform und Workspace für bis zu 5 Personen
+  Platform and Workspace for up to 5 people
+
+Leistung für 2–4 Apps und Services
+  Power for 2–4 apps and services
+
+Login mit Rollen und Rechten
+  Login with roles and permissions
+
+Backups, Updates und Ops-Agent
+  Backups, updates and the ops agent
+
+Alles, was sonst einzeln kostet
+  Everything you otherwise pay for separately
+
+Was heute pro Monat anfällt und was davon in Eigen enthalten ist
+  What it costs per month today, and what of it is included in Eigen
+
+Kosten heute
+  Cost today
+
+pro Monat
+  per month
+
+in Eigen enthalten
+  included in Eigen
+
+Zusammen
+  Total
+
+69,30 €
+  €69.30
+
+bis 12 €
+  up to €12
+
+Ersparnisrechner
+  Savings calculator
+
+Jährliche Ersparnis nach Teamgröße und Zahl bezahlter Apps und Services
+  Yearly savings by team size and number of paid apps and services
+
+Kosten, die je nach Team hinzukommen und ebenfalls in Eigen enthalten sind
+  Costs that vary by team and are also included in Eigen
+
+Personen im Team
+  People in the team
+
+Ersparnis mit Eigen
+  Savings with Eigen
+
+im Jahr
+  per year
+
+Marktpreise am günstigen Ende, ohne MwSt.: Google Workspace Business Standard im Jahrestarif, Microsoft Entra ID P1, übliche Pauschalen von IT-Dienstleistern sowie ein Server bei Kostenlos und Pro und zwei bei Business.
+  Market prices at the low end, excluding VAT: Google Workspace Business Standard billed annually, Microsoft Entra ID P1, typical flat rates of IT service providers, and one server for Free and Pro and two for Business.
+
+Kosten heute: 69,30 € pro Person für Office, Login und IT-Betreuung, dazu 5 € pro Person für jede bezahlte App oder jeden bezahlten Service und 150 € je Server. Abzüglich des Preises für Eigen und mal 12 Monate ergibt sich die Ersparnis im Jahr. Services sind Zusatzleistungen, die über mehrere Apps reichen. Die Zahl bezahlter Apps und Services lässt sich am farbigen Griff einstellen.
+  Cost today: €69.30 per person for office, login and IT support, plus €5 per person for each paid app or service and €150 per server. Minus the price of Eigen, times 12 months, that gives the savings per year. Services are add-ons that span several apps. Set the number of paid apps and services with the colored handle.
+
+Alle Preise von Eigen inklusive MwSt. Abrechnung, Zahlung und Kündigung regeln die
+  All Eigen prices include VAT. Billing, payment and cancellation are covered by the

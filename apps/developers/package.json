@@ -5,7 +5,7 @@
   "version": "0.0.1",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "astro build && EIGEN_LANG=en astro build && bun ../../packages/words/src/merge.ts",
     "preview": "astro preview",
     "check": "astro check",
     "astro": "astro"
@@ -13,6 +13,7 @@
   "dependencies": {
     "@astrojs/react": "^7.1.10",
     "@eigen/brand": "workspace:*",
+    "@eigen/words": "workspace:*",
     "@fontsource-variable/mona-sans": "^5.3.1",
     "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
     "astro": "^7.4.14",

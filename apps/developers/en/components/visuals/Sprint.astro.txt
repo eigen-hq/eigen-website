@@ -1,0 +1,29 @@
+Login mit SSO
+  Login with SSO
+
+Zweiter Faktor
+  Second factor
+
+Passwort zurücksetzen
+  Password reset
+
+Rollen und Gruppen
+  Roles and groups
+
+Mail mit SPF und DKIM
+  Mail with SPF and DKIM
+
+Konten sperren
+  Account lockout
+
+{total} Punkte
+  {total} points
+
+0 Punkte
+  0 points
+
+Tickets, die wegfallen
+  Tickets you no longer need
+
+Stattdessen im Manifest
+  In the manifest instead

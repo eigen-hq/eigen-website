@@ -1,0 +1,8 @@
+Zur Website von Eigen, ohne Code
+  To the Eigen website, no code
+
+Eigen nutzen, ohne zu entwickeln
+  Use Eigen without building anything
+
+Zur Website für Firmen
+  To the website for companies

@@ -10,6 +10,8 @@ Ein Repo, zwei Seiten, eine Marke (Bun-Workspaces):
 - `packages/brand` (`@eigen/brand`) – was beide teilen: Tokens (`tokens.css`), Icons (`Icon.astro`,
   `icons.ts`, `icons/`), Logo und Favicons. Nur Marke, kein Layout: was nur eine Seite braucht,
   bleibt in ihrer App (z. B. `apps/website/src/styles/layout.css`).
+- `packages/words` (`@eigen/words`) – macht aus den deutschen Quellen die englischen Seiten (siehe
+  „Deutsch und Englisch“).
 
 Jede App ist ein eigenes Astro-Projekt und wird für sich deployt. Auf Eigen: Repository-Link ohne
 Ordner, gebaut wird das `Dockerfile` im Wurzelordner (beide Seiten, wegen `packages/brand`). Die
@@ -27,6 +29,23 @@ cd apps/developers && astro dev --background   # http://localhost:4320
 
 Manage the background server with `astro dev stop`, `astro dev status`, and `astro dev logs` (im selben Ordner).
 Bauen und prüfen für beide: `bun run build`, `bun run check`.
+
+## Deutsch und Englisch
+
+Alles, was jemand liest, gibt es in beiden Sprachen. Die Seiten stehen nur auf Deutsch in den Quellen,
+Englisch liegt unter `/en`: Beim Bauen ersetzt `packages/words` jeden Text durch den aus
+`apps/<app>/en/<Pfad der Quelle>.txt` (deutsche Zeile, darunter eingerückt die englische).
+
+- **Text geändert oder neu:** `bun run words` trägt ihn mit `?` ein, das `?` durch das Englische ersetzen
+  (`-` lässt den Text weg). `bun run check` scheitert, solange etwas fehlt. Was in mehreren Dateien
+  steht, gehört nach `en/common.txt`, was in beiden Sprachen gleich ist, nach `en/same.txt`.
+- **Neue Seite oder neuer Anker:** englische Adresse in `packages/words/src/paths.ts`, die Seite dazu in
+  `words({ … })` in der `astro.config.mjs` der App. Links in den Quellen bleiben deutsch.
+- **Mails und Seiten des Servers:** beide Sprachen stehen nebeneinander, `say('Deutsch', 'English')`
+  (`apps/server/src/language.ts`). Mails an uns selbst bleiben deutsch.
+- **Ansehen:** `EIGEN_LANG=en astro dev`, dann `/en`.
+- Englisch wird geschrieben, nicht übersetzt: amerikanisch, „you“, Wörter bekannter Produkte. Rechtliches
+  auf Englisch ist eine Übersetzung, verbindlich ist das Deutsche.
 
 ## Documentation
 

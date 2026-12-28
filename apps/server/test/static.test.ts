@@ -3,6 +3,7 @@ import { expect, test } from 'bun:test';
 import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { languageOf } from '../src/language';
 import { staticFiles } from '../src/static';
 
 const dir = mkdtempSync(join(tmpdir(), 'static-'));
@@ -49,4 +50,9 @@ test('Seiten der Website, auf der Developer-Domain aufgerufen, führen dauerhaft
 	expect((await loop(new Request('https://developer.eigen.test/preise'), '/preise')).status).toBe(404);
 	// Die Website selbst leitet nicht weiter.
 	expect((await staticFiles(join(dir, 'website'))(new Request('https://eigen.test/'), '/weg')).status).toBe(404);
+});
+
+test('die Sprache kommt aus dem Browser, Englisch für alle, die kein Deutsch lesen', () => {
+	const of = (header?: string) => languageOf(new Request('https://eigen.test/', { headers: header ? { 'Accept-Language': header } : {} }));
+	expect([of(), of('de-DE,de;q=0.9,en;q=0.8'), of('en-US,en;q=0.9,de;q=0.8'), of('fr-FR,fr;q=0.9'), of('fr,en;q=0.5,de;q=0.7')]).toEqual(['de', 'de', 'en', 'en', 'de']);
 });

@@ -1,0 +1,17 @@
+Quellcode auf GitHub (${org})
+  Source code on GitHub (${org})
+
+Jede Zeile öffentlich
+  Every line public
+
+Lizenz
+  License
+
+Betrieb
+  Hosting
+
+Bei uns gehostet oder selbst
+  Hosted by us or by you
+
+Auf GitHub ansehen
+  View on GitHub

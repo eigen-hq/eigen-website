@@ -1,0 +1,5 @@
+1 Frage gefunden
+  1 question found
+
+${hits} Fragen gefunden
+  ${hits} questions found

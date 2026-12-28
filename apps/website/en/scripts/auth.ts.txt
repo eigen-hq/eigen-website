@@ -1,0 +1,11 @@
+Danke! Die Anmeldung mit Passkey folgt, sobald die Anmeldung live ist.
+  Thank you! Signing in with a passkey will follow as soon as sign-in is live.
+
+Dieser Browser unterstützt keine Passkeys – nutze einen der Wege unten.
+  This browser doesn’t support passkeys. Use one of the options below.
+
+Danke! Der Magic-Link folgt, sobald die Anmeldung live ist.
+  Thank you! The magic link will follow as soon as sign-in is live.
+
+Bitte gib eine gültige E-Mail-Adresse ein.
+  Enter a valid email address.

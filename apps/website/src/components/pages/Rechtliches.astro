@@ -26,6 +26,7 @@ import Button from '../Button.astro';
 import Angabe from '../panel/Angabe.astro';
 import PanelTitle from '../panel/PanelTitle.astro';
 import { contactEmail } from '../../data/contact';
+import { lang } from '../../data/lang';
 
 /** Wer die Seite betreibt: steht im Impressum und als Verantwortlicher im Datenschutz.
  *  Bis zur Gründung die beiden Gründer als Privatpersonen (Gründungsvorhaben, wegen EXIST noch
@@ -64,6 +65,8 @@ const stand = 'Dezember 2026';
 ---
 
 <h1 class="sr-only">Rechtliches: Impressum, Datenschutz, AGB und AVV</h1>
+
+{lang === 'en' && <p class="translation">Das ist eine Übersetzung. Rechtlich gilt die deutsche Fassung.</p>}
 
 <article class="chapter" id="impressum" data-chapter>
 	<PanelTitle level={2} title="Impressum" hint="Angaben gemäß § 5 DDG" tone="muted" />
@@ -588,6 +591,13 @@ const stand = 'Dezember 2026';
 </article>
 
 <style>
+	/* Englische Fassung: Hinweis über dem ersten Kapitel. */
+	.translation {
+		margin: 0 0 var(--space-8);
+		color: var(--color-text-secondary);
+		line-height: 1.5;
+	}
+
 	/* Kapitel wie auf der Produkt-Seite; Rechtstexte dürfen länger als das Panel sein. */
 	.chapter {
 		display: flex;

@@ -9,6 +9,7 @@ import { config, databaseReady, mailReady } from './config';
 import { pruneUnconfirmed } from './db';
 import { pruneBookings } from './cells';
 import { watchFleet } from './fleet';
+import { inLanguage, languageOf } from './language';
 import { broken } from './page';
 import { staticFiles } from './static';
 
@@ -30,18 +31,24 @@ const server = Bun.serve({
 	port: config.port,
 	// Die größte Eingabe sind die Ports einer Zelle (cells.ts). Mehr liest der Server gar nicht erst ein.
 	maxRequestBodySize: 200_000,
-	async fetch(req, server) {
+	fetch(req, server) {
 		const url = new URL(req.url);
-		if (withApi && (url.pathname === '/api' || url.pathname.startsWith('/api/'))) return api(req, url, clientIp(req, server));
-		if (withApi && (url.pathname === '/buchen' || url.pathname.startsWith('/buchen/'))) return booking(req, url, clientIp(req, server));
-		if (req.method !== 'GET' && req.method !== 'HEAD') return new Response('Methode nicht erlaubt', { status: 405, headers: { Allow: 'GET, HEAD' } });
-		return serve(req, url.pathname);
+		return inLanguage(/^\/en(\/|$)/.test(url.pathname) ? 'en' : languageOf(req), () => answer(req, url, server).catch(failed));
 	},
-	error(error) {
-		console.error(error);
-		return broken();
-	},
+	error: failed,
 });
+
+async function answer(req: Request, url: URL, server: Bun.Server<undefined>): Promise<Response> {
+	if (withApi && (url.pathname === '/api' || url.pathname.startsWith('/api/'))) return api(req, url, clientIp(req, server));
+	if (withApi && (url.pathname === '/buchen' || url.pathname.startsWith('/buchen/'))) return booking(req, url, clientIp(req, server));
+	if (req.method !== 'GET' && req.method !== 'HEAD') return new Response('Methode nicht erlaubt', { status: 405, headers: { Allow: 'GET, HEAD' } });
+	return serve(req, url.pathname);
+}
+
+function failed(error: Error) {
+	console.error(error);
+	return broken();
+}
 
 console.log(
 	`${config.site} auf :${server.port}` +

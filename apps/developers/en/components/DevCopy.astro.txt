@@ -1,0 +1,5 @@
+Befehl kopieren: ${command}
+  Copy command: ${command}
+
+In der Zwischenablage
+  Copied to clipboard

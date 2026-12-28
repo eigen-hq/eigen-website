@@ -749,6 +749,7 @@ const Lead = page ? 'p' : 'h1';
 	import { onPage } from '../scripts/page';
 
 	import { isStill } from '@eigen/brand/still';
+	import { homePath } from '../data/lang';
 
 	const AUTO_MS = 2600;
 	// Deckkraft nach Abstand zur Mitte: 1 / .7 / .5 / .3, danach aus. Wer im Gerät mehr Kontrast
@@ -1530,7 +1531,7 @@ const Lead = page ? 'p' : 'h1';
 				back.focus({ preventScroll: true });
 			}
 			cameFrom = null;
-			if (push && location.pathname !== '/') history.pushState(historyState(), '', '/');
+			if (push && location.pathname !== homePath) history.pushState(historyState(), '', homePath);
 			kick();
 		}
 
@@ -1721,7 +1722,7 @@ const Lead = page ? 'p' : 'h1';
 				if (link.hasAttribute('data-page-close')) {
 					event.preventDefault();
 					closePage();
-				} else if (url.pathname === '/' && !url.hash) {
+				} else if (url.pathname === homePath && !url.hash) {
 					// Logo: Seite und Menü zu, die Produktwörter drehen zu einem Zufallswort (kein Neuladen,
 					// sähe nach Wortwechsel aus).
 					event.preventDefault();
@@ -1740,9 +1741,9 @@ const Lead = page ? 'p' : 'h1';
 		// aufbauen zu lassen. Base.astro ruft das vor dem Router auf; true hält ihn an.
 		const onPop = () => {
 			const url = new URL(location.href);
-			if (url.pathname !== '/' && !panelFor(url.pathname)) return false;
+			if (url.pathname !== homePath && !panelFor(url.pathname)) return false;
 			const inside = !!openPanel?.contains(document.activeElement);
-			if (url.pathname === '/') closePage(false);
+			if (url.pathname === homePath) closePage(false);
 			else openPage(url, false);
 			if (inside && openPanel) readPage(openPanel, url.hash);
 			return true;

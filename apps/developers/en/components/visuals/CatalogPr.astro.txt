@@ -1,0 +1,20 @@
+name: zeiterfassung
+  name: time-tracking
+
+title: Zeiterfassung
+  title: Time tracking
+
+Offen
+  Open
+
+Übernommen
+  Merged
+
+catalog: Zeiterfassung aufnehmen
+  catalog: add Time tracking
+
+catalog/zeiterfassung/manifest.yaml
+  catalog/time-tracking/manifest.yaml
+
+Katalog-Test bestanden
+  Catalog test passed

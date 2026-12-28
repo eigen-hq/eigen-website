@@ -1,0 +1,53 @@
+# Eigen für Entwickler
+  # Eigen for developers
+
+> Eigen ist eine Plattform für die eigenen Apps einer Firma. Eine Datei im Repository der App (cell.yaml) beschreibt, was die App braucht: Login, Rollen, Mail, KI-Modelle, Datenbank, Speicher. Eigen richtet das beim Deploy ein, sichert es, hält es aktuell und überwacht es, gehostet in Deutschland oder auf dem eigenen Server. Plattform und Office sind Open Source unter AGPL.
+  > Eigen is a platform for a company’s own apps. One file in the app’s repository (cell.yaml) describes what the app needs: login, roles, mail, AI models, database, storage. Eigen sets it up on deploy, backs it up, keeps it current and monitors it, hosted in Germany or on your own server. Platform and Office are open source under the AGPL.
+
+## Seite
+  ## Page
+
+- [Überblick](${url('/')}): Von der Demo zum Launch mit einer Datei.
+  - [Overview](${url('/')}): from demo to launch with one file.
+
+- [Dienste](${url('/#dienste')}): Login mit OIDC und SCIM, Rollen aus Gruppen, Domains mit HTTPS, Netzregeln, Secrets, KI-Gateway (kompatibel zu OpenAI und Anthropic, bis zu acht Modelle je App mit eigenem Schlüssel und Budget), Mail, Postfächer, Calls über TURN oder LiveKit, Sprache, Postgres, MariaDB, MySQL, Volumes, S3-Bucket, Cache, Malware-Scan, Wissen der Firma.
+  - [Services](${url('/#dienste')}): login with OIDC and SCIM, roles from groups, domains with HTTPS, network rules, secrets, AI gateway (compatible with OpenAI and Anthropic, up to eight models per app, each with its own key and budget), mail, mailboxes, calls over TURN or LiveKit, speech, Postgres, MariaDB, MySQL, volumes, S3 bucket, cache, malware scan, company knowledge.
+
+- [Manifest](${repo}/blob/main/docs/app-manifest.md): cell.yaml liegt neben dem Code. Unter needs stehen Dienste, unter access Subdomain, Port, Login-Art und Gruppen. Platzhalter wie {{ .database.host }} füllt Eigen bei der Installation. Ohne Manifest erkennt Eigen Compose-Datei, Dockerfile oder Sprache selbst.
+  - [Manifest](${repo}/blob/main/docs/app-manifest.md): cell.yaml sits next to the code. Services go under needs; subdomain, port, login mode and groups go under access. Eigen fills in placeholders such as {{ .database.host }} on install. Without a manifest, Eigen detects the Compose file, Dockerfile or language itself.
+
+- [Deploy](${url('/#deploy')}): Quelle ist ein Git-Repository (auch privat), ein Image, eine Compose-Datei, ein Helm-Chart, ein Archiv oder das Manifest. Deploy über Konsole, REST-API oder per Assistent über MCP. Persönliche Apps laufen ohne Freigabe 14 Tage in einer Sandbox.
+  - [Deploy](${url('/#deploy')}): the source is a Git repository (private ones too), an image, a Compose file, a Helm chart, an archive or the manifest. Deploy in the console, over the REST API or with an assistant over MCP. Personal apps run in a sandbox for 14 days without approval.
+
+- [Workspace](${url('/#workspace')}): Apps stehen neben Mail, Dateien, Folien und Dokumenten, mit derselben Anmeldung und denselben Gruppen. Ein MCP-Endpunkt bündelt die Werkzeuge aller Apps für Claude, ChatGPT, Codex und andere Assistenten. Ereignisse als signierte Webhooks, REST-API in OpenAPI.
+  - [Workspace](${url('/#workspace')}): apps sit next to mail, files, slides and documents, with the same login and the same groups. One MCP endpoint bundles the tools of all apps for Claude, ChatGPT, Codex and other assistants. Events as signed webhooks, REST API in OpenAPI.
+
+- [Betrieb](${url('/#betrieb')}): Updates mit Backup, Gesundheitscheck und automatischem Rollback. Backups verschlüsselt nach S3, SFTP, WebDAV oder SMB. Paketprüfung, Änderungen mit Freigabe, Logs und Metriken, Alarm an Mail, Slack, Teams, ntfy und PagerDuty, zweite Kopie, Builds in gVisor, mehrere Maschinen über WireGuard.
+  - [Operations](${url('/#betrieb')}): updates with backup, health check and automatic rollback. Encrypted backups to S3, SFTP, WebDAV or SMB. Package checks, changes with approval, logs and metrics, alerts to email, Slack, Teams, ntfy and PagerDuty, a second copy, builds in gVisor, several machines over WireGuard.
+
+- [Katalog](${url('/#katalog')}): Offener Katalog im Repository der Plattform, ein Ordner mit Manifest je App. Nach einem angenommenen Pull Request ist die App in jeder Zelle mit einem Klick installierbar. Apps im Katalog werden nicht verkauft, jede Firma installiert sie kostenlos.
+  - [Catalog](${url('/#katalog')}): open catalog in the platform’s repository, one folder with a manifest per app. Once a pull request is accepted, the app can be installed in every cell with one click. Apps in the catalog are not sold, every company installs them for free.
+
+## Betrieb und Installation
+  ## Operations and installation
+
+- Für Entwickler kostenlos, gehostet wie auf dem eigenen Server. Zum Start reicht ein Repository mit Dockerfile, Compose-Datei oder erkennbarer Sprache, jeder Dienst kommt später als eine Zeile im Manifest dazu.
+  - Free for developers, hosted or on your own server. To start, all you need is a repository with a Dockerfile, a Compose file or a detectable language. Add each service later as one line in the manifest.
+
+- Gehostet bei Eigen: eine Zelle im Rechenzentrum in Deutschland (Early Access).
+  - Hosted by Eigen: a cell in a data center in Germany (early access).
+
+- Eigener Server: Ubuntu 24.04, 4 Kerne, 8 GB RAM, 80 GB Speicher und eine Domain. Installation mit \`curl -fsSL https://get.eigen-platform.com | bash\`, ein Befehl richtet die ganze Zelle ein. Kein eigenes Kubernetes nötig.
+  - Your own server: Ubuntu 24.04, 4 cores, 8 GB of RAM, 80 GB of storage and a domain. Install with \`curl -fsSL https://get.eigen-platform.com | bash\`, one command sets up the whole cell. No Kubernetes of your own needed.
+
+- Lizenz: Plattform und Office unter AGPL. Eigene Apps, Manifeste und Agenten fallen nicht darunter.
+  - License: Platform and Office under the AGPL. Your own apps, manifests and agents are not covered by it.
+
+- [Quellcode auf GitHub](${repo})
+  - [Source code on GitHub](${repo})
+
+- [Dokumentation](${repo}/tree/main/docs)
+  - [Documentation](${repo}/tree/main/docs)
+
+- [Eigen für Firmen](https://eigen-platform.com/)
+  - [Eigen for companies](https://eigen-platform.com/en)

@@ -31,6 +31,7 @@ import { cellApi, hostingApi } from './cells';
 import { releaseApi } from './fleet';
 import { json, limited, body, minutes, validEmail, sameSecret, bearer } from './http';
 import { page } from './page';
+import { at, inLanguage, language, say } from './language';
 import { contactTopics } from '../../website/src/data/contact';
 
 // ---------- Warteliste ----------
@@ -40,6 +41,7 @@ async function joinWaitlist(req: Request, ip: string) {
 	const data = await body(req, 2_000);
 	const email = typeof data?.email === 'string' ? data.email.trim().toLowerCase() : '';
 	const plan = typeof data?.plan === 'string' && /^[a-z]{2,20}$/.test(data.plan) ? data.plan : 'kostenlos';
+	const lang = data?.lang === 'en' || data?.lang === 'de' ? data.lang : language();
 	if (!validEmail(email)) return json(400, { error: 'email' });
 	if (limited(`waitlist:${ip}`, 5, minutes(10)) || limited(`waitlist-mail:${email}`, 3, minutes(24 * 60)))
 		return json(429, { error: 'rate' });
@@ -52,8 +54,9 @@ async function joinWaitlist(req: Request, ip: string) {
 	// Neu eingetragen (kein Konflikt, xmax = 0): Ereignis „joined“ in den Verlauf, ohne Adresse.
 	const [row] = await sql`
 		WITH up AS (
-			INSERT INTO waitlist (email, plan, token) VALUES (${email}, ${plan}, ${token})
+			INSERT INTO waitlist (email, plan, token, lang) VALUES (${email}, ${plan}, ${token}, ${lang})
 			ON CONFLICT (email) DO UPDATE SET
+				lang = EXCLUDED.lang,
 				plan = CASE WHEN waitlist.mailed_at > now() - interval '10 minutes' OR waitlist.confirmed_at IS NOT NULL
 					THEN waitlist.plan ELSE EXCLUDED.plan END,
 				new_plan = CASE
@@ -82,7 +85,7 @@ async function joinWaitlist(req: Request, ip: string) {
 	try {
 		await sendMail({
 			to: email,
-			...waitlistConfirm({ email, plan: row.new_plan ?? row.plan, confirm, leave, again }),
+			...inLanguage(lang, () => waitlistConfirm({ email, plan: row.new_plan ?? row.plan, confirm, leave, again })),
 			headers: {
 				'List-Unsubscribe': `<${leave}>`,
 				'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
@@ -109,10 +112,10 @@ const tokenOf = (url: URL) => {
 };
 
 const redirect = (to: string) =>
-	new Response(null, { status: 303, headers: { Location: to, 'Cache-Control': 'no-store' } });
+	new Response(null, { status: 303, headers: { Location: at(to), 'Cache-Control': 'no-store' } });
 
 async function confirmWaitlist(url: URL) {
-	if (!databaseReady()) return page('Gerade nicht erreichbar', 'Bitte später noch einmal.', 'Der Link funktioniert, die Warteliste antwortet nur gerade nicht. Bitte den Link später noch einmal öffnen.', 503);
+	if (!databaseReady()) return page(say('Gerade nicht erreichbar', 'Unavailable right now'), say('Bitte später noch einmal.', 'Try again later.'), say('Der Link funktioniert, die Warteliste antwortet nur gerade nicht. Bitte den Link später noch einmal öffnen.', 'Your link works, the waitlist just isn’t responding right now. Open the link again later.'), 503);
 	const token = tokenOf(url);
 	const sql = await database();
 	// Ein Befehl: bestätigen und, nur beim ersten Mal (prev sieht den Stand davor), das Ereignis
@@ -125,29 +128,30 @@ async function confirmWaitlist(url: URL) {
 					UPDATE waitlist w SET confirmed_at = coalesce(w.confirmed_at, now()),
 						plan = coalesce(w.new_plan, w.plan), new_plan = NULL
 					FROM prev WHERE w.token = prev.token
-					RETURNING w.email, w.plan, prev.first
+					RETURNING w.email, w.plan, w.lang, prev.first
 				), ev AS (
 					INSERT INTO waitlist_events (kind, plan) SELECT 'confirmed', plan FROM done WHERE first
 				)
-				SELECT email FROM done
+				SELECT email, lang FROM done
 			`
 		: [];
 	// Mit Schlüssel: Die Seite „Eingetragen“ bietet damit gleich das Austragen an.
-	return redirect(rows.length ? `/warteliste?bestaetigt=${token}` : '/warteliste?abgelaufen');
+	return rows.length ? inLanguage(rows[0].lang, () => redirect(`/warteliste?bestaetigt=${token}`)) : redirect('/warteliste?abgelaufen');
 }
 
 /** Abmelden leitet auf die Seite der Warteliste, die gleich per POST austrägt: Virenscanner in
  *  Postfächern öffnen Links in Mails von selbst (ohne Skript), ein GET allein darf nichts löschen. */
-function askLeave(url: URL) {
+async function askLeave(url: URL) {
 	const token = tokenOf(url);
-	return redirect(token ? `/warteliste?austragen=${token}` : '/warteliste');
+	const [row] = token && databaseReady() ? await database().then((sql) => sql`SELECT lang FROM waitlist WHERE token = ${token}`).catch(() => []) : [];
+	return inLanguage(row?.lang ?? language(), () => redirect(token ? `/warteliste?austragen=${token}` : '/warteliste'));
 }
 
 /** Gelöscht wird per POST: von der Seite der Warteliste (JSON) oder direkt aus dem Mailprogramm
  *  (List-Unsubscribe-Post, RFC 8058), das der Weiterleitung nicht folgt. */
 async function leaveWaitlist(req: Request, url: URL) {
 	const wantsJson = (req.headers.get('Accept') ?? '').includes('application/json');
-	if (!databaseReady()) return wantsJson ? json(503, { error: 'unavailable' }) : page('Gerade nicht erreichbar', 'Bitte später noch einmal.', 'Der Link funktioniert, die Warteliste antwortet nur gerade nicht. Bitte den Link später noch einmal öffnen.', 503);
+	if (!databaseReady()) return wantsJson ? json(503, { error: 'unavailable' }) : page(say('Gerade nicht erreichbar', 'Unavailable right now'), say('Bitte später noch einmal.', 'Try again later.'), say('Der Link funktioniert, die Warteliste antwortet nur gerade nicht. Bitte den Link später noch einmal öffnen.', 'Your link works, the waitlist just isn’t responding right now. Open the link again later.'), 503);
 	const token = tokenOf(url);
 	if (!token) return wantsJson ? json(400, { error: 'token' }) : redirect('/warteliste');
 	const sql = await database();
@@ -220,7 +224,7 @@ export async function api(req: Request, url: URL, ip: string): Promise<Response>
 		const route = `${req.method} ${url.pathname}`;
 		if (route === 'POST /api/waitlist') res = await joinWaitlist(req, ip);
 		else if (route === 'GET /api/waitlist/confirm') res = await confirmWaitlist(url);
-		else if (route === 'GET /api/waitlist/leave') res = askLeave(url);
+		else if (route === 'GET /api/waitlist/leave') res = await askLeave(url);
 		else if (route === 'POST /api/waitlist/leave') res = await leaveWaitlist(req, url);
 		else if (route === 'POST /api/contact') res = await contact(req, ip);
 		else if (route === 'GET /api/waitlist/count') res = await countWaitlist(req);

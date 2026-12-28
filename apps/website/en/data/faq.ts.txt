@@ -1,0 +1,119 @@
+Grundlagen
+  Basics
+
+Was Eigen übernimmt
+  What Eigen takes care of
+
+Daten
+  Data
+
+Wo sie liegen, wem sie gehören
+  Where it is, who owns it
+
+Pläne
+  Plans
+
+Was in welchem Plan steckt
+  What each plan includes
+
+Abrechnung
+  Billing
+
+Bezahlen, wechseln, kündigen
+  Pay, switch, cancel
+
+Braucht ein Unternehmen mit Eigen noch eine IT-Abteilung oder einen IT-Dienstleister?
+  Does a company with Eigen still need an IT department or IT service provider?
+
+Für den laufenden Betrieb nicht. Eigen legt Konten an und sperrt sie wieder, vergibt Zugänge, betreibt den Mailserver, sichert jede Nacht und spielt Updates ein. Was sonst nebenher anfällt, erledigt der Ops-Agent. Auch die Geräte des Teams verwaltet Eigen mit. Dafür genügt die Eigen-App, egal wo das Gerät gekauft wurde.
+  Not for day-to-day operations. Eigen creates accounts and locks them again, grants access, runs the mail server, backs up every night and installs updates. The ops agent handles whatever else comes up. Eigen also manages the team’s devices. All it takes is the Eigen app, no matter where the device was bought.
+
+Was unterscheidet Eigen von einer externen IT-Abteilung?
+  How is Eigen different from an outsourced IT department?
+
+Eine externe IT-Abteilung ist ein Dienstleister: Wenn etwas zu tun ist, beauftragt das Unternehmen Menschen, die sich darum kümmern. Eigen ist Service as a Software, also die IT-Abteilung als Produkt. Konten, Zugänge, Mailserver, Backups und Updates erledigt die Software selbst, und was nebenher anfällt, übernimmt ein KI-Agent, der Ops-Agent. So haben auch kleine Unternehmen alles, was sonst eine IT-Abteilung macht, ohne eine einzustellen oder zu beauftragen. Klappt trotzdem einmal etwas nicht, ist der Support von Eigen erreichbar.
+  An outsourced IT department is a service provider: when something needs doing, the company hires people to take care of it. Eigen is Service as a Software, the IT department as a product. The software handles accounts, access, mail server, backups and updates itself, and an AI agent, the ops agent, takes on whatever else comes up. That gives small companies everything an IT department does, without hiring or outsourcing one. And if something doesn’t work after all, Eigen support is there.
+
+Wie bekommt ein Unternehmen eine E-Mail-Adresse mit eigener Domain?
+  How does a company get an email address with its own domain?
+
+Die Domain bringt das Unternehmen selbst mit. Ab Pro betreibt Eigen darüber den Mailserver, Postfächer wie info@firma.de inklusive, und auch die Apps laufen unter der Domain. Im Plan Kostenlos gibt es eine @eigen-mail Adresse.
+  The company brings its own domain. From Pro on, Eigen runs the mail server for it, including mailboxes such as info@company.com, and the apps run on the domain too. The Free plan comes with an @eigen-mail address.
+
+Funktioniert Eigen mit Outlook, Apple Mail und dem Smartphone?
+  Does Eigen work with Outlook, Apple Mail and smartphones?
+
+Ja. Eigen setzt auf offene Standards: Mail, Kalender und Kontakte lassen sich in Outlook, Apple Mail und Kalender oder der Mail-App auf dem Smartphone einrichten. Wer mag, arbeitet stattdessen in Eigen Workspace.
+  Yes. Eigen is built on open standards: you can set up mail, calendar and contacts in Outlook, in Apple Mail and Calendar or in the mail app on your phone. Or you work in Eigen Workspace instead.
+
+Was gehört zu Eigen Workspace?
+  What is part of Eigen Workspace?
+
+Sender für Mail, Chat und Calls, dazu Kalender, Cloud als Cloud-Speicher für Dateien und Ordner und die Office-Apps Writer für Dokumente, Slider für Präsentationen und Reader für PDFs und Formulare. Alle nutzen dieselben Konten und denselben Login. Der Speicher fasst 100 GB im Plan Kostenlos, 1 TB mit Pro und 3 TB mit Business.
+  Sender for mail, chat and calls, a calendar, Cloud as cloud storage for files and folders, and the office apps Writer for documents, Slider for presentations and Reader for PDFs and forms. They all use the same accounts and the same login. Storage is 100 GB on the Free plan, 1 TB on Pro and 3 TB on Business.
+
+Welche Apps lassen sich mit Eigen nutzen?
+  Which apps can I use with Eigen?
+
+Neben Eigen Workspace kommen weitere Open-Source-Apps mit einem Klick aus dem Katalog dazu, alle mit demselben Login, gesichert und aktualisiert. Eigene Apps kommen per Git-Push oder Docker-Image dazu, mit Domain und HTTPS.
+  Besides Eigen Workspace, more open source apps come from the catalog with one click, all with the same login, backed up and updated. Add your own apps by Git push or Docker image, with domain and HTTPS.
+
+Mit welcher KI arbeitet der Assistent?
+  Which AI does the assistant use?
+
+Mit Claude, ChatGPT, Le Chat oder einem eigenen Modell, das entscheidet das Unternehmen. Der Assistent sieht nur, was die jeweilige Person sehen darf, und fragt nach, bevor er etwas löscht.
+  Claude, ChatGPT, Le Chat or your own model, your company decides. The assistant only sees what the person is allowed to see, and asks before it deletes anything.
+
+Wo liegen die Daten?
+  Where is the data stored?
+
+In Rechenzentren in Deutschland, die täglichen Backups an einem zweiten Standort in Deutschland. Eine externe KI sieht Daten nur, wenn das Unternehmen sie einschaltet.
+  In data centers in Germany, with daily backups at a second location in Germany. An external AI only sees data if your company turns it on.
+
+Lässt sich Eigen auch selbst hosten?
+  Can I self-host Eigen?
+
+Ja. Eigen Platform und Eigen Workspace sind Open Source unter der AGPL-3.0 und laufen auch auf eigenen Servern. Das Hosting von Eigen und eine selbst betriebene Installation nutzen denselben Code, ein Wechsel ist jederzeit möglich, Daten und Apps ziehen mit.
+  Yes. Eigen Platform and Eigen Workspace are open source under AGPL-3.0 and also run on your own servers. Eigen’s hosting and a self-hosted installation use the same code. You can switch at any time, and your data and apps move with you.
+
+Was zählt als Person?
+  Who counts as a person?
+
+Jedes Konto mit Zugang zum Workspace. Abgerechnet wird nach der Zahl dieser Konten.
+  Every account with access to Workspace. You are billed by the number of these accounts.
+
+Warum zahlt ein Team bei Pro mindestens für ${pro.price.people} Personen?
+  Why does a team on Pro pay for at least ${pro.price.people} people?
+
+Pro und Business bringen eigenen Speicher und eigene Leistung für Apps und Services mit. Deshalb wird Pro für mindestens ${pro.price.people} und Business für mindestens ${business.price.people} Personen berechnet. Bei Pro sind es dafür höchstens ${pro.price.cap} € im Monat, auch wenn weitere Personen dazukommen.
+  Pro and Business come with their own storage and their own power for apps and services. That is why Pro is billed for at least ${pro.price.people} people and Business for at least ${business.price.people}. In return, Pro never costs more than €${pro.price.cap} per month, even if more people join.
+
+Was passiert, wenn Kostenlos nicht mehr reicht?
+  What happens when Free is no longer enough?
+
+Ab der sechsten Person oder mit mehr als 4 Apps und Services ist ein Wechsel zu Pro nötig. Der Wechsel in einen größeren Plan gilt sofort.
+  From the sixth person, or with more than 4 apps and services, you need to switch to Pro. Switching to a larger plan takes effect immediately.
+
+Was bedeutet „Leistung für 6–10 Apps und Services“?
+  What does “power for 6–10 apps and services” mean?
+
+Die Rechenleistung des Plans reicht für so viele Apps und Services gleichzeitig. Wo genau in der Spanne, hängt davon ab, wie viel die einzelnen Apps brauchen. Services sind Zusatzleistungen, die über mehrere Apps reichen.
+  The computing power of the plan is enough for that many apps and services at the same time. Where exactly in the range depends on how much each app needs. Services are add-ons that span several apps.
+
+Was ist im Preis enthalten?
+  What is included in the price?
+
+Backups, Updates und der Ops-Agent sind in jedem Plan enthalten, ebenso Login mit Rollen und Rechten. Alle Preise enthalten die Mehrwertsteuer.
+  Backups, updates and the ops agent are included in every plan, as is login with roles and permissions. All prices include VAT.
+
+Wie wird bezahlt?
+  How do I pay?
+
+Monatlich im Voraus per Kreditkarte, SEPA-Lastschrift, Apple Pay oder Google Pay. Kommen im laufenden Monat Personen dazu, wird nur der Rest des Monats anteilig berechnet. Die Rechnung kommt per E-Mail.
+  Monthly in advance by credit card, SEPA direct debit, Apple Pay or Google Pay. If people join during the month, you only pay for the rest of the month. The invoice comes by email.
+
+Lässt sich der Plan wechseln oder kündigen?
+  Can I switch or cancel my plan?
+
+Ja, jederzeit. Alle bezahlten Pläne sind monatlich kündbar. Ein größerer Plan gilt sofort, ein kleinerer ab dem nächsten Monat. Nach dem Ende bleiben die Daten 30 Tage zum Export abrufbar.
+  Yes, at any time. All paid plans can be canceled monthly. A larger plan takes effect immediately, a smaller one from the next month. After the end, your data stays available for export for 30 days.

@@ -1,0 +1,35 @@
+Eigen Platform: hostet und betreibt eigene Apps, mit Backup, Updates und Single Sign-on.
+  Eigen Platform: hosts and runs your own apps, with backups, updates and single sign-on.
+
+Eigen Workspace: Mail, Dateien, Dokumente, Präsentationen und Seiten für das Team.
+  Eigen Workspace: mail, files, documents, presentations and pages for the team.
+
+Der ganze Code liegt offen
+  All the code is public
+
+Eigen Platform und Eigen Workspace sind Open Source unter der
+  Eigen Platform and Eigen Workspace are open source under
+
+. Der Quellcode liegt öffentlich auf
+  . The source code is public on
+
+, einem Dienst der GitHub, Inc.
+  , a service of GitHub, Inc.
+
+Was die AGPL erlaubt
+  What the AGPL allows
+
+Nutzen, ändern und auf eigenen Servern betreiben, ohne Lizenzgebühr. Bei Weitergabe oder einer geänderten Fassung, die anderen über das Netz angeboten wird, bleibt deren Quellcode unter derselben Lizenz offen.
+  Use it, change it and run it on your own servers, with no license fee. If you pass it on, or offer a modified version to others over a network, its source code stays open under the same license.
+
+Kein Lock-in
+  No lock-in
+
+Eigen Workspace läuft auf Eigen Platform, beide sind vollständig offen. Unser Hosting und eine selbst betriebene Installation nutzen denselben Code. Ein Wechsel zwischen beiden ist jederzeit möglich, Daten und Apps ziehen mit.
+  Eigen Workspace runs on Eigen Platform, and both are fully open. Our hosting and a self-hosted installation use the same code. You can switch between them at any time, and your data and apps move with you.
+
+Fragen und Fehler
+  Questions and bugs
+
+Bei selbst betriebenen Installationen laufen Fragen und Fehlermeldungen über die Issues des jeweiligen Repos auf GitHub.
+  For self-hosted installations, questions and bug reports go through the issues of the respective repo on GitHub.

@@ -1,0 +1,2 @@
+Nächstes Backup in ${time.m} Minuten
+  Next backup in ${time.m} minutes

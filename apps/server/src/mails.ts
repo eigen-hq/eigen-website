@@ -7,11 +7,12 @@
  */
 import { contactEmail } from '../../website/src/data/contact';
 import { config } from './config';
+import { at, language, say } from './language';
 
 /** Die App sendet von ihrer eigenen Adresse (eigen-website@…, legt die Plattform fest). Mail an
  *  diese Adresse lehnt der Mailserver ab (app-no-reply): darum steht im Fuß jeder Mail, wohin
  *  Fragen gehen. */
-const noReply = `Antworten auf diese Mail kommen nicht an. Fragen an ${contactEmail}.`;
+const noReply = () => say(`Antworten auf diese Mail kommen nicht an. Fragen an ${contactEmail}.`, `Replies to this email are not read. Questions? Write to ${contactEmail}.`);
 
 /** Zeichen aus packages/brand/logo-mark.svg, 96 × 96 px, gezeigt in 24 × 24. */
 const logoPng = 'iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimHc4AAADAklEQVR4Aeyb7W7UQAxFt/BgLQ+G2IoHAx6Mj7lCK/UHIZm5nnGcHpRoV7u2xz6nQxBNPtz+/rm3l5/t/F381AyapY1R45AANfyltav37aX0oRk0i2YqMYga/lyi074my8wkATr7xjt/dJmZyjR6fudjHSJgjFtYFgLCUI4VQsAYt7AsBIShHCuEgDFuYVnvU0AYPr8QAnyGVgUEWPj8ZAT4DK0KCLDw+ckI8BlaFRBg4fOTEeAztCogwMLnJyPAZ2hVQICFz0+WgF9+mSMVlsaUmUkCvi5Fs2axMjNJgO4geG1cyvzUtF63Ds2gWTTTVsypPpcANaSGP7Y3T8VPzaBZ2hihh2p+axUj75tSzdtDQKvNsUFAoHSv0cvG96Mfq+YdAfv4BGo/aiziGQFj4KKyXhAQhXKwDgIGwUWlPQToQhN9lY/8F0NPLc0SxWd6HQlQw7rQRF/lpze/sYBm0UwbX6/9eG81CVDDe3HVvn+u0rAEVOm1p88yu/mqAnpkpcYiIBX/jf+KSOaPAARkE0hen2sAApIJJC/PDkDABAKFSrIDkmUhAAHJBJKXZwcgIJlA8vLsAAQkE0henh1wAgHfk3t418trB/y4IAHdoFtiLAnQHQQBDZ9iXu1mzaKZTtHQXhMSoBg1/NTeVD8/tRk0S3upcTwE1Oj2gl0iIFkqAhCQTCB5eXYAApIJJC/PDkBAMoHk5dkBpgA3HQEuQTMfASZANx0BLkEzHwEmQDcdAS5BMx8BJkA3HQH/Jzj9dwsI+LcAPWUp+NMf4V0lQMNUehJfvU6HL/crBAi+htFPldbkfENghQDBf7NkwNsLlVgh4EK44kdBQDzTrooI6MIVH4yAeKZdFRHQhSs+GAHxTLsqIqALV3wwAuKZdlVEQBeu+GAExDPtqtghoKsuwQcJIOAgqFlhCJhF9mBdBBwENSsMAbPIHqyLgIOgZoUhYBbZg3URcBDUrLAVAvTs7qz+y9ddIeCKT+JHiX9dIUB3Rejp9aiml9aZtJj+VhCT+x8AAAD//1pxfk4AAAAGSURBVAMAs97HPeJhn7gAAAAASUVORK5CYII=';
@@ -19,8 +20,8 @@ export const logoAttachment = { filename: 'eigen.png', content: logoPng, encodin
 
 const escape = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 
-const planTitle: Record<string, string> = { kostenlos: 'Kostenlos', pro: 'Pro', business: 'Business', enterprise: 'Enterprise' };
-export const planLabel = (plan: string) => planTitle[plan] ?? plan.charAt(0).toUpperCase() + plan.slice(1);
+const planTitle: Record<string, string> = { pro: 'Pro', business: 'Business', enterprise: 'Enterprise' };
+export const planLabel = (plan: string) => (plan === 'kostenlos' ? say('Kostenlos', 'Free') : planTitle[plan] ?? plan.charAt(0).toUpperCase() + plan.slice(1));
 
 const font = "'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif";
 /** Grau, das auch im Fuß auf der grauen Fläche gut zu lesen ist (5.1:1, WCAG 1.4.3). */
@@ -51,7 +52,7 @@ function accentText(text: string) {
 function frame(opts: { title: string; preheader: string; card: string; leave?: string }) {
 	const site = config.publicUrl;
 	return `<!doctype html>
-<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="${language()}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light">
 <title>${escape(opts.title)}</title>
 <style>
@@ -74,10 +75,10 @@ function frame(opts: { title: string; preheader: string; card: string; leave?: s
 <tr><td class="card pad" style="background:#ffffff;border-radius:24px;padding:48px;font-family:${font};color:#000000">${opts.card}</td></tr>
 <tr><td class="foot" style="padding:24px 48px 0;font-family:${font};font-size:12px;line-height:1.5;color:${muted}">
 <div style="font-weight:500">Eigen</div>
-<div style="padding-top:8px">Antworten auf diese Mail kommen nicht an. Fragen an <a href="mailto:${contactEmail}" style="color:#4d4d4d;text-decoration:underline">${contactEmail}</a>.</div>
+<div style="padding-top:8px">${say('Antworten auf diese Mail kommen nicht an. Fragen an', 'Replies to this email are not read. Questions? Write to')} <a href="mailto:${contactEmail}" style="color:#4d4d4d;text-decoration:underline">${contactEmail}</a>.</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:8px"><tr>
-<td style="font-family:${font};font-size:12px;line-height:1.5"><a href="${site}/rechtliches#impressum" style="color:#4d4d4d;text-decoration:underline">Impressum</a>&nbsp;&nbsp;&nbsp;&nbsp;<a href="${site}/rechtliches#datenschutz" style="color:#4d4d4d;text-decoration:underline">Datenschutz</a></td>
-${opts.leave ? `<td align="right" style="font-family:${font};font-size:12px;line-height:1.5"><a href="${escape(opts.leave)}" style="color:#4d4d4d;text-decoration:underline">Austragen</a></td>` : ''}
+<td style="font-family:${font};font-size:12px;line-height:1.5"><a href="${site}${at('/rechtliches#impressum')}" style="color:#4d4d4d;text-decoration:underline">${say('Impressum', 'Imprint')}</a>&nbsp;&nbsp;&nbsp;&nbsp;<a href="${site}${at('/rechtliches#datenschutz')}" style="color:#4d4d4d;text-decoration:underline">${say('Datenschutz', 'Privacy')}</a></td>
+${opts.leave ? `<td align="right" style="font-family:${font};font-size:12px;line-height:1.5"><a href="${escape(opts.leave)}" style="color:#4d4d4d;text-decoration:underline">${say('Austragen', 'Unsubscribe')}</a></td>` : ''}
 </tr></table>
 </td></tr>
 </table>
@@ -103,7 +104,7 @@ const head = (title: string, hint: string, action = '') => `
 </tr></table>`;
 
 /** Kasten „Interesse an“ mit dem Plan rechts. */
-const interest = (plan: string) => fact('Interesse an', planLabel(plan));
+const interest = (plan: string) => fact(say('Interesse an', 'Interested in'), planLabel(plan));
 
 /** Kasten mit einer Angabe: links grau, was es ist, rechts der Wert. */
 const fact = (label: string, value: string) => `
@@ -133,59 +134,64 @@ export function waitlistConfirm(opts: {
 	// Kleingedrucktes: Schon bestätigt, dann der Hinweis darauf (die sieben Tage gelten dann nicht).
 	const fine =
 		opts.again === 'plan'
-			? 'Diese Adresse stand bereits auf der Warteliste. Der neue Plan gilt nach dem Klick auf den Knopf, bis dahin bleibt alles wie bisher. Nicht selbst eingetragen? Dann diese Mail einfach ignorieren.'
+			? say('Diese Adresse stand bereits auf der Warteliste. Der neue Plan gilt nach dem Klick auf den Knopf, bis dahin bleibt alles wie bisher. Nicht selbst eingetragen? Dann diese Mail einfach ignorieren.', 'This address was already on the waitlist. The new plan applies once you click the button, until then nothing changes. Didn’t sign up? Just ignore this email.')
 			: opts.again === 'same'
-				? 'Diese Adresse stand bereits auf der Warteliste. Nicht selbst eingetragen? Dann diese Mail einfach ignorieren.'
-				: 'Nicht selbst eingetragen? Dann diese Mail einfach ignorieren, ohne Bestätigung wird die Adresse nach sieben Tagen gelöscht.';
-	const card = `${head('Fast geschafft', 'Nur noch ein Klick.', button(opts.confirm, 'Adresse bestätigen'))}
-<div style="padding-top:32px;font-size:16px;line-height:1.5;color:#000">Vielen Dank für das Interesse an Eigen. Ein Klick auf den Knopf, und die Adresse <span style="font-weight:500">${email}</span> steht auf der Warteliste. Zum Start kommt eine Mail, vorher keine weiteren Nachrichten.</div>
+				? say('Diese Adresse stand bereits auf der Warteliste. Nicht selbst eingetragen? Dann diese Mail einfach ignorieren.', 'This address was already on the waitlist. Didn’t sign up? Just ignore this email.')
+				: say('Nicht selbst eingetragen? Dann diese Mail einfach ignorieren, ohne Bestätigung wird die Adresse nach sieben Tagen gelöscht.', 'Didn’t sign up? Just ignore this email. Without confirmation, the address is deleted after seven days.');
+	const card = `${head(say('Fast geschafft', 'Almost done'), say('Nur noch ein Klick.', 'Just one more click.'), button(opts.confirm, say('Adresse bestätigen', 'Confirm address')))}
+<div style="padding-top:32px;font-size:16px;line-height:1.5;color:#000">${say(
+		`Vielen Dank für das Interesse an Eigen. Ein Klick auf den Knopf, und die Adresse <span style="font-weight:500">${email}</span> steht auf der Warteliste. Zum Start kommt eine Mail, vorher keine weiteren Nachrichten.`,
+		`Thank you for your interest in Eigen. Click the button to put <span style="font-weight:500">${email}</span> on the waitlist. We’ll email you at launch and not before.`,
+	)}</div>
 ${interest(opts.plan)}
 ${rule}
 <div style="padding-top:32px;font-size:13px;line-height:1.5;color:${muted}">${escape(fine)}</div>`;
 
 	const text = [
-		'Fast geschafft',
+		say('Fast geschafft', 'Almost done'),
 		'',
-		`Vielen Dank für das Interesse an Eigen. Ein Klick auf diesen Link, und die Adresse ${opts.email} steht auf der Warteliste:`,
+		say(`Vielen Dank für das Interesse an Eigen. Ein Klick auf diesen Link, und die Adresse ${opts.email} steht auf der Warteliste:`, `Thank you for your interest in Eigen. Click this link to put ${opts.email} on the waitlist:`),
 		'',
 		opts.confirm,
 		'',
-		`Interesse an: ${planLabel(opts.plan)}`,
+		say(`Interesse an: ${planLabel(opts.plan)}`, `Interested in: ${planLabel(opts.plan)}`),
 		'',
-		'Zum Start kommt eine Mail, vorher keine weiteren Nachrichten.',
+		say('Zum Start kommt eine Mail, vorher keine weiteren Nachrichten.', 'We’ll email you at launch and not before.'),
 		'',
 		fine,
 		'',
 		'Eigen',
-		noReply,
-		`Von der Warteliste austragen: ${opts.leave}`,
-		`Impressum: ${config.publicUrl}/rechtliches#impressum`,
-		`Datenschutz: ${config.publicUrl}/rechtliches#datenschutz`,
+		noReply(),
+		say(`Von der Warteliste austragen: ${opts.leave}`, `Leave the waitlist: ${opts.leave}`),
+		`${say('Impressum', 'Imprint')}: ${config.publicUrl}${at('/rechtliches#impressum')}`,
+		`${say('Datenschutz', 'Privacy')}: ${config.publicUrl}${at('/rechtliches#datenschutz')}`,
 	].join('\n');
 
 	return {
-		subject: 'Warteliste von Eigen: Adresse bestätigen',
+		subject: say('Warteliste von Eigen: Adresse bestätigen', 'Eigen waitlist: confirm your address'),
 		text,
-		html: frame({ title: 'Adresse bestätigen', preheader: 'Ein Klick, dann steht die Adresse auf der Warteliste.', card, leave: opts.leave }),
+		html: frame({ title: say('Adresse bestätigen', 'Confirm address'), preheader: say('Ein Klick, dann steht die Adresse auf der Warteliste.', 'One click, and you’re on the waitlist.'), card, leave: opts.leave }),
 		attachments: [logoAttachment],
 	};
 }
 
 const paragraph = (text: string) => `<div style="padding-top:32px;font-size:16px;line-height:1.5;color:#000">${escape(text)}</div>`;
 const small = (text: string) => `${rule}\n<div style="padding-top:32px;font-size:13px;line-height:1.5;color:${muted}">${escape(text)}</div>`;
-const imprint = () => ['Eigen', noReply, `Impressum: ${config.publicUrl}/rechtliches#impressum`, `Datenschutz: ${config.publicUrl}/rechtliches#datenschutz`];
+const imprint = () => ['Eigen', noReply(), `${say('Impressum', 'Imprint')}: ${config.publicUrl}${at('/rechtliches#impressum')}`, `${say('Datenschutz', 'Privacy')}: ${config.publicUrl}${at('/rechtliches#datenschutz')}`];
 
 /** Server dazubuchen: Link zur Bestellung (booking.ts). */
+const oneOf = (button: boolean) => (button ? say('Der Knopf', 'The button') : say('Dieser Link', 'This link'));
+
 export function bookingLink(opts: { link: string; machine: string; price: string }) {
-	const intro = 'Für die Plattform ist ein weiterer Server vorgemerkt. Der Knopf führt zur Übersicht, erst dort wird bestellt.';
-	const fine = 'Der Link gilt eine Stunde. Nicht selbst angefragt? Dann diese Mail einfach ignorieren, es wird nichts bestellt.';
+	const intro = (button: boolean) => say(`Für die Plattform ist ein weiterer Server vorgemerkt. ${oneOf(button)} führt zur Übersicht, erst dort wird bestellt.`, `Another server is reserved for your platform. ${oneOf(button)} takes you to an overview, and you order there.`);
+	const fine = say('Der Link gilt eine Stunde. Nicht selbst angefragt? Dann diese Mail einfach ignorieren, es wird nichts bestellt.', 'The link is valid for one hour. Didn’t request this? Just ignore this email, nothing will be ordered.');
 	return {
-		subject: 'Server für die Plattform: ansehen und bestellen',
-		text: [intro.replace('Der Knopf', 'Dieser Link'), '', opts.link, '', `${opts.machine}: ${opts.price} im Monat, inkl. MwSt.`, '', fine, '', ...imprint()].join('\n'),
+		subject: say('Server für die Plattform: ansehen und bestellen', 'Server for your platform: review and order'),
+		text: [intro(false), '', opts.link, '', say(`${opts.machine}: ${opts.price} im Monat, inkl. MwSt.`, `${opts.machine}: ${opts.price} per month, incl. VAT`), '', fine, '', ...imprint()].join('\n'),
 		html: frame({
-			title: 'Server für die Plattform',
-			preheader: `${opts.machine}: ${opts.price} im Monat.`,
-			card: `${head('Mehr Platz für die Plattform', 'Nur noch ein Klick.', button(opts.link, 'Ansehen'))}\n${paragraph(intro)}\n${fact(opts.machine, `${opts.price} im Monat`)}\n${small(fine)}`,
+			title: say('Server für die Plattform', 'Server for your platform'),
+			preheader: say(`${opts.machine}: ${opts.price} im Monat.`, `${opts.machine}: ${opts.price} per month.`),
+			card: `${head(say('Mehr Platz für die Plattform', 'More room for your platform'), say('Nur noch ein Klick.', 'Just one more click.'), button(opts.link, say('Ansehen', 'Review')))}\n${paragraph(intro(true))}\n${fact(opts.machine, say(`${opts.price} im Monat`, `${opts.price} per month`))}\n${small(fine)}`,
 		}),
 		attachments: [logoAttachment],
 	};
@@ -193,15 +199,15 @@ export function bookingLink(opts: { link: string; machine: string; price: string
 
 /** Server dazubuchen: Link zum Budget, bis zu dem die Plattform selbst bucht. */
 export function budgetLink(opts: { link: string; budget: string }) {
-	const intro = 'Für die Plattform ist ein Budget vorgemerkt. Bis dahin bucht sie selbst Server dazu, wenn es eng wird. Der Knopf führt zur Übersicht, erst dort wird es festgelegt.';
-	const fine = 'Der Link gilt eine Stunde. Nicht selbst angefragt? Dann diese Mail einfach ignorieren, es wird nichts festgelegt.';
+	const intro = (button: boolean) => say(`Für die Plattform ist ein Budget vorgemerkt. Bis dahin bucht sie selbst Server dazu, wenn es eng wird. ${oneOf(button)} führt zur Übersicht, erst dort wird es festgelegt.`, `A budget is planned for your platform. Up to that amount it books servers by itself when space runs low. ${oneOf(button)} takes you to an overview, and you set it there.`);
+	const fine = say('Der Link gilt eine Stunde. Nicht selbst angefragt? Dann diese Mail einfach ignorieren, es wird nichts festgelegt.', 'The link is valid for one hour. Didn’t request this? Just ignore this email, nothing will be set.');
 	return {
-		subject: 'Budget für die Plattform: ansehen und festlegen',
-		text: [intro.replace('Der Knopf', 'Dieser Link'), '', opts.link, '', `Budget: bis ${opts.budget} im Monat, inkl. MwSt.`, '', fine, '', ...imprint()].join('\n'),
+		subject: say('Budget für die Plattform: ansehen und festlegen', 'Budget for your platform: review and set'),
+		text: [intro(false), '', opts.link, '', say(`Budget: bis ${opts.budget} im Monat, inkl. MwSt.`, `Budget: up to ${opts.budget} per month, incl. VAT`), '', fine, '', ...imprint()].join('\n'),
 		html: frame({
-			title: 'Budget für die Plattform',
-			preheader: `Bis ${opts.budget} im Monat.`,
-			card: `${head('Die Plattform bucht selbst', 'Nur noch ein Klick.', button(opts.link, 'Ansehen'))}\n${paragraph(intro)}\n${fact('Budget', `bis ${opts.budget} im Monat`)}\n${small(fine)}`,
+			title: say('Budget für die Plattform', 'Budget for your platform'),
+			preheader: say(`Bis ${opts.budget} im Monat.`, `Up to ${opts.budget} per month.`),
+			card: `${head(say('Die Plattform bucht selbst', 'The platform books by itself'), say('Nur noch ein Klick.', 'Just one more click.'), button(opts.link, say('Ansehen', 'Review')))}\n${paragraph(intro(true))}\n${fact('Budget', say(`bis ${opts.budget} im Monat`, `up to ${opts.budget} per month`))}\n${small(fine)}`,
 		}),
 		attachments: [logoAttachment],
 	};
@@ -210,13 +216,13 @@ export function budgetLink(opts: { link: string; budget: string }) {
 /** Server dazubuchen: Bestätigung der Bestellung. */
 export function bookingDone(opts: { company: string; machine: string; price: string; name: string; /** Gesetzt, wenn die Plattform selbst gebucht hat. */ budget?: string }) {
 	const intro = opts.budget
-		? `Der Platz in der Plattform von ${opts.company} wurde knapp, deshalb hat sie einen Server dazugebucht, im Budget von ${opts.budget} im Monat. In etwa zehn Minuten gehört er als ${opts.name} zur Plattform, zu tun ist nichts.`
-		: `Der Server für ${opts.company} ist bestellt. In etwa zehn Minuten gehört er als ${opts.name} zur Plattform, zu tun ist nichts mehr.`;
-	const fine = 'Berechnet wird auf den Tag, ab dem Moment, in dem er zur Plattform gehört. Kündigen geht jederzeit: den Server in der Console unter „Server“ zurückgeben, damit enden die Kosten. Preis inkl. MwSt.';
+		? say(`Der Platz in der Plattform von ${opts.company} wurde knapp, deshalb hat sie einen Server dazugebucht, im Budget von ${opts.budget} im Monat. In etwa zehn Minuten gehört er als ${opts.name} zur Plattform, zu tun ist nichts.`, `Space on ${opts.company}’s platform was running low, so it booked another server, within the budget of ${opts.budget} per month. In about ten minutes it joins the platform as ${opts.name}. There is nothing to do.`)
+		: say(`Der Server für ${opts.company} ist bestellt. In etwa zehn Minuten gehört er als ${opts.name} zur Plattform, zu tun ist nichts mehr.`, `The server for ${opts.company} is ordered. In about ten minutes it joins the platform as ${opts.name}. There is nothing left to do.`);
+	const fine = say('Berechnet wird auf den Tag, ab dem Moment, in dem er zur Plattform gehört. Kündigen geht jederzeit: den Server in der Console unter „Server“ zurückgeben, damit enden die Kosten. Preis inkl. MwSt.', 'Billed by the day, from the moment it is part of the platform. Cancel at any time: give the server back in the console under “Machines”, and the costs end. Price incl. VAT.');
 	return {
-		subject: opts.budget ? `Die Plattform von ${opts.company} hat einen Server dazugebucht` : `Bestellt: ein weiterer Server für ${opts.company}`,
-		text: [intro, '', `${opts.machine}: ${opts.price} im Monat`, '', fine, '', ...imprint()].join('\n'),
-		html: frame({ title: 'Bestellt', preheader: intro, card: `${head('Bestellt', 'Der Rest geht von allein.')}\n${paragraph(intro)}\n${fact(opts.machine, `${opts.price} im Monat`)}\n${small(fine)}` }),
+		subject: opts.budget ? say(`Die Plattform von ${opts.company} hat einen Server dazugebucht`, `${opts.company}’s platform booked another server`) : say(`Bestellt: ein weiterer Server für ${opts.company}`, `Ordered: another server for ${opts.company}`),
+		text: [intro, '', say(`${opts.machine}: ${opts.price} im Monat`, `${opts.machine}: ${opts.price} per month`), '', fine, '', ...imprint()].join('\n'),
+		html: frame({ title: say('Bestellt', 'Ordered'), preheader: intro, card: `${head(say('Bestellt', 'Ordered'), say('Der Rest geht von allein.', 'The rest happens by itself.'))}\n${paragraph(intro)}\n${fact(opts.machine, say(`${opts.price} im Monat`, `${opts.price} per month`))}\n${small(fine)}` }),
 		attachments: [logoAttachment],
 	};
 }

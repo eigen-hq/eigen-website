@@ -1,13 +1,13 @@
 import type { APIRoute } from 'astro';
 import { home, indexedPaths, metaFor } from '../data/pages';
 import { navigation } from '../data/navigation';
-import { tiers } from '../data/tiers';
+import { homePath } from '../data/lang';
+import { euro, tiers } from '../data/tiers';
 
 /**
  * llms.txt (llmstxt.org): kurze Zusammenfassung der Website in Markdown für KI-Assistenten und
  * Antwortmaschinen. Aus denselben Daten wie Titel, Beschreibungen und Preise, bleibt also aktuell.
  */
-const euro = (n: number) => `${n} €`;
 const price = (p: (typeof tiers)[number]['price']) =>
 	p.text ??
 	[
@@ -21,7 +21,7 @@ const price = (p: (typeof tiers)[number]['price']) =>
 export const GET: APIRoute = ({ site }) => {
 	const url = (path: string) => new URL(path, site).href;
 	const pages = indexedPaths
-		.filter((path) => path !== '/')
+		.filter((path) => path !== homePath)
 		.map((path) => {
 			const section = navigation.find((s) => s.href === path);
 			const meta = metaFor(path, section?.title ?? path);

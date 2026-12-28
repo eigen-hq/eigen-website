@@ -3,6 +3,8 @@
  * (gewählter Tarif oben, über /signup#pro bzw. /signup#business). Kostenlos steht mit eigenen
  * Symbolen direkt in Preise und SignUp. Werte in eckigen Klammern sind offen (Angabe, gelb).
  */
+import { lang } from './lang';
+
 /** Symbole der Vorteile, Dateien in assets/signup und assets/pricing. */
 export type BenefitIcon = 'domain' | 'storage' | 'apps' | 'workspace' | 'servers' | 'cluster' | 'migration';
 
@@ -76,9 +78,10 @@ export const tiers: Tier[] = [
 /** Tarife, die man beim Registrieren wählen kann (Anker hinter /signup). */
 export const signupPlans = tiers.filter((t) => t.action.href?.startsWith('/signup#'));
 
-/** Betrag in Euro, deutsch formatiert („1.234 €“), offen in eckigen Klammern. */
-export const euro = (value: number, open = false) => {
-	const text = `${value.toLocaleString('de-DE', { maximumFractionDigits: 2 })} €`;
+/** Betrag in Euro, wie in der Sprache üblich („1.234 €“, „€1,234“), offen in eckigen Klammern. */
+export const euro = (value: number, open = false, language = lang) => {
+	const number = value.toLocaleString(language === 'en' ? 'en-US' : 'de-DE', { maximumFractionDigits: 2 });
+	const text = language === 'en' ? `€${number}` : `${number} €`;
 	return open ? `[${text}]` : text;
 };
 

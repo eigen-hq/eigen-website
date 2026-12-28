@@ -1,0 +1,29 @@
+Datenbank und Dateien gesichert
+  Database and files backed up
+
+zeiterfassung 1.5.0 gestartet
+  time-tracking 1.5.0 started
+
+Gesundheitscheck
+  Health check
+
+/api/health antwortet nicht
+  /api/health not responding
+
+Zurück
+  Rollback
+
+wieder auf 1.4.0, ohne Datenverlust
+  back on 1.4.0, no data lost
+
+Läuft
+  Running
+
+Admin per Mail informiert
+  Admin notified by email
+
+Update auf 1.5.0
+  Update to 1.5.0
+
+Nachts, 03:00
+  At night, 3:00 a.m.

@@ -9,6 +9,7 @@ import Preise from '../components/pages/Preise.astro';
 import Produkt from '../components/pages/Produkt.astro';
 import Rechtliches from '../components/pages/Rechtliches.astro';
 import UeberUns from '../components/pages/UeberUns.astro';
+import { homePath } from './lang';
 import { navigation } from './navigation';
 
 /** Eigener Inhalt je Menü-Seite; die übrigen zeigen vorerst Platzhalter. */
@@ -95,7 +96,7 @@ export function metaFor(path: string, title: string): PageMeta {
  *  jeder solchen Änderung das Datum nachziehen: Google nutzt lastmod nur, solange es stimmt. Ohne
  *  Eintrag steht kein Datum in der Sitemap (das Build-Image hat keinen Git-Verlauf). */
 export const updated: Record<string, string> = {
-	'/': '2026-12-19',
+	[homePath]: '2026-12-19',
 	'/faq': '2026-12-20',
 	'/preise': '2026-12-19',
 	'/produkt': '2026-12-20',
@@ -104,4 +105,4 @@ export const updated: Record<string, string> = {
 };
 
 /** Pfade für die Sitemap: Home und jede Seite mit eigenem Inhalt. */
-export const indexedPaths = ['/', ...navigation.filter((s) => indexable(s.href)).map((s) => s.href)];
+export const indexedPaths = [homePath, ...navigation.filter((s) => indexable(s.href)).map((s) => s.href)];

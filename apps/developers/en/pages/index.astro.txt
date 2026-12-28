@@ -1,0 +1,215 @@
+# gesichert
+  # backed up
+
+# S3 für Belege
+  # S3 for receipts
+
+# eigener Absender
+  # own sender
+
+# KI der Zelle
+  # the cell’s AI
+
+# kurze Aufgaben
+  # short tasks
+
+# Diktat zu Text
+  # speech to text
+
+# Calls im Browser
+  # calls in browser
+
+# ins Firmenwissen
+  # company knowledge
+
+subdomain: zeit
+  subdomain: time
+
+# zeit.acme.de
+  # time.acme.com
+
+# Firmenkonto, 2FA
+  # company SSO, 2FA
+
+groups: [team, buero]
+  groups: [team, admin]
+
+# nur diese Gruppen
+  # only these groups
+
+# für Claude, ChatGPT
+  # for Claude, ChatGPT
+
+# jede Stunde
+  # every hour
+
+# mit Rollback
+  # with rollback
+
+Ein Konto für alle Apps der Firma, mit zweitem Faktor.
+  One account for all of the company’s apps, with a second factor.
+
+Rollen
+  Roles
+
+Aus den Gruppen der Firma, per SCIM aktuell.
+  From the company’s groups, kept current over SCIM.
+
+Eine eigene Absenderadresse auf dem Mailserver der Zelle.
+  A sender address of its own on the cell’s mail server.
+
+Bis zu acht je App, mit eigenem Schlüssel und Budget.
+  Up to eight per app, each with its own key and budget.
+
+Datenbank
+  Database
+
+Postgres, MariaDB oder MySQL, verschlüsselt gesichert.
+  Postgres, MariaDB or MySQL, with encrypted backups.
+
+Ein eigener S3-Bucket, dazu ein Cache.
+  An S3 bucket of its own, plus a cache.
+
+Der TURN-Server der Zelle für Anrufe im Browser.
+  The cell’s TURN server for calls in the browser.
+
+Subdomain mit HTTPS, dazu eigene Domains der Firma.
+  Subdomain with HTTPS, plus the company’s own domains.
+
+Verschlüsselt außerhalb der Zelle, über S3, SFTP, WebDAV oder SMB.
+  Encrypted and outside the cell, over S3, SFTP, WebDAV or SMB.
+
+Pakete geprüft
+  Packages checked
+
+Bekannte Schadpakete stoppen Build und Installation, jede Nacht neu.
+  Known malicious packages stop the build and the install, checked again every night.
+
+Alarm
+  Alerts
+
+Per Mail, Slack oder Teams. Der Ops-Agent sucht die Ursache.
+  By email, Slack or Teams. The ops agent looks for the cause.
+
+Logs und Metriken
+  Logs and metrics
+
+Live in der Konsole, Metriken 30 Tage lang.
+  Live in the console, metrics for 30 days.
+
+Eigen für Entwickler: Login, Mail und Datenbank aus einer Datei
+  Eigen for developers: login, mail and database from one file
+
+Eine Datei beschreibt die App, Eigen liefert Login, Rollen, Mail, KI-Modelle, Datenbank und Backups. Für Entwickler kostenlos, gehostet in Deutschland oder auf dem eigenen Server.
+  One file describes the app, Eigen provides login, roles, mail, AI models, database and backups. Free for developers, hosted in Germany or on your own server.
+
+Eigen Developer – Anfang der Seite
+  Eigen Developer – top of page
+
+Kapitel
+  Chapters
+
+Dienste
+  Services
+
+Betrieb
+  Operations
+
+Von der Demo
+  From demo
+
+zum <strong>Launch</strong>
+  to <strong>launch</strong>
+
+mit einer{' '}
+  with one{' '}
+
+Datei
+  file
+
+Login, Rollen, Mail, KI-Modelle, Datenbank und Backups bringt Eigen mit. Die App sagt in einer Datei, was sie braucht.
+  Login, roles, mail, AI models, database and backups come with Eigen. The app says in one file what it needs.
+
+Für Entwickler kostenlos, gehostet in Deutschland oder auf dem eigenen Server.
+  Free for developers, hosted in Germany or on your own server.
+
+Beispiel für cell.yaml
+  Example of a cell.yaml
+
+Login und Mail kosten *eine Zeile* statt einen Sprint.
+  Login and mail cost *one line* instead of a sprint.
+
+Was jede App braucht, bringt die Plattform mit.
+  The platform brings what every app needs.
+
+Konten, Rollen, Mail und KI-Modelle baut sonst jede App von Grund auf neu und pflegt sie danach dauerhaft. Auf Eigen ist jedes davon ein Feld im Manifest. Den Dienst dahinter betreibt Eigen.
+  Otherwise every app builds accounts, roles, mail and AI models from scratch and then maintains them forever. On Eigen, each of them is a field in the manifest. Eigen runs the service behind it.
+
+Aus einem Repository wird *eine Adresse mit HTTPS*.
+  A repository becomes *an address with HTTPS*.
+
+Das Manifest kommt erst, wenn die App es braucht.
+  The manifest comes only when the app needs it.
+
+Eigen erkennt Dockerfile, Compose-Datei oder Sprache, baut das Image in der Zelle und zeigt vor dem Start, was die App bekommt. Jeder Dienst kommt später als eine Zeile im Manifest dazu.
+  Eigen detects the Dockerfile, Compose file or language, builds the image in the cell and shows you what the app gets before it starts. Add each service later as one line in the manifest.
+
+Gestartet wird in der Konsole, über die API oder direkt aus Claude und ChatGPT. Auf Wunsch übernimmt Eigen danach jeden neuen Commit automatisch.
+  Start it in the console, over the API or straight from Claude and ChatGPT. If you like, Eigen then picks up every new commit automatically.
+
+Das ganze Team ist *schon angemeldet*.
+  The whole team is *already signed in*.
+
+Und die KI-Assistenten kennen die App bereits.
+  And the AI assistants already know the app.
+
+Eine App auf Eigen steht neben Mail, Dateien und Dokumenten der Firma, mit denselben Konten und Gruppen. Über MCP gibt sie ihre Werkzeuge an Claude, ChatGPT und andere Assistenten weiter, immer mit den Rechten der Person, die fragt.
+  An app on Eigen sits next to the company’s mail, files and documents, with the same accounts and groups. Over MCP it offers its tools to Claude, ChatGPT and other assistants, always with the permissions of the person asking.
+
+Betrieb *ohne eigenes Ops-Team*.
+  Operations *without an ops team*.
+
+Nach dem ersten Deploy übernimmt die Plattform.
+  After the first deploy, the platform takes over.
+
+Vor jedem Update sichert Eigen Datenbank und Dateien. Läuft die App danach nicht fehlerfrei, kehrt Eigen automatisch zur vorherigen Version zurück und benachrichtigt den Admin.
+  Before every update, Eigen backs up the database and files. If the app doesn’t run cleanly afterwards, Eigen automatically returns to the previous version and notifies the admin.
+
+Betrieb durch die Plattform
+  Operations by the platform
+
+*Ein Pull Request*, und jede Firma kann die App installieren.
+  *One pull request*, and every company can install the app.
+
+Software sollte nichts kosten.
+  Software shouldn’t cost anything.
+
+Der Katalog liegt offen im Repository der Plattform, ein Ordner je App mit ihrem Manifest. Ist der Eintrag übernommen, steht die App in jeder Zelle mit einem Klick bereit. Verkauft wird dort nichts: Jede Firma installiert die App kostenlos.
+  The catalog is public in the platform’s repository, one folder per app with its manifest. Once the entry is merged, the app is one click away in every cell. Nothing is sold there: every company installs the app for free.
+
+Die erste App ist <strong>eine Datei</strong> entfernt.
+  Your first app is <strong>one file</strong> away.
+
+Für Entwickler kostenlos, gehostet wie auf dem eigenen Server.
+  Free for developers, hosted or on your own server.
+
+<strong>Gehostet</strong> bei Eigen
+  <strong>Hosted</strong> by Eigen
+
+Eine Zelle im Rechenzentrum in Deutschland, betrieben von Eigen. Ohne Einrichtung, die App läuft ab dem ersten Deploy.
+  A cell in a data center in Germany, run by Eigen. No setup, the app runs from the first deploy.
+
+Auf dem <strong>eigenen Server</strong>
+  On your <strong>own server</strong>
+
+Ubuntu 24.04, 4 Kerne, 8 GB RAM, 80 GB Speicher und eine Domain. Ein Befehl richtet die ganze Zelle ein.
+  Ubuntu 24.04, 4 cores, 8 GB of RAM, 80 GB of storage and a domain. One command sets up the whole cell.
+
+Plattform und Office sind Open Source unter AGPL. Eigene Apps und Manifeste fallen nicht darunter.
+  Platform and Office are open source under the AGPL. Your own apps and manifests are not covered by it.
+
+eigen-hq auf GitHub
+  eigen-hq on GitHub
+
+KI-Modelle
+  AI models

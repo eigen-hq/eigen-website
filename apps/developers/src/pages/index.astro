@@ -34,7 +34,8 @@ import Deploy from '../components/visuals/Deploy.astro';
 import Assistant from '../components/visuals/Assistant.astro';
 import Rollback from '../components/visuals/Rollback.astro';
 import CatalogPr from '../components/visuals/CatalogPr.astro';
-import { website, waitlist } from '../lib/links';
+import { websiteHome, waitlist } from '../lib/links';
+import { homePath } from '../../../website/src/data/lang';
 import { getImage, Image } from 'astro:assets';
 import heroPhoto from '@eigen/brand/photos/hero-photo.jpg';
 
@@ -98,7 +99,7 @@ const betrieb = [
 	<div class="dev">
 		<!-- ---------- Kopfzeile: wie auf der Website, Logo links mit Ort daneben, Aktionen rechts ---------- -->
 		<header class="nav" data-dev-nav>
-			<a class="brand" href="/" aria-label="Eigen Developer – Anfang der Seite">
+			<a class="brand" href={homePath} aria-label="Eigen Developer – Anfang der Seite">
 				<span class="brand-mark"><LogoMark fill="currentColor" aria-hidden="true" /></span>
 				<span class="brand-word">Eigen</span>
 				<span class="crumb" aria-hidden="true"><span class="crumb-bar"></span>Developer</span>
@@ -250,7 +251,7 @@ const betrieb = [
 			</div>
 		</main>
 	</div>
-	<BackLink href={website} />
+	<BackLink href={websiteHome} />
 	<WebsitePanel />
 </Base>
 

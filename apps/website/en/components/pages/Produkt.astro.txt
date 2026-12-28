@@ -1,0 +1,47 @@
+Mail, Kalender, Cloud-Speicher, Office, Chat und Calls für das ganze Team, unter der eigenen Domain. Open Source, gehostet in Deutschland.
+  Mail, calendar, cloud storage, office, chat and calls for the whole team, on your own domain. Open source, hosted in Germany.
+
+Mail und Kalender, auch in Outlook, Apple Mail und auf dem Smartphone
+  Mail and calendar, also in Outlook, Apple Mail and on your phone
+
+Cloud-Speicher für Dateien und Ordner
+  Cloud storage for files and folders
+
+Chat und Calls
+  Chat and calls
+
+Assistent mit Claude, ChatGPT, Le Chat oder eigenem Modell
+  Assistant with Claude, ChatGPT, Le Chat or your own model
+
+Produkt: Eigen Platform und Workspace
+  Product: Eigen Platform and Workspace
+
+Die eigene IT, ohne IT-Abteilung
+  Your own IT, without an IT department
+
+Eigen übernimmt die IT-Aufgaben, die sonst nebenher anfallen oder an eine externe IT-Abteilung gehen: Konten, Zugänge, Mailserver, Backups und Updates.
+  Eigen takes on the IT work that otherwise gets done on the side or goes to an outside provider: accounts, access, mail server, backups and updates.
+
+Fehlt eine App, kommt sie aus dem Katalog: tausende Open-Source-Apps, mit einem Klick installiert. Sie laufen bei Eigen mit demselben Login und werden mit aktualisiert und gesichert.
+  Missing an app? Get it from the catalog: thousands of open source apps, installed with one click. They run on Eigen with the same login, and are updated and backed up along with everything else.
+
+Eigene Apps kommen per Git-Push oder Docker-Image dazu, mit Domain und HTTPS.
+  Add your own apps by Git push or Docker image, with domain and HTTPS.
+
+Läuft in den Apps, die schon da sind
+  Works in the apps you already use
+
+Mail, Kalender, Cloud-Speicher, Office, Chat und Calls für das ganze Team, unter der eigenen Domain. Eigen setzt auf offene Standards: Wer lieber mit dem Apple-Kalender, mit Outlook oder der Mail-App auf dem Smartphone arbeitet, verbindet sie einfach.
+  Mail, calendar, cloud storage, office, chat and calls for the whole team, on your own domain. Eigen is built on open standards: if you prefer Apple Calendar, Outlook or the mail app on your phone, just connect it.
+
+Der Assistent läuft mit Claude, ChatGPT, Le Chat oder einem eigenen Modell. Er sieht nur, was die Person sehen darf, und fragt nach, bevor er etwas löscht.
+  The assistant runs on Claude, ChatGPT, Le Chat or your own model. It only sees what the person is allowed to see, and asks before it deletes anything.
+
+Workspace im Vergleich
+  Compare Workspace
+
+Daten nach deutschem Recht
+  Data under German law
+
+Eigen läuft in Rechenzentren in Deutschland. Welche KI die Daten sieht, entscheidet die Firma.
+  Eigen runs in data centers in Germany. Your company decides which AI sees the data.

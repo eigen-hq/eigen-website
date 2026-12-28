@@ -11,6 +11,7 @@
       "dependencies": {
         "@astrojs/react": "^7.1.10",
         "@eigen/brand": "workspace:*",
+        "@eigen/words": "workspace:*",
         "@fontsource-variable/mona-sans": "^5.3.1",
         "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
         "astro": "^7.4.14",
@@ -34,6 +35,7 @@
       "name": "server",
       "version": "0.0.1",
       "dependencies": {
+        "@eigen/words": "workspace:*",
         "nodemailer": "10.6.7",
       },
       "devDependencies": {
@@ -46,6 +48,7 @@
       "version": "0.0.1",
       "dependencies": {
         "@eigen/brand": "workspace:*",
+        "@eigen/words": "workspace:*",
         "@fontsource-variable/mona-sans": "^5.3.1",
         "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
         "astro": "^7.4.14",
@@ -67,6 +70,10 @@
       "peerDependencies": {
         "astro": "^7.4.14",
       },
+    },
+    "packages/words": {
+      "name": "@eigen/words",
+      "version": "0.0.1",
     },
   },
   "packages": {
@@ -221,6 +228,8 @@
     "@dicebear/toon-head": ["@dicebear/toon-head@9.4.3", "", { "peerDependencies": { "@dicebear/core": "^9.0.0" } }, "sha512-NcXfUWk0pjMsh2xe4L8PLNQowdPsC5FCIJ2OO1CCebAaV40f3O6xsRcvgHtrore3V1433B6ENRxwPMgOkwWnDw=="],
 
     "@eigen/brand": ["@eigen/brand@workspace:packages/brand"],
+
+    "@eigen/words": ["@eigen/words@workspace:packages/words"],
 
     "@emmetio/abbreviation": ["@emmetio/abbreviation@2.3.3", "", { "dependencies": { "@emmetio/scanner": "^1.0.4" } }, "sha512-mgv58UrU3rh4YgbE/TzgLQwJ3pFsHHhCLqY20aJq+9comytTXUDNGG/SMtSeMJdkpxgXSXunBGLD8Boka3JyVA=="],
 
