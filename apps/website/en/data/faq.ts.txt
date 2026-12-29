@@ -91,8 +91,8 @@ Pro und Business bringen eigenen Speicher und eigene Leistung für Apps und Serv
 Was passiert, wenn Kostenlos nicht mehr reicht?
   What happens when Free is no longer enough?
 
-Ab der sechsten Person oder mit mehr als 4 Apps und Services ist ein Wechsel zu Pro nötig. Der Wechsel in einen größeren Plan gilt sofort.
-  From the sixth person, or with more than 4 apps and services, you need to switch to Pro. Switching to a larger plan takes effect immediately.
+Mit mehr als ${free.people} Personen oder mehr als ${free.apps} Apps und Services ist ein Wechsel zu Pro nötig. Der Wechsel in einen größeren Plan gilt sofort.
+  With more than ${free.people} people or more than ${free.apps} apps and services, you need to switch to Pro. Switching to a larger plan takes effect immediately.
 
 Was bedeutet „Leistung für 6–10 Apps und Services“?
   What does “power for 6–10 apps and services” mean?

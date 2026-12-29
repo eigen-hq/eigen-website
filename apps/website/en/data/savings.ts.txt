@@ -1,8 +1,8 @@
 mit ${t.title}, bis ${apps} Apps und Services
   on ${t.title}, up to ${apps} apps and services
 
-kostenlos, bis 4 Apps und Services
-  on Free, up to 4 apps and services
+kostenlos, bis ${free.apps} Apps und Services
+  on Free, up to ${free.apps} apps and services
 
 [rund ${euro(year)}]
   [about ${euro(year)}]

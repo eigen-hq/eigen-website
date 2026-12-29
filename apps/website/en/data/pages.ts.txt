@@ -19,11 +19,11 @@ Produkt: die ganze IT an einem Ort – Eigen
 Eigen übernimmt Konten, Zugänge, Mailserver, Backups und Updates. Dazu Eigen Workspace mit Mail, Kalender, Cloud-Speicher und Office für das ganze Team.
   Eigen takes care of accounts, access, mail server, backups and updates. Plus Eigen Workspace with mail, calendar, cloud storage and office for the whole team.
 
-Preise: kostenlos starten, ab 8 € pro Person – Eigen
-  Pricing: start free, from €8 per person – Eigen
+Preise: kostenlos starten, ab ${euro(from)} pro Person – Eigen
+  Pricing: start free, from ${euro(from)} per person – Eigen
 
-Kostenlose E-Mail-Adresse mit 100 GB Speicher, Platform und Workspace für bis zu 5 Personen. Mit eigener Domain ab 8 € pro Person, monatlich kündbar.
-  Free email address with 100 GB of storage, Platform and Workspace for up to 5 people. With your own domain from €8 per person, cancel monthly.
+Kostenlose E-Mail-Adresse mit ${free.storage} Speicher, Platform und Workspace für bis zu ${free.people} Personen. Mit eigener Domain ab ${euro(from)} pro Person, monatlich kündbar.
+  Free email address with ${free.storage} of storage, Platform and Workspace for up to ${free.people} people. With your own domain from ${euro(from)} per person, cancel monthly.
 
 Rechtliches: Impressum, Datenschutz, AGB und AVV – Eigen
   Legal: Imprint, Privacy, Terms and DPA – Eigen
@@ -52,8 +52,8 @@ Eigen startet in Kürze. Auf die Warteliste setzen und als Erstes erfahren, wann
 Registrieren – Eigen
   Sign up – Eigen
 
-Kostenlose Eigen Mail-Adresse mit 100 GB Speicher, inklusive Eigen Workspace mit Cloud, Meetings, Office und Messages.
-  Free Eigen Mail address with 100 GB of storage, including Eigen Workspace with Cloud, Meetings, Office and Messages.
+Kostenlose Eigen Mail-Adresse mit ${free.storage} Speicher, inklusive Eigen Workspace mit Cloud, Meetings, Office und Messages.
+  Free Eigen Mail address with ${free.storage} of storage, including Eigen Workspace with Cloud, Meetings, Office and Messages.
 
 ${title} bei Eigen: ${section?.links.map((l) => l.label).join(', ')}.
   ${title} at Eigen: ${section?.links.map((l) => l.label).join(', ')}.

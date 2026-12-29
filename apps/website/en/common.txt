@@ -49,8 +49,8 @@ Kostenlos
 <em>@eigen-mail</em> Adresse
   <em>@eigen-mail</em> address
 
-100 GB Speicher für den Workspace
-  100 GB of storage for Workspace
+{free.storage} Speicher für den Workspace
+  {free.storage} of storage for Workspace
 
 Ersparnis
   Savings

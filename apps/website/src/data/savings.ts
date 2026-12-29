@@ -1,14 +1,19 @@
 /**
  * Ersparnis mit Eigen je Teamgröße (Preise, Kapitel Ersparnis; Schieberegler in scripts/savings.ts).
- * Heute: Personen × 69,30 € (Office, Login, IT-Betreuung, siehe Preise.astro), dazu bezahlte Apps
- * und Services (zweiter Schieberegler) zu rund 5 € pro Person und Monat, die mit Eigen selbst
- * betrieben werden. Plus Server à 150 €; Kostenlos und Pro bis etwa 10 Apps ein Server, Business
+ * Heute: Personen × TODAY_PER_PERSON (Office, Login, IT-Betreuung, Quellen in Preise.astro), dazu
+ * bezahlte Apps und Services (zweiter Schieberegler) zu je APP pro Person und Monat, die mit Eigen
+ * selbst betrieben werden. Plus Server zu je SERVER; Kostenlos und Pro bis etwa 10 Apps ein Server, Business
  * mit 20 bis 30 Apps zwei. Ein Tarif passt, solange Personen und bezahlte Apps in ihn passen.
  * Mit Eigen: Preis pro Person (tiers.ts), mindestens die Mindestzahl, höchstens der Deckel.
  */
-import { euro, tiers } from './tiers';
+import { euro, free, tier } from './tiers';
 
-export const TODAY_PER_PERSON = 69.3;
+/** Marktpreise heute, pro Person und Monat. */
+export const OFFICE = 13.6;
+export const LOGIN = 5.7;
+export const SUPPORT = 50;
+export const TODAY_PER_PERSON = OFFICE + LOGIN + SUPPORT;
+/** Betreuter Server, im Monat. */
 export const SERVER = 150;
 /** Bezahlte App oder bezahlter Service heute, pro Person und Monat. */
 export const APP = 5;
@@ -31,7 +36,6 @@ export interface SavingPlan {
 	open: boolean;
 }
 
-const tier = (id: string) => tiers.find((t) => t.id === id)!;
 const paid = (id: string, servers: number, apps: number): SavingPlan => {
 	const t = tier(id);
 	return {
@@ -48,7 +52,7 @@ const paid = (id: string, servers: number, apps: number): SavingPlan => {
 };
 
 export const savingPlans: SavingPlan[] = [
-	{ id: 'kostenlos', label: 'kostenlos, bis 4 Apps und Services', perPerson: 0, cap: Infinity, people: 0, maxPeople: 5, servers: 1, apps: 4, open: false },
+	{ id: 'kostenlos', label: `kostenlos, bis ${free.apps} Apps und Services`, perPerson: 0, cap: Infinity, people: 0, maxPeople: free.people, servers: 1, apps: free.apps, open: false },
 	paid('pro', 1, 10),
 	paid('business', 2, 30),
 ];

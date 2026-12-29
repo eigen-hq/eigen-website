@@ -34,8 +34,8 @@ import IconList from '../icons/IconList.astro';
 import LogoMark from '@eigen/brand/logo-mark.svg';
 import Icon from '@eigen/brand/Icon.astro';
 import TierDetails from '../TierDetails.astro';
-import { tiers } from '../../data/tiers';
-import { PAID, TEAM, monthText, paidText, peopleText, saving, savingPlans, savingText } from '../../data/savings';
+import { euro, free, tiers } from '../../data/tiers';
+import { APP, LOGIN, OFFICE, PAID, SERVER, SUPPORT, TEAM, TODAY_PER_PERSON, monthText, paidText, peopleText, saving, savingPlans, savingText } from '../../data/savings';
 
 /**
  * Was ein Team ohne Eigen im Monat zahlt, um dasselbe zu haben. Je Posten der günstige Rand
@@ -55,14 +55,16 @@ import { PAID, TEAM, monthText, paidText, peopleText, saving, savingPlans, savin
  * anders rechnet (bezahlte Apps je App, Server je Team). Ersparnis im Jahr: data/savings.ts.
  */
 const perPerson = [
-	{ item: 'Office, Mail, Cloud und Meetings', price: '13,60 €', unit: 'pro Person' },
-	{ item: 'Login mit Single Sign-on, Rollen und Rechte', price: '5,70 €', unit: 'pro Person' },
-	{ item: 'IT-Betreuung für Konten, Apps und Updates', price: '50 €', unit: 'pro Person' },
+	{ item: 'Office, Mail, Cloud und Meetings', price: euro(OFFICE), unit: 'pro Person' },
+	{ item: 'Login mit Single Sign-on, Rollen und Rechte', price: euro(LOGIN), unit: 'pro Person' },
+	{ item: 'IT-Betreuung für Konten, Apps und Updates', price: euro(SUPPORT), unit: 'pro Person' },
 ];
 const extras = [
-	{ item: 'Bezahlte Apps und Services', price: '5 €', unit: 'pro Person und App' },
-	{ item: 'Server für eigene Apps, mit Betreuung', price: '150 €', unit: 'pro Server' },
+	{ item: 'Bezahlte Apps und Services', price: euro(APP), unit: 'pro Person und App' },
+	{ item: 'Server für eigene Apps, mit Betreuung', price: euro(SERVER), unit: 'pro Server' },
 ];
+/** Der teuerste Tarif pro Person. */
+const most = Math.max(...tiers.map((t) => t.price.perPerson ?? 0));
 /** Stelle eines Werts auf dem gemeinsamen Regler (0 bis 100), als Anteil für die CSS-Spur. */
 const at = (n: number) => n / TEAM.max;
 const start = savingPlans.map((plan) => saving(plan, TEAM.start, PAID.start));
@@ -112,15 +114,15 @@ const structured = {
 	</div>
 
 	<p class="price">
-		<span class="amount">0 €</span>
+		<span class="amount">{euro(0)}</span>
 		<span class="unit">pro Person / Monat</span>
 	</p>
 
 	<IconList>
 		<IconItem icon="mailbox"><em>@eigen-mail</em> Adresse</IconItem>
-		<IconItem icon="folder-open">100 GB Speicher für den Workspace</IconItem>
-		<IconItem icon="building-office">Platform und Workspace für bis zu 5 Personen</IconItem>
-		<IconItem icon="app-window">Leistung für 2–4 Apps und Services</IconItem>
+		<IconItem icon="folder-open">{free.storage} Speicher für den Workspace</IconItem>
+		<IconItem icon="building-office">Platform und Workspace für bis zu {free.people} Personen</IconItem>
+		<IconItem icon="app-window">Leistung für {free.minApps}–{free.apps} Apps und Services</IconItem>
 		<IconItem icon="user-circle">Login mit Rollen und Rechten</IconItem>
 		<IconItem icon="shield-check">Backups, Updates und Ops-Agent</IconItem>
 	</IconList>
@@ -174,10 +176,10 @@ const structured = {
 			<tr>
 				<th scope="row">Zusammen</th>
 				<td class="money">
-					<span class="total">69,30 €</span> <span class="muted">pro Person</span>
+					<span class="total">{euro(TODAY_PER_PERSON)}</span> <span class="muted">pro Person</span>
 				</td>
 				<td class="eigen">
-					<span class="total">bis 12 €</span> <span class="muted">pro Person</span>
+					<span class="total">bis {euro(most)}</span> <span class="muted">pro Person</span>
 				</td>
 			</tr>
 		</tbody>
@@ -261,8 +263,8 @@ const structured = {
 			Microsoft Entra ID P1, übliche Pauschalen von IT-Dienstleistern sowie ein Server bei Kostenlos und Pro und zwei bei Business.
 		</p>
 		<p class="note">
-			<span aria-hidden="true">** </span>Kosten heute: 69,30 € pro Person für Office, Login und IT-Betreuung, dazu 5 € pro Person
-			für jede bezahlte App oder jeden bezahlten Service und 150 € je Server. Abzüglich des Preises für Eigen und mal 12 Monate
+			<span aria-hidden="true">** </span>Kosten heute: {euro(TODAY_PER_PERSON)} pro Person für Office, Login und IT-Betreuung, dazu {euro(APP)} pro Person
+			für jede bezahlte App oder jeden bezahlten Service und {euro(SERVER)} je Server. Abzüglich des Preises für Eigen und mal 12 Monate
 			ergibt sich die Ersparnis im Jahr. Services sind Zusatzleistungen, die über mehrere Apps reichen. Die Zahl bezahlter Apps
 			und Services lässt sich am farbigen Griff einstellen.
 		</p>
