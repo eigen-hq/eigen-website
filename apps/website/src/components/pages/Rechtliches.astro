@@ -27,6 +27,12 @@ import Angabe from '../panel/Angabe.astro';
 import PanelTitle from '../panel/PanelTitle.astro';
 import { contactEmail } from '../../data/contact';
 import { lang } from '../../data/lang';
+import { euro, free, tier } from '../../data/tiers';
+
+/** Mindestabnahme und Höchstbetrag in den AGB: dieselben wie auf der Preisseite. */
+const pro = tier('pro').price;
+const proCap = pro.cap!;
+const business = tier('business').price;
 
 /** Wer die Seite betreibt: steht im Impressum und als Verantwortlicher im Datenschutz.
  *  Bis zur Gründung die beiden Gründer als Privatpersonen (Gründungsvorhaben, wegen EXIST noch
@@ -334,9 +340,9 @@ const stand = 'Dezember 2026';
 				pro Person und Monat. Als Person zählt jedes Konto mit Zugang zum Workspace.
 			</p>
 			<ul>
-				<li>Pro wird für mindestens 5 Personen berechnet und kostet höchstens 200 € pro Workspace und Monat.</li>
-				<li>Business wird für mindestens 10 Personen berechnet.</li>
-				<li>Kostenlos ist für bis zu 5 Personen ohne Entgelt nutzbar.</li>
+				<li>Pro wird für mindestens {pro.people} Personen berechnet und kostet höchstens {euro(proCap)} pro Workspace und Monat.</li>
+				<li>Business wird für mindestens {business.people} Personen berechnet.</li>
+				<li>Kostenlos ist für bis zu {free.people} Personen ohne Entgelt nutzbar.</li>
 			</ul>
 		</section>
 

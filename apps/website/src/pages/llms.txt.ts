@@ -2,7 +2,7 @@ import type { APIRoute } from 'astro';
 import { home, indexedPaths, metaFor } from '../data/pages';
 import { navigation } from '../data/navigation';
 import { homePath } from '../data/lang';
-import { euro, tiers } from '../data/tiers';
+import { euro, free, tiers } from '../data/tiers';
 
 /**
  * llms.txt (llmstxt.org): kurze Zusammenfassung der Website in Markdown für KI-Assistenten und
@@ -29,7 +29,7 @@ export const GET: APIRoute = ({ site }) => {
 		});
 	// Kostenlos steht nicht in tiers (eigener Block auf der Preisseite), Text wie in der Beschreibung von /preise.
 	const plans = [
-		'- Kostenlos: 0 €. @eigen-mail Adresse, 100 GB Speicher, Platform und Workspace für bis zu 5 Personen.',
+		`- Kostenlos: ${euro(0)}. @eigen-mail Adresse, ${free.storage} Speicher, Platform und Workspace für bis zu ${free.people} Personen.`,
 		...tiers.map((t) => `- ${t.title}: ${price(t.price)}. ${t.base ? `Alles aus ${t.base}, dazu: ` : ''}${t.benefits.map((b) => b.text).join(', ')}.`),
 	];
 

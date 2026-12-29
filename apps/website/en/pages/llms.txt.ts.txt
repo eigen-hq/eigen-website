@@ -7,8 +7,8 @@ mindestens ${p.people} Personen
 höchstens ${euro(p.cap)} im Monat
   at most ${euro(p.cap)} per month
 
-- Kostenlos: 0 €. @eigen-mail Adresse, 100 GB Speicher, Platform und Workspace für bis zu 5 Personen.
-  - Free: €0. @eigen-mail address, 100 GB of storage, Platform and Workspace for up to 5 people.
+- Kostenlos: ${euro(0)}. @eigen-mail Adresse, ${free.storage} Speicher, Platform und Workspace für bis zu ${free.people} Personen.
+  - Free: ${euro(0)}. @eigen-mail address, ${free.storage} of storage, Platform and Workspace for up to ${free.people} people.
 
 - ${t.title}: ${price(t.price)}. ${t.base ? `Alles aus ${t.base}, dazu: ` : ''}${t.benefits.map((b) => b.text).join(', ')}.
   - ${t.title}: ${price(t.price)}. ${t.base ? `Everything in ${t.base}, plus: ` : ''}${t.benefits.map((b) => b.text).join(', ')}.

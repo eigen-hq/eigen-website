@@ -11,6 +11,10 @@ import Rechtliches from '../components/pages/Rechtliches.astro';
 import UeberUns from '../components/pages/UeberUns.astro';
 import { homePath } from './lang';
 import { navigation } from './navigation';
+import { euro, free, tiers } from './tiers';
+
+/** Der günstigste bezahlte Tarif pro Person. */
+const from = Math.min(...tiers.flatMap((t) => t.price.perPerson ?? []));
 
 /** Eigener Inhalt je Menü-Seite; die übrigen zeigen vorerst Platzhalter. */
 export const content: Record<string, typeof Produkt> = { '/faq': Faq, '/produkt': Produkt, '/preise': Preise, '/rechtliches': Rechtliches, '/ueber-uns': UeberUns };
@@ -52,9 +56,9 @@ const written: Record<string, Omit<PageMeta, 'index'>> = {
 			'Eigen übernimmt Konten, Zugänge, Mailserver, Backups und Updates. Dazu Eigen Workspace mit Mail, Kalender, Cloud-Speicher und Office für das ganze Team.',
 	},
 	'/preise': {
-		title: 'Preise: kostenlos starten, ab 8 € pro Person – Eigen',
+		title: `Preise: kostenlos starten, ab ${euro(from)} pro Person – Eigen`,
 		description:
-			'Kostenlose E-Mail-Adresse mit 100 GB Speicher, Platform und Workspace für bis zu 5 Personen. Mit eigener Domain ab 8 € pro Person, monatlich kündbar.',
+			`Kostenlose E-Mail-Adresse mit ${free.storage} Speicher, Platform und Workspace für bis zu ${free.people} Personen. Mit eigener Domain ab ${euro(from)} pro Person, monatlich kündbar.`,
 	},
 	'/rechtliches': {
 		title: 'Rechtliches: Impressum, Datenschutz, AGB und AVV – Eigen',
@@ -77,7 +81,7 @@ const written: Record<string, Omit<PageMeta, 'index'>> = {
 	'/signup': {
 		title: 'Registrieren – Eigen',
 		description:
-			'Kostenlose Eigen Mail-Adresse mit 100 GB Speicher, inklusive Eigen Workspace mit Cloud, Meetings, Office und Messages.',
+			`Kostenlose Eigen Mail-Adresse mit ${free.storage} Speicher, inklusive Eigen Workspace mit Cloud, Meetings, Office und Messages.`,
 	},
 };
 

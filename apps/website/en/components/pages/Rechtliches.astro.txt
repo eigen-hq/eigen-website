@@ -235,14 +235,14 @@ in der zum Vertragsschluss gültigen Fassung. Der Anbieter entwickelt Eigen weit
 Alle Preise sind Bruttopreise und enthalten die gesetzliche Umsatzsteuer. Bezahlte Tarife kosten einen Betrag pro Person und Monat. Als Person zählt jedes Konto mit Zugang zum Workspace.
   All prices are gross prices and include statutory VAT. Paid plans cost an amount per person per month. Every account with access to Workspace counts as a person.
 
-Pro wird für mindestens 5 Personen berechnet und kostet höchstens 200 € pro Workspace und Monat.
-  Pro is billed for at least 5 people and costs no more than €200 per workspace per month.
+Pro wird für mindestens {pro.people} Personen berechnet und kostet höchstens {euro(proCap)} pro Workspace und Monat.
+  Pro is billed for at least {pro.people} people and costs no more than {euro(proCap)} per workspace per month.
 
-Business wird für mindestens 10 Personen berechnet.
-  Business is billed for at least 10 people.
+Business wird für mindestens {business.people} Personen berechnet.
+  Business is billed for at least {business.people} people.
 
-Kostenlos ist für bis zu 5 Personen ohne Entgelt nutzbar.
-  Free can be used by up to 5 people at no charge.
+Kostenlos ist für bis zu {free.people} Personen ohne Entgelt nutzbar.
+  Free can be used by up to {free.people} people at no charge.
 
 5. Abrechnung und Zahlung
   5. Billing and payment

@@ -28,6 +28,9 @@ export interface Tier {
 	benefits: { icon: BenefitIcon; text: string }[];
 }
 
+/** Was Kostenlos umfasst. Die einzige Stelle dafür: Preisseite, Registrieren, AGB, FAQ, Rechner und llms.txt lesen von hier. */
+export const free = { people: 5, storage: '100 GB', minApps: 2, apps: 4 };
+
 export const tiers: Tier[] = [
 	{
 		id: 'pro',
@@ -75,12 +78,14 @@ export const tiers: Tier[] = [
 	*/
 ];
 
+export const tier = (id: string) => tiers.find((t) => t.id === id)!;
+
 /** Tarife, die man beim Registrieren wählen kann (Anker hinter /signup). */
 export const signupPlans = tiers.filter((t) => t.action.href?.startsWith('/signup#'));
 
 /** Betrag in Euro, wie in der Sprache üblich („1.234 €“, „€1,234“), offen in eckigen Klammern. */
 export const euro = (value: number, open = false, language = lang) => {
-	const number = value.toLocaleString(language === 'en' ? 'en-US' : 'de-DE', { maximumFractionDigits: 2 });
+	const number = value.toLocaleString(language === 'en' ? 'en-US' : 'de-DE', { minimumFractionDigits: Number.isInteger(value) ? 0 : 2, maximumFractionDigits: 2 });
 	const text = language === 'en' ? `€${number}` : `${number} €`;
 	return open ? `[${text}]` : text;
 };

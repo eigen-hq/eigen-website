@@ -13,7 +13,7 @@ import TierDetails from '../TierDetails.astro';
 import LogoMark from '@eigen/brand/logo-mark.svg';
 import IconItem from '../icons/IconItem.astro';
 import IconList from '../icons/IconList.astro';
-import { signupPlans } from '../../data/tiers';
+import { free, signupPlans } from '../../data/tiers';
 
 const planIds = signupPlans.map((t) => t.id);
 // Je Tarif: bei passendem data-plan dessen Block zeigen, den Standard (Kostenlos) ausblenden.
@@ -41,7 +41,7 @@ const planCss = planIds
 
 		<IconList>
 			<IconItem icon="mailbox"><em>@eigen-mail</em> Adresse</IconItem>
-			<IconItem icon="folder-open">100 GB Speicher für den Workspace</IconItem>
+			<IconItem icon="folder-open">{free.storage} Speicher für den Workspace</IconItem>
 			<IconItem icon="app-window">Eigene Programme ergänzen</IconItem>
 			<IconItem icon="building-office">Inklusive Eigen Workspace <span class="sep">|</span> <span class="muted">Cloud, Meetings, Office, Messages</span></IconItem>
 		</IconList>

@@ -6,10 +6,10 @@
  * Grundlagen und Daten: nur Fakten, die auch auf Produkt, Open Source und Rechtliches stehen.
  * Fragen so formuliert, wie Unternehmen und KI-Assistenten sie stellen (docs/seo-keywords.md).
  */
-import { tiers } from './tiers';
+import { free, tier } from './tiers';
 
-const pro = tiers.find((t) => t.id === 'pro')!;
-const business = tiers.find((t) => t.id === 'business')!;
+const pro = tier('pro');
+const business = tier('business');
 
 /** Themen in Menü-Reihenfolge, mit Satz unter der Überschrift. */
 export const topics = [
@@ -84,7 +84,7 @@ export const faq: Faq[] = [
 	{
 		topic: 'Pläne',
 		q: 'Was passiert, wenn Kostenlos nicht mehr reicht?',
-		a: 'Ab der sechsten Person oder mit mehr als 4 Apps und Services ist ein Wechsel zu Pro nötig. Der Wechsel in einen größeren Plan gilt sofort.',
+		a: `Mit mehr als ${free.people} Personen oder mehr als ${free.apps} Apps und Services ist ein Wechsel zu Pro nötig. Der Wechsel in einen größeren Plan gilt sofort.`,
 	},
 	{
 		topic: 'Pläne',
