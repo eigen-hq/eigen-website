@@ -60,6 +60,19 @@ Consult these guides before working on related tasks:
 - [Adding styles or using Tailwind](https://docs.astro.build/en/guides/styling/)
 - [Supporting multiple languages](https://docs.astro.build/en/guides/internationalization/)
 
+## Gestaltung
+
+- **Vom Besten ausgehen.** Vor der ersten Zeile zwei oder drei Seiten nennen, die genau diese Aufgabe am besten lösen (Stripe
+  und Linear für eine Startseite, Vercel und Stripe für Entwickler), ansehen, was sie zuerst zeigen und was sie weglassen. Dann
+  dazugeben, was nur wir haben: Die KI macht die Arbeit, der Mensch schaut zu und steuert.
+- **Die eigene Arbeit ansehen.** Bilder machen (1440 und 390 breit, Deutsch und `/en`), die drei schwächsten Stellen benennen,
+  verbessern, noch einmal ansehen. Schluss, wenn nur noch Geschmack übrig ist, meist nach zwei oder drei Runden.
+- **Fragen an jedes Bild:** Was sieht man zuerst, und ist es das, wofür jemand kommt? Was würde niemand vermissen? Wo sitzt ein
+  Abstand, eine Kante oder ein Umbruch schief?
+- **Vorher und nachher** gehören in den Pull Request.
+
+Die Regeln sind ein guter Anfang, keine Grenze. Eine bessere Idee geht vor.
+
 ## Texte auf der Seite
 
 - **Kein Trennpunkt (·, Mittelpunkt).** Nie, auch nicht zwischen Links, Angaben oder in Schildern. Stattdessen ganze Sätze, Komma oder eigene Zeile.
