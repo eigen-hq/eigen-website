@@ -10,6 +10,7 @@ import jakartaLatin from '@fontsource-variable/plus-jakarta-sans/files/plus-jaka
 import { getImage } from 'astro:assets';
 import { counterpart } from '@eigen/words/paths';
 import { homePath, lang, other } from '../../../website/src/data/lang';
+import { docs } from '../lib/links';
 import logoMark from '@eigen/brand/logo-mark.svg';
 import ogSource from '../assets/og-image.png';
 
@@ -65,12 +66,12 @@ const structured = JSON.stringify({
 			'@id': `${repo}#software`,
 			name: 'Eigen Platform',
 			applicationCategory: 'DeveloperApplication',
-			operatingSystem: 'Linux (Ubuntu 24.04)',
+			operatingSystem: 'Linux (Ubuntu 24.04, 26.04)',
 			description:
 				'Plattform für eigene Apps einer Firma: Eine Datei (cell.yaml) beschreibt, was die App braucht. Eigen stellt Login, Rollen, Mail, KI-Modelle, Datenbank, Backups, Updates und Überwachung bereit, gehostet in Deutschland oder auf dem eigenen Server.',
 			url: new URL('/', site).href,
 			downloadUrl: 'https://get.eigen-platform.com',
-			softwareHelp: `${repo}/tree/main/docs`,
+			softwareHelp: docs,
 			license: 'https://www.gnu.org/licenses/agpl-3.0.html',
 			isAccessibleForFree: true,
 			publisher: { '@id': organization['@id'] },

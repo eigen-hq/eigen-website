@@ -37,17 +37,14 @@
 - Gehostet bei Eigen: eine Zelle im Rechenzentrum in Deutschland (Early Access).
   - Hosted by Eigen: a cell in a data center in Germany (early access).
 
-- Eigener Server: Ubuntu 24.04, 4 Kerne, 8 GB RAM, 80 GB Speicher und eine Domain. Installation mit \`curl -fsSL https://get.eigen-platform.com | bash\`, ein Befehl richtet die ganze Zelle ein. Kein eigenes Kubernetes nötig.
-  - Your own server: Ubuntu 24.04, 4 cores, 8 GB of RAM, 80 GB of storage and a domain. Install with \`curl -fsSL https://get.eigen-platform.com | bash\`, one command sets up the whole cell. No Kubernetes of your own needed.
+- Eigener Server: Ubuntu 26.04 oder 24.04, 4 Kerne, 16 GB RAM, 80 GB Speicher und eine Domain. Installation mit \`curl -fsSL https://get.eigen-platform.com | bash\`, ein Befehl richtet die ganze Zelle ein. Kein eigenes Kubernetes nötig.
+  - Your own server: Ubuntu 26.04 or 24.04, 4 cores, 16 GB of RAM, 80 GB of storage and a domain. Install with \`curl -fsSL https://get.eigen-platform.com | bash\`, one command sets up the whole cell. No Kubernetes of your own needed.
 
 - Lizenz: Plattform und Office unter AGPL. Eigene Apps, Manifeste und Agenten fallen nicht darunter.
   - License: Platform and Office under the AGPL. Your own apps, manifests and agents are not covered by it.
 
 - [Quellcode auf GitHub](${repo})
   - [Source code on GitHub](${repo})
-
-- [Dokumentation](${repo}/tree/main/docs)
-  - [Documentation](${repo}/tree/main/docs)
 
 - [Eigen für Firmen](https://eigen-platform.com/)
   - [Eigen for companies](https://eigen-platform.com/en)

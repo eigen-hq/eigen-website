@@ -34,14 +34,13 @@ import Deploy from '../components/visuals/Deploy.astro';
 import Assistant from '../components/visuals/Assistant.astro';
 import Rollback from '../components/visuals/Rollback.astro';
 import CatalogPr from '../components/visuals/CatalogPr.astro';
-import { websiteHome, waitlist } from '../lib/links';
+import { docs, websiteHome, waitlist } from '../lib/links';
 import { homePath } from '../../../website/src/data/lang';
 import { getImage, Image } from 'astro:assets';
 import heroPhoto from '@eigen/brand/photos/hero-photo.jpg';
 
 const install = 'curl -fsSL https://get.eigen-platform.com | bash';
 const github = 'https://github.com/eigen-hq/eigen-platform';
-const docs = `${github}/tree/main/docs`;
 /** Titelbild der Website: wird ohnehin in grobe Pixel zerlegt, eine kleine Fassung reicht. */
 const heroPixels = await getImage({ src: heroPhoto, width: 480, format: 'webp' });
 
@@ -236,7 +235,7 @@ const betrieb = [
 						</article>
 						<article class="stage host" data-reveal style="--d: 2">
 							<h3>Auf dem <strong>eigenen Server</strong></h3>
-							<p>Ubuntu 24.04, 4 Kerne, 8 GB RAM, 80 GB Speicher und eine Domain. Ein Befehl richtet die ganze Zelle ein.</p>
+							<p>Ubuntu 26.04 oder 24.04, 4 Kerne, 16 GB RAM, 80 GB Speicher und eine Domain. Ein Befehl richtet die ganze Zelle ein.</p>
 							<DevCopy command={install} />
 						</article>
 					</div>

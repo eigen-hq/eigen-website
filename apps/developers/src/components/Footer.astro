@@ -10,14 +10,14 @@ import heroPhoto from '@eigen/brand/photos/hero-photo.jpg';
 import Icon from '@eigen/brand/Icon.astro';
 import { counterpart } from '@eigen/words/paths';
 import { homePath, other } from '../../../website/src/data/lang';
-import { website, legalLinks } from '../lib/links';
+import { docs, website, legalLinks } from '../lib/links';
 
 interface Props {
 	github: string;
 }
 
 const { github } = Astro.props;
-/** Repository der Plattform: Doku, Installation und Katalog liegen dort offen. */
+/** Repository der Plattform: Manifest-Referenz und Katalog liegen dort offen. */
 const repo = 'https://github.com/eigen-hq/eigen-platform';
 /** Kapitel Kontakt der Seite Über uns; geht hier als Panel auf (WebsitePanel). */
 const contact = `${website}/ueber-uns#kontakt`;
@@ -41,7 +41,7 @@ const meadow = await getImage({ src: heroPhoto, width: 480, format: 'webp' });
 			<div class="col">
 				<h2>Entwickeln</h2>
 				<a class="ext" href={`${repo}/blob/main/docs/app-manifest.md`} target="_blank" rel="noopener">Manifest-Referenz<Icon class="ext-icon" name="arrow-up-right" size={14} /></a>
-				<a class="ext" href={`${repo}/blob/main/docs/installation.md`} target="_blank" rel="noopener">Installation<Icon class="ext-icon" name="arrow-up-right" size={14} /></a>
+				<a class="ext" href={docs} target="_blank" rel="noopener">Installation<Icon class="ext-icon" name="arrow-up-right" size={14} /></a>
 				<a class="ext" href={`${repo}/tree/main/catalog`} target="_blank" rel="noopener">Katalog<Icon class="ext-icon" name="arrow-up-right" size={14} /></a>
 				<a class="ext" href={github} target="_blank" rel="noopener">GitHub<Icon class="ext-icon" name="arrow-up-right" size={14} /></a>
 			</div>
