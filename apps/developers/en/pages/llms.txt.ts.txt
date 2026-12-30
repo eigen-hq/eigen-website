@@ -46,5 +46,8 @@
 - [Quellcode auf GitHub](${repo})
   - [Source code on GitHub](${repo})
 
+- [Dokumentation](${docs}llms.txt)
+  - [Documentation](${docs}llms.txt)
+
 - [Eigen für Firmen](https://eigen-platform.com/)
   - [Eigen for companies](https://eigen-platform.com/en)
