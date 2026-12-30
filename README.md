@@ -1,4 +1,10 @@
-Websites von Eigen – Astro + Bun, ein Repo mit zwei Seiten und gemeinsamer Marke (Aufbau: `AGENTS.md`).
+# Die Websites von Eigen
+
+[eigen-platform.com](https://eigen-platform.com) für Firmen und [developer.eigen-platform.com](https://developer.eigen-platform.com) für Entwickler, auf Deutsch und Englisch. Gebaut mit Astro und Bun.
+
+Eigen selbst: [eigen-platform](https://github.com/eigen-hq/eigen-platform). Aufbau und Regeln hier: [AGENTS.md](AGENTS.md).
+
+## Starten
 
 ```
 bun install
