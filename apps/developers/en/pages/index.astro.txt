@@ -58,6 +58,9 @@ Aus den Gruppen der Firma, per SCIM aktuell.
 Eine eigene Absenderadresse auf dem Mailserver der Zelle.
   A sender address of its own on the cell’s mail server.
 
+KI-Modelle
+  AI models
+
 Bis zu acht je App, mit eigenem Schlüssel und Budget.
   Up to eight per app, each with its own key and budget.
 
@@ -202,14 +205,11 @@ Eine Zelle im Rechenzentrum in Deutschland, betrieben von Eigen. Ohne Einrichtun
 Auf dem <strong>eigenen Server</strong>
   On your <strong>own server</strong>
 
-Ubuntu 24.04, 4 Kerne, 8 GB RAM, 80 GB Speicher und eine Domain. Ein Befehl richtet die ganze Zelle ein.
-  Ubuntu 24.04, 4 cores, 8 GB of RAM, 80 GB of storage and a domain. One command sets up the whole cell.
+Ubuntu 26.04 oder 24.04, 4 Kerne, 16 GB RAM, 80 GB Speicher und eine Domain. Ein Befehl richtet die ganze Zelle ein.
+  Ubuntu 26.04 or 24.04, 4 cores, 16 GB of RAM, 80 GB of storage and a domain. One command sets up the whole cell.
 
 Plattform und Office sind Open Source unter AGPL. Eigene Apps und Manifeste fallen nicht darunter.
   Platform and Office are open source under the AGPL. Your own apps and manifests are not covered by it.
 
 eigen-hq auf GitHub
   eigen-hq on GitHub
-
-KI-Modelle
-  AI models

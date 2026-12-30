@@ -16,3 +16,6 @@ export const legalLinks = [
 	{ label: 'Impressum', href: `${website}/rechtliches#impressum` },
 	{ label: 'Datenschutz', href: `${website}/rechtliches#datenschutz` },
 ];
+
+/** Die Doku der Plattform (eigen-platform, docs/site): Deutsch unter /de/, Englisch ohne. */
+export const docs = `https://get.eigen-platform.com/docs/${homePath === '/' ? 'de/' : ''}`;

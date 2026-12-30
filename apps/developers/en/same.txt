@@ -23,7 +23,7 @@ Organization
 Eigen
 Eigen Developer
 Eigen Platform
-Linux (Ubuntu 24.04)
+Linux (Ubuntu 24.04, 26.04)
 Login
 Calls
 Domains

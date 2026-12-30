@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { homePath } from '../../../website/src/data/lang';
+import { docs } from '../lib/links';
 
 /**
  * llms.txt (llmstxt.org): kurze Zusammenfassung der Seite in Markdown für KI-Assistenten und
@@ -28,13 +29,13 @@ export const GET: APIRoute = ({ site }) => {
 
 - Für Entwickler kostenlos, gehostet wie auf dem eigenen Server. Zum Start reicht ein Repository mit Dockerfile, Compose-Datei oder erkennbarer Sprache, jeder Dienst kommt später als eine Zeile im Manifest dazu.
 - Gehostet bei Eigen: eine Zelle im Rechenzentrum in Deutschland (Early Access).
-- Eigener Server: Ubuntu 24.04, 4 Kerne, 8 GB RAM, 80 GB Speicher und eine Domain. Installation mit \`curl -fsSL https://get.eigen-platform.com | bash\`, ein Befehl richtet die ganze Zelle ein. Kein eigenes Kubernetes nötig.
+- Eigener Server: Ubuntu 26.04 oder 24.04, 4 Kerne, 16 GB RAM, 80 GB Speicher und eine Domain. Installation mit \`curl -fsSL https://get.eigen-platform.com | bash\`, ein Befehl richtet die ganze Zelle ein. Kein eigenes Kubernetes nötig.
 - Lizenz: Plattform und Office unter AGPL. Eigene Apps, Manifeste und Agenten fallen nicht darunter.
 
 ## Links
 
 - [Quellcode auf GitHub](${repo})
-- [Dokumentation](${repo}/tree/main/docs)
+- [Dokumentation](${docs}llms.txt)
 - [Eigen für Firmen](https://eigen-platform.com/)
 `;
 	return new Response(body, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
