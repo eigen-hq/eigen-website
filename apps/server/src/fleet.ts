@@ -50,8 +50,7 @@ export async function report(cell: Row, data: Record<string, unknown> | null): P
 	const sql = await database();
 	// Aus einem Klon installiert: Die Version ist ein Commit. Sie steht dann da, zählt aber für kein Release.
 	const release = text(data.release, 60);
-	const failed = data.error as Row | undefined;
-	const problem = state === 'failed' ? [text(failed?.step, 200), text(failed?.message, 1000)].filter(Boolean).join(': ') || 'Ohne Angabe.' : null;
+	const problem = state === 'failed' ? [text(data.step, 200), text(data.error, 1000)].filter(Boolean).join(': ') || 'Ohne Angabe.' : null;
 	// Nur die laufende Zelle sagt, ob sie gesund ist. Der Installer sagt am Ende nur, dass sie bereit ist.
 	const healthy = typeof data.healthy === 'boolean' ? data.healthy : null;
 	const well = state === 'ready' && healthy === true;
