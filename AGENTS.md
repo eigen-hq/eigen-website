@@ -69,6 +69,8 @@ Consult these guides before working on related tasks:
   verbessern, noch einmal ansehen. Schluss, wenn nur noch Geschmack übrig ist, meist nach zwei oder drei Runden.
 - **Fragen an jedes Bild:** Was sieht man zuerst, und ist es das, wofür jemand kommt? Was würde niemand vermissen? Wo sitzt ein
   Abstand, eine Kante oder ein Umbruch schief?
+- **Nie eine Textwand.** In Sekunden ist klar, worum es geht und was man tun kann. Die Sache zeigen statt beschreiben, Einzelheiten
+  erst auf Klick oder auf einer eigenen Seite. Wer von Text erschlagen wird, ist weg.
 - **Vorher und nachher** gehören in den Pull Request.
 
 Die Regeln sind ein guter Anfang, keine Grenze. Eine bessere Idee geht vor.
